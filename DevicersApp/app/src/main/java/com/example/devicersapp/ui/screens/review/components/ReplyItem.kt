@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -126,7 +127,11 @@ fun ReplyItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    IconButton(onClick = onLikeClick, enabled = likeEnabled, modifier = Modifier.size(40.dp)) {
+                    IconButton(
+                        onClick = onLikeClick,
+                        enabled = likeEnabled,
+                        modifier = Modifier.size(40.dp).testTag("comment_like_${reply.id}")
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.like_icon),
                             contentDescription = stringResource(if (reply.isLiked) R.string.review_action_unlike else R.string.review_action_like),
@@ -136,6 +141,7 @@ fun ReplyItem(
                     }
                     Text(
                         text = reply.likes.toString(),
+                        modifier = Modifier.testTag("comment_likes_${reply.id}"),
                         style = CardMetadataText,
                         color = colors.textSecondary
                     )

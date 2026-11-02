@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -86,7 +87,8 @@ fun AccessViewContent(
             labelResId = R.string.email,
             placeholderResId = R.string.email_placeholder,
             value = state.email,
-            onValueChange = onEmailChange
+            onValueChange = onEmailChange,
+            textFieldModifier = Modifier.testTag("access_email_field")
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -98,7 +100,8 @@ fun AccessViewContent(
             onValueChange = onPasswordChange,
             isPassword = true,
             isPasswordVisible = state.isPasswordVisible,
-            onPasswordVisibilityChange = onPasswordVisibilityChange
+            onPasswordVisibilityChange = onPasswordVisibilityChange,
+            textFieldModifier = Modifier.testTag("access_password_field")
         )
 
         ForgotPasswordLink(
@@ -120,7 +123,8 @@ fun AccessViewContent(
             textResId = R.string.sign_in,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .height(52.dp)
+                .testTag("access_sign_in"),
             onClick = onSignInClick
         )
 

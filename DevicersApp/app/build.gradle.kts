@@ -21,7 +21,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.example.devicersapp.HiltTestRunner"
 
         buildConfigField(
             "String",
@@ -94,6 +94,11 @@ dependencies {
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.truth)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    // Reglas de Compose e infraestructura de inyección para las pruebas e2e.
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.dagger.hilt.testing)
+    kspAndroidTest(libs.dagger.ksp)
     // Pruebas unitarias locales incorporadas desde task/#1.
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))

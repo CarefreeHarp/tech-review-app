@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -117,7 +118,7 @@ fun ReviewViewContent(
     }
     val product = state.product ?: return
     val review = state.review ?: return
-    Box(modifier = modifier) {
+    Box(modifier = modifier.testTag("review_screen")) {
         ReplyList(
             onProfileClick = onAuthorClick,
             replies = state.replies,
@@ -167,6 +168,7 @@ fun ReviewViewContent(
             expandedReplies = state.expandedReplies,
             onViewAnswers = onViewAnswers,
             modifier = Modifier
+                .testTag("review_comments")
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
         )

@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -101,7 +102,7 @@ fun HomeViewContent(
     val colors = LocalDevicersColors.current
 
     Column(
-        modifier = modifier.padding(horizontal = 20.dp)
+        modifier = modifier.testTag("home_screen").padding(horizontal = 20.dp)
     ) {
         SectionTabsRow(
             startLabelResId = R.string.home_tab_for_you,

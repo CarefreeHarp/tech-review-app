@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -136,11 +137,13 @@ fun ProductViewContent(
 
     Column(
         modifier = modifier
+            .testTag("product_screen")
             .padding(horizontal = 20.dp)
     ) {
 
         Text(
             text = product.name,
+            modifier = Modifier.testTag("product_name"),
             color = colors.textPrimary,
             style = MaterialTheme.typography.headlineSmall
         )
@@ -152,6 +155,7 @@ fun ProductViewContent(
         if (!product.model.isNullOrBlank()) {
             Text(
                 text = product.model,
+                modifier = Modifier.testTag("product_model"),
                 color = colors.textSecondary,
                 style = CardMetadataText
             )
@@ -167,7 +171,7 @@ fun ProductViewContent(
             color = colors.border
         )
 
-        LazyColumn {
+        LazyColumn(modifier = Modifier.testTag("product_reviews")) {
 
             item {
 
@@ -187,6 +191,7 @@ fun ProductViewContent(
 
                     Text(
                         text = product.description,
+                        modifier = Modifier.testTag("product_description"),
                         color = colors.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )

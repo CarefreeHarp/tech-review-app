@@ -139,6 +139,7 @@ fun ScreenTitle(
  * @param isPasswordVisible Indica si el contenido de la contraseña está visible.
  * @param onPasswordVisibilityChange Acción que solicita alternar la visibilidad de la contraseña.
  * @param modifier Modificador aplicado al contenedor del campo.
+ * @param textFieldModifier Modificador aplicado directamente al campo editable.
  */
 @Composable
 fun AuthenticationField(
@@ -149,7 +150,8 @@ fun AuthenticationField(
     isPassword: Boolean = false,
     isPasswordVisible: Boolean = false,
     onPasswordVisibilityChange: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textFieldModifier: Modifier = Modifier
 ) {
     // Mantiene el punto personalizado para ocultar cada carácter de la contraseña.
     val passwordMask = stringResource(R.string.password_mask_character).first()
@@ -164,7 +166,7 @@ fun AuthenticationField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = textFieldModifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(12.dp),
             placeholder = {
                 Text(
