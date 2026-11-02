@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProfileSearchResultContent
 import com.example.devicersapp.ui.screens.profile_search_results.components.ProfileResultCard
+import com.example.devicersapp.ui.screens.search_profile.SearchProfileState
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
@@ -33,16 +34,22 @@ import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 /** Renderiza los resultados de perfiles y delega sus eventos al ViewModel. */
 @Composable
 fun ProfileSearchResultsView(
+    filters: SearchProfileState,
     onProfileClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileSearchResultsViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadResults() }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.loadResults(filters)
+    }
 
     ProfileSearchResultsViewContent(
         state = uiState,
-        onRetry = viewModel::loadResults,
+        onRetry = {
+            viewModel.loadResults(filters)
+        },
         onSearchTextChange = viewModel::onSearchTextChange,
         onFollow = viewModel::onFollowClick,
         onProfileClick = onProfileClick,

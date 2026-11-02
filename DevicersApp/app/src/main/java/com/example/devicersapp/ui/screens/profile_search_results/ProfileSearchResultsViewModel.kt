@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.ui.screens.search_profile.SearchProfileState
 
 /** Consulta perfiles a partir del usuario actual de Firebase Auth. */
 @HiltViewModel
@@ -22,29 +23,84 @@ class ProfileSearchResultsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileSearchResultsState())
     val uiState = _uiState.asStateFlow()
     private var profiles: List<ProfileSearchResultContent> = emptyList()
-    init { loadResults() }
+    private var searchFilters = SearchProfileState()
+//    init { loadResults() } --- la carga se realizara cuando recibamos los filtros desde AppNavigation
     /** Carga la identidad bajo demanda y conserva los resultados solo en el estado de esta pantalla. */
-    fun loadResults() {
-        if (_uiState.value.loading || _uiState.value.followsInProgress.isNotEmpty()) return
-        _uiState.update { it.copy(loading = true, error = null, followError = null) }
+
+    fun loadResults(filters: SearchProfileState) {
+        if (_uiState.value.loading ||
+            _uiState.value.followsInProgress.isNotEmpty()
+        ) return
+
+        searchFilters = filters
+
+        _uiState.update {
+            it.copy(
+                loading = true,
+                error = null,
+                followError = null,
+                searchText = filters.searchText
+            )
+        }
+
         viewModelScope.launch {
             try {
                 val currentId = users.getAuthenticatedUser().id
+
                 val followedIds = follows.getFollowedUserIds(currentId)
-                val counts = reviews.getReviews().getOrThrow().filter { it.isActive }.groupingBy { it.userId }.eachCount()
-                profiles = users.getUsers(currentId).filter { it.isActive }
-                    .map { it.toSearchContent(counts[it.id] ?: 0) }
-                _uiState.update { it.copy(results = filteredProfiles(it.searchText), followedUserIds = followedIds, loading = false) }
+
+                val counts = reviews.getReviews()
+                    .getOrThrow()
+                    .filter { it.isActive }
+                    .groupingBy { it.userId }
+                    .eachCount()
+
+                profiles = users.getUsers(currentId)
+                    .filter { it.isActive }
+                    .map {
+                        it.toSearchContent(counts[it.id] ?: 0)
+                    }
+
+                _uiState.update {
+                    it.copy(
+                        results = filteredProfiles(
+                            searchFilters,
+                            followedIds
+                        ),
+                        followedUserIds = followedIds,
+                        loading = false
+                    )
+                }
+
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _uiState.update { it.copy(loading = false, error = R.string.profile_search_load_error) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        error = R.string.profile_search_load_error
+                    )
+                }
             }
         }
     }
+
     /** Actualiza el filtro visible de la lista. */
     fun onSearchTextChange(searchText: String) {
-        _uiState.update { it.copy(searchText = searchText, results = filteredProfiles(searchText)) }
+
+        searchFilters = searchFilters.copy(
+            searchText = searchText
+        )
+
+        _uiState.update {
+            it.copy(
+                searchText = searchText,
+                results = filteredProfiles(
+                    searchFilters,
+                    it.followedUserIds
+                )
+            )
+        }
     }
 
     /** Actualiza el seguimiento de inmediato y restaura la relación original si falla la persistencia. */
@@ -77,7 +133,59 @@ class ProfileSearchResultsViewModel @Inject constructor(
         }
     }
 
-    private fun filteredProfiles(text: String): List<ProfileSearchResultContent> = profiles.filter {
-        it.username.orEmpty().contains(text.trim(), ignoreCase = true)
+    private fun filteredProfiles(
+        filters: SearchProfileState,
+        followedUserIds: Set<Int>
+    ): List<ProfileSearchResultContent> {
+
+        val searchText = filters.searchText.trim()
+        val username = filters.username.trim()
+        val interests = filters.interests.trim()
+
+        val filtered = profiles.filter { profile ->
+
+            // Búsqueda general: nombre de usuario o biografía.
+            val matchesSearch =
+                searchText.isEmpty() ||
+                        profile.username.orEmpty().contains(searchText, ignoreCase = true) ||
+                        profile.biography.orEmpty().contains(searchText, ignoreCase = true)
+
+            // Filtro específico por nombre de usuario.
+            val matchesUsername =
+                username.isEmpty() ||
+                        profile.username.orEmpty().contains(username, ignoreCase = true)
+
+            // Filtro por intereses.
+            val matchesInterests =
+                interests.isEmpty() ||
+                        profile.biography.orEmpty().contains(interests, ignoreCase = true)
+
+            // Cantidad mínima de reseñas.
+            val matchesReviews =
+                (profile.reviewCount ?: 0) >= filters.minimumReviews.toInt()
+
+            // Relación con el usuario autenticado.
+            val matchesRelationship = when (filters.relationship) {
+                "following" -> profile.id.toIntOrNull() in followedUserIds
+                else -> true
+            }
+
+            matchesSearch &&
+                    matchesUsername &&
+                    matchesInterests &&
+                    matchesReviews &&
+                    matchesRelationship
+        }
+
+        // Ordenamiento de resultados.
+        return when (filters.sortBy) {
+            "reviews" -> filtered.sortedByDescending {
+                it.reviewCount ?: 0
+            }
+
+            else -> filtered.sortedBy {
+                it.username.orEmpty().lowercase()
+            }
+        }
     }
 }

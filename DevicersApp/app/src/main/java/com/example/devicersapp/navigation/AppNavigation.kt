@@ -69,7 +69,10 @@ import com.example.devicersapp.ui.screens.splash.SplashView
 import com.example.devicersapp.ui.screens.splash.SplashViewModel
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 
+
 import android.util.Log
+import androidx.compose.runtime.remember
+
 /** Representa de forma segura las rutas que componen la navegación principal de la aplicación. */
 sealed class AppDestination(val route: String) {
     data object Splash : AppDestination("splash")
@@ -549,15 +552,28 @@ fun AppNavigation(
                     }
                 )
             }
-            composable(route = AppDestination.ProfileSearchResults.route) {
-                val profileSearchResultsViewModel: ProfileSearchResultsViewModel = hiltViewModel()
+            composable(route = AppDestination.ProfileSearchResults.route) { resultsEntry ->
+
+                val searchProfileEntry = remember(resultsEntry) {
+                    navController.getBackStackEntry(
+                        AppDestination.SearchProfile.route
+                    )
+                }
+
+                val searchProfileViewModel: SearchProfileViewModel =
+                    hiltViewModel(searchProfileEntry)
+
+                val searchFilters by searchProfileViewModel.uiState.collectAsState()
+
+                val profileSearchResultsViewModel: ProfileSearchResultsViewModel =
+                    hiltViewModel(resultsEntry)
 
                 ProfileSearchResultsView(
+                    filters = searchFilters,
                     viewModel = profileSearchResultsViewModel,
                     onProfileClick = onProfileClick
                 )
             }
-
             composable(route = AppDestination.ProfileSavedReviews.route) {
                 val profileSavedReviewsViewModel: ProfileSavedReviewsViewModel = hiltViewModel()
 
