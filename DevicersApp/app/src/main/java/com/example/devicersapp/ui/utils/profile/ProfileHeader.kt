@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.utils.profile
 
 
 
+import androidx.compose.ui.platform.testTag
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -89,7 +90,7 @@ fun ProfileHeader(
 
         if (showDisplayName) {
             Text(
-                modifier = Modifier.clickable { onProfileClick(profile.id) },
+                modifier = Modifier.testTag("profile_username").clickable { onProfileClick(profile.id) },
                 text = (displayName.ifBlank { profile.username ?: stringResource(profile.handleResId) }).asUserHandle(),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary
@@ -131,6 +132,7 @@ fun ProfileHeader(
                 onClick = onActionClick,
                 enabled = actionEnabled,
                 modifier = Modifier
+                    .testTag("profile_action_button")
                     .fillMaxWidth()
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
@@ -150,7 +152,7 @@ fun ProfileHeader(
             Spacer(modifier = Modifier.height(if (showAction) 18.dp else 22.dp))
             Text(
                 text = profile.biography ?: stringResource(profile.biographyResId),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("profile_biography"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

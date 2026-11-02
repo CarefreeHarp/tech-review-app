@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.utils.profile
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ fun ProfileStat(
         // El número va en negrita porque es el dato que se compara entre perfiles.
         Text(
             text = stat.number ?: stringResource(stat.numberResId),
+            modifier = Modifier.testTag(stat.testTag()),
             style = MaterialTheme.typography.titleMedium,
             color = LocalDevicersColors.current.textPrimary
         )
@@ -49,6 +51,14 @@ fun ProfileStat(
             color = LocalDevicersColors.current.textSecondary
         )
     }
+}
+
+/** Identifica el número de cada estadística para las pruebas de interfaz, p. ej. profile_followers_count. */
+private fun ProfileStatContent.testTag(): String = when (labelResId) {
+    R.string.profile_reviews -> "profile_reviews_count"
+    R.string.profile_followers -> "profile_followers_count"
+    R.string.profile_following -> "profile_following_count"
+    else -> "profile_stat_count"
 }
 
 /** Muestra una vista previa de una estadística individual de perfil. */

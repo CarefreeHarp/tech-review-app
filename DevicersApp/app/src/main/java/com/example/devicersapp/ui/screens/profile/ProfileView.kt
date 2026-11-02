@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.profile
 
+import androidx.compose.ui.platform.testTag
 import com.example.devicersapp.ui.screens.profile.components.ProfileSkeleton
 
 import androidx.compose.foundation.background
@@ -85,7 +86,7 @@ fun ProfileViewContent(
     val profile = state.profile ?: return
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        modifier = modifier.padding(horizontal = 20.dp),
+        modifier = modifier.testTag("profile_screen").padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {

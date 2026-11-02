@@ -38,6 +38,8 @@ import com.example.devicersapp.ui.theme.SearchHeadingText
  * @param onEndClick Acción que solicita mostrar la sección derecha.
  * @param modifier Modificador aplicado a la fila de pestañas.
  * @param selectedColor Color del texto de la sección activa, elegido por la pantalla.
+ * @param startModifier Modificador de la pestaña izquierda; permite identificarla en las pruebas.
+ * @param endModifier Modificador de la pestaña derecha; permite identificarla en las pruebas.
  */
 @Composable
 fun SectionTabsRow(
@@ -47,7 +49,9 @@ fun SectionTabsRow(
     onStartClick: () -> Unit,
     onEndClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: Color = LocalDevicersColors.current.textPrimary
+    selectedColor: Color = LocalDevicersColors.current.textPrimary,
+    startModifier: Modifier = Modifier,
+    endModifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -58,13 +62,15 @@ fun SectionTabsRow(
             labelResId = startLabelResId,
             isSelected = isStartSelected,
             onClick = onStartClick,
-            selectedColor = selectedColor
+            selectedColor = selectedColor,
+            modifier = startModifier
         )
         SectionTab(
             labelResId = endLabelResId,
             isSelected = !isStartSelected,
             onClick = onEndClick,
-            selectedColor = selectedColor
+            selectedColor = selectedColor,
+            modifier = endModifier
         )
     }
 }

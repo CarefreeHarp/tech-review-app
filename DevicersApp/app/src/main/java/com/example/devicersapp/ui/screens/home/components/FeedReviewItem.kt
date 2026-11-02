@@ -115,7 +115,8 @@ fun FeedReviewItem(
                     Spacer(modifier = Modifier.width(9.dp))
                     Text(
                         text = stringResource(R.string.home_feed_author_handle, (review.authorUsername).asUserHandle()),
-                        modifier = Modifier.weight(1f).clickable { onProfileClick(review.authorId.toString()) },
+                        modifier = Modifier.weight(1f).testTag("feed_review_author")
+                            .clickable { onProfileClick(review.authorId.toString()) },
                         color = colors.textPrimary,
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,

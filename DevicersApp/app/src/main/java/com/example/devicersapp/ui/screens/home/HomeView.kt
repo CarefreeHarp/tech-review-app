@@ -109,7 +109,9 @@ fun HomeViewContent(
             endLabelResId = R.string.home_tab_following,
             isStartSelected = state.isForYouSelected,
             onStartClick = onForYouClick,
-            onEndClick = onFollowingClick
+            onEndClick = onFollowingClick,
+            startModifier = Modifier.testTag("home_tab_for_you"),
+            endModifier = Modifier.testTag("home_tab_following")
         )
 
         Spacer(modifier = Modifier.height(12.dp))
