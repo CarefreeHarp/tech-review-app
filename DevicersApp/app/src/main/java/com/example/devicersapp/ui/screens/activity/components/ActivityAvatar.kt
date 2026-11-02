@@ -79,9 +79,16 @@ fun ActivityAvatar(
             modifier = Modifier
                 .size(26.dp)
                 .align(Alignment.BottomEnd)
-                .background(badgeColor, CircleShape)
+                .background(
+                    badgeColor,
+                    CircleShape
+                )
                 // El anillo del color de la superficie separa la insignia del avatar.
-                .border(2.dp, ringColor ?: colors.surface, CircleShape)
+                .border(
+                    2.dp,
+                    ringColor ?: colors.surface,
+                    CircleShape
+                )
                 .padding(5.dp),
             contentAlignment = Alignment.Center
         ) {

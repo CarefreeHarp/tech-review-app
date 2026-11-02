@@ -74,11 +74,18 @@ fun ProfileSavedReviewsViewContent(
     onProfileClick: (String) -> Unit = {}
 ) {
     if (state.loading) {
-        ProfileSavedReviewsSkeleton(onReviewsClick = onReviewsClick, modifier = modifier)
+        ProfileSavedReviewsSkeleton(
+            onReviewsClick = onReviewsClick,
+            modifier = modifier
+        )
         return
     }
     if (state.errorMessageResId != null) {
-        ProfileLoadStatus(state.errorMessageResId, onRetry, modifier)
+        ProfileLoadStatus(
+            state.errorMessageResId,
+            onRetry,
+            modifier
+        )
         return
     }
     val profile = state.profile ?: return
@@ -95,7 +102,12 @@ fun ProfileSavedReviewsViewContent(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
                 ProfileAvatar(
-                    onProfileClick = onProfileClick,profileId = profile.id, avatarResId = profile.avatarResId, imageUrl = state.profileImageUrl, modifier = Modifier.size(84.dp))
+                    onProfileClick = onProfileClick,
+                    profileId = profile.id,
+                    avatarResId = profile.avatarResId,
+                    imageUrl = state.profileImageUrl,
+                    modifier = Modifier.size(84.dp)
+                )
                 Spacer(modifier = Modifier.height(16.dp))
                 if (state.email.isNotBlank()) {
                     Text(
@@ -118,14 +130,20 @@ fun ProfileSavedReviewsViewContent(
         }
         if (state.savedReviews.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(stringResource(R.string.profile_saved_empty_reviews),
+                Text(
+                    stringResource(R.string.profile_saved_empty_reviews),
                     color = LocalDevicersColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium)
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         }
-        itemsIndexed(state.savedReviews) { _, savedReview ->
+        itemsIndexed(state.savedReviews) {
+            _,
+            savedReview ->
             SavedReviewCard(
-                onProfileClick = onProfileClick,review = savedReview, onClick = { onReviewClick(savedReview.id) })
+                onProfileClick = onProfileClick,
+                review = savedReview,
+                onClick = { onReviewClick(savedReview.id) })
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Spacer(modifier = Modifier.height(110.dp))
@@ -135,7 +153,10 @@ fun ProfileSavedReviewsViewContent(
 
 /** Muestra las reseñas guardadas en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun ProfileSavedReviewsViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(
@@ -147,7 +168,13 @@ fun ProfileSavedReviewsViewPreview() {
             ProfileSavedReviewsViewContent(
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                 state = ProfileSavedReviewsState(
-                    profile = com.example.devicersapp.ui.models.ProfileContent(id = "1", avatarResId = R.drawable.no_pfp_icon, handleResId = R.string.profile_handle, biographyResId = R.string.profile_biography, stats = emptyList()),
+                    profile = com.example.devicersapp.ui.models.ProfileContent(
+                        id = "1",
+                        avatarResId = R.drawable.no_pfp_icon,
+                        handleResId = R.string.profile_handle,
+                        biographyResId = R.string.profile_biography,
+                        stats = emptyList()
+                    ),
                     savedReviews = emptyList()
                 ),
                 onReviewsClick = {},
@@ -160,7 +187,10 @@ fun ProfileSavedReviewsViewPreview() {
 
 /** Muestra las reseñas guardadas en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun ProfileSavedReviewsViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(
@@ -172,7 +202,13 @@ fun ProfileSavedReviewsViewDarkPreview() {
             ProfileSavedReviewsViewContent(
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                 state = ProfileSavedReviewsState(
-                    profile = com.example.devicersapp.ui.models.ProfileContent(id = "1", avatarResId = R.drawable.no_pfp_icon, handleResId = R.string.profile_handle, biographyResId = R.string.profile_biography, stats = emptyList()),
+                    profile = com.example.devicersapp.ui.models.ProfileContent(
+                        id = "1",
+                        avatarResId = R.drawable.no_pfp_icon,
+                        handleResId = R.string.profile_handle,
+                        biographyResId = R.string.profile_biography,
+                        stats = emptyList()
+                    ),
                     savedReviews = emptyList()
                 ),
                 onReviewsClick = {},

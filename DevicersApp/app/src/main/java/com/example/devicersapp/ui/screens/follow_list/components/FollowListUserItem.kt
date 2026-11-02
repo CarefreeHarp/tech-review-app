@@ -32,20 +32,36 @@ fun FollowListUserItem(
     onProfileClick: (String) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
-    Row(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
-        .clickable { onProfileClick(user.id.toString()) }.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        ProfileAvatar(avatarResId = R.drawable.no_pfp_icon, imageUrl = user.imageUrl,
-            userId = user.id, modifier = Modifier.size(48.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text((user.username).asUserHandle(),
-                style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+    Row(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
+            .clickable { onProfileClick(user.id.toString()) }.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        ProfileAvatar(
+            avatarResId = R.drawable.no_pfp_icon,
+            imageUrl = user.imageUrl,
+            userId = user.id,
+            modifier = Modifier.size(48.dp)
+        )
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                (user.username).asUserHandle(),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary
+            )
             if (user.biography.isNotBlank()) {
                 Text(
                     text = if (user.isBiographyTruncated) {
-                        stringResource(R.string.follow_list_truncated_biography, user.biography)
+                        stringResource(
+                            R.string.follow_list_truncated_biography,
+                            user.biography
+                        )
                     } else user.biography,
-                    style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
                 )
             }
         }
@@ -56,5 +72,14 @@ fun FollowListUserItem(
 @Preview(showBackground = true)
 @Composable
 fun FollowListUserItemPreview() {
-    DevicersAppTheme { FollowListUserItem(FollowListUser(id = 1, username = stringResource(R.string.username_placeholder), biography = stringResource(R.string.profile_biography), imageUrl = null)) }
+    DevicersAppTheme {
+        FollowListUserItem(
+            FollowListUser(
+                id = 1,
+                username = stringResource(R.string.username_placeholder),
+                biography = stringResource(R.string.profile_biography),
+                imageUrl = null
+            )
+        )
+    }
 }

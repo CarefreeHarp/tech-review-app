@@ -49,8 +49,14 @@ fun ProfileProductCard(
         modifier = modifier
             .fillMaxWidth()
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(16.dp))
-            .background(colors.surface, RoundedCornerShape(16.dp))
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .background(
+                colors.surface,
+                RoundedCornerShape(16.dp)
+            )
             .clickable { onClick() }
             .padding(16.dp)
     ) {
@@ -87,7 +93,15 @@ fun ProfileProductCard(
 fun ProfileProductCardPreview() {
     DevicersAppTheme {
         ProfileProductCard(
-            review = com.example.devicersapp.ui.models.ReviewContent(authorId = "1", productNameResId = R.string.product_title, productImageResId = R.drawable.no_pfp_icon, productMetadataResId = R.string.product_brand_label, rating = 4, textResId = R.string.review_reply_text_two, likes = 0),
+            review = com.example.devicersapp.ui.models.ReviewContent(
+                authorId = "1",
+                productNameResId = R.string.product_title,
+                productImageResId = R.drawable.no_pfp_icon,
+                productMetadataResId = R.string.product_brand_label,
+                rating = 4,
+                textResId = R.string.review_reply_text_two,
+                likes = 0
+            ),
             modifier = Modifier.padding(16.dp)
         )
     }

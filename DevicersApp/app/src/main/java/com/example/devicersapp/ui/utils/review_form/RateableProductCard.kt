@@ -54,7 +54,10 @@ fun RateableProductCard(
             .fillMaxWidth()
             .height(90.dp)
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(16.dp))
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(16.dp)
+            )
             .background(
                 color = colors.surface,
                 shape = RoundedCornerShape(16.dp)

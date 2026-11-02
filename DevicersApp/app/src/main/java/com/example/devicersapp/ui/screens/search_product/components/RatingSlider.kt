@@ -58,12 +58,36 @@ fun RatingSlider(
         ) {
             // La escala se apoya en el color secundario para no competir con el valor activo.
             val scaleColor = colors.textSecondary
-            Text(stringResource(R.string.rating_zero), color = scaleColor, style = SearchControlText)
-            Text(stringResource(R.string.rating_one), color = scaleColor, style = SearchControlText)
-            Text(stringResource(R.string.rating_two), color = scaleColor, style = SearchControlText)
-            Text(stringResource(R.string.rating_three), color = scaleColor, style = SearchControlText)
-            Text(stringResource(R.string.rating_four), color = scaleColor, style = SearchControlText)
-            Text(stringResource(R.string.rating_five), color = scaleColor, style = SearchControlText)
+            Text(
+                stringResource(R.string.rating_zero),
+                color = scaleColor,
+                style = SearchControlText
+            )
+            Text(
+                stringResource(R.string.rating_one),
+                color = scaleColor,
+                style = SearchControlText
+            )
+            Text(
+                stringResource(R.string.rating_two),
+                color = scaleColor,
+                style = SearchControlText
+            )
+            Text(
+                stringResource(R.string.rating_three),
+                color = scaleColor,
+                style = SearchControlText
+            )
+            Text(
+                stringResource(R.string.rating_four),
+                color = scaleColor,
+                style = SearchControlText
+            )
+            Text(
+                stringResource(R.string.rating_five),
+                color = scaleColor,
+                style = SearchControlText
+            )
         }
     }
 }

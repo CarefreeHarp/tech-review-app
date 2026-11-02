@@ -55,18 +55,38 @@ fun ReplyAnswersToggle(
                 val branchX = level * indent + avatarRadius
                 drawLine(
                     color = colors.border,
-                    start = androidx.compose.ui.geometry.Offset(branchX, 0f),
-                    end = androidx.compose.ui.geometry.Offset(branchX, size.height),
+                    start = androidx.compose.ui.geometry.Offset(
+                        branchX,
+                        0f
+                    ),
+                    end = androidx.compose.ui.geometry.Offset(
+                        branchX,
+                        size.height
+                    ),
                     strokeWidth = 1.5.dp.toPx()
                 )
             }
 
             drawPath(
                 path = Path().apply {
-                    moveTo(parentX, 0f)
-                    lineTo(parentX, centerY - cornerRadius)
-                    quadraticTo(parentX, centerY, parentX + cornerRadius, centerY)
-                    lineTo(childX, centerY)
+                    moveTo(
+                        parentX,
+                        0f
+                    )
+                    lineTo(
+                        parentX,
+                        centerY - cornerRadius
+                    )
+                    quadraticTo(
+                        parentX,
+                        centerY,
+                        parentX + cornerRadius,
+                        centerY
+                    )
+                    lineTo(
+                        childX,
+                        centerY
+                    )
                 },
                 color = colors.border,
                 style = Stroke(width = 1.5.dp.toPx())

@@ -17,127 +17,191 @@ const firestore = admin.firestore();
  * transacción que incrementa likes_count y guarda el registro en notifications; esta función solo
  * entrega el aviso al dispositivo del autor mediante Firebase Cloud Messaging.
  */
-exports.sendReviewLikeNotification = onDocumentCreated("reviews/{reviewId}/likes/{userId}", async (event) => {
+exports.sendReviewLikeNotification = onDocumentCreated(
+    "reviews/{reviewId}/likes/{userId}",
+    async (event) => {
 
-    // 1. Obtiene los IDs desde la ruta del documento que activó la función.
-    const reviewId = event.params.reviewId;
-    const likerId = event.params.userId;
+        // 1. Obtiene los IDs desde la ruta del documento que activó la función.
+        const reviewId = event.params.reviewId;
+        const likerId = event.params.userId;
 
-    // 2. Consulta la reseña para conocer a su autor, que es quien recibe la notificación.
-    const reviewDoc = await firestore.collection("reviews").doc(reviewId).get();
-    if (!reviewDoc.exists) {
-        logger.warn("La reseña del like ya no existe", {reviewId, likerId});
-        return;
+        // 2. Consulta la reseña para conocer a su autor, que es quien recibe la notificación.
+        const reviewDoc = await firestore.collection("reviews").doc(reviewId).get();
+        if (!reviewDoc.exists) {
+            logger.warn(
+                "La reseña del like ya no existe",
+                {
+                    reviewId,
+                    likerId
+                }
+            );
+            return;
+        }
+        const review = reviewDoc.data();
+        const authorId = String(review.user_id);
+
+        // 3. Igual que la app, no se notifica al autor por los likes que da a sus propias reseñas.
+        if (authorId === likerId) {
+            return;
+        }
+
+        // 4. Consulta al autor (destinatario), a quien dio el like y el artículo reseñado.
+        const [authorDoc, likerDoc, articleDoc] = await Promise.all([
+            firestore.collection("users").doc(authorId).get(),
+            firestore.collection("users").doc(likerId).get(),
+            firestore.collection("articles").doc(String(review.article_id)).get(),
+        ]);
+        // La app guarda fcm_token al registrarse, al iniciar sesión o cuando FCM renueva el token.
+        const fcmToken = authorDoc.get("fcm_token");
+
+        // 5. Sin token, el autor no tiene un dispositivo con sesión iniciada al que avisar.
+        if (!fcmToken) {
+            logger.info(
+                "El autor no tiene un token FCM registrado",
+                {
+                    authorId,
+                    reviewId
+                }
+            );
+            return;
+        }
+
+        // 6. Construye el mensaje con el nombre real de quien dio like y el artículo reseñado.
+        const likerName = likerDoc.get("username");
+        const actorDisplayName = notificationActorName(likerName);
+        const articleName = articleDoc.get("name");
+        const message = {
+            token: fcmToken,
+            notification: {
+                title: "Nuevo me gusta",
+                body: articleName ?
+                    `${actorDisplayName} le dio me gusta a tu reseña de ${articleName}` :
+                    `${actorDisplayName} le dio me gusta a tu reseña`,
+            },
+        };
+
+        try {
+            // 7. Usa el SDK de Admin de Firebase para entregar la notificación al dispositivo del autor.
+            await admin.messaging().send(message);
+            logger.log(
+                "Notificación de like enviada",
+                {
+                    reviewId,
+                    likerId,
+                    authorId
+                }
+            );
+        } catch (error) {
+            logger.error(
+                "Error al enviar la notificación de like",
+                error
+            );
+        }
     }
-    const review = reviewDoc.data();
-    const authorId = String(review.user_id);
-
-    // 3. Igual que la app, no se notifica al autor por los likes que da a sus propias reseñas.
-    if (authorId === likerId) {
-        return;
-    }
-
-    // 4. Consulta al autor (destinatario), a quien dio el like y el artículo reseñado.
-    const [authorDoc, likerDoc, articleDoc] = await Promise.all([
-        firestore.collection("users").doc(authorId).get(),
-        firestore.collection("users").doc(likerId).get(),
-        firestore.collection("articles").doc(String(review.article_id)).get(),
-    ]);
-    // La app guarda fcm_token al registrarse, al iniciar sesión o cuando FCM renueva el token.
-    const fcmToken = authorDoc.get("fcm_token");
-
-    // 5. Sin token, el autor no tiene un dispositivo con sesión iniciada al que avisar.
-    if (!fcmToken) {
-        logger.info("El autor no tiene un token FCM registrado", {authorId, reviewId});
-        return;
-    }
-
-    // 6. Construye el mensaje con el nombre real de quien dio like y el artículo reseñado.
-    const likerName = likerDoc.get("username");
-    const actorDisplayName = notificationActorName(likerName);
-    const articleName = articleDoc.get("name");
-    const message = {
-        token: fcmToken,
-        notification: {
-            title: "Nuevo me gusta",
-            body: articleName ?
-                `${actorDisplayName} le dio me gusta a tu reseña de ${articleName}` :
-                `${actorDisplayName} le dio me gusta a tu reseña`,
-        },
-    };
-
-    try {
-        // 7. Usa el SDK de Admin de Firebase para entregar la notificación al dispositivo del autor.
-        await admin.messaging().send(message);
-        logger.log("Notificación de like enviada", {reviewId, likerId, authorId});
-    } catch (error) {
-        logger.error("Error al enviar la notificación de like", error);
-    }
-});
+);
 
 /**
  * Avisa por FCM al usuario seguido; Android ya creó la relación y la notificación en su transacción.
  * Solo observa el lado follows para no enviar dos avisos por la misma relación duplicada.
  */
-exports.sendFollowNotification = onDocumentCreated("users/{userId}/follows/{followedId}", async (event) => {
-    const {userId, followedId} = event.params;
-    if (userId === followedId) return;
-    const [relation, actor, recipient] = await Promise.all([
-        event.data.ref.get(),
-        firestore.collection("users").doc(userId).get(),
-        firestore.collection("users").doc(followedId).get(),
-    ]);
-    // Un evento retrasado de un seguimiento retirado o reemplazado no debe producir un aviso nuevo.
-    if (!relation.exists || !relation.createTime.isEqual(event.data.createTime)) return;
-    const token = recipient.get("fcm_token");
-    if (!token) {
-        logger.info("El usuario seguido no tiene un token FCM registrado", {userId, followedId});
-        return;
+exports.sendFollowNotification = onDocumentCreated(
+    "users/{userId}/follows/{followedId}",
+    async (event) => {
+        const {
+            userId,
+            followedId
+        } = event.params;
+        if (userId === followedId) return;
+        const [relation, actor, recipient] = await Promise.all([
+            event.data.ref.get(),
+            firestore.collection("users").doc(userId).get(),
+            firestore.collection("users").doc(followedId).get(),
+        ]);
+        // Un evento retrasado de un seguimiento retirado o reemplazado no debe producir un aviso nuevo.
+        if (!relation.exists || !relation.createTime.isEqual(event.data.createTime)) return;
+        const token = recipient.get("fcm_token");
+        if (!token) {
+            logger.info(
+                "El usuario seguido no tiene un token FCM registrado",
+                {
+                    userId,
+                    followedId
+                }
+            );
+            return;
+        }
+        const username = actor.get("username");
+        try {
+            await admin.messaging().send({
+                token,
+                notification: {
+                    title: "Nuevo seguidor",
+                    body: `${notificationActorName(username)} empezó a seguirte`,
+                },
+            });
+            logger.log(
+                "Notificación de seguimiento enviada",
+                {
+                    userId,
+                    followedId
+                }
+            );
+        } catch (error) {
+            logger.error(
+                "Error al enviar la notificación de seguimiento",
+                error
+            );
+        }
     }
-    const username = actor.get("username");
-    try {
-        await admin.messaging().send({
-            token,
-            notification: {
-                title: "Nuevo seguidor",
-                body: `${notificationActorName(username)} empezó a seguirte`,
-            },
-        });
-        logger.log("Notificación de seguimiento enviada", {userId, followedId});
-    } catch (error) {
-        logger.error("Error al enviar la notificación de seguimiento", error);
-    }
-});
+);
 
 /** Entrega el aviso del like de comentario; el cliente ya guardó el registro y el contador juntos. */
-exports.sendCommentLikeNotification = onDocumentCreated("reviews/{reviewId}/comments/{commentId}/likes/{userId}", async (event) => {
-    const {reviewId, commentId, userId} = event.params;
-    const reviewRef = firestore.collection("reviews").doc(reviewId);
-    const commentRef = reviewRef.collection("comments").doc(commentId);
-    const [review, comment, like] = await Promise.all([reviewRef.get(), commentRef.get(), event.data.ref.get()]);
-    if (!review.exists || !comment.exists || !like.exists ||
-        !like.createTime.isEqual(event.data.createTime) || !review.get("is_active") || !comment.get("is_active")) return;
-    const authorId = String(comment.get("user_id"));
-    if (authorId === userId) return;
-    const [recipient, actor] = await Promise.all([
-        firestore.collection("users").doc(authorId).get(), firestore.collection("users").doc(userId).get(),
-    ]);
-    const token = recipient.get("fcm_token");
-    if (!token) return;
-    const username = actor.get("username");
-    try {
-        await admin.messaging().send({
-            token,
-            notification: {
-                title: "Nuevo me gusta",
-                body: `${notificationActorName(username)} le dio me gusta a tu comentario`,
-            },
-        });
-        logger.log("Notificación de like de comentario enviada", {reviewId, commentId, userId, authorId});
-    } catch (error) {
-        logger.error("Error al enviar la notificación de like de comentario", error);
+exports.sendCommentLikeNotification = onDocumentCreated(
+    "reviews/{reviewId}/comments/{commentId}/likes/{userId}",
+    async (event) => {
+        const {
+            reviewId,
+            commentId,
+            userId
+        } = event.params;
+        const reviewRef = firestore.collection("reviews").doc(reviewId);
+        const commentRef = reviewRef.collection("comments").doc(commentId);
+        const [review, comment, like] = await Promise.all([reviewRef.get(), commentRef.get(), event.data.ref.get()]);
+        if (!review.exists || !comment.exists || !like.exists ||
+            !like.createTime.isEqual(event.data.createTime) || !review.get("is_active") || !comment.get("is_active")) return;
+        const authorId = String(comment.get("user_id"));
+        if (authorId === userId) return;
+        const [recipient, actor] = await Promise.all([
+            firestore.collection("users").doc(authorId).get(), firestore.collection("users").doc(userId).get(),
+        ]);
+        const token = recipient.get("fcm_token");
+        if (!token) return;
+        const username = actor.get("username");
+        try {
+            await admin.messaging().send({
+                token,
+                notification: {
+                    title: "Nuevo me gusta",
+                    body: `${notificationActorName(username)} le dio me gusta a tu comentario`,
+                },
+            });
+            logger.log(
+                "Notificación de like de comentario enviada",
+                {
+                    reviewId,
+                    commentId,
+                    userId,
+                    authorId
+                }
+            );
+        } catch (error) {
+            logger.error(
+                "Error al enviar la notificación de like de comentario",
+                error
+            );
+        }
     }
-});
+);
 
 /** Usa el alias disponible y conserva el texto de respaldo para actores sin nombre. */
 function notificationActorName(username) {
@@ -153,10 +217,19 @@ const BATCH_LIMIT = 500;
  * @param {Array} documents Documentos obtenidos de una consulta.
  * @param {Function} write Recibe el lote y un documento, y agrega la escritura correspondiente.
  */
-async function writeInBatches(documents, write) {
+async function writeInBatches(
+    documents,
+    write
+) {
     for (let start = 0; start < documents.length; start += BATCH_LIMIT) {
         const batch = firestore.batch();
-        documents.slice(start, start + BATCH_LIMIT).forEach((document) => write(batch, document));
+        documents.slice(
+            start,
+            start + BATCH_LIMIT
+        ).forEach((document) => write(
+            batch,
+            document
+        ));
         await batch.commit();
     }
 }
@@ -168,33 +241,55 @@ async function writeInBatches(documents, write) {
  * user_profile_image_url, y la pantalla de la reseña muestra esas copias; cuando el usuario cambia
  * su nombre o su foto desde Editar perfil, esta función las reemplaza en todos sus comentarios.
  */
-exports.syncUserInfoInComments = onDocumentUpdated("users/{userId}", async (event) => {
+exports.syncUserInfoInComments = onDocumentUpdated(
+    "users/{userId}",
+    async (event) => {
 
-    // 1. Obtiene el ID desde la ruta; en los comentarios user_id se guarda como número.
-    const userId = Number(event.params.userId);
+        // 1. Obtiene el ID desde la ruta; en los comentarios user_id se guarda como número.
+        const userId = Number(event.params.userId);
 
-    // 2. Obtiene la data antes y después de la modificación.
-    const beforeData = event.data.before.data();
-    const afterData = event.data.after.data();
+        // 2. Obtiene la data antes y después de la modificación.
+        const beforeData = event.data.before.data();
+        const afterData = event.data.after.data();
 
-    // 3. Solo continúa si cambió alguno de los datos copiados en los comentarios.
-    if (beforeData.username === afterData.username &&
-        beforeData.profile_image_url === afterData.profile_image_url) {
-        return;
+        // 3. Solo continúa si cambió alguno de los datos copiados en los comentarios.
+        if (beforeData.username === afterData.username &&
+            beforeData.profile_image_url === afterData.profile_image_url) {
+            return;
+        }
+
+        // 4. Trae los comentarios del usuario en todas las reseñas (consulta de grupo de colecciones).
+        const comments = await firestore.collectionGroup("comments").where(
+            "user_id",
+            "==",
+            userId
+        ).get();
+
+        // 5. Reemplaza las copias en lotes atómicos.
+        await writeInBatches(
+            comments.docs,
+            (
+                batch,
+                comment
+            ) => {
+                batch.update(
+                    comment.ref,
+                    {
+                        user_username: afterData.username,
+                        user_profile_image_url: afterData.profile_image_url ?? null,
+                    }
+                );
+            }
+        );
+        logger.log(
+            "Copias del usuario actualizadas en sus comentarios",
+            {
+                userId,
+                comments: comments.size
+            }
+        );
     }
-
-    // 4. Trae los comentarios del usuario en todas las reseñas (consulta de grupo de colecciones).
-    const comments = await firestore.collectionGroup("comments").where("user_id", "==", userId).get();
-
-    // 5. Reemplaza las copias en lotes atómicos.
-    await writeInBatches(comments.docs, (batch, comment) => {
-        batch.update(comment.ref, {
-            user_username: afterData.username,
-            user_profile_image_url: afterData.profile_image_url ?? null,
-        });
-    });
-    logger.log("Copias del usuario actualizadas en sus comentarios", {userId, comments: comments.size});
-});
+);
 
 /**
  * Retira las referencias a una reseña cuando su autor la elimina.
@@ -203,31 +298,54 @@ exports.syncUserInfoInComments = onDocumentUpdated("users/{userId}", async (even
  * se conservan, pero se eliminan los guardados de los usuarios y las notificaciones que apuntan a
  * ella, para que Guardados y Actividad no intenten abrir una reseña retirada.
  */
-exports.cleanUpDeletedReview = onDocumentUpdated("reviews/{reviewId}", async (event) => {
+exports.cleanUpDeletedReview = onDocumentUpdated(
+    "reviews/{reviewId}",
+    async (event) => {
 
-    // 1. Obtiene el ID desde la ruta; las referencias guardan review_id como número.
-    const reviewId = Number(event.params.reviewId);
+        // 1. Obtiene el ID desde la ruta; las referencias guardan review_id como número.
+        const reviewId = Number(event.params.reviewId);
 
-    // 2. Solo continúa cuando la reseña pasa de activa a retirada.
-    const wasActive = event.data.before.get("is_active");
-    const isActive = event.data.after.get("is_active");
-    if (wasActive !== true || isActive !== false) {
-        return;
+        // 2. Solo continúa cuando la reseña pasa de activa a retirada.
+        const wasActive = event.data.before.get("is_active");
+        const isActive = event.data.after.get("is_active");
+        if (wasActive !== true || isActive !== false) {
+            return;
+        }
+
+        // 3. Busca los guardados de todos los usuarios y las notificaciones que apuntan a la reseña.
+        const [bookmarks, notifications] = await Promise.all([
+            firestore.collectionGroup("review_bookmarks").where(
+                "review_id",
+                "==",
+                reviewId
+            ).get(),
+            firestore.collection("notifications").where(
+                "review_id",
+                "==",
+                reviewId
+            ).get(),
+        ]);
+
+        // 4. Elimina ambas referencias; countUserReviewBookmarks recalcula después los contadores de guardados.
+        await writeInBatches(
+            [...bookmarks.docs, ...notifications.docs],
+            (
+                batch,
+                reference
+            ) => {
+                batch.delete(reference.ref);
+            }
+        );
+        logger.log(
+            "Referencias de la reseña eliminada retiradas",
+            {
+                reviewId,
+                bookmarks: bookmarks.size,
+                notifications: notifications.size
+            }
+        );
     }
-
-    // 3. Busca los guardados de todos los usuarios y las notificaciones que apuntan a la reseña.
-    const [bookmarks, notifications] = await Promise.all([
-        firestore.collectionGroup("review_bookmarks").where("review_id", "==", reviewId).get(),
-        firestore.collection("notifications").where("review_id", "==", reviewId).get(),
-    ]);
-
-    // 4. Elimina ambas referencias; countUserReviewBookmarks recalcula después los contadores de guardados.
-    await writeInBatches([...bookmarks.docs, ...notifications.docs], (batch, reference) => {
-        batch.delete(reference.ref);
-    });
-    logger.log("Referencias de la reseña eliminada retiradas",
-        {reviewId, bookmarks: bookmarks.size, notifications: notifications.size});
-});
+);
 
 /**
  * Recalcula el contador de un documento padre con la cantidad real de documentos de su subcolección.
@@ -239,7 +357,10 @@ exports.cleanUpDeletedReview = onDocumentUpdated("reviews/{reviewId}", async (ev
  * @param {object} event Evento de escritura de un documento de la subcolección.
  * @param {string} counterField Campo del documento padre que guarda la cantidad.
  */
-async function recountSubcollection(event, counterField) {
+async function recountSubcollection(
+    event,
+    counterField
+) {
     // Una edición no cambia la cantidad de documentos de la subcolección.
     if (event.data.before.exists && event.data.after.exists) {
         return;
@@ -258,29 +379,74 @@ async function recountSubcollection(event, counterField) {
         if (parent.get(counterField) === total) {
             return null;
         }
-        transaction.update(parentRef, {[counterField]: total});
+        transaction.update(
+            parentRef,
+            { [counterField]: total }
+        );
         return total;
     });
     if (correctedTotal !== null) {
-        logger.log("Contador corregido", {path: parentRef.path, field: counterField, total: correctedTotal});
+        logger.log(
+            "Contador corregido",
+            {
+                path: parentRef.path,
+                field: counterField,
+                total: correctedTotal
+            }
+        );
     }
 }
 
 // Un trigger por cada subcolección que tiene un contador en su documento padre.
-exports.countReviewLikes = onDocumentWritten("reviews/{reviewId}/likes/{userId}",
-    (event) => recountSubcollection(event, "likes_count"));
-exports.countReviewComments = onDocumentWritten("reviews/{reviewId}/comments/{commentId}",
-    (event) => recountSubcollection(event, "comments_count"));
-exports.countCommentLikes = onDocumentWritten("reviews/{reviewId}/comments/{commentId}/likes/{userId}",
-    (event) => recountSubcollection(event, "likes_count"));
-exports.countUserFollowers = onDocumentWritten("users/{userId}/followers/{followerId}",
-    (event) => recountSubcollection(event, "followers_count"));
-exports.countUserFollows = onDocumentWritten("users/{userId}/follows/{followedId}",
-    (event) => recountSubcollection(event, "follows_count"));
-exports.countUserReviewBookmarks = onDocumentWritten("users/{userId}/review_bookmarks/{reviewId}",
-    (event) => recountSubcollection(event, "review_bookmarks_count"));
-exports.countArticleStores = onDocumentWritten("articles/{articleId}/stores/{storeId}",
-    (event) => recountSubcollection(event, "stores_count"));
+exports.countReviewLikes = onDocumentWritten(
+    "reviews/{reviewId}/likes/{userId}",
+    (event) => recountSubcollection(
+        event,
+        "likes_count"
+    )
+);
+exports.countReviewComments = onDocumentWritten(
+    "reviews/{reviewId}/comments/{commentId}",
+    (event) => recountSubcollection(
+        event,
+        "comments_count"
+    )
+);
+exports.countCommentLikes = onDocumentWritten(
+    "reviews/{reviewId}/comments/{commentId}/likes/{userId}",
+    (event) => recountSubcollection(
+        event,
+        "likes_count"
+    )
+);
+exports.countUserFollowers = onDocumentWritten(
+    "users/{userId}/followers/{followerId}",
+    (event) => recountSubcollection(
+        event,
+        "followers_count"
+    )
+);
+exports.countUserFollows = onDocumentWritten(
+    "users/{userId}/follows/{followedId}",
+    (event) => recountSubcollection(
+        event,
+        "follows_count"
+    )
+);
+exports.countUserReviewBookmarks = onDocumentWritten(
+    "users/{userId}/review_bookmarks/{reviewId}",
+    (event) => recountSubcollection(
+        event,
+        "review_bookmarks_count"
+    )
+);
+exports.countArticleStores = onDocumentWritten(
+    "articles/{articleId}/stores/{storeId}",
+    (event) => recountSubcollection(
+        event,
+        "stores_count"
+    )
+);
 
 /**
  * Iguala el lado opuesto de un seguimiento, que se guarda dos veces: users/{A}/follows/{B} y
@@ -291,7 +457,11 @@ exports.countArticleStores = onDocumentWritten("articles/{articleId}/stores/{sto
  * @param {object} mirrorRef Documento del lado opuesto.
  * @param {object} mirrorFields Campos propios del lado opuesto.
  */
-async function mirrorFollowRelation(event, mirrorRef, mirrorFields) {
+async function mirrorFollowRelation(
+    event,
+    mirrorRef,
+    mirrorFields
+) {
     // Una edición no crea ni elimina la relación.
     if (event.data.before.exists && event.data.after.exists) {
         return;
@@ -303,48 +473,93 @@ async function mirrorFollowRelation(event, mirrorRef, mirrorFields) {
         const mirror = await transaction.get(mirrorRef);
         if (source.exists && !mirror.exists) {
             // Ambos lados conservan la misma fecha de creación.
-            transaction.set(mirrorRef, {
-                ...mirrorFields,
-                created_at: source.get("created_at") ?? admin.firestore.FieldValue.serverTimestamp(),
-            });
+            transaction.set(
+                mirrorRef,
+                {
+                    ...mirrorFields,
+                    created_at: source.get("created_at") ?? admin.firestore.FieldValue.serverTimestamp(),
+                }
+            );
         } else if (!source.exists && mirror.exists) {
             transaction.delete(mirrorRef);
         }
     });
 }
 
-exports.syncFollowsToFollowers = onDocumentWritten("users/{userId}/follows/{followedId}", (event) => {
-    const {userId, followedId} = event.params;
-    const mirrorRef = firestore.collection("users").doc(followedId).collection("followers").doc(userId);
-    return mirrorFollowRelation(event, mirrorRef, {follower_id: Number(userId)});
-});
+exports.syncFollowsToFollowers = onDocumentWritten(
+    "users/{userId}/follows/{followedId}",
+    (event) => {
+        const {
+            userId,
+            followedId
+        } = event.params;
+        const mirrorRef = firestore.collection("users").doc(followedId).collection("followers").doc(userId);
+        return mirrorFollowRelation(
+            event,
+            mirrorRef,
+            { follower_id: Number(userId) }
+        );
+    }
+);
 
-exports.syncFollowersToFollows = onDocumentWritten("users/{userId}/followers/{followerId}", (event) => {
-    const {userId, followerId} = event.params;
-    const mirrorRef = firestore.collection("users").doc(followerId).collection("follows").doc(userId);
-    return mirrorFollowRelation(event, mirrorRef, {followed_id: Number(userId)});
-});
+exports.syncFollowersToFollows = onDocumentWritten(
+    "users/{userId}/followers/{followerId}",
+    (event) => {
+        const {
+            userId,
+            followerId
+        } = event.params;
+        const mirrorRef = firestore.collection("users").doc(followerId).collection("follows").doc(userId);
+        return mirrorFollowRelation(
+            event,
+            mirrorRef,
+            { followed_id: Number(userId) }
+        );
+    }
+);
 
 /**
  * Mantiene el nombre de la categoría que cada artículo copia en category_name.
  * La app no edita categorías; los cambios llegan desde la consola de Firebase.
  */
-exports.syncCategoryNameInArticles = onDocumentUpdated("categories/{categoryId}", async (event) => {
+exports.syncCategoryNameInArticles = onDocumentUpdated(
+    "categories/{categoryId}",
+    async (event) => {
 
-    // 1. Obtiene el ID desde la ruta; en los artículos category_id se guarda como número.
-    const categoryId = Number(event.params.categoryId);
+        // 1. Obtiene el ID desde la ruta; en los artículos category_id se guarda como número.
+        const categoryId = Number(event.params.categoryId);
 
-    // 2. Solo continúa si cambió el nombre de la categoría.
-    const beforeName = event.data.before.get("name");
-    const afterName = event.data.after.get("name");
-    if (beforeName === afterName) {
-        return;
+        // 2. Solo continúa si cambió el nombre de la categoría.
+        const beforeName = event.data.before.get("name");
+        const afterName = event.data.after.get("name");
+        if (beforeName === afterName) {
+            return;
+        }
+
+        // 3. Trae los artículos de la categoría y reemplaza la copia del nombre en lotes.
+        const articles = await firestore.collection("articles").where(
+            "category_id",
+            "==",
+            categoryId
+        ).get();
+        await writeInBatches(
+            articles.docs,
+            (
+                batch,
+                article
+            ) => {
+                batch.update(
+                    article.ref,
+                    { category_name: afterName }
+                );
+            }
+        );
+        logger.log(
+            "Nombre de la categoría actualizado en sus artículos",
+            {
+                categoryId,
+                articles: articles.size
+            }
+        );
     }
-
-    // 3. Trae los artículos de la categoría y reemplaza la copia del nombre en lotes.
-    const articles = await firestore.collection("articles").where("category_id", "==", categoryId).get();
-    await writeInBatches(articles.docs, (batch, article) => {
-        batch.update(article.ref, {category_name: afterName});
-    });
-    logger.log("Nombre de la categoría actualizado en sus artículos", {categoryId, articles: articles.size});
-});
+);

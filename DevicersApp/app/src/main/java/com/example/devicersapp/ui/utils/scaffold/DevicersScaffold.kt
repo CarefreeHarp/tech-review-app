@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.utils.scaffold
 
+import com.example.devicersapp.ui.utils.navigation.HomeTopBar
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -70,6 +72,8 @@ fun DevicersScaffold(
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
+    hasUnseenNotifications: Boolean = false,
+    onNotificationsClick: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
     val colors = LocalDevicersColors.current
@@ -150,6 +154,11 @@ fun DevicersScaffold(
                             // Centraliza las variantes de encabezado para que
                             // las pantallas solo soliciten el encabezado que necesitan.
                             when (topBarStyle) {
+                                TopBarStyle.Home -> HomeTopBar(
+                                    hasUnseenNotifications,
+                                    onNotificationsClick
+                                )
+
                                 TopBarStyle.Profile -> ProfileTopBar(
                                     onProfileClick = onProfileClick,
                                     userHandleResId = topBarUserHandleResId,
@@ -192,11 +201,20 @@ fun DevicersScaffold(
                                     onTopBarBackClick
                                 )
 
-                                TopBarStyle.FollowList -> TitleTopBar(R.string.follow_list_title, onTopBarBackClick)
+                                TopBarStyle.FollowList -> TitleTopBar(
+                                    R.string.follow_list_title,
+                                    onTopBarBackClick
+                                )
 
-                                TopBarStyle.EditProfile -> TitleTopBar(R.string.profile_edit, onTopBarBackClick)
+                                TopBarStyle.EditProfile -> TitleTopBar(
+                                    R.string.profile_edit,
+                                    onTopBarBackClick
+                                )
 
-                                TopBarStyle.EditReview -> TitleTopBar(R.string.edit_review_title, onTopBarBackClick)
+                                TopBarStyle.EditReview -> TitleTopBar(
+                                    R.string.edit_review_title,
+                                    onTopBarBackClick
+                                )
 
                                 TopBarStyle.Activity -> ActivityTopBar(
                                     onProfileClick = onProfileClick,

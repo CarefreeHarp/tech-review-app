@@ -1,4 +1,3 @@
-
 package com.example.devicersapp.ui.screens.create_review
 
 import androidx.lifecycle.ViewModel
@@ -76,7 +75,10 @@ class CreateReviewViewModel @Inject constructor(
             _uiState.update { currentState ->
                 currentState.copy(
                     categories = listOf(
-                        ProductCategoryContent("all", R.string.all)
+                        ProductCategoryContent(
+                            "all",
+                            R.string.all
+                        )
                     ) + categories
                 )
             }
@@ -169,9 +171,18 @@ class CreateReviewViewModel @Inject constructor(
                 parentCategories
             )
             val matchesSearch = query.isBlank() ||
-                product.name.contains(query, ignoreCase = true) ||
-                product.model?.contains(query, ignoreCase = true) == true ||
-                product.description?.contains(query, ignoreCase = true) == true
+                product.name.contains(
+                    query,
+                    ignoreCase = true
+                ) ||
+                product.model?.contains(
+                    query,
+                    ignoreCase = true
+                ) == true ||
+                product.description?.contains(
+                    query,
+                    ignoreCase = true
+                ) == true
 
             matchesCategory && matchesSearch
         }

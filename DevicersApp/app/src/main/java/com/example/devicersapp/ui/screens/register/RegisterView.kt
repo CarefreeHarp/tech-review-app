@@ -76,7 +76,10 @@ fun RegisterViewContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(36.dp))
-        ScreenTitle(R.string.create_account_title, R.string.create_account_description)
+        ScreenTitle(
+            R.string.create_account_title,
+            R.string.create_account_description
+        )
         Spacer(modifier = Modifier.height(32.dp))
         AuthenticationField(
             labelResId = R.string.username,
@@ -149,7 +152,10 @@ fun RegisterViewContent(
 
 /** Muestra la vista de registro completa en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun RegisterViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(topBarStyle = TopBarStyle.Authentication) { innerPadding ->
@@ -170,7 +176,10 @@ fun RegisterViewPreview() {
 
 /** Muestra la vista de registro completa en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun RegisterViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(topBarStyle = TopBarStyle.Authentication) { innerPadding ->

@@ -51,13 +51,19 @@ class EditReviewViewModel @Inject constructor(
                 val disadvantageIndex = experience.lastIndexOf("\n\nDesventajas: ")
                 if (disadvantageIndex >= 0) {
                     disadvantage = experience.substring(disadvantageIndex + "\n\nDesventajas: ".length)
-                    experience = experience.substring(0, disadvantageIndex)
+                    experience = experience.substring(
+                        0,
+                        disadvantageIndex
+                    )
                 }
                 var advantage = ""
                 val advantageIndex = experience.lastIndexOf("\n\nVentajas: ")
                 if (advantageIndex >= 0) {
                     advantage = experience.substring(advantageIndex + "\n\nVentajas: ".length)
-                    experience = experience.substring(0, advantageIndex)
+                    experience = experience.substring(
+                        0,
+                        advantageIndex
+                    )
                 }
                 ownerId = userId
                 _uiState.update {
@@ -89,7 +95,12 @@ class EditReviewViewModel @Inject constructor(
             _uiState.update { it.copy(errorResId = R.string.edit_review_validation_error) }
             return
         }
-        _uiState.update { it.copy(saving = true, errorResId = null) }
+        _uiState.update {
+            it.copy(
+                saving = true,
+                errorResId = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val userId = users.getAuthenticatedUser().id
@@ -101,26 +112,45 @@ class EditReviewViewModel @Inject constructor(
                 }
                 val review = reviews.getReviewById(reviewId).getOrThrow()
                 require(review.userId == userId)
-                reviews.updateReview(reviewId, ReviewChanges(
-                    rating = draft.rating, title = draft.title, body = body
-                )).getOrThrow()
-                _uiState.update { it.copy(saving = false, saved = true) }
+                reviews.updateReview(
+                    reviewId,
+                    ReviewChanges(
+                        rating = draft.rating,
+                        title = draft.title,
+                        body = body
+                    )
+                ).getOrThrow()
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        saved = true
+                    )
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.update { it.copy(saving = false, errorResId = R.string.edit_review_save_error) }
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        errorResId = R.string.edit_review_save_error
+                    )
+                }
             }
         }
     }
 
     /** Actualiza las estrellas mientras el formulario está disponible. */
     fun onRatingChange(rating: Int) = change { it.copy(rating = rating) }
+
     /** Conserva el título editado. */
     fun onTitleChange(title: String) = change { it.copy(title = title) }
+
     /** Conserva el cuerpo de la experiencia sin truncar reseñas existentes. */
     fun onExperienceChange(experience: String) = change { it.copy(experience = experience) }
+
     /** Conserva la sección de ventajas. */
     fun onAdvantageChange(advantage: String) = change { it.copy(advantage = advantage) }
+
     /** Conserva la sección de desventajas. */
     fun onDisadvantageChange(disadvantage: String) = change { it.copy(disadvantage = disadvantage) }
 

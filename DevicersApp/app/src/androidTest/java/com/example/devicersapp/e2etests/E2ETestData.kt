@@ -20,7 +20,13 @@ import com.google.firebase.Timestamp
  * @param username Nombre visible del usuario dentro de la app.
  * @param createdAt Fecha compartida por los documentos del escenario.
  */
-fun generateUser(id: Int, firebaseUid: String, email: String, username: String, createdAt: Timestamp): Map<String, Any?> = mapOf(
+fun generateUser(
+    id: Int,
+    firebaseUid: String,
+    email: String,
+    username: String,
+    createdAt: Timestamp
+): Map<String, Any?> = mapOf(
     "id" to id,
     "firebase_uid" to firebaseUid,
     "email" to email,
@@ -44,7 +50,10 @@ fun generateUser(id: Int, firebaseUid: String, email: String, username: String, 
  * @param id ID que el producto recibirá en category_id.
  * @param createdAt Fecha compartida por los documentos del escenario.
  */
-fun generateCategory(id: Int, createdAt: Timestamp): Map<String, Any?> = mapOf(
+fun generateCategory(
+    id: Int,
+    createdAt: Timestamp
+): Map<String, Any?> = mapOf(
     "id" to id,
     "name" to "Celulares E2E",
     "is_active" to true,
@@ -63,7 +72,11 @@ fun generateCategory(id: Int, createdAt: Timestamp): Map<String, Any?> = mapOf(
  * @param categoryId ID de la categoría creada para este producto.
  * @param createdAt Fecha compartida por los documentos del escenario.
  */
-fun generateProduct(id: Int, categoryId: Int, createdAt: Timestamp): Map<String, Any?> = mapOf(
+fun generateProduct(
+    id: Int,
+    categoryId: Int,
+    createdAt: Timestamp
+): Map<String, Any?> = mapOf(
     "id" to id,
     "category_id" to categoryId,
     // La app también lee el nombre desnormalizado de la categoría al construir las tarjetas del feed.
@@ -92,7 +105,12 @@ fun generateProduct(id: Int, categoryId: Int, createdAt: Timestamp): Map<String,
  * @param productId ID del artículo que se abrirá desde la reseña.
  * @param createdAt Fecha que determina la posición de la reseña en el feed.
  */
-fun generateReview(id: Int, userId: Int, productId: Int, createdAt: Timestamp): Map<String, Any?> = mapOf(
+fun generateReview(
+    id: Int,
+    userId: Int,
+    productId: Int,
+    createdAt: Timestamp
+): Map<String, Any?> = mapOf(
     "id" to id,
     "user_id" to userId,
     "article_id" to productId,
@@ -118,7 +136,11 @@ fun generateReview(id: Int, userId: Int, productId: Int, createdAt: Timestamp): 
  * @param userId ID numérico del autor del comentario.
  * @param createdAt Fecha compartida por los documentos del escenario.
  */
-fun generateComment(id: Int, userId: Int, createdAt: Timestamp): Map<String, Any?> = mapOf(
+fun generateComment(
+    id: Int,
+    userId: Int,
+    createdAt: Timestamp
+): Map<String, Any?> = mapOf(
     "id" to id,
     "user_id" to userId,
     // Estos campos permiten mostrar al autor sin depender de una consulta adicional para su nombre.

@@ -58,9 +58,9 @@ private val drawerItems = listOf(
         iconResId = R.drawable.create_review_icon
     ),
     DrawerItem(
-        route = "activity",
-        labelResId = R.string.navigation_activity,
-        iconResId = R.drawable.notifications_icon
+        route = "chats",
+        labelResId = R.string.chat_title,
+        iconResId = R.drawable.comment_icon
     ),
     DrawerItem(
         route = "profile",

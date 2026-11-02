@@ -23,8 +23,14 @@ class ProductRemoteDataSourceIntegrationTest {
     fun setUp() = runTest {
         // En el emulador de Android, 10.0.2.2 permite acceder a Firebase en el computador anfitrión.
         try {
-            db.useEmulator("10.0.2.2", 8080)
-            auth.useEmulator("10.0.2.2", 9099)
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+            auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
         } catch (e: Exception) {
             // La comprobación siguiente verifica el destino efectivo aunque falle la reconfiguración.
         }
@@ -42,7 +48,10 @@ class ProductRemoteDataSourceIntegrationTest {
         val batch = db.batch()
         repeat(3) { i ->
             val product = generateProduct(i)
-            batch.set(db.collection("articles").document(product["id"].toString()), product)
+            batch.set(
+                db.collection("articles").document(product["id"].toString()),
+                product
+            )
         }
 
         // El artículo 1001 recibe una tienda para verificar la lectura de la relación.
@@ -52,7 +61,10 @@ class ProductRemoteDataSourceIntegrationTest {
             "website_url" to "https://test.com",
             "product_url" to "https://test.com/product/1001"
         )
-        batch.set(db.collection("articles").document("1001").collection("stores").document("1"), storeData)
+        batch.set(
+            db.collection("articles").document("1001").collection("stores").document("1"),
+            storeData
+        )
 
         batch.commit().await()
     }
@@ -90,7 +102,11 @@ class ProductRemoteDataSourceIntegrationTest {
         val results = productDataSource.getProducts()
         val resultIds = results.map { it.id }
         // Verificación (Assert): Compara los IDs; permite que la colección contenga otros artículos.
-        Truth.assertThat(resultIds).containsAtLeast(1000, 1001, 1002)
+        Truth.assertThat(resultIds).containsAtLeast(
+            1000,
+            1001,
+            1002
+        )
     }
 
     @Test

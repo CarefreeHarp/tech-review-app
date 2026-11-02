@@ -23,8 +23,16 @@ class FollowListViewModel @Inject constructor(private val follows: FollowReposit
     private var loadJob: Job? = null
 
     /** Recibe el perfil y la pestaña inicial desde navegación y carga sus relaciones actuales. */
-    fun loadProfile(profileId: Int, initialSection: FollowListSection) {
-        if (state.value.profileId != profileId) state.update { FollowListState(profileId = profileId, section = initialSection) }
+    fun loadProfile(
+        profileId: Int,
+        initialSection: FollowListSection
+    ) {
+        if (state.value.profileId != profileId) state.update {
+            FollowListState(
+                profileId = profileId,
+                section = initialSection
+            )
+        }
         reload()
     }
 
@@ -33,19 +41,39 @@ class FollowListViewModel @Inject constructor(private val follows: FollowReposit
         val profileId = state.value.profileId ?: return
         val section = state.value.section
         loadJob?.cancel()
-        state.update { it.copy(loading = true, errorMessageResId = null, users = emptyList()) }
+        state.update {
+            it.copy(
+                loading = true,
+                errorMessageResId = null,
+                users = emptyList()
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 require(profileId > 0)
                 val records = if (section == FollowListSection.FOLLOWERS) follows.getFollowerUsers(profileId)
-                    else follows.getFollowingUsers(profileId)
-                state.update { it.copy(loading = false, users = records.map { user ->
-                    FollowListUser(user.id, user.username, user.biography.orEmpty(), user.profileImageUrl)
-                }) }
+                else follows.getFollowingUsers(profileId)
+                state.update {
+                    it.copy(
+                        loading = false,
+                        users = records.map { user ->
+                            FollowListUser(
+                                user.id,
+                                user.username,
+                                user.biography.orEmpty(),
+                                user.profileImageUrl
+                            )
+                        })
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                state.update { it.copy(loading = false, errorMessageResId = R.string.follow_list_load_error) }
+                state.update {
+                    it.copy(
+                        loading = false,
+                        errorMessageResId = R.string.follow_list_load_error
+                    )
+                }
             }
         }
     }

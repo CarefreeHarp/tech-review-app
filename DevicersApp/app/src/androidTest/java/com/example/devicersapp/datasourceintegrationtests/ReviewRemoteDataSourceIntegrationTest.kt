@@ -27,8 +27,14 @@ class ReviewRemoteDataSourceIntegrationTest {
     fun setUp() = runTest {
         // En el emulador de Android, 10.0.2.2 permite acceder a Firebase en el computador anfitrión.
         try {
-            db.useEmulator("10.0.2.2", 8080)
-            auth.useEmulator("10.0.2.2", 9099)
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+            auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
         } catch (e: Exception) {
             // La comprobación siguiente verifica el destino efectivo aunque falle la reconfiguración.
         }
@@ -46,16 +52,33 @@ class ReviewRemoteDataSourceIntegrationTest {
         val batch = db.batch()
         val user = generateUser(0)
         val product = generateProduct(0)
-        batch.set(db.collection("users").document("1000"), user)
-        batch.set(db.collection("articles").document("1000"), product)
+        batch.set(
+            db.collection("users").document("1000"),
+            user
+        )
+        batch.set(
+            db.collection("articles").document("1000"),
+            product
+        )
 
         repeat(3) { i ->
-            val review = generateReview(i, userId = 1000, productId = 1000)
-            batch.set(db.collection("reviews").document(review["id"].toString()), review)
+            val review = generateReview(
+                i,
+                userId = 1000,
+                productId = 1000
+            )
+            batch.set(
+                db.collection("reviews").document(review["id"].toString()),
+                review
+            )
         }
 
         // La siguiente reseña creada usará un ID desde 1100; merge conserva los demás contadores.
-        batch.set(sequenceRef, mapOf("next_review_id" to 1100), SetOptions.merge())
+        batch.set(
+            sequenceRef,
+            mapOf("next_review_id" to 1100),
+            SetOptions.merge()
+        )
         batch.commit().await()
     }
 
@@ -99,10 +122,16 @@ class ReviewRemoteDataSourceIntegrationTest {
     fun updateReview_changesApplied_returnsUpdatedReview() = runTest {
         // Preparación (Arrange): Selecciona una reseña existente y define los cambios de calificación y texto.
         val targetId = 1001
-        val changes = ReviewChanges(rating = 2, body = "Cuerpo editado")
+        val changes = ReviewChanges(
+            rating = 2,
+            body = "Cuerpo editado"
+        )
 
         // Ejecución (Act): Actualiza la reseña seleccionada.
-        val result = reviewDataSource.updateReview(targetId, changes)
+        val result = reviewDataSource.updateReview(
+            targetId,
+            changes
+        )
 
         // Verificación (Assert): Comprueba que el resultado refleje ambos cambios.
         Truth.assertThat(result.rating).isEqualTo(2)
@@ -148,7 +177,10 @@ class ReviewRemoteDataSourceIntegrationTest {
         db.collection("articles").document("1000").delete().await()
 
         // El filtro elimina las reseñas con ID desde 1000, no únicamente las tres de setUp.
-        val testReviews = db.collection("reviews").whereGreaterThanOrEqualTo("id", 1000).get().await()
+        val testReviews = db.collection("reviews").whereGreaterThanOrEqualTo(
+            "id",
+            1000
+        ).get().await()
         testReviews.documents.forEach { doc ->
             db.collection("reviews").document(doc.id).delete().await()
         }

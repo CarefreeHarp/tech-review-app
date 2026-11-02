@@ -1,7 +1,14 @@
 package com.example.devicersapp.ui.models
+
 /** Perfil agregado, independiente del diseño visual y del estado de carga de una pantalla. */
-data class UserProfileInfo(val user: UserInfo, val reviews: List<ReviewInfo>,
-    val followerCount: Int, val followingCount: Int, val isFollowed: Boolean)
+data class UserProfileInfo(
+    val user: UserInfo,
+    val reviews: List<ReviewInfo>,
+    val followerCount: Int,
+    val followingCount: Int,
+    val isFollowed: Boolean
+)
+
 /**
  * Comentario del hilo con profundidad, reacciones y foto resuelta para su autor.
  *
@@ -14,6 +21,11 @@ data class CommentThreadItem(
     val authorImageUrl: String? = comment.userProfileImageUrl,
     val isLiked: Boolean = false
 )
+
 /** Reseña completa con las relaciones necesarias para su detalle. */
-data class ReviewDetailInfo(val review: ReviewInfo, val article: ProductInfo, val author: UserInfo,
-    val comments: List<CommentThreadItem>)
+data class ReviewDetailInfo(
+    val review: ReviewInfo,
+    val article: ProductInfo,
+    val author: UserInfo,
+    val comments: List<CommentThreadItem>
+)

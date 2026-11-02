@@ -65,13 +65,16 @@ class NewUserRegistrationAndCommentLikeE2ETest {
 
     @Inject
     lateinit var authRepository: AuthRepository
+
     // Los correos cambian en cada ejecución para no chocar con cuentas que dejó un intento interrumpido.
     private val testUserEmail = "e2e.${System.currentTimeMillis()}@example.com"
     private val authorEmail = "author.${System.currentTimeMillis()}@example.com"
+
     // Las colecciones tienen IDs independientes: autor, categoría, producto, reseña y comentario usan 1000.
     // El usuario que inicia sesión usa 1001; las referencias enlazan cada documento con el autor correcto.
     private val testDataId = 1000
     private val testUserId = 1001
+
     // Cada marca se activa después de confirmar la creación correspondiente. Así @After puede limpiar
     // una preparación incompleta sin borrar documentos ajenos si, por ejemplo, el ID 1000 estaba ocupado.
     private var authorAccountCreated = false
@@ -92,14 +95,26 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // 10.0.2.2 permite que el emulador Android acceda a los servicios del computador anfitrión.
         // Firestore puede estar inicializado por la actividad: solo se reconfigura si su host es distinto.
         try {
-            Firebase.auth.useEmulator("10.0.2.2", 9099)
+            Firebase.auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
             if (Firebase.firestore.firestoreSettings.host != "10.0.2.2:8080") {
-                Firebase.firestore.useEmulator("10.0.2.2", 8080)
+                Firebase.firestore.useEmulator(
+                    "10.0.2.2",
+                    8080
+                )
             }
-            Firebase.storage.useEmulator("10.0.2.2", 9199)
+            Firebase.storage.useEmulator(
+                "10.0.2.2",
+                9199
+            )
         } catch (exception: Exception) {
             // No se oculta un error de configuración: crear datos con un destino incierto debe fallar.
-            throw AssertionError("No se pudieron configurar los emuladores locales de Firebase.", exception)
+            throw AssertionError(
+                "No se pudieron configurar los emuladores locales de Firebase.",
+                exception
+            )
         }
         // Detiene la preparación antes de crear la cuenta si el destino no es el entorno local.
         assertThat(BackendConfig.USE_FIRESTORE).isTrue()
@@ -115,18 +130,30 @@ class NewUserRegistrationAndCommentLikeE2ETest {
             "e2e-author"
         )
         authorAuth = FirebaseAuth.getInstance(authorApp)
-        authorAuth.useEmulator("10.0.2.2", 9099)
-        val authorAccount = authorAuth.createUserWithEmailAndPassword(authorEmail, "123456").await()
+        authorAuth.useEmulator(
+            "10.0.2.2",
+            9099
+        )
+        val authorAccount = authorAuth.createUserWithEmailAndPassword(
+            authorEmail,
+            "123456"
+        ).await()
         authorAccountCreated = true
 
         // Usuario 2: cuenta existente con perfil 1001. Probará 1234 y luego su contraseña real, 123456.
         // Ambas cuentas se crean en el cliente secundario; la sesión de la interfaz sigue cerrada.
-        val testAccount = authorAuth.createUserWithEmailAndPassword(testUserEmail, "123456").await()
+        val testAccount = authorAuth.createUserWithEmailAndPassword(
+            testUserEmail,
+            "123456"
+        ).await()
         testAccountCreated = true
         // Este Firestore usa la sesión del cliente secundario para cumplir las reglas locales.
         // Se comprueba también su host, porque es una instancia distinta de Firebase.firestore.
         val db = FirebaseFirestore.getInstance(authorApp)
-        db.useEmulator("10.0.2.2", 8080)
+        db.useEmulator(
+            "10.0.2.2",
+            8080
+        )
         assertThat(db.firestoreSettings.host).isEqualTo("10.0.2.2:8080")
         // Definir referencias todavía no crea documentos: todas las escrituras se harán en la transacción.
         val author = db.collection("users").document(testDataId.toString())
@@ -137,31 +164,94 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         val comment = review.collection("comments").document(testDataId.toString())
 
         // El feed ordena por fecha descendente: esta reseña será la primera entre los datos existentes.
-        val latestReview = db.collection("reviews").orderBy("created_at", Query.Direction.DESCENDING)
+        val latestReview = db.collection("reviews").orderBy(
+            "created_at",
+            Query.Direction.DESCENDING
+        )
             .limit(1).get().await().documents.firstOrNull()?.getTimestamp("created_at")
-        val now = Timestamp(Date(maxOf(System.currentTimeMillis(), (latestReview?.toDate()?.time ?: 0) + 1)))
+        val now = Timestamp(
+            Date(
+                maxOf(
+                    System.currentTimeMillis(),
+                    (latestReview?.toDate()?.time ?: 0) + 1
+                )
+            )
+        )
         // Los generadores de E2ETestData solo construyen los campos; aquí se asignan los UID reales de Auth.
         // El perfil de Firestore es necesario para que la app resuelva el usuario después del acceso.
-        val authorData = generateUser(testDataId, checkNotNull(authorAccount.user).uid, authorEmail, "Autor E2E", now)
-        val testUserData = generateUser(testUserId, checkNotNull(testAccount.user).uid, testUserEmail, "Usuario E2E", now)
+        val authorData = generateUser(
+            testDataId,
+            checkNotNull(authorAccount.user).uid,
+            authorEmail,
+            "Autor E2E",
+            now
+        )
+        val testUserData = generateUser(
+            testUserId,
+            checkNotNull(testAccount.user).uid,
+            testUserEmail,
+            "Usuario E2E",
+            now
+        )
         // Categoría y producto: proporcionan los datos que se comprobarán en la pantalla de detalle.
-        val categoryData = generateCategory(testDataId, now)
-        val productData = generateProduct(testDataId, testDataId, now)
+        val categoryData = generateCategory(
+            testDataId,
+            now
+        )
+        val productData = generateProduct(
+            testDataId,
+            testDataId,
+            now
+        )
         // La reseña pertenece al autor 1000 y al producto 1000; el único comentario también es del autor.
-        val reviewData = generateReview(testDataId, testDataId, testDataId, now)
-        val commentData = generateComment(testDataId, testDataId, now)
+        val reviewData = generateReview(
+            testDataId,
+            testDataId,
+            testDataId,
+            now
+        )
+        val commentData = generateComment(
+            testDataId,
+            testDataId,
+            now
+        )
 
         db.runTransaction { transaction ->
             // Verifica todos los IDs antes de escribir: nunca reemplaza datos previos del emulador.
-            listOf(author, testUser, category, product, review, comment).forEach { reference ->
+            listOf(
+                author,
+                testUser,
+                category,
+                product,
+                review,
+                comment
+            ).forEach { reference ->
                 check(!transaction.get(reference).exists()) { "El ID de prueba ya está ocupado: ${reference.path}" }
             }
-            transaction.set(author, authorData)
-            transaction.set(testUser, testUserData)
-            transaction.set(category, categoryData)
-            transaction.set(product, productData)
-            transaction.set(review, reviewData)
-            transaction.set(comment, commentData)
+            transaction.set(
+                author,
+                authorData
+            )
+            transaction.set(
+                testUser,
+                testUserData
+            )
+            transaction.set(
+                category,
+                categoryData
+            )
+            transaction.set(
+                product,
+                productData
+            )
+            transaction.set(
+                review,
+                reviewData
+            )
+            transaction.set(
+                comment,
+                commentData
+            )
         }.await()
         // La transacción confirma todos los documentos juntos; solo entonces pueden borrarse en la limpieza.
         flowDataCreated = true
@@ -195,7 +285,10 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // assertTextContains comprueba el contenido editable sin depender del placeholder del campo.
         composeRule.onNodeWithTag("access_email_field").performTextInput(testUserEmail)
         Thread.sleep(500)
-        composeRule.onNodeWithTag("access_email_field").assertTextContains(testUserEmail, substring = true)
+        composeRule.onNodeWithTag("access_email_field").assertTextContains(
+            testUserEmail,
+            substring = true
+        )
         composeRule.onNodeWithTag("access_password_field").performTextInput("1234")
         Thread.sleep(500)
         composeRule.onNodeWithTag("access_sign_in").performScrollTo().performClick()
@@ -322,17 +415,26 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         try {
             // Elimina la cuenta del usuario 2 solo si llegó a crearse durante esta preparación.
             if (testAccountCreated) {
-                val account = authorAuth.signInWithEmailAndPassword(testUserEmail, "123456").await()
+                val account = authorAuth.signInWithEmailAndPassword(
+                    testUserEmail,
+                    "123456"
+                ).await()
                 checkNotNull(account.user).delete().await()
             }
             // Recupera la sesión del autor para limpiar los documentos y eliminar después su cuenta.
-            val authorAccount = authorAuth.signInWithEmailAndPassword(authorEmail, "123456").await()
+            val authorAccount = authorAuth.signInWithEmailAndPassword(
+                authorEmail,
+                "123456"
+            ).await()
             if (flowDataCreated) {
                 val review = db.collection("reviews").document(testDataId.toString())
                 val comment = review.collection("comments").document(testDataId.toString())
                 val likes = comment.collection("likes").get().await()
                 // Un like a contenido ajeno puede crear una notificación; se buscan solo las de esta reseña.
-                val notifications = db.collection("notifications").whereEqualTo("review_id", testDataId).get().await()
+                val notifications = db.collection("notifications").whereEqualTo(
+                    "review_id",
+                    testDataId
+                ).get().await()
                 // Borrar un padre no borra sus subcolecciones: se incluyen explícitamente los likes.
                 db.runBatch { batch ->
                     likes.documents.forEach { batch.delete(it.reference) }

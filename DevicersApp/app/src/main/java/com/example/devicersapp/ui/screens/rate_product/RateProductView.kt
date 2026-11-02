@@ -92,10 +92,17 @@ fun RateProductViewContent(
     modifier: Modifier = Modifier
 ) {
     // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
-    if (state.loading) { RateProductSkeleton(modifier); return }
+    if (state.loading) {
+        RateProductSkeleton(modifier); return
+    }
     if (state.product == null) {
         Column(modifier = modifier.padding(20.dp)) {
-            state.error?.let { Text(stringResource(it), color = LocalDevicersColors.current.error) }
+            state.error?.let {
+                Text(
+                    stringResource(it),
+                    color = LocalDevicersColors.current.error
+                )
+            }
             TextButton(onClick = onChooseProduct) { Text(stringResource(R.string.rate_product_choose_product)) }
             TextButton(onClick = onRetry) { Text(stringResource(R.string.home_feed_retry)) }
         }
@@ -111,7 +118,12 @@ fun RateProductViewContent(
     ) {
 
         item {
-            state.error?.let { androidx.compose.material3.Text(stringResource(it), color = LocalDevicersColors.current.error) }
+            state.error?.let {
+                androidx.compose.material3.Text(
+                    stringResource(it),
+                    color = LocalDevicersColors.current.error
+                )
+            }
             Spacer(modifier = Modifier.height(20.dp))
         }
 
@@ -159,12 +171,22 @@ fun RateProductViewContent(
 
 /** Muestra la calificación de producto en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun RateProductViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(topBarStyle = TopBarStyle.RateProduct) { innerPadding ->
             RateProductViewContent(
-                state = RateProductState(product = com.example.devicersapp.ui.models.ProductContent(R.string.product_title, R.string.product_brand_label, R.drawable.no_pfp_icon, R.string.review_product_image)),
+                state = RateProductState(
+                    product = com.example.devicersapp.ui.models.ProductContent(
+                        R.string.product_title,
+                        R.string.product_brand_label,
+                        R.drawable.no_pfp_icon,
+                        R.string.review_product_image
+                    )
+                ),
                 onRatingChange = {},
                 onTitleChange = {},
                 onExperienceChange = {},
@@ -183,12 +205,22 @@ fun RateProductViewPreview() {
 
 /** Muestra la calificación de producto en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun RateProductViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(topBarStyle = TopBarStyle.RateProduct) { innerPadding ->
             RateProductViewContent(
-                state = RateProductState(product = com.example.devicersapp.ui.models.ProductContent(R.string.product_title, R.string.product_brand_label, R.drawable.no_pfp_icon, R.string.review_product_image)),
+                state = RateProductState(
+                    product = com.example.devicersapp.ui.models.ProductContent(
+                        R.string.product_title,
+                        R.string.product_brand_label,
+                        R.drawable.no_pfp_icon,
+                        R.string.review_product_image
+                    )
+                ),
                 onRatingChange = {},
                 onTitleChange = {},
                 onExperienceChange = {},

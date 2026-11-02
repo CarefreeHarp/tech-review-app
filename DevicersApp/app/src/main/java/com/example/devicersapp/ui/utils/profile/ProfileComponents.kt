@@ -85,10 +85,16 @@ fun ProfileLoadStatus(
         verticalArrangement = Arrangement.Center
     ) {
         if (errorMessageResId != null) {
-            Text(stringResource(errorMessageResId), color = colors.textPrimary,
-                style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(errorMessageResId),
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.bodyMedium
+            )
             TextButton(onClick = onRetry) {
-                Text(stringResource(R.string.home_feed_retry), color = colors.primaryText)
+                Text(
+                    stringResource(R.string.home_feed_retry),
+                    color = colors.primaryText
+                )
             }
         }
     }
@@ -108,5 +114,7 @@ fun ProfileAvatarPreview() {
 @Composable
 @Preview(showBackground = true)
 fun ProfileLoadStatusPreview() {
-    ProfileLoadStatus(R.string.own_profile_load_error, onRetry = {})
+    ProfileLoadStatus(
+        R.string.own_profile_load_error,
+        onRetry = {})
 }

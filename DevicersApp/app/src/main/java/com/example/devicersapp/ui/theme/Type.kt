@@ -15,26 +15,96 @@ import com.example.devicersapp.R
  * el archivo correcto, sin que las pantallas tengan que elegir un peso concreto.
  */
 val DevicersFontFamily = FontFamily(
-    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
-    Font(R.font.plus_jakarta_sans_extrabold, FontWeight.ExtraBold)
+    Font(
+        R.font.plus_jakarta_sans_regular,
+        FontWeight.Normal
+    ),
+    Font(
+        R.font.plus_jakarta_sans_medium,
+        FontWeight.Medium
+    ),
+    Font(
+        R.font.plus_jakarta_sans_semibold,
+        FontWeight.SemiBold
+    ),
+    Font(
+        R.font.plus_jakarta_sans_bold,
+        FontWeight.Bold
+    ),
+    Font(
+        R.font.plus_jakarta_sans_extrabold,
+        FontWeight.ExtraBold
+    )
 )
 
 /** Define la escala tipográfica predeterminada y consistente de Devicers. */
 val Typography = Typography(
-    displaySmall = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Bold, fontSize = 38.88.sp, lineHeight = 45.36.sp),
-    headlineSmall = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Bold, fontSize = 25.92.sp, lineHeight = 32.4.sp),
-    titleLarge = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.6.sp, lineHeight = 28.08.sp),
-    titleMedium = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 19.44.sp, lineHeight = 25.92.sp),
-    titleSmall = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.28.sp, lineHeight = 21.6.sp),
-    bodyLarge = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Normal, fontSize = 17.28.sp, lineHeight = 23.76.sp),
-    bodyMedium = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Normal, fontSize = 15.12.sp, lineHeight = 21.6.sp),
-    bodySmall = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.96.sp, lineHeight = 17.28.sp),
-    labelLarge = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.12.sp, lineHeight = 21.6.sp),
-    labelMedium = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 12.96.sp, lineHeight = 17.28.sp),
-    labelSmall = TextStyle(fontFamily = DevicersFontFamily, fontWeight = FontWeight.Medium, fontSize = 11.88.sp, lineHeight = 15.12.sp)
+    displaySmall = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 38.88.sp,
+        lineHeight = 45.36.sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 25.92.sp,
+        lineHeight = 32.4.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 21.6.sp,
+        lineHeight = 28.08.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.44.sp,
+        lineHeight = 25.92.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.28.sp,
+        lineHeight = 21.6.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 17.28.sp,
+        lineHeight = 23.76.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.12.sp,
+        lineHeight = 21.6.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.96.sp,
+        lineHeight = 17.28.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.12.sp,
+        lineHeight = 21.6.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.96.sp,
+        lineHeight = 17.28.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = DevicersFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.88.sp,
+        lineHeight = 15.12.sp
+    )
 )
 
 /** Define el texto de contenido compartido por las tarjetas de reseña. */
@@ -115,10 +185,16 @@ val AuthenticationDescriptionText = TextStyle(
  * Estos estilos no declaran familia a propósito: dibujan el carácter ★, que Plus Jakarta
  * Sans no incluye, así que deben resolverse con la tipografía del sistema.
  */
-val RatingStarsText = TextStyle(fontSize = 12.96.sp, lineHeight = 17.28.sp)
+val RatingStarsText = TextStyle(
+    fontSize = 12.96.sp,
+    lineHeight = 17.28.sp
+)
 
 /** Define las estrellas cuando encabezan un contenido principal, como el detalle de una reseña. */
-val RatingStarsLargeText = TextStyle(fontSize = 19.44.sp, lineHeight = 25.92.sp)
+val RatingStarsLargeText = TextStyle(
+    fontSize = 19.44.sp,
+    lineHeight = 25.92.sp
+)
 val ReactionCountText = TextStyle(
     fontFamily = DevicersFontFamily,
     fontWeight = FontWeight.ExtraBold,

@@ -1,4 +1,5 @@
 package com.example.devicersapp.data.datasource.implementations.firestore
+
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
@@ -14,7 +15,8 @@ class UserRemoteDataSourceFirestoreImplementation @Inject constructor(
 ) : UserRemoteDataSource {
     private val users get() = firestore.collection("users")
     override suspend fun getUsers(excludeUserId: Int?): List<UserInfo> =
-        users.get(Source.SERVER).await().documents.map { it.toUserFirestoreDto().toUserInfo() }.filter { it.id != excludeUserId }
+        users.get(Source.SERVER).await().documents.map { it.toUserFirestoreDto().toUserInfo() }
+            .filter { it.id != excludeUserId }
 
     override suspend fun getById(userId: Int): UserInfo {
         require(userId > 0)
@@ -26,14 +28,20 @@ class UserRemoteDataSourceFirestoreImplementation @Inject constructor(
     override suspend fun getByIds(userIds: Set<Int>): Map<Int, UserInfo> {
         require(userIds.all { it > 0 })
         return userIds.chunked(10).flatMap { batch ->
-            users.whereIn(FieldPath.documentId(), batch.map(Int::toString)).get(Source.SERVER).await().documents
+            users.whereIn(
+                FieldPath.documentId(),
+                batch.map(Int::toString)
+            ).get(Source.SERVER).await().documents
                 .map { it.toUserFirestoreDto().toUserInfo() }
         }.associateBy { it.id }
     }
 
     override suspend fun findByFirebaseUid(firebaseUid: String): UserInfo? {
         require(firebaseUid.isNotBlank())
-        val found = users.whereEqualTo("firebase_uid", firebaseUid).limit(2).get(Source.SERVER).await().documents
+        val found = users.whereEqualTo(
+            "firebase_uid",
+            firebaseUid
+        ).limit(2).get(Source.SERVER).await().documents
         check(found.size <= 1) { "Hay varios perfiles asociados al mismo UID." }
         return found.singleOrNull()?.toUserFirestoreDto()?.toUserInfo()
     }
@@ -56,27 +64,43 @@ class UserRemoteDataSourceFirestoreImplementation @Inject constructor(
                     check(candidate < Int.MAX_VALUE) { "Se agotaron los IDs de usuario." }
                     candidate++
                 }
-                transaction.set(users.document(candidate.toString()), draft.toCreateUserFirestoreDto().fields(candidate))
-                transaction.set(sequence, mapOf("next_user_id" to candidate.toLong() + 1), SetOptions.merge())
+                transaction.set(
+                    users.document(candidate.toString()),
+                    draft.toCreateUserFirestoreDto().fields(candidate)
+                )
+                transaction.set(
+                    sequence,
+                    mapOf("next_user_id" to candidate.toLong() + 1),
+                    SetOptions.merge()
+                )
                 candidate
             }.await()
             if (id != null) return getById(id)
         }
     }
 
-    override suspend fun updateProfile(userId: Int, changes: UserChanges): UserInfo {
+    override suspend fun updateProfile(
+        userId: Int,
+        changes: UserChanges
+    ): UserInfo {
         require(userId > 0)
         val reference = users.document(userId.toString())
         firestore.runTransaction { transaction ->
             val existing = transaction.get(reference)
             check(existing.exists()) { "No existe el perfil solicitado." }
-            transaction.update(reference, changes.toUpdateUserFirestoreDto().fields())
+            transaction.update(
+                reference,
+                changes.toUpdateUserFirestoreDto().fields()
+            )
         }.await()
         return getById(userId)
     }
 
     /** Las Cloud Functions leen fcm_token para dirigir las notificaciones push al dispositivo del usuario. */
-    override suspend fun updateFcmToken(userId: Int, token: String?) {
+    override suspend fun updateFcmToken(
+        userId: Int,
+        token: String?
+    ) {
         require(userId > 0)
         users.document(userId.toString()).update(UpdateUserFcmTokenFirestoreDto(token).fields()).await()
     }

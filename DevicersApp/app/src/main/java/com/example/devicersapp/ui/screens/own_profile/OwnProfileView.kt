@@ -81,11 +81,18 @@ fun OwnProfileViewContent(
     onFollowingClick: (String) -> Unit = {}
 ) {
     if (state.loading) {
-        OwnProfileSkeleton(onSavedClick = onSavedClick, modifier = modifier)
+        OwnProfileSkeleton(
+            onSavedClick = onSavedClick,
+            modifier = modifier
+        )
         return
     }
     if (state.errorMessageResId != null) {
-        ProfileLoadStatus(state.errorMessageResId, onRetry, modifier)
+        ProfileLoadStatus(
+            state.errorMessageResId,
+            onRetry,
+            modifier
+        )
         return
     }
     val profile = state.profile ?: return
@@ -131,12 +138,16 @@ fun OwnProfileViewContent(
 
         if (state.reviews.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(stringResource(R.string.own_profile_empty_reviews),
+                Text(
+                    stringResource(R.string.own_profile_empty_reviews),
                     color = LocalDevicersColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium)
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         }
-        itemsIndexed(state.reviews) { _, review ->
+        itemsIndexed(state.reviews) {
+            _,
+            review ->
             ProfileProductCard(
                 review = review,
                 onClick = {
@@ -153,26 +164,50 @@ fun OwnProfileViewContent(
 
 /** Previsualiza el contenido sin autenticar usuarios ni consultar servicios remotos. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun OwnProfileViewPreview() {
     val username = stringResource(R.string.username_placeholder)
     DevicersAppTheme(darkTheme = false) {
-        DevicersScaffold(selectedItem = "profile", showBottomBar = true, topBarStyle = TopBarStyle.Profile,
-            topBarUserHandle = username) { padding ->
-            OwnProfileViewContent(state = OwnProfileState(loading = true), onSavedClick = {}, onReviewClick = {}, modifier = Modifier.padding(padding))
+        DevicersScaffold(
+            selectedItem = "profile",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.Profile,
+            topBarUserHandle = username
+        ) { padding ->
+            OwnProfileViewContent(
+                state = OwnProfileState(loading = true),
+                onSavedClick = {},
+                onReviewClick = {},
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }
 
 /** Previsualiza el contenido sin autenticar usuarios ni consultar servicios remotos. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun OwnProfileViewDarkPreview() {
     val username = stringResource(R.string.username_placeholder)
     DevicersAppTheme(darkTheme = true) {
-        DevicersScaffold(selectedItem = "profile", showBottomBar = true, topBarStyle = TopBarStyle.Profile,
-            topBarUserHandle = username) { padding ->
-            OwnProfileViewContent(state = OwnProfileState(loading = true), onSavedClick = {}, onReviewClick = {}, modifier = Modifier.padding(padding))
+        DevicersScaffold(
+            selectedItem = "profile",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.Profile,
+            topBarUserHandle = username
+        ) { padding ->
+            OwnProfileViewContent(
+                state = OwnProfileState(loading = true),
+                onSavedClick = {},
+                onReviewClick = {},
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }

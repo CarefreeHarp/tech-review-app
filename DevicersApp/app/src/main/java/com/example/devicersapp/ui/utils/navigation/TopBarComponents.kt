@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.utils.navigation
 
+import androidx.compose.foundation.Image
+
 import androidx.compose.foundation.clickable
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 
@@ -86,7 +88,8 @@ fun ProfileTopBar(
             if (visibleUserHandle != null) {
                 Text(
                     text = visibleUserHandle.asUserHandle(),
-                    modifier = Modifier.align(Alignment.Center).then(if (!userId.isNullOrBlank()) Modifier.clickable { onProfileClick(userId) } else Modifier),
+                    modifier = Modifier.align(Alignment.Center)
+                        .then(if (!userId.isNullOrBlank()) Modifier.clickable { onProfileClick(userId) } else Modifier),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
@@ -95,14 +98,18 @@ fun ProfileTopBar(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
             ) {
-                IconButton(onClick = onOptionsClick,
+                IconButton(
+                    onClick = onOptionsClick,
                     modifier = Modifier.semantics { contentDescription = optionsDescription }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         repeat(3) { index ->
                             Box(
                                 modifier = Modifier
                                     .size(4.dp)
-                                    .background(colors.textPrimary, CircleShape)
+                                    .background(
+                                        colors.textPrimary,
+                                        CircleShape
+                                    )
                             )
                             if (index < 2) {
                                 Spacer(modifier = Modifier.size(3.dp))
@@ -365,7 +372,10 @@ fun ActivityTopBar(
                 // Mantiene el título por debajo de la barra de estado en dispositivos con notch.
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(top = 12.dp, bottom = 20.dp)
+                .padding(
+                    top = 12.dp,
+                    bottom = 20.dp
+                )
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -403,37 +413,51 @@ fun ActivityTopBar(
 /** Muestra una vista previa de la barra superior común. */
 @Composable
 @Preview(showBackground = true)
-fun ProfileTopBarPreview() { DevicersAppTheme { ProfileTopBar(userHandleResId = R.string.profile_handle) } }
+fun ProfileTopBarPreview() {
+    DevicersAppTheme { ProfileTopBar(userHandleResId = R.string.profile_handle) }
+}
 
 /** Muestra una vista previa de la barra superior de calificación. */
 @Composable
 @Preview(showBackground = true)
-fun RateProductTopBarPreview() { DevicersAppTheme { RateProductTopBar() } }
+fun RateProductTopBarPreview() {
+    DevicersAppTheme { RateProductTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior de creación. */
 @Composable
 @Preview(showBackground = true)
-fun CreateReviewTopBarPreview() { DevicersAppTheme { CreateReviewTopBar() } }
+fun CreateReviewTopBarPreview() {
+    DevicersAppTheme { CreateReviewTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior de detalle. */
 @Composable
 @Preview(showBackground = true)
-fun ReviewTopBarPreview() { DevicersAppTheme { ReviewTopBar() } }
+fun ReviewTopBarPreview() {
+    DevicersAppTheme { ReviewTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior de autenticación. */
 @Composable
 @Preview(showBackground = true)
-fun AuthenticationTopBarPreview() { DevicersAppTheme { AuthenticationTopBar() } }
+fun AuthenticationTopBarPreview() {
+    DevicersAppTheme { AuthenticationTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior de actividad. */
 @Composable
 @Preview(showBackground = true)
-fun ActivityTopBarPreview() { DevicersAppTheme { ActivityTopBar() } }
+fun ActivityTopBarPreview() {
+    DevicersAppTheme { ActivityTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior del detalle de producto. */
 @Composable
 @Preview(showBackground = true)
-fun ProductTopBarPreview() { DevicersAppTheme { ProductTopBar() } }
+fun ProductTopBarPreview() {
+    DevicersAppTheme { ProductTopBar() }
+}
 
 /** Muestra una vista previa de la barra superior con título. */
 @Composable
@@ -452,5 +476,49 @@ private fun ReviewStepTopBarPreview() {
             stepResId = R.string.create_review_step,
             onBackClick = {}
         )
+    }
+}
+
+/** Marca de Home y campana permanente; el indicador se superpone sin sustituir el icono base. */
+@Composable
+fun HomeTopBar(
+    hasUnseenNotifications: Boolean,
+    onNotificationsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalDevicersColors.current
+    Box(modifier.fillMaxWidth()) {
+        AuthenticationTopBar()
+        IconButton(
+            onClick = onNotificationsClick,
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp)
+                .then(Modifier.size(48.dp))
+        ) {
+            Box(Modifier.size(28.dp)) {
+                Icon(
+                    painterResource(R.drawable.notifications_icon),
+                    stringResource(R.string.chat_notifications),
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(26.dp)
+                )
+                if (hasUnseenNotifications) Image(
+                    painterResource(R.drawable.new_notification),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primaryText),
+                    modifier = Modifier.align(Alignment.TopEnd).size(12.dp)
+                )
+            }
+        }
+    }
+}
+
+/** Previsualiza la campana con su indicador sobrepuesto. */
+@Preview(showBackground = true)
+@Composable
+private fun HomeTopBarPreview() {
+    DevicersAppTheme {
+        HomeTopBar(
+            true,
+            {})
     }
 }

@@ -20,8 +20,12 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 fun SplashLoading(modifier: Modifier = Modifier) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
-    Box(modifier = modifier.fillMaxSize().background(colors.background), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = colors.primary,
+    Box(
+        modifier = modifier.fillMaxSize().background(colors.background),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = colors.primary,
             modifier = Modifier.semantics { contentDescription = description })
     }
 }

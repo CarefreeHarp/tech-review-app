@@ -16,11 +16,21 @@ import com.example.devicersapp.ui.utils.navigation.TitleTopBar
 
 /** Presenta el título, el regreso y la división entre la cabecera y el contenido futuro. */
 @Composable
-fun UserPreferencesHeader(@StringRes titleResId: Int, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+fun UserPreferencesHeader(
+    @StringRes titleResId: Int,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.fillMaxWidth()) {
-        TitleTopBar(titleResId = titleResId, onBackClick = onBackClick)
-        HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            thickness = 3.dp, color = LocalDevicersColors.current.border)
+        TitleTopBar(
+            titleResId = titleResId,
+            onBackClick = onBackClick
+        )
+        HorizontalDivider(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            thickness = 3.dp,
+            color = LocalDevicersColors.current.border
+        )
     }
 }
 
@@ -28,5 +38,9 @@ fun UserPreferencesHeader(@StringRes titleResId: Int, onBackClick: () -> Unit, m
 @Preview(showBackground = true)
 @Composable
 fun UserPreferencesHeaderPreview() {
-    DevicersAppTheme { UserPreferencesHeader(R.string.user_preferences_title, {}) }
+    DevicersAppTheme {
+        UserPreferencesHeader(
+            R.string.user_preferences_title,
+            {})
+    }
 }

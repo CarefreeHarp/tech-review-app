@@ -63,7 +63,10 @@ fun FoundProductCard(
     val roundedRating =
         averageRating
             ?.roundToInt()
-            ?.coerceIn(1, 5)
+            ?.coerceIn(
+                1,
+                5
+            )
 
     Row(
         modifier = modifier

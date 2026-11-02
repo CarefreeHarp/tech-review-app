@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.profile
 
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -47,10 +48,17 @@ class ProfileViewModel @Inject constructor(
                 // Consulta los seguidos del perfil visitado para reconocer el seguimiento de vuelta.
                 val followsYou = currentId in follows.getFollowedUserIds(id)
                 state.update {
-                    ProfileState(profile = content.user.toProfileContent(content.reviews.size, content.followerCount, content.followingCount),
-                        reviews = content.reviews.map { it.toReviewContent() }, isFollowed = content.isFollowed,
+                    ProfileState(
+                        profile = content.user.toProfileContent(
+                            content.reviews.size,
+                            content.followerCount,
+                            content.followingCount
+                        ),
+                        reviews = content.reviews.map { it.toReviewContent() },
+                        isFollowed = content.isFollowed,
                         followsYou = followsYou,
-                        isOwnProfile = false)
+                        isOwnProfile = false
+                    )
                 }
             } catch (exception: CancellationException) {
                 throw exception
@@ -59,31 +67,62 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
+
     /** Cambia el botón de inmediato y confirma la relación; restaura el perfil si falla la escritura. */
     fun onFollowClick() {
         val original = state.value
         val profile = original.profile ?: return
         if (original.followInProgress || original.isOwnProfile) return
         val following = !original.isFollowed
-        state.update { it.copy(isFollowed = following, followInProgress = true, followError = null) }
+        state.update {
+            it.copy(
+                isFollowed = following,
+                followInProgress = true,
+                followError = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val actor = profiles.getAuthenticatedUser()
-                val status = follows.setFollowing(actor.id, profile.id.toInt(), following).getOrThrow()
+                val status = follows.setFollowing(
+                    actor.id,
+                    profile.id.toInt(),
+                    following
+                ).getOrThrow()
                 state.update { current ->
                     if (current.profile?.id != profile.id) current else current.copy(
-                        isFollowed = status.isFollowing, followInProgress = false,
+                        isFollowed = status.isFollowing,
+                        followInProgress = false,
                         profile = current.profile.copy(stats = current.profile.stats.map { stat ->
                             if (stat.labelResId == R.string.profile_followers) stat.copy(number = status.followersCount.toString()) else stat
-                        }))
+                        })
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                state.update { current -> if (current.profile?.id != profile.id) current else current.copy(
-                    isFollowed = original.isFollowed, followInProgress = false, followError = R.string.profile_follow_error) }
+                state.update { current ->
+                    if (current.profile?.id != profile.id) current else current.copy(
+                        isFollowed = original.isFollowed,
+                        followInProgress = false,
+                        followError = R.string.profile_follow_error
+                    )
+                }
             }
         }
     }
 
+
+    /** Consume la navegación para que volver al perfil no abra otra vez el editor. */
+    fun consumeConversationRequest() {
+        state.update { it.copy(conversationParticipantId = null) }
+    }
+
+    /** Solicita abrir al destinatario sin escribir el chat; el primer envío lo establecerá. */
+    fun onMessageClick() {
+        val current = state.value
+        val participantId = current.profile?.id?.toIntOrNull() ?: return
+        if (current.isOwnProfile) return
+        state.update { it.copy(conversationParticipantId = participantId) }
+    }
 }

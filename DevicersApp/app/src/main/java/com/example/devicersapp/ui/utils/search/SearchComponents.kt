@@ -167,13 +167,23 @@ fun FilterSlider(
             Box(
                 modifier = Modifier
                     .size(18.dp)
-                    .background(trackColor, CircleShape)
-                    .border(2.dp, colors.surfaceSecondary, CircleShape)
+                    .background(
+                        trackColor,
+                        CircleShape
+                    )
+                    .border(
+                        2.dp,
+                        colors.surfaceSecondary,
+                        CircleShape
+                    )
             )
         },
         track = { sliderState ->
             val span = valueRange.endInclusive - valueRange.start
-            val progress = ((sliderState.value - valueRange.start) / span).coerceIn(0f, 1f)
+            val progress = ((sliderState.value - valueRange.start) / span).coerceIn(
+                0f,
+                1f
+            )
             Box(
                 modifier = Modifier.fillMaxWidth().height(6.dp),
                 contentAlignment = Alignment.CenterStart
@@ -183,14 +193,20 @@ fun FilterSlider(
                     modifier = Modifier
                         .fillMaxWidth()
                         .fillMaxHeight()
-                        .background(colors.border, RoundedCornerShape(3.dp))
+                        .background(
+                            colors.border,
+                            RoundedCornerShape(3.dp)
+                        )
                 )
                 // Recorrido ya alcanzado por el valor elegido.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(progress)
                         .fillMaxHeight()
-                        .background(trackColor, RoundedCornerShape(3.dp))
+                        .background(
+                            trackColor,
+                            RoundedCornerShape(3.dp)
+                        )
                 )
             }
         }
@@ -202,7 +218,10 @@ fun FilterSlider(
 @Preview(showBackground = true)
 fun FilterLabelPreview() {
     DevicersAppTheme {
-        FilterLabel(R.string.brand, modifier = Modifier.padding(16.dp))
+        FilterLabel(
+            R.string.brand,
+            modifier = Modifier.padding(16.dp)
+        )
     }
 }
 

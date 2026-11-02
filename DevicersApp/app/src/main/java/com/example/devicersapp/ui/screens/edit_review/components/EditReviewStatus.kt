@@ -17,11 +17,21 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /** Muestra el error inicial sin habilitar un formulario incompleto. */
 @Composable
-fun EditReviewStatus(state: EditReviewState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally) {
+fun EditReviewStatus(
+    state: EditReviewState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         state.errorResId?.let {
-            Text(stringResource(it), color = LocalDevicersColors.current.textPrimary)
+            Text(
+                stringResource(it),
+                color = LocalDevicersColors.current.textPrimary
+            )
             if (it != R.string.edit_review_owner_error) {
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.home_feed_retry)) }
             }
@@ -34,6 +44,8 @@ fun EditReviewStatus(state: EditReviewState, onRetry: () -> Unit, modifier: Modi
 @Composable
 fun EditReviewStatusPreview() {
     DevicersAppTheme {
-        EditReviewStatus(EditReviewState(errorResId = R.string.edit_review_load_error), onRetry = {})
+        EditReviewStatus(
+            EditReviewState(errorResId = R.string.edit_review_load_error),
+            onRetry = {})
     }
 }

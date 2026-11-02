@@ -1,11 +1,20 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {readFileSync, writeFileSync} from "node:fs";
+import {dirname, join} from "node:path";
+import {fileURLToPath} from "node:url";
 
 const assetsDirectory = dirname(fileURLToPath(import.meta.url));
-const svgPath = join(assetsDirectory, "Sprint4NavigationDiagram.svg");
-const htmlPath = join(assetsDirectory, "Sprint4NavigationDiagram.html");
-const diagramSvg = readFileSync(svgPath, "utf8");
+const svgPath = join(
+    assetsDirectory,
+    "Sprint4NavigationDiagram.svg"
+);
+const htmlPath = join(
+    assetsDirectory,
+    "Sprint4NavigationDiagram.html"
+);
+const diagramSvg = readFileSync(
+    svgPath,
+    "utf8"
+);
 
 if (!diagramSvg.includes("data-id=")) {
     throw new Error("El SVG debe contener identificadores de nodos para generar la vista interactiva.");
@@ -176,4 +185,7 @@ ${diagramSvg}
 </body>
 </html>`;
 
-writeFileSync(htmlPath, html);
+writeFileSync(
+    htmlPath,
+    html
+);

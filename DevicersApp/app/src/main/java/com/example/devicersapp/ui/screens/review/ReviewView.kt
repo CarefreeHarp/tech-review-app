@@ -1,5 +1,12 @@
 package com.example.devicersapp.ui.screens.review
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.devicersapp.ui.models.ProductContent
+import com.example.devicersapp.ui.models.ReviewContent
+import com.example.devicersapp.ui.utils.chat.ReviewShareSheet
+
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.screens.review.components.ReviewSkeleton
 
@@ -47,38 +54,44 @@ fun ReviewView(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(reviewId, localReview) {
+    LaunchedEffect(
+        reviewId,
+        localReview
+    ) {
         if (localReview) viewModel.loadLocalReview(reviewId) else viewModel.loadReview(reviewId)
     }
 
     ReviewViewContent(
-            state = uiState,
-            onRetry = { viewModel.loadReview(reviewId) },
-            onEditClick = { id ->
-                if (uiState.canManage && !uiState.deletionRequested) {
-                    viewModel.setActionsMenuExpanded(false)
-                    onEditClick(id)
-                }
-            },
-            onDeleteClick = { viewModel.requestDeletion()?.let(onDeleteRequested) },
-            onActionsMenuChange = viewModel::setActionsMenuExpanded,
-            onLikeClick = viewModel::onLikeClick,
-            onCommentLikeClick = viewModel::onCommentLikeClick,
-            onAuthorClick = onAuthorClick,
-            onReplyTextChange = viewModel::onReplyTextChange,
-            onProductClick = onProductClick,
-            onSendReply = {
-                val replyText = uiState.replyText
+        state = uiState,
+        onShareDismiss = viewModel::closeReviewShare,
+        onShareToChat = viewModel::shareReviewTo,
+        onRetry = { viewModel.loadReview(reviewId) },
+        onEditClick = { id ->
+            if (uiState.canManage && !uiState.deletionRequested) {
+                viewModel.setActionsMenuExpanded(false)
+                onEditClick(id)
+            }
+        },
+        onDeleteClick = { viewModel.requestDeletion()?.let(onDeleteRequested) },
+        onActionsMenuChange = viewModel::setActionsMenuExpanded,
+        onShareReview = { viewModel.openReviewShare(reviewId) },
+        onLikeClick = viewModel::onLikeClick,
+        onCommentLikeClick = viewModel::onCommentLikeClick,
+        onAuthorClick = onAuthorClick,
+        onReplyTextChange = viewModel::onReplyTextChange,
+        onProductClick = onProductClick,
+        onSendReply = {
+            val replyText = uiState.replyText
 
-                if (replyText.isNotBlank()) {
-                    onSendReply(replyText)
-                    viewModel.clearReplyText()
-                }
-            },
-            onViewAnswers = viewModel::onViewAnswers,
-            modifier = modifier
-                .fillMaxSize()
-                .background(LocalDevicersColors.current.background)
+            if (replyText.isNotBlank()) {
+                onSendReply(replyText)
+                viewModel.clearReplyText()
+            }
+        },
+        onViewAnswers = viewModel::onViewAnswers,
+        modifier = modifier
+            .fillMaxSize()
+            .background(LocalDevicersColors.current.background)
     )
 }
 
@@ -90,9 +103,12 @@ fun ReviewView(
 @Composable
 fun ReviewViewContent(
     state: ReviewState,
+    onShareDismiss: () -> Unit = {},
+    onShareToChat: (String) -> Unit = {},
     onEditClick: (Int) -> Unit = {},
     onDeleteClick: () -> Unit = {},
     onActionsMenuChange: (Boolean) -> Unit = {},
+    onShareReview: () -> Unit = {},
     onLikeClick: () -> Unit = {},
     onCommentLikeClick: (Int) -> Unit = {},
     onAuthorClick: (String) -> Unit = {},
@@ -103,11 +119,17 @@ fun ReviewViewContent(
     modifier: Modifier = Modifier,
     onRetry: () -> Unit = {}
 ) {
+    ReviewShareSheet(
+        state.share,
+        onShareDismiss,
+        onShareToChat
+    )
+
     state.error?.let { error ->
-        androidx.compose.foundation.layout.Column(modifier) {
-            androidx.compose.material3.Text(stringResource(error))
-            androidx.compose.material3.TextButton(onClick = onRetry) {
-                androidx.compose.material3.Text(stringResource(R.string.home_feed_retry))
+        Column(modifier) {
+            Text(stringResource(error))
+            TextButton(onClick = onRetry) {
+                Text(stringResource(R.string.home_feed_retry))
             }
         }
         return
@@ -147,12 +169,16 @@ fun ReviewViewContent(
                                 )
                             }
                         },
+                        onSendClick = if (state.isLocal) ({}) else onShareReview,
                         onLikeClick = onLikeClick,
                         onProfileClick = onAuthorClick
                     )
 
                     state.commentLikeError?.let { error ->
-                        androidx.compose.material3.Text(stringResource(error), color = LocalDevicersColors.current.textSecondary)
+                        Text(
+                            stringResource(error),
+                            color = LocalDevicersColors.current.textSecondary
+                        )
                     }
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -174,7 +200,10 @@ fun ReviewViewContent(
         )
 
         ReplyComposer(
-            placeholder = if (state.isLocal) null else stringResource(R.string.remote_review_reply_to, (review.authorName.orEmpty()).asUserHandle()),
+            placeholder = if (state.isLocal) null else stringResource(
+                R.string.remote_review_reply_to,
+                (review.authorName.orEmpty()).asUserHandle()
+            ),
             value = state.replyText,
             onValueChange = onReplyTextChange,
             onSendClick = onSendReply,
@@ -187,10 +216,26 @@ fun ReviewViewContent(
 
 /** Muestra una vista previa del detalle de una reseña en el tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun ReviewViewPreview() {
-    val review = com.example.devicersapp.ui.models.ReviewContent(authorId = "1", productNameResId = R.string.product_title, productImageResId = R.drawable.no_pfp_icon, productMetadataResId = R.string.product_brand_label, rating = 4, textResId = R.string.review_reply_text_two, likes = 0)
-    val product = com.example.devicersapp.ui.models.ProductContent(R.string.product_title, R.string.product_brand_label, R.drawable.no_pfp_icon, R.string.review_product_image)
+    val review = ReviewContent(
+        authorId = "1",
+        productNameResId = R.string.product_title,
+        productImageResId = R.drawable.no_pfp_icon,
+        productMetadataResId = R.string.product_brand_label,
+        rating = 4,
+        textResId = R.string.review_reply_text_two,
+        likes = 0
+    )
+    val product = ProductContent(
+        R.string.product_title,
+        R.string.product_brand_label,
+        R.drawable.no_pfp_icon,
+        R.string.review_product_image
+    )
 
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(topBarStyle = TopBarStyle.Review) { innerPadding ->
@@ -216,10 +261,26 @@ fun ReviewViewPreview() {
 
 /** Muestra una vista previa del detalle de una reseña en el tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun ReviewViewDarkPreview() {
-    val review = com.example.devicersapp.ui.models.ReviewContent(authorId = "1", productNameResId = R.string.product_title, productImageResId = R.drawable.no_pfp_icon, productMetadataResId = R.string.product_brand_label, rating = 4, textResId = R.string.review_reply_text_two, likes = 0)
-    val product = com.example.devicersapp.ui.models.ProductContent(R.string.product_title, R.string.product_brand_label, R.drawable.no_pfp_icon, R.string.review_product_image)
+    val review = ReviewContent(
+        authorId = "1",
+        productNameResId = R.string.product_title,
+        productImageResId = R.drawable.no_pfp_icon,
+        productMetadataResId = R.string.product_brand_label,
+        rating = 4,
+        textResId = R.string.review_reply_text_two,
+        likes = 0
+    )
+    val product = ProductContent(
+        R.string.product_title,
+        R.string.product_brand_label,
+        R.drawable.no_pfp_icon,
+        R.string.review_product_image
+    )
 
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(topBarStyle = TopBarStyle.Review) { innerPadding ->

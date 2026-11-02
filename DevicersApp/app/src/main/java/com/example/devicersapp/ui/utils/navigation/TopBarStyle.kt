@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.utils.navigation
 
 /** Identifica la responsabilidad de cada encabezado compartido sin depender de números de variante. */
 enum class TopBarStyle {
+    Home,
     Profile,
     RateProduct,
     CreateReview,

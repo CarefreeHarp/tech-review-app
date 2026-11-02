@@ -53,23 +53,39 @@ fun ReplyList(
         item {
             Spacer(Modifier.height(24.dp))
             Text(
-                text = stringResource(R.string.review_replies, replies.size),
+                text = stringResource(
+                    R.string.review_replies,
+                    replies.size
+                ),
                 style = SearchHeadingText,
                 color = LocalDevicersColors.current.textPrimary
             )
             Spacer(Modifier.height(18.dp))
         }
 
-        itemsIndexed(replies) { index, reply ->
-            val ancestorIndexes = ancestorIndexesFor(replies, index)
+        itemsIndexed(replies) {
+            index,
+            reply ->
+            val ancestorIndexes = ancestorIndexesFor(
+                replies,
+                index
+            )
             val areAncestorsExpanded = ancestorIndexes.all { expandedReplies[it] == true }
             val nextReplyDepth = replies.getOrNull(index + 1)?.depth
-            val hasNestedReplies = hasPendingReplyAtLevel(replies, index, reply.depth)
+            val hasNestedReplies = hasPendingReplyAtLevel(
+                replies,
+                index,
+                reply.depth
+            )
             val areAnswersVisible = expandedReplies[index] == true
             val passThroughLevels = (0 until reply.depth)
                 .filter { level ->
                     val ancestorIndex = ancestorIndexes.getOrNull(level)
-                    hasPendingReplyAtLevel(replies, index, level) ||
+                    hasPendingReplyAtLevel(
+                        replies,
+                        index,
+                        level
+                    ) ||
                         (ancestorIndex != null && expandedReplies[ancestorIndex] == true)
                 }
                 .toSet()
@@ -96,7 +112,11 @@ fun ReplyList(
                         ReplyAnswersToggle(
                             depth = reply.depth,
                             passThroughLevels = passThroughLevels,
-                            answersCount = directNestedReplyCount(replies, index, reply.depth),
+                            answersCount = directNestedReplyCount(
+                                replies,
+                                index,
+                                reply.depth
+                            ),
                             areAnswersVisible = false,
                             onClick = { onViewAnswers(index) }
                         )
@@ -110,8 +130,15 @@ fun ReplyList(
                         .filter { parentIndex ->
                             parentIndex < index &&
                                 expandedReplies[parentIndex] == true &&
-                                hasPendingReplyAtLevel(replies, parentIndex, replies[parentIndex].depth) &&
-                                lastNestedReplyIndex(replies, parentIndex) == index
+                                hasPendingReplyAtLevel(
+                                    replies,
+                                    parentIndex,
+                                    replies[parentIndex].depth
+                                ) &&
+                                lastNestedReplyIndex(
+                                    replies,
+                                    parentIndex
+                                ) == index
                         }
                         .sortedDescending()
                         .forEach { parentIndex ->
@@ -139,7 +166,10 @@ fun ReplyList(
 }
 
 /** Calcula los ancestros de una respuesta sin depender del orden de composición perezosa. */
-private fun ancestorIndexesFor(replies: List<ReplyContent>, index: Int): List<Int> {
+private fun ancestorIndexesFor(
+    replies: List<ReplyContent>,
+    index: Int
+): List<Int> {
     val ancestorIndexes = mutableListOf<Int>()
     for (position in 0 until index) {
         while (ancestorIndexes.size > replies[position].depth) ancestorIndexes.removeLast()
@@ -150,11 +180,18 @@ private fun ancestorIndexesFor(replies: List<ReplyContent>, index: Int): List<In
 }
 
 /** Cuenta las contestaciones directas de una respuesta dentro de su misma rama. */
-private fun directNestedReplyCount(replies: List<ReplyContent>, index: Int, level: Int): Int =
+private fun directNestedReplyCount(
+    replies: List<ReplyContent>,
+    index: Int,
+    level: Int
+): Int =
     replies.drop(index + 1).takeWhile { it.depth > level }.count { it.depth == level + 1 }
 
 /** Devuelve el último índice que pertenece a la rama anidada de una respuesta. */
-private fun lastNestedReplyIndex(replies: List<ReplyContent>, index: Int): Int {
+private fun lastNestedReplyIndex(
+    replies: List<ReplyContent>,
+    index: Int
+): Int {
     val level = replies[index].depth
     return (index + 1 until replies.size).firstOrNull { replies[it].depth <= level }?.minus(1)
         ?: replies.lastIndex
@@ -186,7 +223,10 @@ private fun hasPendingReplyAtLevel(
 
 /** Muestra una vista previa de un hilo con respuestas hermanas y anidadas. */
 @Composable
-@Preview(showBackground = true, heightDp = 620)
+@Preview(
+    showBackground = true,
+    heightDp = 620
+)
 fun ReplyListPreview() {
     DevicersAppTheme {
         ReplyList(

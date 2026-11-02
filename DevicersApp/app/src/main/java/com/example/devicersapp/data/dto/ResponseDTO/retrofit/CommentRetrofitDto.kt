@@ -1,6 +1,8 @@
 package com.example.devicersapp.data.dto.ResponseDTO.retrofit
+
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
+
 /** Respuesta de Express para comentarios; las asociaciones anidadas son opcionales según el endpoint. */
 data class CommentRetrofitDto(
     val id: Int,
@@ -17,6 +19,7 @@ data class CommentRetrofitDto(
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
+
 /** Conserva las fechas canónicas de SQL y usa los alias solo cuando el endpoint no las devuelve. */
 fun CommentRetrofitDto.toCommentInfo(): CommentInfo = CommentInfo(
     id = id,

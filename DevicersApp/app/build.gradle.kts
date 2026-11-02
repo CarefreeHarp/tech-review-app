@@ -32,7 +32,7 @@ android {
     }
 
     buildTypes {
-        debug{
+        debug {
             isDebuggable = true
         }
         release {

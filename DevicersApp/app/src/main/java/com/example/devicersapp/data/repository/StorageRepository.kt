@@ -33,15 +33,24 @@ class StorageRepository @Inject constructor(
                 )
 
             val path = "profileImages/$userId.jpg"
-            val url = storage.uploadImage(path, uri)
+            val url = storage.uploadImage(
+                path,
+                uri
+            )
 
             auth.updateProfileImage(url).getOrThrow()
             val profile = users.getAuthenticatedUser()
-            users.updateProfile(profile.id, com.example.devicersapp.ui.models.UserChanges(profileImageUrl = url))
+            users.updateProfile(
+                profile.id,
+                com.example.devicersapp.ui.models.UserChanges(profileImageUrl = url)
+            )
             Result.success(url)
         } catch (e: StorageException) {
             Result.failure(
-                Exception(getStorageErrorMessage(e), e)
+                Exception(
+                    getStorageErrorMessage(e),
+                    e
+                )
             )
         } catch (e: SecurityException) {
             Result.failure(

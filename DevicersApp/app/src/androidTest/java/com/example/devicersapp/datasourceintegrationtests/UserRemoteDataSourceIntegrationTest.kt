@@ -23,8 +23,14 @@ class UserRemoteDataSourceIntegrationTest {
     fun setUp() = runTest {
         // En el emulador de Android, 10.0.2.2 permite acceder a Firebase en el computador anfitrión.
         try {
-            db.useEmulator("10.0.2.2", 8080)
-            auth.useEmulator("10.0.2.2", 9099)
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+            auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
         } catch (e: Exception) {
             // La comprobación siguiente verifica el destino efectivo aunque falle la reconfiguración.
         }
@@ -42,7 +48,10 @@ class UserRemoteDataSourceIntegrationTest {
         val batch = db.batch()
         repeat(3) { i ->
             val user = generateUser(i)
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         batch.commit().await()
     }
@@ -86,7 +95,10 @@ class UserRemoteDataSourceIntegrationTest {
         val targetId = 1000
         val newToken = "test_fcm_token_123"
         // Ejecución (Act): Actualiza el token mediante la fuente de datos.
-        userDataSource.updateFcmToken(targetId, newToken)
+        userDataSource.updateFcmToken(
+            targetId,
+            newToken
+        )
         // Verificación (Assert): Lee directamente Firestore para comprobar que el cambio quedó persistido.
         val updatedDoc = db.collection("users").document(targetId.toString()).get().await()
         Truth.assertThat(updatedDoc.getString("fcm_token")).isEqualTo(newToken)
@@ -101,7 +113,11 @@ class UserRemoteDataSourceIntegrationTest {
         }
 
         // Esta clase borra únicamente los tres perfiles que crea durante la preparación.
-        val usersToDelete = listOf(1000, 1001, 1002)
+        val usersToDelete = listOf(
+            1000,
+            1001,
+            1002
+        )
         usersToDelete.forEach { id ->
             db.collection("users").document(id.toString()).delete().await()
         }

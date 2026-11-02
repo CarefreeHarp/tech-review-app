@@ -67,33 +67,57 @@ fun EditReviewViewContent(
 ) {
     val colors = LocalDevicersColors.current
     // Mantiene los datos escritos durante el envío y bloquea las acciones del formulario.
-    if (state.loading) { EditReviewSkeleton(modifier); return }
+    if (state.loading) {
+        EditReviewSkeleton(modifier); return
+    }
     if (state.product == null || !state.canEdit) {
-        EditReviewStatus(state = state, onRetry = onRetry, modifier = modifier)
+        EditReviewStatus(
+            state = state,
+            onRetry = onRetry,
+            modifier = modifier
+        )
         return
     }
     LazyColumn(modifier = modifier.padding(horizontal = 20.dp)) {
         item {
             Spacer(Modifier.height(20.dp))
-            state.errorResId?.let { Text(stringResource(it), color = colors.textPrimary) }
-            Text(stringResource(R.string.edit_review_description),
-                style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+            state.errorResId?.let {
+                Text(
+                    stringResource(it),
+                    color = colors.textPrimary
+                )
+            }
+            Text(
+                stringResource(R.string.edit_review_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
             Spacer(Modifier.height(20.dp))
-            RateableProductCard(product = state.product, onChangeProduct = {})
+            RateableProductCard(
+                product = state.product,
+                onChangeProduct = {})
             Spacer(Modifier.height(24.dp))
         }
         item {
-            RatingSelector(rating = state.rating, onRatingChange = onRatingChange,
-                enabled = !state.saving && !state.saved)
+            RatingSelector(
+                rating = state.rating,
+                onRatingChange = onRatingChange,
+                enabled = !state.saving && !state.saved
+            )
             Spacer(Modifier.height(28.dp))
         }
         item {
             ReviewForm(
-                title = state.title, onTitleChange = onTitleChange,
-                experience = state.experience, onExperienceChange = onExperienceChange,
-                advantage = state.advantage, onAdvantageChange = onAdvantageChange,
-                disadvantage = state.disadvantage, onDisadvantageChange = onDisadvantageChange,
-                onPublishClick = onSave, enabled = !state.saving && !state.saved,
+                title = state.title,
+                onTitleChange = onTitleChange,
+                experience = state.experience,
+                onExperienceChange = onExperienceChange,
+                advantage = state.advantage,
+                onAdvantageChange = onAdvantageChange,
+                disadvantage = state.disadvantage,
+                onDisadvantageChange = onDisadvantageChange,
+                onPublishClick = onSave,
+                enabled = !state.saving && !state.saved,
                 submitLabelResId = R.string.edit_review_save,
                 experienceMaxLength = null
             )
@@ -103,18 +127,35 @@ fun EditReviewViewContent(
 }
 
 /** Muestra el formulario de edición con datos precargados para revisar su presentación. */
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 @Composable
 fun EditReviewViewPreview() {
     DevicersAppTheme {
         DevicersScaffold(topBarStyle = TopBarStyle.EditReview) { padding ->
             EditReviewViewContent(
-                state = EditReviewState(product = com.example.devicersapp.ui.models.ProductContent(R.string.product_title, R.string.product_brand_label, R.drawable.no_pfp_icon, R.string.review_product_image), canEdit = true,
-                    rating = 4, title = stringResource(R.string.edit_review_title),
-                    experience = stringResource(R.string.edit_review_description)),
-                onRetry = {}, onRatingChange = {}, onTitleChange = {},
-                onExperienceChange = {}, onAdvantageChange = {}, onDisadvantageChange = {},
-                onSave = {}, modifier = Modifier.padding(padding).fillMaxSize()
+                state = EditReviewState(
+                    product = com.example.devicersapp.ui.models.ProductContent(
+                        R.string.product_title,
+                        R.string.product_brand_label,
+                        R.drawable.no_pfp_icon,
+                        R.string.review_product_image
+                    ),
+                    canEdit = true,
+                    rating = 4,
+                    title = stringResource(R.string.edit_review_title),
+                    experience = stringResource(R.string.edit_review_description)
+                ),
+                onRetry = {},
+                onRatingChange = {},
+                onTitleChange = {},
+                onExperienceChange = {},
+                onAdvantageChange = {},
+                onDisadvantageChange = {},
+                onSave = {},
+                modifier = Modifier.padding(padding).fillMaxSize()
             )
         }
     }

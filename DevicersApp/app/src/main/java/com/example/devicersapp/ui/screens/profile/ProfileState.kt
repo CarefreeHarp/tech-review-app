@@ -6,6 +6,7 @@ import com.example.devicersapp.ui.models.ReviewContent
 
 /** Representa los datos que necesita la vista de detalle de un perfil. */
 data class ProfileState(
+    val conversationParticipantId: Int? = null,
     val profile: ProfileContent? = null,
     val reviews: List<ReviewContent> = emptyList(),
     val loading: Boolean = false,

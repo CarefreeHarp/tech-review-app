@@ -1,7 +1,9 @@
 package com.example.devicersapp.data.dto.ResponseDTO.firestore
+
 import com.example.devicersapp.ui.models.*
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
+
 /** Campos de artículos en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class ProductFirestoreDto(
     val id: Int,
@@ -19,11 +21,13 @@ data class ProductFirestoreDto(
     val created_at: Timestamp?,
     val updated_at: Timestamp?
 )
+
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
 internal fun DocumentSnapshot.toProductFirestoreDto(): ProductFirestoreDto {
     check(integer("id") == numericDocumentId())
     return checkNotNull(data).toProductFirestoreDto()
 }
+
 internal fun Map<String, Any?>.toProductFirestoreDto(): ProductFirestoreDto = ProductFirestoreDto(
     id = integer("id"),
     category_id = integer("category_id"),
@@ -40,6 +44,7 @@ internal fun Map<String, Any?>.toProductFirestoreDto(): ProductFirestoreDto = Pr
     created_at = getTimestamp("created_at"),
     updated_at = getTimestamp("updated_at")
 )
+
 /** Traduce el transporte al modelo común conservando campos y referencias. */
 fun ProductFirestoreDto.toProductInfo(): ProductInfo = ProductInfo(
     id = id,

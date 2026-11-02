@@ -53,7 +53,12 @@ class RateProductViewModel @Inject constructor(
             _uiState.update { it.copy(error = R.string.edit_review_validation_error) }
             return
         }
-        _uiState.update { it.copy(saving = true, error = null) }
+        _uiState.update {
+            it.copy(
+                saving = true,
+                error = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val userId = users.getAuthenticatedUser().id
@@ -71,11 +76,21 @@ class RateProductViewModel @Inject constructor(
                         title = draft.title.trim()
                     )
                 ).getOrThrow()
-                _uiState.update { it.copy(saving = false, published = true) }
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        published = true
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(saving = false, error = R.string.rate_product_publish_error) }
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        error = R.string.rate_product_publish_error
+                    )
+                }
             }
         }
     }

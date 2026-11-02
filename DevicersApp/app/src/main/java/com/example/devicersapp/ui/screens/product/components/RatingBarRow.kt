@@ -50,14 +50,20 @@ fun RatingBarRow(
             modifier = Modifier
                 .weight(1f)
                 .height(7.dp)
-                .background(colors.border, RoundedCornerShape(4.dp))
+                .background(
+                    colors.border,
+                    RoundedCornerShape(4.dp)
+                )
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(distribution.progress)
                     .height(7.dp)
                     // El dorado de las calificaciones también mide su distribución.
-                    .background(colors.rating, RoundedCornerShape(4.dp))
+                    .background(
+                        colors.rating,
+                        RoundedCornerShape(4.dp)
+                    )
             )
         }
         Spacer(modifier = Modifier.width(10.dp))

@@ -9,7 +9,9 @@ package com.example.devicersapp.ui.utils.search
 fun formatLaunchDate(input: String): String {
     val digits = input.filter(Char::isDigit).take(8)
     return buildString {
-        digits.forEachIndexed { index, digit ->
+        digits.forEachIndexed {
+            index,
+            digit ->
             if (index == 2 || index == 4) append(" / ")
             append(digit)
         }
@@ -26,9 +28,18 @@ fun isValidLaunchDate(formattedDate: String): Boolean {
     val digits = formattedDate.filter(Char::isDigit)
     if (digits.length != 8) return false
 
-    val day = digits.substring(0, 2).toInt()
-    val month = digits.substring(2, 4).toInt()
-    val year = digits.substring(4, 8).toInt()
+    val day = digits.substring(
+        0,
+        2
+    ).toInt()
+    val month = digits.substring(
+        2,
+        4
+    ).toInt()
+    val year = digits.substring(
+        4,
+        8
+    ).toInt()
     val maximumDays = when (month) {
         1, 3, 5, 7, 8, 10, 12 -> 31
         4, 6, 9, 11 -> 30

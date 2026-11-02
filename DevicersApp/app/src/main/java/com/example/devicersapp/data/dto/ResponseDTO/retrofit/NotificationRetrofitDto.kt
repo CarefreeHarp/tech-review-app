@@ -1,6 +1,8 @@
 package com.example.devicersapp.data.dto.ResponseDTO.retrofit
+
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
+
 /** Respuesta de Express para notificaciones; las asociaciones anidadas son opcionales según el endpoint. */
 data class NotificationRetrofitDto(
     val id: Int,
@@ -13,6 +15,7 @@ data class NotificationRetrofitDto(
     val created_at: String? = null,
     val createdAt: String? = null
 )
+
 /** Conserva las fechas canónicas de SQL y usa los alias solo cuando el endpoint no las devuelve. */
 fun NotificationRetrofitDto.toNotificationInfo(): NotificationInfo = NotificationInfo(
     id = id.toString(),

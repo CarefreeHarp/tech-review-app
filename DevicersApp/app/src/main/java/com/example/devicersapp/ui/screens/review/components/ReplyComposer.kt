@@ -48,7 +48,10 @@ fun ReplyComposer(
     Row(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(
+                horizontal = 20.dp,
+                vertical = 14.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
@@ -58,8 +61,15 @@ fun ReplyComposer(
                 .weight(1f)
                 .height(48.dp)
                 // La pastilla completa iguala la forma de los demás controles del diseño.
-                .background(colors.surface, CircleShape)
-                .border(1.dp, colors.border, CircleShape)
+                .background(
+                    colors.surface,
+                    CircleShape
+                )
+                .border(
+                    1.dp,
+                    colors.border,
+                    CircleShape
+                )
                 .padding(horizontal = 18.dp),
             singleLine = true,
             textStyle = LocalTextStyle.current.copy(
@@ -83,7 +93,10 @@ fun ReplyComposer(
             modifier = Modifier
                 .padding(start = 10.dp)
                 .size(48.dp)
-                .background(colors.primary, CircleShape)
+                .background(
+                    colors.primary,
+                    CircleShape
+                )
                 .clickable(onClick = onSendClick),
             contentAlignment = Alignment.Center
         ) {
@@ -103,6 +116,9 @@ fun ReplyComposer(
 @Preview(showBackground = true)
 fun ReplyComposerPreview() {
     DevicersAppTheme {
-        ReplyComposer(value = "", onValueChange = {}, onSendClick = {})
+        ReplyComposer(
+            value = "",
+            onValueChange = {},
+            onSendClick = {})
     }
 }

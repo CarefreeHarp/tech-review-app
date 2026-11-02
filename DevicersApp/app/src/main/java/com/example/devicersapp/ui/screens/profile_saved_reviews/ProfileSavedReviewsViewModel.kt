@@ -1,4 +1,5 @@
 package com.example.devicersapp.ui.screens.profile_saved_reviews
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
 /** Consulta los guardados del usuario actual sin una copia global de su sesión. */
 @HiltViewModel
 class ProfileSavedReviewsViewModel @Inject constructor(
@@ -22,11 +24,20 @@ class ProfileSavedReviewsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileSavedReviewsState())
     val uiState: StateFlow<ProfileSavedReviewsState> = _uiState
     private var loadJob: Job? = null
-    init { loadSavedReviews() }
+
+    init {
+        loadSavedReviews()
+    }
+
     /** Actualiza el perfil y los detalles de las reseñas guardadas desde la implementación seleccionada. */
     fun loadSavedReviews() {
         loadJob?.cancel()
-        _uiState.update { it.copy(loading = true, errorMessageResId = null) }
+        _uiState.update {
+            it.copy(
+                loading = true,
+                errorMessageResId = null
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 val user = users.getAuthenticatedUser()
@@ -34,18 +45,39 @@ class ProfileSavedReviewsViewModel @Inject constructor(
                 val saved = bookmarks.getReviewBookmarks(user.id).map {
                     reviews.getReviewDetail(it.reviewId).getOrThrow().toReviewContent()
                 }
-                _uiState.update { it.copy(profile = user.toProfileContent(profile.reviews.size,
-                    profile.followerCount, profile.followingCount), profileImageUrl = user.profileImageUrl,
-                    email = user.email, savedReviews = saved, loading = false) }
+                _uiState.update {
+                    it.copy(
+                        profile = user.toProfileContent(
+                            profile.reviews.size,
+                            profile.followerCount,
+                            profile.followingCount
+                        ),
+                        profileImageUrl = user.profileImageUrl,
+                        email = user.email,
+                        savedReviews = saved,
+                        loading = false
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _uiState.update { it.copy(loading = false, errorMessageResId = R.string.profile_saved_load_error) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        errorMessageResId = R.string.profile_saved_load_error
+                    )
+                }
             }
         }
     }
+
     /** Selecciona visualmente la pestaña de reseñas. */
-    fun onReviewsSelected() { _uiState.update { it.copy(isReviewsSelected = true) } }
+    fun onReviewsSelected() {
+        _uiState.update { it.copy(isReviewsSelected = true) }
+    }
+
     /** Selecciona visualmente la pestaña de guardados. */
-    fun onSavedSelected() { _uiState.update { it.copy(isReviewsSelected = false) } }
+    fun onSavedSelected() {
+        _uiState.update { it.copy(isReviewsSelected = false) }
+    }
 }

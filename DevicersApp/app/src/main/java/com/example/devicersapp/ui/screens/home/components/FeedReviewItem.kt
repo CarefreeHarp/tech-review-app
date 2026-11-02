@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.screens.home.components
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -67,7 +66,10 @@ fun FeedReviewItem(
 ) {
     val colors = LocalDevicersColors.current
     val productImageModifier = Modifier
-        .size(width = 108.dp, height = 132.dp)
+        .size(
+            width = 108.dp,
+            height = 132.dp
+        )
         .clip(RoundedCornerShape(16.dp))
         .clickable(onClick = onProductClick)
     // El backend envía el nombre de un drawable local; si no lo reconoce, el valor se trata como URL.
@@ -80,7 +82,10 @@ fun FeedReviewItem(
     ).toString()
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
+        ) {
             // La miniatura se muestra directamente, sin marco ni superficie intermedia.
             if (productImageResId != null) {
                 Image(
@@ -114,7 +119,10 @@ fun FeedReviewItem(
                     )
                     Spacer(modifier = Modifier.width(9.dp))
                     Text(
-                        text = stringResource(R.string.home_feed_author_handle, (review.authorUsername).asUserHandle()),
+                        text = stringResource(
+                            R.string.home_feed_author_handle,
+                            (review.authorUsername).asUserHandle()
+                        ),
                         modifier = Modifier.weight(1f).clickable { onProfileClick(review.authorId.toString()) },
                         color = colors.textPrimary,
                         style = MaterialTheme.typography.titleSmall,
@@ -154,10 +162,16 @@ fun FeedReviewItem(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RatingStars(rating = review.rating, style = RatingStarsLargeText)
+                    RatingStars(
+                        rating = review.rating,
+                        style = RatingStarsLargeText
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.home_feed_review_rating, review.rating),
+                        text = stringResource(
+                            R.string.home_feed_review_rating,
+                            review.rating
+                        ),
                         color = colors.textPrimary,
                         style = MaterialTheme.typography.titleSmall
                     )
@@ -220,7 +234,24 @@ fun FeedReviewItem(
 fun FeedReviewItemPreview() {
     DevicersAppTheme {
         FeedReviewItem(
-            review = com.example.devicersapp.ui.models.FeedReviewContent(1, 1, stringResource(R.string.product_title), stringResource(R.string.product_brand_label), "", null, 4f, 1, stringResource(R.string.username_placeholder), null, 4, null, stringResource(R.string.review_reply_text_two), 0, 0, 0L),
+            review = com.example.devicersapp.ui.models.FeedReviewContent(
+                1,
+                1,
+                stringResource(R.string.product_title),
+                stringResource(R.string.product_brand_label),
+                "",
+                null,
+                4f,
+                1,
+                stringResource(R.string.username_placeholder),
+                null,
+                4,
+                null,
+                stringResource(R.string.review_reply_text_two),
+                0,
+                0,
+                0L
+            ),
             modifier = Modifier.padding(16.dp)
         )
     }

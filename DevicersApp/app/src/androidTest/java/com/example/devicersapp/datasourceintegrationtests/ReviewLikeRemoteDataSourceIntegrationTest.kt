@@ -24,8 +24,14 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
     fun setUp() = runTest {
         // En el emulador de Android, 10.0.2.2 permite acceder a Firebase en el computador anfitrión.
         try {
-            db.useEmulator("10.0.2.2", 8080)
-            auth.useEmulator("10.0.2.2", 9099)
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+            auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
         } catch (e: Exception) {
             // La comprobación siguiente verifica el destino efectivo aunque falle la reconfiguración.
         }
@@ -42,12 +48,28 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
         // Prepara al autor, al usuario que dará like y al artículo de la reseña.
         val batch = db.batch()
         // Usuario 1000 será el autor, usuario 1001 dará los likes
-        batch.set(db.collection("users").document("1000"), generateUser(0))
-        batch.set(db.collection("users").document("1001"), generateUser(1))
-        batch.set(db.collection("articles").document("1000"), generateProduct(0))
+        batch.set(
+            db.collection("users").document("1000"),
+            generateUser(0)
+        )
+        batch.set(
+            db.collection("users").document("1001"),
+            generateUser(1)
+        )
+        batch.set(
+            db.collection("articles").document("1000"),
+            generateProduct(0)
+        )
 
         // La reseña 1000 pertenece al usuario 1000 y empieza sin likes.
-        batch.set(db.collection("reviews").document("1000"), generateReview(0, 1000, 1000))
+        batch.set(
+            db.collection("reviews").document("1000"),
+            generateReview(
+                0,
+                1000,
+                1000
+            )
+        )
         batch.commit().await()
     }
 
@@ -58,7 +80,10 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
         val actingUserId = 1001 // Usuario distinto al autor
 
         // Ejecución (Act): Da el primer like a la reseña.
-        val result = likeDataSource.sendReviewLike(reviewId, actingUserId)
+        val result = likeDataSource.sendReviewLike(
+            reviewId,
+            actingUserId
+        )
 
         // Verificación (Assert): Verifica el estado, el contador y el documento de la relación.
         Truth.assertThat(result.isLiked).isTrue()
@@ -74,10 +99,16 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
         // Preparación (Arrange): Crea un like previo del mismo usuario sobre la misma reseña.
         val reviewId = 1000
         val actingUserId = 1001
-        likeDataSource.sendReviewLike(reviewId, actingUserId) // Se aplica el primer like
+        likeDataSource.sendReviewLike(
+            reviewId,
+            actingUserId
+        ) // Se aplica el primer like
 
         // Ejecución (Act): Repite la acción para retirar el like.
-        val result = likeDataSource.sendReviewLike(reviewId, actingUserId) // La segunda pulsación retira el like previo.
+        val result = likeDataSource.sendReviewLike(
+            reviewId,
+            actingUserId
+        ) // La segunda pulsación retira el like previo.
 
         // Verificación (Assert): Comprueba que el contador vuelva a cero y desaparezca el documento.
         Truth.assertThat(result.isLiked).isFalse()
@@ -92,11 +123,21 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
         // Preparación (Arrange): Da like a la reseña 1000 antes de consultar.
         val reviewId = 1000
         val actingUserId = 1001
-        likeDataSource.sendReviewLike(reviewId, actingUserId)
+        likeDataSource.sendReviewLike(
+            reviewId,
+            actingUserId
+        )
 
-        val idsToFilter = setOf(1000, 1002, 1003) // 1002 y 1003 no existen
+        val idsToFilter = setOf(
+            1000,
+            1002,
+            1003
+        ) // 1002 y 1003 no existen
         // Ejecución (Act): Filtra entre una reseña existente y dos IDs que no se crean en setUp.
-        val result = likeDataSource.getLikedReviewIds(actingUserId, idsToFilter)
+        val result = likeDataSource.getLikedReviewIds(
+            actingUserId,
+            idsToFilter
+        )
 
         // Verificación (Assert): Comprueba que solo se devuelva el ID de la reseña con like.
         Truth.assertThat(result).containsExactly(1000)
@@ -106,7 +147,10 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
     fun getReviewLikes_byReviewId_returnsLikeObjects() = runTest {
         // Preparación (Arrange): Agrega un like conocido a la reseña de prueba.
         val reviewId = 1000
-        likeDataSource.sendReviewLike(reviewId, 1001)
+        likeDataSource.sendReviewLike(
+            reviewId,
+            1001
+        )
 
         // Ejecución (Act): Consulta los likes de esa reseña.
         val results = likeDataSource.getReviewLikes(reviewId)

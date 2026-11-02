@@ -16,13 +16,23 @@ fun getRepositoryTestFirestore(): FirebaseFirestore {
     val existing = FirebaseApp.getApps(context).firstOrNull { it.name == appName }
     if (existing != null) return FirebaseFirestore.getInstance(existing)
 
-    val app = FirebaseApp.initializeApp(context, FirebaseApp.getInstance().options, appName)
+    val app = FirebaseApp.initializeApp(
+        context,
+        FirebaseApp.getInstance().options,
+        appName
+    )
     return FirebaseFirestore.getInstance(app).apply {
         firestoreSettings = FirebaseFirestoreSettings.Builder()
             .setLocalCacheSettings(MemoryCacheSettings.newBuilder().build())
             .build()
-        useEmulator("10.0.2.2", 8080)
-        FirebaseAuth.getInstance(app).useEmulator("10.0.2.2", 9099)
+        useEmulator(
+            "10.0.2.2",
+            8080
+        )
+        FirebaseAuth.getInstance(app).useEmulator(
+            "10.0.2.2",
+            9099
+        )
     }
 }
 
@@ -74,7 +84,11 @@ fun generateProduct(i: Int): Map<String, Any?> = mapOf(
 )
 
 /** Genera la reseña de prueba [i] (ID 1000 + i) que el usuario [userId] escribió sobre el artículo [productId]. */
-fun generateReview(i: Int, userId: Int, productId: Int): Map<String, Any?> = mapOf(
+fun generateReview(
+    i: Int,
+    userId: Int,
+    productId: Int
+): Map<String, Any?> = mapOf(
     "id" to 1000 + i,
     "user_id" to userId,
     "article_id" to productId,
@@ -92,7 +106,13 @@ fun generateReview(i: Int, userId: Int, productId: Int): Map<String, Any?> = map
  * Genera la notificación de prueba [i] (ID 1000 + i): [actorUserId] realizó una acción de tipo [type]
  * que recibe [userId]. [reviewId] es la reseña relacionada, o null si la acción no apunta a una reseña.
  */
-fun generateNotification(i: Int, userId: Int, actorUserId: Int, type: String, reviewId: Int?): Map<String, Any?> = mapOf(
+fun generateNotification(
+    i: Int,
+    userId: Int,
+    actorUserId: Int,
+    type: String,
+    reviewId: Int?
+): Map<String, Any?> = mapOf(
     "id" to 1000 + i,
     "user_id" to userId,
     "actor_user_id" to actorUserId,

@@ -37,17 +37,33 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
         modifier = modifier.fillMaxSize().semantics { contentDescription = description },
-        contentPadding = PaddingValues(top = 20.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(
+            top = 20.dp,
+            bottom = 110.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         items(3) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    SkeletonBlock(Modifier.size(width = 108.dp, height = 132.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            SkeletonBlock(Modifier.size(34.dp), CircleShape)
+                    SkeletonBlock(
+                        Modifier.size(
+                            width = 108.dp,
+                            height = 132.dp
+                        )
+                    )
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            SkeletonBlock(
+                                Modifier.size(34.dp),
+                                CircleShape
+                            )
                             SkeletonBlock(Modifier.weight(1f).height(14.dp))
                         }
                         SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(12.dp))
@@ -69,8 +85,15 @@ fun HomeSkeleton(modifier: Modifier = Modifier) {
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun HomeSkeletonPreview() {
     DevicersAppTheme {

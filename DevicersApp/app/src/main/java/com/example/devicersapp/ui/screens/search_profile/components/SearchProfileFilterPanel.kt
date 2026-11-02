@@ -74,9 +74,15 @@ fun SearchProfileFilterPanel(
         modifier = modifier
             .fillMaxWidth()
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 8.dp, shape = RoundedCornerShape(18.dp))
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(18.dp)
+            )
             // La superficie secundaria agrupa los filtros y los separa del fondo de la pantalla.
-            .background(colors.surfaceSecondary, RoundedCornerShape(18.dp))
+            .background(
+                colors.surfaceSecondary,
+                RoundedCornerShape(18.dp)
+            )
             .padding(18.dp)
     ) {
         Row(
@@ -127,9 +133,15 @@ fun SearchProfileFilterPanel(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterLabel(R.string.search_profile_minimum_reviews, Modifier.weight(1f))
+            FilterLabel(
+                R.string.search_profile_minimum_reviews,
+                Modifier.weight(1f)
+            )
             Text(
-                text = stringResource(R.string.search_profile_minimum_reviews_format, minimumReviews),
+                text = stringResource(
+                    R.string.search_profile_minimum_reviews_format,
+                    minimumReviews
+                ),
                 color = colors.textPrimary,
                 style = SearchControlText,
                 fontWeight = FontWeight.Bold
@@ -188,7 +200,10 @@ fun SearchProfileFilterPanel(
                 .fillMaxWidth()
                 .clickable(onClick = onApplyFilters)
                 .height(46.dp)
-                .background(colors.primary, RoundedCornerShape(12.dp)),
+                .background(
+                    colors.primary,
+                    RoundedCornerShape(12.dp)
+                ),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -203,7 +218,10 @@ fun SearchProfileFilterPanel(
 
 /** Muestra una vista previa del panel de filtros de perfiles. */
 @Composable
-@Preview(showBackground = true, heightDp = 640)
+@Preview(
+    showBackground = true,
+    heightDp = 640
+)
 fun SearchProfileFilterPanelPreview() {
     DevicersAppTheme {
         SearchProfileFilterPanel(

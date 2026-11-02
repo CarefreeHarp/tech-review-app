@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.screens.profile_search_results.components
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -36,6 +35,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 import androidx.compose.foundation.clickable
+
 /**
  * Muestra un perfil encontrado con su avatar, sus intereses, sus reseñas y la acción de seguirlo.
  *
@@ -59,12 +59,21 @@ fun ProfileResultCard(
         modifier = modifier
             .fillMaxWidth()
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 4.dp, shape = RoundedCornerShape(18.dp))
-            .background(colors.surface, RoundedCornerShape(18.dp))
+            .shadow(
+                elevation = 4.dp,
+                shape = RoundedCornerShape(18.dp)
+            )
+            .background(
+                colors.surface,
+                RoundedCornerShape(18.dp)
+            )
             .clickable {
                 onProfileClick()
             }
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(
+                horizontal = 16.dp,
+                vertical = 16.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ProfileAvatar(
@@ -97,7 +106,12 @@ fun ProfileResultCard(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = result.reviewCount?.let { stringResource(R.string.remote_review_count, it) } ?: stringResource(result.reviewCountResId),
+                text = result.reviewCount?.let {
+                    stringResource(
+                        R.string.remote_review_count,
+                        it
+                    )
+                } ?: stringResource(result.reviewCountResId),
                 color = colors.textSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -115,7 +129,10 @@ fun ProfileResultCard(
                 containerColor = colors.background,
                 contentColor = colors.primaryText
             ),
-            border = BorderStroke(1.dp, colors.primaryText),
+            border = BorderStroke(
+                1.dp,
+                colors.primaryText
+            ),
             contentPadding = PaddingValues(horizontal = 18.dp)
         ) {
             Text(

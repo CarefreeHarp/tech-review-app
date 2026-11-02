@@ -57,10 +57,12 @@ class AccessViewModel @Inject constructor(
             current.password.isBlank() -> R.string.auth_error_password_required
             else -> null
         }
-        _uiState.update { state -> state.copy(
-            signInErrorMessage = null,
-            signInErrorMessageResId = validationError
-        ) }
+        _uiState.update { state ->
+            state.copy(
+                signInErrorMessage = null,
+                signInErrorMessageResId = validationError
+            )
+        }
         if (validationError != null) return
 
         viewModelScope.launch {

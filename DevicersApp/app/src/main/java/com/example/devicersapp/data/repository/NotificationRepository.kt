@@ -1,9 +1,12 @@
 package com.example.devicersapp.data.repository
+
+import java.time.Instant
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+
 /** Operaciones de notificaciones independientes de la tecnología de persistencia. */
 class NotificationRepository(
     private val source: NotificationRemoteDataSource,
@@ -11,6 +14,15 @@ class NotificationRepository(
     private val reviews: ReviewRemoteDataSource,
     private val products: ProductRepository
 ) {
+    /** Compara solo la última fecha con la marca del perfil, sin cargar actores ni reseñas. */
+    suspend fun hasUnseenNotifications(user: UserInfo): Boolean {
+        val latest = source.getLatestNotification(user.id) ?: return false
+        val viewed = user.notificationsLastViewedAt?.let(Instant::parse)
+        return viewed == null || Instant.parse(latest.createdAt) > viewed
+    }
+
+    suspend fun markNotificationsViewed(userId: Int) = source.markNotificationsViewed(userId)
+
     suspend fun getNotifications(userId: Int): List<NotificationInfo> = source.getNotifications(userId)
 
     /**
@@ -32,7 +44,11 @@ class NotificationRepository(
                 val productName = notification.reviewId?.let { reviewId ->
                     articles[records[reviewId]?.articleId]?.name ?: return@mapNotNull null
                 }
-                NotificationActivityInfo(notification, actor, productName)
+                NotificationActivityInfo(
+                    notification,
+                    actor,
+                    productName
+                )
             }
         }
     }

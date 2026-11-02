@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.utils.profile
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -49,6 +48,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
  * @param showBiography Indica si se muestra la biografía del perfil.
  * @param onActionClick Acción solicitada al pulsar el botón principal.
  * @param onFollowersClick Abre los seguidores del ID representado en la cabecera.
+ * @param additionalAction Acción adicional del perfil, situada bajo el botón principal.
  * @param onFollowingClick Abre los seguidos del ID representado en la cabecera.
  */
 @Composable
@@ -68,7 +68,8 @@ fun ProfileHeader(
     onActionClick: () -> Unit = {},
     onProfileClick: (String) -> Unit = {},
     onFollowersClick: ((String) -> Unit)? = null,
-    onFollowingClick: ((String) -> Unit)? = null
+    onFollowingClick: ((String) -> Unit)? = null,
+    additionalAction: @Composable () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -119,7 +120,9 @@ fun ProfileHeader(
                         R.string.profile_following -> onFollowingClick
                         else -> null
                     }
-                    ProfileStat(stat, onClick = action?.let { callback -> { callback(profile.id) } })
+                    ProfileStat(
+                        stat,
+                        onClick = action?.let { callback -> { callback(profile.id) } })
                 }
             }
         }
@@ -146,6 +149,8 @@ fun ProfileHeader(
             }
         }
 
+        additionalAction()
+
         if (showBiography) {
             Spacer(modifier = Modifier.height(if (showAction) 18.dp else 22.dp))
             Text(
@@ -160,11 +165,20 @@ fun ProfileHeader(
 
 /** Muestra una vista previa del encabezado del perfil sin controles de edición. */
 @Composable
-@Preview(showBackground = true, heightDp = 460)
+@Preview(
+    showBackground = true,
+    heightDp = 460
+)
 fun ProfileHeaderPreview() {
     DevicersAppTheme {
         ProfileHeader(
-            profile = com.example.devicersapp.ui.models.ProfileContent(id = "1", avatarResId = R.drawable.no_pfp_icon, handleResId = R.string.profile_handle, biographyResId = R.string.profile_biography, stats = emptyList()),
+            profile = ProfileContent(
+                id = "1",
+                avatarResId = R.drawable.no_pfp_icon,
+                handleResId = R.string.profile_handle,
+                biographyResId = R.string.profile_biography,
+                stats = emptyList()
+            ),
             actionLabelResId = R.string.profile_follow,
             actionEnabled = true,
             modifier = Modifier.padding(20.dp)

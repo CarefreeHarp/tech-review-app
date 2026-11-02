@@ -53,7 +53,10 @@ fun RatingOption(
                 color = if (selected) colors.rating else colors.ratingTrack,
                 shape = RoundedCornerShape(14.dp)
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(
+                enabled = enabled,
+                onClick = onClick
+            )
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -67,7 +70,10 @@ fun RatingOption(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.rate_product_rating_value, value),
+            text = stringResource(
+                R.string.rate_product_rating_value,
+                value
+            ),
             style = CardMetadataText,
             fontWeight = FontWeight.Bold,
             color = if (selected) colors.background else colors.rating

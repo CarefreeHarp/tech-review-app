@@ -36,9 +36,19 @@ class ProductViewModel @Inject constructor(
                 val product = products.getProductById(productId).getOrThrow()
                 val records = reviewRepository.getReviewsByProduct(productId).getOrThrow().filter { it.isActive }
                 val authors = users.getByIds(records.map { it.userId }.toSet())
-                val reviews = records.map { it.copy(article = product, user = checkNotNull(authors[it.userId])) }
+                val reviews = records.map {
+                    it.copy(
+                        article = product,
+                        user = checkNotNull(authors[it.userId])
+                    )
+                }
                     .sortedByDescending { java.time.Instant.parse(it.createdAt) }
-                _uiState.update { ProductState(product = product, reviews = reviews) }
+                _uiState.update {
+                    ProductState(
+                        product = product,
+                        reviews = reviews
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

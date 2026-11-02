@@ -33,7 +33,9 @@ fun CategoryChipRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items(categories, key = { it.id }) { category ->
+        items(
+            categories,
+            key = { it.id }) { category ->
             // Reutiliza el mismo chip que filtra la búsqueda, para no repetir su apariencia.
             FilterChip(
                 textResId = category.labelResId,

@@ -1,7 +1,9 @@
 package com.example.devicersapp.data.dto.ResponseDTO.firestore
+
 import com.example.devicersapp.ui.models.*
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
+
 /** Campos de comentarios en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class CommentFirestoreDto(
     val id: Int,
@@ -15,11 +17,13 @@ data class CommentFirestoreDto(
     val updated_at: Timestamp?,
     val likes_count: Int = 0
 )
+
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
 internal fun DocumentSnapshot.toCommentFirestoreDto(): CommentFirestoreDto {
     check(integer("id") == numericDocumentId())
     return checkNotNull(data).toCommentFirestoreDto()
 }
+
 internal fun Map<String, Any?>.toCommentFirestoreDto(): CommentFirestoreDto = CommentFirestoreDto(
     id = integer("id"),
     user_id = integer("user_id"),
@@ -32,6 +36,7 @@ internal fun Map<String, Any?>.toCommentFirestoreDto(): CommentFirestoreDto = Co
     updated_at = getTimestamp("updated_at"),
     likes_count = optionalInteger("likes_count") ?: 0
 )
+
 /** Traduce el transporte al modelo común conservando campos y referencias. */
 fun CommentFirestoreDto.toCommentInfo(reviewId: Int): CommentInfo = CommentInfo(
     id = id,
