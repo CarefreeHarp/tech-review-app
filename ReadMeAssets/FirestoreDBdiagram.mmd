@@ -25,7 +25,7 @@ config:
 ---
 flowchart TB
     LEGEND["<div class='schema-label'><div class='schema-title'>Legend</div><div class='schema-attributes'><span style='color:#15803d'>Solid green: subcollection</span><br/>Dotted: reference by ID</div></div>"]
-    USERS["<div class='schema-label'><div class='schema-title'>users / {userId}</div><div class='schema-attributes'>att: id<br/>att: firebase_uid<br/>att: email<br/>att: username<br/>att: biography<br/>att: profile_image_url<br/>att: notifications_last_viewed_at<br/>att: followers_count<br/>att: follows_count<br/>att: review_bookmarks_count<br/>att: is_active<br/>att: created_at<br/>att: updated_at</div></div>"]
+    USERS["<div class='schema-label'><div class='schema-title'>users / {userId}</div><div class='schema-attributes'>att: id<br/>att: firebase_uid<br/>att: email<br/>att: username<br/>att: biography<br/>att: profile_image_url<br/>att: notifications_last_viewed_at (timestamp, opcional)<br/>att: followers_count<br/>att: follows_count<br/>att: review_bookmarks_count<br/>att: is_active<br/>att: created_at<br/>att: updated_at</div></div>"]
     ARTICLES["<div class='schema-label'><div class='schema-title'>articles / {articleId}</div><div class='schema-attributes'>att: id<br/>att: category_id<br/>att: category_name<br/>att: brand_name<br/>att: name<br/>att: model<br/>att: description<br/>att: image_url<br/>att: release_date<br/>att: specifications (string)<br/>att: stores_count<br/>att: is_active<br/>att: created_at<br/>att: updated_at</div></div>"]
     REVIEWS["<div class='schema-label'><div class='schema-title'>reviews / {reviewId}</div><div class='schema-attributes'>att: id<br/>att: user_id<br/>att: article_id<br/>att: rating<br/>att: title<br/>att: body<br/>att: likes_count<br/>att: comments_count<br/>att: is_active<br/>att: created_at<br/>att: updated_at</div></div>"]
     CATEGORIES["<div class='schema-label'><div class='schema-title'>categories / {categoryId}</div><div class='schema-attributes'>att: id<br/>att: parent_category_id<br/>att: name<br/>att: description</div></div>"]
@@ -41,6 +41,28 @@ flowchart TB
     COMMENTS["<div class='schema-label'><div class='schema-title'>subcoll: comments / {commentId}</div><div class='schema-attributes'>att: id<br/>att: user_id<br/>att: user_username<br/>att: user_profile_image_url<br/>att: parent_comment_id<br/>att: body<br/>att: likes_count<br/>att: is_active<br/>att: created_at<br/>att: updated_at</div></div>"]
     COMMENT_LIKES["<div class='schema-label'><div class='schema-title'>subcoll: likes / {userId}</div><div class='schema-attributes'>att: user_id<br/>att: created_at</div></div>"]
 
+    %% Propuesta de chat privado: el primer participante es quien inicia la conversación.
+    %% El ID conserva ese orden; ambos participantes responden dentro del mismo chat.
+    CHATS["<div class='schema-label'><div class='schema-title'>chats / {first_user_id}_{second_user_id}</div><div class='schema-attributes'>att: id<br/>att: first_user_id<br/>att: second_user_id<br/>att: next_message_id_a (number)<br/>att: next_message_id_b (number)<br/>att: last_message_at (timestamp)<br/>att: last_message_sender_id<br/>att: last_message_id</div></div>"]
+    %% Cada subcolección contiene documentos de mensajes, no subcolecciones por mensaje.
+    %% Los IDs son consecutivos por remitente; message_id permite ordenarlos numéricamente.
+    %% Los campos de contenido son opcionales y dependen de type; el audio se referencia en Storage.
+    MESSAGES_A["<div class='schema-label'><div class='schema-title'>subcoll: {first_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (number)<br/>att: type (text | audio | review)<br/>att: text (opcional)<br/>att: audio_storage_path (opcional)<br/>att: review_id (opcional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
+    MESSAGES_B["<div class='schema-label'><div class='schema-title'>subcoll: {second_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (number)<br/>att: type (text | audio | review)<br/>att: text (opcional)<br/>att: audio_storage_path (opcional)<br/>att: review_id (opcional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
+
+    %% A corresponde a first_user_id y B a second_user_id. Los contadores viven en CHATS.
+    %% El mensaje, su contador y el resumen del chat se escriben en una sola transacción.
+    %% Orden cronológico: sent_at completo; si empatan A y B, A se muestra primero.
+    %% Dentro de un remitente, message_id resuelve el empate de fecha.
+    %% Cada lista se pagina por sent_at y message_id con su propio cursor y bloques de hasta 20.
+    %% Se mezclan ambas listas para mostrar 20 mensajes y conservar los sobrantes en memoria.
+    %% Cada subcolección tiene una escucha limitada a mensajes recientes; el historial se carga al subir.
+    %% is_liked indica únicamente si el destinatario dio like al mensaje.
+    %% last_message_id se interpreta junto con last_message_sender_id: no es único por chat.
+    %% notifications_last_viewed_at se actualiza al entrar a notificaciones.
+    %% Home consulta solo la última notificación y compara created_at con esa marca.
+    %% Sin marca y con notificaciones, la campana conserva su icono y superpone new_notification.
+
     USERS --> FOLLOWERS
     USERS --> FOLLOWS
     USERS --> BOOKMARKS
@@ -48,6 +70,8 @@ flowchart TB
     REVIEWS --> REVIEW_LIKES
     REVIEWS --> COMMENTS
     COMMENTS --> COMMENT_LIKES
+    CHATS --> MESSAGES_A
+    CHATS --> MESSAGES_B
 
     ARTICLES -. category_id .-> CATEGORIES
     ARTICLE_STORES -. store_id .-> STORES
@@ -57,13 +81,16 @@ flowchart TB
     NOTIFICATIONS -. review_id .-> REVIEWS
     NOTIFICATIONS -. comment_id .-> COMMENTS
     PRODUCT_REQUESTS -. user_id .-> USERS
+    CHATS -. "first_user_id / second_user_id" .-> USERS
+    MESSAGES_A -. "review_id (type = review)" .-> REVIEWS
+    MESSAGES_B -. "review_id (type = review)" .-> REVIEWS
 
     classDef collection fill:#ffffff,stroke:#203e64,color:#263d5d,stroke-width:2px;
     classDef subcoll fill:#edf8f5,stroke:#117a73,color:#17453f,stroke-width:2px;
-    class USERS,ARTICLES,REVIEWS,CATEGORIES,STORES,NOTIFICATIONS,PRODUCT_REQUESTS,COUNTERS collection;
-    class FOLLOWERS,FOLLOWS,BOOKMARKS,ARTICLE_STORES,REVIEW_LIKES,COMMENTS,COMMENT_LIKES subcoll;
+    class USERS,ARTICLES,REVIEWS,CATEGORIES,STORES,NOTIFICATIONS,PRODUCT_REQUESTS,COUNTERS,CHATS collection;
+    class FOLLOWERS,FOLLOWS,BOOKMARKS,ARTICLE_STORES,REVIEW_LIKES,COMMENTS,COMMENT_LIKES,MESSAGES_A,MESSAGES_B subcoll;
 
     classDef legend fill:#ffffff,stroke:#b8c8db,color:#263d5d,stroke-width:1px;
     class LEGEND legend;
 
-    linkStyle 0,1,2,3,4,5,6 stroke:#15803d,stroke-width:2.4px;
+    linkStyle 0,1,2,3,4,5,6,7,8 stroke:#15803d,stroke-width:2.4px;
