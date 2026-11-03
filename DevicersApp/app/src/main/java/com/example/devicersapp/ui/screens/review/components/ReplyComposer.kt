@@ -17,8 +17,11 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +38,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * @param onSendClick Acción solicitada al enviar la respuesta.
  * @param modifier Modificador aplicado al compositor.
  * @param enabled Permite escribir y enviar; se desactiva mientras se publica una respuesta.
+ * @param focusRequester Permite que la pantalla lleve el foco al campo, por ejemplo al elegir "Responder".
  */
 @Composable
 fun ReplyComposer(
@@ -43,7 +47,8 @@ fun ReplyComposer(
     onSendClick: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    focusRequester: FocusRequester = remember { FocusRequester() }
 ) {
     val colors = LocalDevicersColors.current
 
@@ -58,6 +63,7 @@ fun ReplyComposer(
             onValueChange = onValueChange,
             modifier = Modifier
                 .weight(1f)
+                .focusRequester(focusRequester)
                 .height(48.dp)
                 // La pastilla completa iguala la forma de los demás controles del diseño.
                 .background(colors.surface, CircleShape)

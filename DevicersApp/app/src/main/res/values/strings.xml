@@ -801,4 +801,6 @@
     <string name="push_activity_channel">Actividad de Devicers</string>
     <string name="review_comment_like_error">No pudimos actualizar el me gusta del comentario. Intenta nuevamente.</string>
     <string name="review_reply_error">No pudimos publicar tu comentario. Tu texto se conserva; intenta nuevamente.</string>
+    <string name="review_replying_to">Respondiendo a %1$s</string>
+    <string name="review_reply_cancel">Cancelar</string>
 </resources>

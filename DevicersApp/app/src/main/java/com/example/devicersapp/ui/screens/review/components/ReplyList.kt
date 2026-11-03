@@ -32,6 +32,8 @@ import com.example.devicersapp.ui.theme.SearchHeadingText
  * @param expandedReplies Estado que indica qué respuestas muestran sus contestaciones.
  * @param onViewAnswers Acción que solicita revelar las contestaciones de una respuesta.
  * @param modifier Modificador aplicado al hilo.
+ * @param onReplyClick Acción solicitada al tocar "Responder" en una respuesta; recibe su ID.
+ * @param replyEnabled Permite responder; se desactiva mientras se publica otra respuesta.
  */
 @Composable
 fun ReplyList(
@@ -42,7 +44,9 @@ fun ReplyList(
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onLikeClick: (Int) -> Unit = {},
-    pendingLikeIds: Set<Int> = emptySet()
+    pendingLikeIds: Set<Int> = emptySet(),
+    onReplyClick: (Int) -> Unit = {},
+    replyEnabled: Boolean = true
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
@@ -81,6 +85,8 @@ fun ReplyList(
                         reply = reply,
                         onLikeClick = { onLikeClick(reply.id) },
                         likeEnabled = reply.id > 0 && reply.id !in pendingLikeIds,
+                        onReplyClick = { onReplyClick(reply.id) },
+                        replyEnabled = replyEnabled && reply.id > 0,
                         // Un ancestro expandido mantiene su línea hasta que alcance su control de ocultar.
                         passThroughLevels = passThroughLevels,
                         // La rama se conecta al control tanto cerrada como desplegada.
