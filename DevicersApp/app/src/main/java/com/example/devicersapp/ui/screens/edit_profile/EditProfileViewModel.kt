@@ -25,34 +25,73 @@ class EditProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(EditProfileState())
     val uiState = _uiState.asStateFlow()
 
-    init { loadProfile() }
+    init {
+        loadProfile()
+    }
 
     /** Precarga el formulario desde la fuente seleccionada y permite reintentar una carga fallida. */
     fun loadProfile() {
-        _uiState.update { it.copy(loading = true, errorMessageResId = null) }
+        _uiState.update {
+            it.copy(
+                loading = true,
+                errorMessageResId = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val profile = users.getAuthenticatedUser()
                 _uiState.update {
-                    EditProfileState(username = profile.username, biography = profile.biography.orEmpty(),
-                        email = profile.email, profileImageUrl = profile.profileImageUrl, loading = false, loaded = true)
+                    EditProfileState(
+                        username = profile.username,
+                        biography = profile.biography.orEmpty(),
+                        email = profile.email,
+                        profileImageUrl = profile.profileImageUrl,
+                        loading = false,
+                        loaded = true
+                    )
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.update { it.copy(loading = false, errorMessageResId = R.string.edit_profile_load_error) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        errorMessageResId = R.string.edit_profile_load_error
+                    )
+                }
             }
         }
     }
 
     /** Actualiza el nombre del borrador sin escribir todavía en Firebase. */
-    fun onUsernameChange(username: String) { _uiState.update { it.copy(username = username, errorMessageResId = null) } }
+    fun onUsernameChange(username: String) {
+        _uiState.update {
+            it.copy(
+                username = username,
+                errorMessageResId = null
+            )
+        }
+    }
 
     /** Conserva la biografía escrita, incluida una cadena vacía para borrarla. */
-    fun onBiographyChange(biography: String) { _uiState.update { it.copy(biography = biography, errorMessageResId = null) } }
+    fun onBiographyChange(biography: String) {
+        _uiState.update {
+            it.copy(
+                biography = biography,
+                errorMessageResId = null
+            )
+        }
+    }
 
     /** Previsualiza la selección local; cancelar la edición no sube la foto. */
-    fun onPhotoSelected(photo: Uri) { _uiState.update { it.copy(selectedPhoto = photo, errorMessageResId = null) } }
+    fun onPhotoSelected(photo: Uri) {
+        _uiState.update {
+            it.copy(
+                selectedPhoto = photo,
+                errorMessageResId = null
+            )
+        }
+    }
 
     /** Guarda el borrador y comunica el éxito; ante un error conserva los campos y la foto. */
     fun save(onSaved: () -> Unit) {
@@ -65,9 +104,17 @@ class EditProfileViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val current = users.getAuthenticatedUser()
-                val updated = users.saveProfile(current.id, Utils.getCurrentUserId(),
-                    UserChanges(username = draft.username.trim(), biography = draft.biography.trim()), draft.selectedPhoto)
-                if (draft.selectedPhoto != null) auth.updateProfileImage(checkNotNull(updated.profileImageUrl)).getOrThrow()
+                val updated = users.saveProfile(
+                    current.id,
+                    Utils.getCurrentUserId(),
+                    UserChanges(
+                        username = draft.username.trim(),
+                        biography = draft.biography.trim()
+                    ),
+                    draft.selectedPhoto
+                )
+                if (draft.selectedPhoto != null) auth.updateProfileImage(checkNotNull(updated.profileImageUrl))
+                    .getOrThrow()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

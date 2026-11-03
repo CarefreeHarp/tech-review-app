@@ -4,7 +4,11 @@ import com.example.devicersapp.R
 import java.time.Instant
 
 /** Construye el encabezado visible con el usuario consultado y sus conteos. */
-fun UserInfo.toProfileContent(reviewCount: Int, followers: Int, following: Int) = ProfileContent(
+fun UserInfo.toProfileContent(
+    reviewCount: Int,
+    followers: Int,
+    following: Int
+) = ProfileContent(
     id = id.toString(),
     avatarResId = R.drawable.no_pfp_icon,
     handleResId = R.string.profile_handle,
@@ -52,7 +56,10 @@ fun ProductInfo.toProductContent() = ProductContent(
     imageDescriptionResId = R.string.rate_product_image_description,
     id = id,
     name = name,
-    metadata = listOf(brandName, categoryName).filter { it.isNotBlank() }.joinToString(" · "),
+    metadata = listOf(
+        brandName,
+        categoryName
+    ).filter { it.isNotBlank() }.joinToString(" · "),
     imageUrl = imageUrl
 )
 

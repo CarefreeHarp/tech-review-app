@@ -189,25 +189,82 @@ fun DevicersDarkThemePreview() {
 private fun ThemeColorPalettePreview(modifier: Modifier = Modifier) {
     val colors = LocalDevicersColors.current
     val colorItems = listOf(
-        ThemeColorPreviewItem(R.string.theme_color_primary, colors.primary),
-        ThemeColorPreviewItem(R.string.theme_color_primary_soft, colors.primarySoft),
-        ThemeColorPreviewItem(R.string.theme_color_primary_text, colors.primaryText),
-        ThemeColorPreviewItem(R.string.theme_color_selection, colors.selection),
-        ThemeColorPreviewItem(R.string.theme_color_text_on_selection, colors.textOnSelection),
-        ThemeColorPreviewItem(R.string.theme_color_background, colors.background),
-        ThemeColorPreviewItem(R.string.theme_color_surface, colors.surface),
-        ThemeColorPreviewItem(R.string.theme_color_surface_secondary, colors.surfaceSecondary),
-        ThemeColorPreviewItem(R.string.theme_color_text_primary, colors.textPrimary),
-        ThemeColorPreviewItem(R.string.theme_color_text_secondary, colors.textSecondary),
-        ThemeColorPreviewItem(R.string.theme_color_text_on_primary, colors.textOnPrimary),
-        ThemeColorPreviewItem(R.string.theme_color_border, colors.border),
-        ThemeColorPreviewItem(R.string.theme_color_rating, colors.rating),
-        ThemeColorPreviewItem(R.string.theme_color_rating_track, colors.ratingTrack),
-        ThemeColorPreviewItem(R.string.theme_color_avatar, colors.avatar),
-        ThemeColorPreviewItem(R.string.theme_color_like_badge, colors.likeBadge),
-        ThemeColorPreviewItem(R.string.theme_color_comment_badge, colors.commentBadge),
-        ThemeColorPreviewItem(R.string.theme_color_follow_badge, colors.followBadge),
-        ThemeColorPreviewItem(R.string.theme_color_error, colors.error)
+        ThemeColorPreviewItem(
+            R.string.theme_color_primary,
+            colors.primary
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_primary_soft,
+            colors.primarySoft
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_primary_text,
+            colors.primaryText
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_selection,
+            colors.selection
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_text_on_selection,
+            colors.textOnSelection
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_background,
+            colors.background
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_surface,
+            colors.surface
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_surface_secondary,
+            colors.surfaceSecondary
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_text_primary,
+            colors.textPrimary
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_text_secondary,
+            colors.textSecondary
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_text_on_primary,
+            colors.textOnPrimary
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_border,
+            colors.border
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_rating,
+            colors.rating
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_rating_track,
+            colors.ratingTrack
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_avatar,
+            colors.avatar
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_like_badge,
+            colors.likeBadge
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_comment_badge,
+            colors.commentBadge
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_follow_badge,
+            colors.followBadge
+        ),
+        ThemeColorPreviewItem(
+            R.string.theme_color_error,
+            colors.error
+        )
     )
 
     Surface(
@@ -222,14 +279,20 @@ private fun ThemeColorPalettePreview(modifier: Modifier = Modifier) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(colors.surfaceSecondary, RoundedCornerShape(12.dp))
+                        .background(
+                            colors.surfaceSecondary,
+                            RoundedCornerShape(12.dp)
+                        )
                         .padding(12.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
                             .size(24.dp)
-                            .background(item.color, CircleShape)
+                            .background(
+                                item.color,
+                                CircleShape
+                            )
                     )
                     Text(
                         text = stringResource(item.labelResId),

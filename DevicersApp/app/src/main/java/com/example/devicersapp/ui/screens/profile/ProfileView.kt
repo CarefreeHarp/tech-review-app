@@ -1,6 +1,12 @@
 package com.example.devicersapp.ui.screens.profile
 
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import com.example.devicersapp.ui.screens.profile.components.ProfileMessageButton
+
 import com.example.devicersapp.ui.screens.profile.components.ProfileSkeleton
 
 import androidx.compose.foundation.background
@@ -41,9 +47,16 @@ fun ProfileView(
     viewModel: ProfileViewModel,
     onProfileClick: (String) -> Unit = {},
     onFollowersClick: (String) -> Unit = {},
-    onFollowingClick: (String) -> Unit = {}
+    onFollowingClick: (String) -> Unit = {},
+    onConversationRequested: (Int) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    LaunchedEffect(uiState.conversationParticipantId) {
+        uiState.conversationParticipantId?.let { participantId ->
+            viewModel.consumeConversationRequest()
+            onConversationRequested(participantId)
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.loadProfile(profileId)
@@ -56,6 +69,7 @@ fun ProfileView(
         state = uiState,
         onRetry = { viewModel.loadProfile(profileId) },
         onFollowClick = viewModel::onFollowClick,
+        onMessageClick = viewModel::onMessageClick,
         onReviewClick = onReviewClick,
         modifier = modifier
             .fillMaxSize()
@@ -68,6 +82,7 @@ fun ProfileView(
 fun ProfileViewContent(
     state: ProfileState,
     onFollowClick: () -> Unit,
+    onMessageClick: () -> Unit = {},
     onReviewClick: (Int) -> Unit,
     onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -75,11 +90,21 @@ fun ProfileViewContent(
     onFollowersClick: (String) -> Unit = {},
     onFollowingClick: (String) -> Unit = {}
 ) {
-    if (state.loading) { ProfileSkeleton(modifier); return }
+    if (state.loading) {
+        ProfileSkeleton(modifier); return
+    }
     state.error?.let { error ->
         Column(modifier.padding(20.dp)) {
-            androidx.compose.material3.Text(stringResource(error), color = LocalDevicersColors.current.textPrimary)
-            androidx.compose.material3.TextButton(onClick = onRetry) { androidx.compose.material3.Text(stringResource(R.string.home_feed_retry), color = LocalDevicersColors.current.primaryText) }
+            Text(
+                stringResource(error),
+                color = LocalDevicersColors.current.textPrimary
+            )
+            TextButton(onClick = onRetry) {
+                Text(
+                    stringResource(R.string.home_feed_retry),
+                    color = LocalDevicersColors.current.primaryText
+                )
+            }
         }
         return
     }
@@ -105,13 +130,22 @@ fun ProfileViewContent(
                     },
                     actionEnabled = !state.followInProgress,
                     actionIsSecondary = state.isFollowed,
-                    onActionClick = onFollowClick
+                    onActionClick = onFollowClick,
+                    additionalAction = {
+                        if (!state.isOwnProfile) ProfileMessageButton(
+                            enabled = true,
+                            onClick = onMessageClick
+                        )
+                    }
                 )
             }
         }
         state.followError?.let { error ->
             item(span = { GridItemSpan(maxLineSpan) }) {
-                androidx.compose.material3.Text(stringResource(error), color = LocalDevicersColors.current.textSecondary)
+                Text(
+                    stringResource(error),
+                    color = LocalDevicersColors.current.textSecondary
+                )
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -123,11 +157,18 @@ fun ProfileViewContent(
             )
         }
         if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-            androidx.compose.material3.Text(stringResource(R.string.public_profile_empty_reviews),
-                color = LocalDevicersColors.current.textSecondary, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.public_profile_empty_reviews),
+                color = LocalDevicersColors.current.textSecondary,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
-        itemsIndexed(state.reviews) { _, review ->
-            ProfileProductCard(review = review, onClick = { onReviewClick(review.id) })
+        itemsIndexed(state.reviews) {
+            _,
+            review ->
+            ProfileProductCard(
+                review = review,
+                onClick = { onReviewClick(review.id) })
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Spacer(modifier = Modifier.height(110.dp))
@@ -137,26 +178,50 @@ fun ProfileViewContent(
 
 /** Previsualiza el contenido sin autenticar usuarios ni consultar servicios remotos. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun ProfileViewPreview() {
     val username = stringResource(R.string.username_placeholder)
     DevicersAppTheme(darkTheme = false) {
-        DevicersScaffold(selectedItem = "profile", showBottomBar = true, topBarStyle = TopBarStyle.Profile,
-            topBarUserHandle = username) { padding ->
-            ProfileViewContent(state = ProfileState(loading = true), onFollowClick = {}, onReviewClick = {}, modifier = Modifier.padding(padding))
+        DevicersScaffold(
+            selectedItem = "profile",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.Profile,
+            topBarUserHandle = username
+        ) { padding ->
+            ProfileViewContent(
+                state = ProfileState(loading = true),
+                onFollowClick = {},
+                onReviewClick = {},
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }
 
 /** Previsualiza el contenido sin autenticar usuarios ni consultar servicios remotos. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun ProfileViewDarkPreview() {
     val username = stringResource(R.string.username_placeholder)
     DevicersAppTheme(darkTheme = true) {
-        DevicersScaffold(selectedItem = "profile", showBottomBar = true, topBarStyle = TopBarStyle.Profile,
-            topBarUserHandle = username) { padding ->
-            ProfileViewContent(state = ProfileState(loading = true), onFollowClick = {}, onReviewClick = {}, modifier = Modifier.padding(padding))
+        DevicersScaffold(
+            selectedItem = "profile",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.Profile,
+            topBarUserHandle = username
+        ) { padding ->
+            ProfileViewContent(
+                state = ProfileState(loading = true),
+                onFollowClick = {},
+                onReviewClick = {},
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }

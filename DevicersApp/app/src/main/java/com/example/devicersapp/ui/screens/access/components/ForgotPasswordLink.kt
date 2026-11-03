@@ -18,7 +18,10 @@ import com.example.devicersapp.ui.theme.AuthenticationSupportText
  */
 @Composable
 fun ForgotPasswordLink(modifier: Modifier = Modifier) {
-    TextButton(onClick = {}, modifier = modifier) {
+    TextButton(
+        onClick = {},
+        modifier = modifier
+    ) {
         Text(
             text = stringResource(R.string.forgot_password),
             // El acento de texto distingue el enlace del resto del formulario.

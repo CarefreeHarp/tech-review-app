@@ -1,4 +1,5 @@
 package com.example.devicersapp.data.datasource.implementations.firestore
+
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
@@ -13,5 +14,7 @@ class CategoryRemoteDataSourceFirestoreImplementation @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : CategoryRemoteDataSource {
     override suspend fun getCategories(): List<CategoryInfo> =
-        firestore.collection("categories").get(Source.SERVER).await().documents.map { it.toCategoryDto().toCategoryInfo() }
+        firestore.collection("categories").get(Source.SERVER).await().documents.map {
+            it.toCategoryDto().toCategoryInfo()
+        }
 }

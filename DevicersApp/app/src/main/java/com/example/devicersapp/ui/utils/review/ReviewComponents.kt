@@ -141,7 +141,11 @@ fun ReviewAction(
 @Preview(showBackground = true)
 fun ReviewActionsRowPreview() {
     DevicersAppTheme {
-        ReviewActionsRow(likes = 128, comments = 18, isLiked = true)
+        ReviewActionsRow(
+            likes = 128,
+            comments = 18,
+            isLiked = true
+        )
     }
 }
 

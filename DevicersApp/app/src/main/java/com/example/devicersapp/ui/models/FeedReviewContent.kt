@@ -42,5 +42,7 @@ data class FeedReviewContent(
     val createdAtMillis: Long,
     val isLiked: Boolean = false
 ) {
-    init { require(rating in 1..5) { "La calificación debe estar entre 1 y 5." } }
+    init {
+        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    }
 }

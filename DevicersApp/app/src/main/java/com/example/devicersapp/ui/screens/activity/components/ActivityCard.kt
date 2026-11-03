@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.screens.activity.components
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import android.content.res.Resources
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -69,16 +68,31 @@ fun ActivityCard(
 ) {
     val colors = LocalDevicersColors.current
     // El tiempo se deriva al renderizar para evitar guardar textos como "Hace 5 m" en los datos.
-    val elapsedTime = formatElapsedTime(LocalContext.current.resources, activity.time)
+    val elapsedTime = formatElapsedTime(
+        LocalContext.current.resources,
+        activity.time
+    )
 
     // Solo la actividad más reciente se eleva sobre una tarjeta; la anterior descansa en el fondo.
     val containerModifier = if (isHighlighted) {
         Modifier
-            .shadow(elevation = 4.dp, shape = RoundedCornerShape(18.dp))
-            .background(colors.surface, RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .shadow(
+                elevation = 4.dp,
+                shape = RoundedCornerShape(18.dp)
+            )
+            .background(
+                colors.surface,
+                RoundedCornerShape(18.dp)
+            )
+            .padding(
+                horizontal = 16.dp,
+                vertical = 18.dp
+            )
     } else {
-        Modifier.padding(horizontal = 4.dp, vertical = 10.dp)
+        Modifier.padding(
+            horizontal = 4.dp,
+            vertical = 10.dp
+        )
     }
 
     Row(
@@ -117,8 +131,17 @@ fun ActivityCard(
             // El detalle y la antigüedad comparten una sola línea de metadata.
             Text(
                 text = productName?.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.activity_detail_format, it, elapsedTime) }
-                    ?: stringResource(R.string.activity_time_ago, elapsedTime),
+                    ?.let {
+                        stringResource(
+                            R.string.activity_detail_format,
+                            it,
+                            elapsedTime
+                        )
+                    }
+                    ?: stringResource(
+                        R.string.activity_time_ago,
+                        elapsedTime
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary
             )
@@ -136,7 +159,10 @@ fun ActivityCard(
                     containerColor = if (isFollowed) colors.background else colors.primary,
                     contentColor = if (isFollowed) colors.primaryText else colors.textOnPrimary
                 ),
-                border = if (isFollowed) BorderStroke(1.dp, colors.primaryText) else null,
+                border = if (isFollowed) BorderStroke(
+                    1.dp,
+                    colors.primaryText
+                ) else null,
                 contentPadding = PaddingValues(horizontal = 20.dp)
             ) {
                 Text(
@@ -159,17 +185,22 @@ fun ActivityCard(
  * @param time Instante de llegada del evento en milisegundos desde época Unix.
  * @return Texto compacto con la unidad más apropiada, como `5 m`, `1 h` o `3 d`.
  */
-private fun formatElapsedTime(resources: Resources, time: Long): String {
+private fun formatElapsedTime(
+    resources: Resources,
+    time: Long
+): String {
     val elapsedMillis = (System.currentTimeMillis() - time).coerceAtLeast(0L)
     return when {
         elapsedMillis < HOUR_IN_MILLIS -> resources.getString(
             R.string.activity_elapsed_minutes,
             (elapsedMillis / MINUTE_IN_MILLIS).coerceAtLeast(1L)
         )
+
         elapsedMillis < DAY_IN_MILLIS -> resources.getString(
             R.string.activity_elapsed_hours,
             elapsedMillis / HOUR_IN_MILLIS
         )
+
         else -> resources.getString(
             R.string.activity_elapsed_days,
             elapsedMillis / DAY_IN_MILLIS

@@ -42,7 +42,8 @@ import androidx.compose.foundation.clickable
 fun ReviewProductSummary(
     product: ProductContent,
     onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier
+) {
     val colors = LocalDevicersColors.current
 
     Row(
@@ -50,8 +51,14 @@ fun ReviewProductSummary(
             .fillMaxWidth()
             .height(150.dp)
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(20.dp))
-            .background(colors.surface, RoundedCornerShape(20.dp))
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(20.dp)
+            )
+            .background(
+                colors.surface,
+                RoundedCornerShape(20.dp)
+            )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically

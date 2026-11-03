@@ -26,7 +26,10 @@ class FollowRepositoryIntegrationTest {
         signInToRepositoryTestAuth(db)
 
         userDataSource = UserRemoteDataSourceFirestoreImplementation(db)
-        followRepository = FollowRepository(FollowRemoteDataSourceFirestoreImplementation(db), userDataSource)
+        followRepository = FollowRepository(
+            FollowRemoteDataSourceFirestoreImplementation(db),
+            userDataSource
+        )
 
         // Conserva el contador local para restaurarlo en tearDown.
         originalCounters = counters.get().await().data
@@ -35,11 +38,18 @@ class FollowRepositoryIntegrationTest {
         val batch = db.batch()
         repeat(3) { i ->
             val user = generateUser(i)
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         // La notificación del seguimiento toma su ID de este contador; 1100 no choca con las de faker.
         // merge cambia solo este campo y conserva los demás contadores del documento.
-        batch.set(counters, mapOf("next_notification_id" to 1100), SetOptions.merge())
+        batch.set(
+            counters,
+            mapOf("next_notification_id" to 1100),
+            SetOptions.merge()
+        )
         batch.commit().await()
     }
 
@@ -50,7 +60,11 @@ class FollowRepositoryIntegrationTest {
         val targetUserId = 1001
         val oldData = userDataSource.getById(targetUserId)
         // Act
-        val result = followRepository.setFollowing(currentUserId, targetUserId, following = true)
+        val result = followRepository.setFollowing(
+            currentUserId,
+            targetUserId,
+            following = true
+        )
         // Assert
         val targetUserResult = userDataSource.getById(targetUserId)
         Truth.assertThat(result.isSuccess).isTrue()
@@ -62,9 +76,17 @@ class FollowRepositoryIntegrationTest {
         // Arrange
         val currentUserId = 1000
         val targetUserId = 1001
-        followRepository.setFollowing(currentUserId, targetUserId, following = true)
+        followRepository.setFollowing(
+            currentUserId,
+            targetUserId,
+            following = true
+        )
         // Act
-        val result = followRepository.setFollowing(currentUserId, targetUserId, following = false)
+        val result = followRepository.setFollowing(
+            currentUserId,
+            targetUserId,
+            following = false
+        )
         // Assert
         val followedIds = followRepository.getFollowedUserIds(currentUserId)
         Truth.assertThat(result.isSuccess).isTrue()
@@ -93,7 +115,14 @@ class FollowRepositoryIntegrationTest {
             user.delete().await()
         }
         // whereIn busca las notificaciones cuyo destinatario (user_id) es un usuario de prueba.
-        val notifications = db.collection("notifications").whereIn("user_id", listOf(1000, 1001, 1002)).get().await()
+        val notifications = db.collection("notifications").whereIn(
+            "user_id",
+            listOf(
+                1000,
+                1001,
+                1002
+            )
+        ).get().await()
         notifications.documents.forEach { doc ->
             db.collection("notifications").document(doc.id).delete().await()
         }

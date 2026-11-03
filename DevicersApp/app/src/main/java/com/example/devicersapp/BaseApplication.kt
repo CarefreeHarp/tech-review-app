@@ -28,9 +28,18 @@ class BaseApplication : Application() {
                 .build()
             // En Android Emulator, esta dirección permite acceder al computador anfitrión.
             val emulatorHost = "10.0.2.2"
-            Firebase.firestore.useEmulator(emulatorHost, 8080)
-            Firebase.auth.useEmulator(emulatorHost, 9099)
-            Firebase.storage.useEmulator(emulatorHost, 9199)
+            Firebase.firestore.useEmulator(
+                emulatorHost,
+                8080
+            )
+            Firebase.auth.useEmulator(
+                emulatorHost,
+                9099
+            )
+            Firebase.storage.useEmulator(
+                emulatorHost,
+                9199
+            )
             // Las Functions se activan desde Firestore local; FCM conserva su servicio real.
         }
     }

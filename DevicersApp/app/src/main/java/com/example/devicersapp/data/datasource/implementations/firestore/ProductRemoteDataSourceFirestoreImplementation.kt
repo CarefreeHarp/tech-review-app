@@ -1,4 +1,5 @@
 package com.example.devicersapp.data.datasource.implementations.firestore
+
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
@@ -24,7 +25,9 @@ class ProductRemoteDataSourceFirestoreImplementation @Inject constructor(
      * y otra vez cada vez que Firestore detecta un artículo agregado, modificado o eliminado.
      */
     override fun listenProducts(): Flow<List<ProductInfo>> = callbackFlow {
-        val listener = articles.addSnapshotListener { snapshot, error ->
+        val listener = articles.addSnapshotListener {
+            snapshot,
+            error ->
             // Un error del listener cierra el flujo; el ViewModel lo recibe en su catch.
             if (error != null) {
                 close(error)
@@ -40,6 +43,7 @@ class ProductRemoteDataSourceFirestoreImplementation @Inject constructor(
         // Cuando nadie recolecta el flujo (pantalla destruida o búsqueda reemplazada), se retira el listener.
         awaitClose { listener.remove() }
     }
+
     override suspend fun getProductById(productId: Int): ProductInfo {
         require(productId > 0)
         return articles.document(productId.toString()).get(Source.SERVER).await().also { snapshot ->
@@ -47,6 +51,7 @@ class ProductRemoteDataSourceFirestoreImplementation @Inject constructor(
         }.toProductFirestoreDto().toProductInfo()
             .copy(stores = getStores(productId))
     }
+
     override suspend fun getStores(productId: Int): List<ArticleStoreInfo> {
         require(productId > 0)
         return articles.document(productId.toString()).collection("stores").get(Source.SERVER).await().documents

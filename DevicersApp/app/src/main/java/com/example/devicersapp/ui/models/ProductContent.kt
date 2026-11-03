@@ -45,7 +45,9 @@ data class ProductSearchContent(
     val metadata: String? = null,
     val imageUrl: String? = null
 ) {
-    init { require(rating in 0..5) { "Cero indica ausencia de reseñas; una calificación está entre 1 y 5." } }
+    init {
+        require(rating in 0..5) { "Cero indica ausencia de reseñas; una calificación está entre 1 y 5." }
+    }
 }
 
 /** Representa una categoría que se puede seleccionar para filtrar productos. */
@@ -63,7 +65,9 @@ data class RatingSummaryContent(
     @param:StringRes val reviewCountResId: Int,
     val distribution: List<RatingDistribution>
 ) {
-    init { require(rating in 1..5) { "La calificación debe estar entre 1 y 5." } }
+    init {
+        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    }
 }
 
 /** Representa una fila de la distribución de calificaciones. */
@@ -72,5 +76,7 @@ data class RatingDistribution(
     val progress: Float,
     @param:StringRes val percentageResId: Int
 ) {
-    init { require(rating in 1..5) { "La calificación debe estar entre 1 y 5." } }
+    init {
+        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    }
 }

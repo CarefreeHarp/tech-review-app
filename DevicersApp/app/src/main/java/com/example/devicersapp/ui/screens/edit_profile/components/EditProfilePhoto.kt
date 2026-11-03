@@ -20,15 +20,32 @@ import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 
 /** Muestra la foto del borrador con el lápiz exclusivo del formulario de edición. */
 @Composable
-fun EditProfilePhoto(imageUrl: String?, onChoosePhoto: () -> Unit, modifier: Modifier = Modifier) {
+fun EditProfilePhoto(
+    imageUrl: String?,
+    onChoosePhoto: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = LocalDevicersColors.current
     Box(modifier = modifier) {
         // Sin ID de navegación, el avatar muestra la selección local en vez de sustituirla por la foto de sesión.
-        ProfileAvatar(avatarResId = R.drawable.no_pfp_icon, imageUrl = imageUrl, modifier = Modifier.size(104.dp))
-        IconButton(onClick = onChoosePhoto,
-            modifier = Modifier.align(Alignment.BottomEnd).size(36.dp).background(colors.primary, CircleShape)) {
-            Icon(painterResource(R.drawable.edit_icon), stringResource(R.string.profile_edit_avatar),
-                tint = colors.textOnPrimary, modifier = Modifier.size(18.dp))
+        ProfileAvatar(
+            avatarResId = R.drawable.no_pfp_icon,
+            imageUrl = imageUrl,
+            modifier = Modifier.size(104.dp)
+        )
+        IconButton(
+            onClick = onChoosePhoto,
+            modifier = Modifier.align(Alignment.BottomEnd).size(36.dp).background(
+                colors.primary,
+                CircleShape
+            )
+        ) {
+            Icon(
+                painterResource(R.drawable.edit_icon),
+                stringResource(R.string.profile_edit_avatar),
+                tint = colors.textOnPrimary,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -37,5 +54,9 @@ fun EditProfilePhoto(imageUrl: String?, onChoosePhoto: () -> Unit, modifier: Mod
 @Preview(showBackground = true)
 @Composable
 fun EditProfilePhotoPreview() {
-    DevicersAppTheme { EditProfilePhoto(imageUrl = null, onChoosePhoto = {}) }
+    DevicersAppTheme {
+        EditProfilePhoto(
+            imageUrl = null,
+            onChoosePhoto = {})
+    }
 }

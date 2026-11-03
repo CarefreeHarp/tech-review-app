@@ -43,7 +43,10 @@ fun ProductPhotoUploader(
         modifier = modifier
             .fillMaxWidth()
             .height(140.dp)
-            .background(colors.surface, RoundedCornerShape(16.dp))
+            .background(
+                colors.surface,
+                RoundedCornerShape(16.dp)
+            )
             .clickable { onUploadClick() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
@@ -52,7 +55,10 @@ fun ProductPhotoUploader(
         Box(
             modifier = Modifier
                 .size(52.dp)
-                .background(colors.background, CircleShape),
+                .background(
+                    colors.background,
+                    CircleShape
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(

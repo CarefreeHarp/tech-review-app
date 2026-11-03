@@ -41,7 +41,11 @@ fun generateProduct(i: Int): Map<String, Any?> = mapOf(
 )
 
 /** Genera la reseña [i] vinculada a [userId] y [productId], sin likes ni comentarios. */
-fun generateReview(i: Int, userId: Int, productId: Int): Map<String, Any?> = mapOf(
+fun generateReview(
+    i: Int,
+    userId: Int,
+    productId: Int
+): Map<String, Any?> = mapOf(
     "id" to 1000 + i,
     "user_id" to userId,
     "article_id" to productId,

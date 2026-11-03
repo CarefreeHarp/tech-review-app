@@ -42,37 +42,64 @@ fun ProfileSkeleton(modifier: Modifier = Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
-        contentPadding = PaddingValues(top = 16.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(
+            top = 16.dp,
+            bottom = 110.dp
+        ),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SkeletonBlock(Modifier.size(84.dp), CircleShape)
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                SkeletonBlock(
+                    Modifier.size(84.dp),
+                    CircleShape
+                )
                 SkeletonBlock(Modifier.fillMaxWidth(0.55f).height(18.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
                     repeat(3) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             SkeletonBlock(Modifier.width(40.dp).height(20.dp))
                             SkeletonBlock(Modifier.width(72.dp).height(12.dp))
                         }
                     }
                 }
-                SkeletonBlock(Modifier.fillMaxWidth().height(48.dp), RoundedCornerShape(12.dp))
+                SkeletonBlock(
+                    Modifier.fillMaxWidth().height(48.dp),
+                    RoundedCornerShape(12.dp)
+                )
                 SkeletonBlock(Modifier.fillMaxWidth().height(14.dp))
                 SkeletonBlock(Modifier.fillMaxWidth(0.7f).height(14.dp).align(Alignment.Start))
-                SectionTab(labelResId = R.string.profile_reviews, isSelected = true,
-                    onClick = {}, selectedColor = colors.primaryText)
+                SectionTab(
+                    labelResId = R.string.profile_reviews,
+                    isSelected = true,
+                    onClick = {},
+                    selectedColor = colors.primaryText
+                )
             }
         }
         items(6) {
             Column(
-                modifier = Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(16.dp)).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().background(
+                    colors.surface,
+                    RoundedCornerShape(16.dp)
+                ).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                SkeletonBlock(Modifier.size(58.dp), RoundedCornerShape(12.dp))
+                SkeletonBlock(
+                    Modifier.size(58.dp),
+                    RoundedCornerShape(12.dp)
+                )
                 SkeletonBlock(Modifier.fillMaxWidth().height(16.dp))
                 SkeletonBlock(Modifier.width(90.dp).height(16.dp))
             }
@@ -81,8 +108,15 @@ fun ProfileSkeleton(modifier: Modifier = Modifier) {
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun ProfileSkeletonPreview() {
     DevicersAppTheme {

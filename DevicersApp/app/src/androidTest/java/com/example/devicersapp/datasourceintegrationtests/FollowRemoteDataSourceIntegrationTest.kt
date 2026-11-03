@@ -24,8 +24,14 @@ class FollowRemoteDataSourceIntegrationTest {
     fun setUp() = runTest {
         // En el emulador de Android, 10.0.2.2 permite acceder a Firebase en el computador anfitrión.
         try {
-            db.useEmulator("10.0.2.2", 8080)
-            auth.useEmulator("10.0.2.2", 9099)
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+            auth.useEmulator(
+                "10.0.2.2",
+                9099
+            )
         } catch (e: Exception) {
             // La comprobación siguiente verifica el destino efectivo aunque falle la reconfiguración.
         }
@@ -41,8 +47,14 @@ class FollowRemoteDataSourceIntegrationTest {
 
         // Crea dos perfiles conocidos (1000 y 1001) para comprobar los dos sentidos del seguimiento.
         val batch = db.batch()
-        batch.set(db.collection("users").document("1000"), generateUser(0))
-        batch.set(db.collection("users").document("1001"), generateUser(1))
+        batch.set(
+            db.collection("users").document("1000"),
+            generateUser(0)
+        )
+        batch.set(
+            db.collection("users").document("1001"),
+            generateUser(1)
+        )
         batch.commit().await()
     }
 
@@ -53,14 +65,21 @@ class FollowRemoteDataSourceIntegrationTest {
         val followedId = 1001
 
         // Ejecución (Act): Crea el seguimiento mediante la fuente de datos.
-        val result = followDataSource.setFollowing(followerId, followedId, true)
+        val result = followDataSource.setFollowing(
+            followerId,
+            followedId,
+            true
+        )
 
         // Verificación (Assert): Comprueba el resultado y los documentos de ambos sentidos de la relación.
         Truth.assertThat(result.isFollowing).isTrue()
 
         // Colección "follows" en el actor y "followers" en el objetivo
-        val followDoc = db.collection("users").document(followerId.toString()).collection("follows").document(followedId.toString()).get().await()
-        val followerDoc = db.collection("users").document(followedId.toString()).collection("followers").document(followerId.toString()).get().await()
+        val followDoc =
+            db.collection("users").document(followerId.toString()).collection("follows").document(followedId.toString())
+                .get().await()
+        val followerDoc = db.collection("users").document(followedId.toString()).collection("followers")
+            .document(followerId.toString()).get().await()
 
         Truth.assertThat(followDoc.exists()).isTrue()
         Truth.assertThat(followerDoc.exists()).isTrue()
@@ -71,16 +90,27 @@ class FollowRemoteDataSourceIntegrationTest {
         // Preparación (Arrange): Crea primero la relación que luego se retirará.
         val followerId = 1000
         val followedId = 1001
-        followDataSource.setFollowing(followerId, followedId, true) // Se siguen primero
+        followDataSource.setFollowing(
+            followerId,
+            followedId,
+            true
+        ) // Se siguen primero
 
         // Ejecución (Act): Solicita dejar de seguir al usuario 1001.
-        val result = followDataSource.setFollowing(followerId, followedId, false)
+        val result = followDataSource.setFollowing(
+            followerId,
+            followedId,
+            false
+        )
 
         // Verificación (Assert): Comprueba que desaparezcan tanto follows como followers.
         Truth.assertThat(result.isFollowing).isFalse()
 
-        val followDoc = db.collection("users").document(followerId.toString()).collection("follows").document(followedId.toString()).get().await()
-        val followerDoc = db.collection("users").document(followedId.toString()).collection("followers").document(followerId.toString()).get().await()
+        val followDoc =
+            db.collection("users").document(followerId.toString()).collection("follows").document(followedId.toString())
+                .get().await()
+        val followerDoc = db.collection("users").document(followedId.toString()).collection("followers")
+            .document(followerId.toString()).get().await()
 
         Truth.assertThat(followDoc.exists()).isFalse()
         Truth.assertThat(followerDoc.exists()).isFalse()
@@ -91,7 +121,11 @@ class FollowRemoteDataSourceIntegrationTest {
         // Preparación (Arrange): Crea un seguidor conocido para el usuario 1001.
         val followerId = 1000
         val followedId = 1001
-        followDataSource.setFollowing(followerId, followedId, true)
+        followDataSource.setFollowing(
+            followerId,
+            followedId,
+            true
+        )
 
         // Ejecución (Act): Consulta los seguidores del destinatario.
         val results = followDataSource.getFollowers(followedId)
@@ -107,7 +141,11 @@ class FollowRemoteDataSourceIntegrationTest {
         // Preparación (Arrange): Hace que el usuario 1000 siga al usuario 1001.
         val followerId = 1000
         val followedId = 1001
-        followDataSource.setFollowing(followerId, followedId, true)
+        followDataSource.setFollowing(
+            followerId,
+            followedId,
+            true
+        )
 
         // Ejecución (Act): Consulta las cuentas seguidas por el actor.
         val results = followDataSource.getFollowing(followerId)

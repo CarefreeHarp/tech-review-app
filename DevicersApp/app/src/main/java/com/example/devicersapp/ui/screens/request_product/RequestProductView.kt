@@ -96,7 +96,10 @@ fun RequestProductViewContent(
         )
 
         Spacer(modifier = Modifier.height(22.dp))
-        FilterLabel(R.string.request_product_name, color = colors.textPrimary)
+        FilterLabel(
+            R.string.request_product_name,
+            color = colors.textPrimary
+        )
         Spacer(modifier = Modifier.height(7.dp))
         SearchBar(
             placeholder = R.string.request_product_name_placeholder,
@@ -107,7 +110,10 @@ fun RequestProductViewContent(
         )
 
         Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(R.string.request_product_category, color = colors.textPrimary)
+        FilterLabel(
+            R.string.request_product_category,
+            color = colors.textPrimary
+        )
         Spacer(modifier = Modifier.height(7.dp))
         SearchBar(
             placeholder = R.string.request_product_category_placeholder,
@@ -118,7 +124,10 @@ fun RequestProductViewContent(
         )
 
         Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(R.string.request_product_brand, color = colors.textPrimary)
+        FilterLabel(
+            R.string.request_product_brand,
+            color = colors.textPrimary
+        )
         Spacer(modifier = Modifier.height(7.dp))
         SearchBar(
             placeholder = R.string.request_product_brand_placeholder,
@@ -129,7 +138,10 @@ fun RequestProductViewContent(
         )
 
         Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(R.string.launch_date, color = colors.textPrimary)
+        FilterLabel(
+            R.string.launch_date,
+            color = colors.textPrimary
+        )
         Spacer(modifier = Modifier.height(7.dp))
         LaunchDateField(
             launchDate = state.releaseDate,
@@ -146,14 +158,25 @@ fun RequestProductViewContent(
         }
 
 
-        state.error?.let { Text(stringResource(it), color = colors.error) }
-        if (state.submitted) Text(stringResource(R.string.discovery_request_sent), color = colors.textPrimary)
+        state.error?.let {
+            Text(
+                stringResource(it),
+                color = colors.error
+            )
+        }
+        if (state.submitted) Text(
+            stringResource(R.string.discovery_request_sent),
+            color = colors.textPrimary
+        )
         Spacer(modifier = Modifier.height(26.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 // Una solicitud sin nombre o con una fecha imposible no se puede enviar.
-                .clickable(enabled = state.canSendRequest, onClick = onSendRequest)
+                .clickable(
+                    enabled = state.canSendRequest,
+                    onClick = onSendRequest
+                )
                 .height(52.dp)
                 .background(
                     color = if (state.canSendRequest) colors.primary else colors.border,
@@ -176,7 +199,10 @@ fun RequestProductViewContent(
 
 /** Muestra la solicitud de producto en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun RequestProductViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(
@@ -203,7 +229,10 @@ fun RequestProductViewPreview() {
 
 /** Muestra la solicitud de producto en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(
+    showBackground = true,
+    heightDp = 1100
+)
 fun RequestProductViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(

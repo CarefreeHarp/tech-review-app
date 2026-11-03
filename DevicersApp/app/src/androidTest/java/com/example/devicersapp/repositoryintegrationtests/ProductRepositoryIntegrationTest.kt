@@ -27,7 +27,10 @@ class ProductRepositoryIntegrationTest {
         repeat(5) { i ->
             val product = generateProduct(i)
             // El ID del documento es el mismo valor de su campo id.
-            batch.set(db.collection("articles").document(product["id"].toString()), product)
+            batch.set(
+                db.collection("articles").document(product["id"].toString()),
+                product
+            )
         }
         batch.commit().await()
     }
@@ -59,14 +62,22 @@ class ProductRepositoryIntegrationTest {
     @Test
     fun getProducts_inactiveProduct_productExcluded() = runTest {
         // Arrange
-        db.collection("articles").document("1004").update("is_active", false).await()
+        db.collection("articles").document("1004").update(
+            "is_active",
+            false
+        ).await()
         // Act
         val result = productRepository.getProducts()
         // Assert
         // map obtiene solo los IDs de los artículos devueltos.
         val resultIds = result.getOrNull()?.map { it.id }
         Truth.assertThat(result.isSuccess).isTrue()
-        Truth.assertThat(resultIds).containsAtLeast(1000, 1001, 1002, 1003)
+        Truth.assertThat(resultIds).containsAtLeast(
+            1000,
+            1001,
+            1002,
+            1003
+        )
         Truth.assertThat(resultIds).doesNotContain(1004)
     }
 

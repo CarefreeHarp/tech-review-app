@@ -1,4 +1,5 @@
 package com.example.devicersapp.data.datasource.implementations.firestore
+
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
@@ -14,7 +15,7 @@ class CommentRemoteDataSourceFirestoreImplementation @Inject constructor(
 ) : CommentRemoteDataSource {
     override suspend fun getComments(reviewId: Int?): List<CommentInfo> {
         val reviews = if (reviewId != null) listOf(firestore.collection("reviews").document(reviewId.toString()))
-            else firestore.collection("reviews").get(Source.SERVER).await().documents.map { it.reference }
+        else firestore.collection("reviews").get(Source.SERVER).await().documents.map { it.reference }
         return reviews.flatMap { review ->
             review.collection("comments").get(Source.SERVER).await().documents.map {
                 it.toCommentFirestoreDto().toCommentInfo(review.id.toInt())

@@ -67,7 +67,9 @@ Firestore stores the main entities as collections and growing relationships as s
 
 ![Cloud Firestore database diagram](ReadMeAssets/FirestoreDBdiagram.svg)
 
-`counters/next_id` groups the next numeric IDs in `next_user_id` and `next_review_id`. Reviews keep `likes_count` and `comments_count`; articles keep `stores_count`. Users keep `followers_count`, `follows_count` and `review_bookmarks_count`, and comments keep `likes_count`. These fields count direct documents in each subcollection.
+La estructura de chats, paginación, lectura y acceso a notificaciones se documenta en [Conversaciones privadas en Firestore](docs/chats-firestore.md).
+
+`counters/next_id` agrupa los próximos IDs numéricos en `next_user_id`, `next_review_id`, `next_comment_id` y `next_notification_id`. Reviews keep `likes_count` and `comments_count`; articles keep `stores_count`. Users keep `followers_count`, `follows_count` and `review_bookmarks_count`, and comments keep `likes_count`. These fields count direct documents in each subcollection.
 
 Both diagrams are SVG vector images. Open either image directly to zoom in without losing quality.
 

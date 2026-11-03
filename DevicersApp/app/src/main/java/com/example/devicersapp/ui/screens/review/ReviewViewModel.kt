@@ -1,5 +1,12 @@
 package com.example.devicersapp.ui.screens.review
 
+import com.example.devicersapp.ui.models.withDisplayDate
+
+import com.example.devicersapp.data.repository.ChatRepository
+import com.example.devicersapp.ui.models.ChatMessageDraft
+import com.example.devicersapp.ui.models.ChatMessageType
+import com.example.devicersapp.ui.models.ReviewShareState
+
 import com.example.devicersapp.data.repository.CommentLikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
@@ -22,6 +29,7 @@ import javax.inject.Inject
 /** Obtiene y conserva el contenido y las acciones del detalle de una reseña. */
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
+    private val chats: ChatRepository,
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
@@ -45,7 +53,10 @@ class ReviewViewModel @Inject constructor(
             try {
                 val currentId = users.getAuthenticatedUser().id
                 currentUserId = currentId
-                val review = articleReviews.getReviewDetail(reviewId, currentId).getOrThrow()
+                val review = articleReviews.getReviewDetail(
+                    reviewId,
+                    currentId
+                ).getOrThrow()
                 val content = review.toReviewContent()
                 _uiState.update {
                     ReviewState(
@@ -90,16 +101,32 @@ class ReviewViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
-            val result = reviewLikes.sendReviewLike(original.id, userId)
+            val result = reviewLikes.sendReviewLike(
+                original.id,
+                userId
+            )
             _uiState.update { state ->
                 // Si la pantalla recargó otra reseña mientras tanto, solo se libera el indicador.
                 val shown = state.review?.takeIf { it.id == original.id }
                     ?: return@update state.copy(likeInProgress = false)
                 val confirmed = result.fold(
-                    onSuccess = { status -> shown.copy(isLiked = status.isLiked, likes = status.likes) },
-                    onFailure = { shown.copy(isLiked = original.isLiked, likes = original.likes) }
+                    onSuccess = { status ->
+                        shown.copy(
+                            isLiked = status.isLiked,
+                            likes = status.likes
+                        )
+                    },
+                    onFailure = {
+                        shown.copy(
+                            isLiked = original.isLiked,
+                            likes = original.likes
+                        )
+                    }
                 )
-                state.copy(review = confirmed, likeInProgress = false)
+                state.copy(
+                    review = confirmed,
+                    likeInProgress = false
+                )
             }
         }
     }
@@ -111,25 +138,59 @@ class ReviewViewModel @Inject constructor(
         val userId = currentUserId ?: return
         val original = current.replies.firstOrNull { it.id == commentId } ?: return
         if (commentId <= 0 || commentId in current.pendingCommentLikeIds) return
-        updateCommentLike(commentId, !original.isLiked,
-            (original.likes + if (original.isLiked) -1 else 1).coerceAtLeast(0), true)
+        updateCommentLike(
+            commentId,
+            !original.isLiked,
+            (original.likes + if (original.isLiked) -1 else 1).coerceAtLeast(0),
+            true
+        )
         viewModelScope.launch {
-            val result = commentLikes.sendCommentLike(reviewId, commentId, userId)
+            val result = commentLikes.sendCommentLike(
+                reviewId,
+                commentId,
+                userId
+            )
             if (_uiState.value.review?.id != reviewId) return@launch
-            result.onSuccess { updateCommentLike(commentId, it.isLiked, it.likes, false) }
+            result.onSuccess {
+                updateCommentLike(
+                    commentId,
+                    it.isLiked,
+                    it.likes,
+                    false
+                )
+            }
                 .onFailure {
-                    updateCommentLike(commentId, original.isLiked, original.likes, false)
+                    updateCommentLike(
+                        commentId,
+                        original.isLiked,
+                        original.likes,
+                        false
+                    )
                     _uiState.update { it.copy(commentLikeError = R.string.review_comment_like_error) }
                 }
         }
     }
 
     /** Aplica los valores al hilo y a la copia de comentarios del detalle sin alterar otras reacciones. */
-    private fun updateCommentLike(commentId: Int, liked: Boolean, likes: Int, pending: Boolean) {
+    private fun updateCommentLike(
+        commentId: Int,
+        liked: Boolean,
+        likes: Int,
+        pending: Boolean
+    ) {
         _uiState.update { state ->
-            val replies = state.replies.map { if (it.id == commentId) it.copy(isLiked = liked, likes = likes) else it }
-            state.copy(replies = replies, review = state.review?.copy(comments = replies), commentLikeError = null,
-                pendingCommentLikeIds = if (pending) state.pendingCommentLikeIds + commentId else state.pendingCommentLikeIds - commentId)
+            val replies = state.replies.map {
+                if (it.id == commentId) it.copy(
+                    isLiked = liked,
+                    likes = likes
+                ) else it
+            }
+            state.copy(
+                replies = replies,
+                review = state.review?.copy(comments = replies),
+                commentLikeError = null,
+                pendingCommentLikeIds = if (pending) state.pendingCommentLikeIds + commentId else state.pendingCommentLikeIds - commentId
+            )
         }
     }
 
@@ -143,8 +204,14 @@ class ReviewViewModel @Inject constructor(
         val current = _uiState.value
         val review = current.review ?: return null
         if (!current.canManage || current.isLocal ||
-            current.deletionRequested) return null
-        _uiState.update { it.copy(deletionRequested = true, actionsMenuExpanded = false) }
+            current.deletionRequested
+        ) return null
+        _uiState.update {
+            it.copy(
+                deletionRequested = true,
+                actionsMenuExpanded = false
+            )
+        }
         return review.id
     }
 
@@ -163,7 +230,7 @@ class ReviewViewModel @Inject constructor(
 
             currentState.copy(
                 expandedReplies = currentState.expandedReplies +
-                        (replyIndex to !isExpanded)
+                    (replyIndex to !isExpanded)
             )
         }
     }
@@ -172,6 +239,99 @@ class ReviewViewModel @Inject constructor(
     fun clearReplyText() {
         _uiState.update { currentState ->
             currentState.copy(replyText = "")
+        }
+    }
+
+    private var shareJob: Job? = null
+
+    /** Abre el panel y escucha solo conversaciones del usuario actual. */
+    fun openReviewShare(reviewId: Int) {
+        shareJob?.cancel()
+        _uiState.update {
+            it.copy(
+                share = ReviewShareState(
+                    reviewId = reviewId,
+                    isLoading = true
+                )
+            )
+        }
+        shareJob = viewModelScope.launch {
+            try {
+                val userId = users.getAuthenticatedUser().id
+                chats.listenChats(userId).collect { records ->
+                    _uiState.update {
+                        it.copy(
+                            share = it.share.copy(
+                                chats = records.map { chat -> chat.withDisplayDate() },
+                                isLoading = false
+                            )
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isLoading = false,
+                            error = R.string.chat_load_error
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun closeReviewShare() {
+        if (_uiState.value.share.isSending) return
+        shareJob?.cancel()
+        _uiState.update { it.copy(share = ReviewShareState()) }
+    }
+
+    /** Conserva la reseña seleccionada si falla el envío, para que pueda reintentarse. */
+    fun shareReviewTo(chatId: String) {
+        val share = _uiState.value.share
+        val reviewId = share.reviewId ?: return
+        if (share.isSending || share.chats.none { it.chat.id == chatId }) return
+        _uiState.update {
+            it.copy(
+                share = it.share.copy(
+                    isSending = true,
+                    error = null
+                )
+            )
+        }
+        viewModelScope.launch {
+            try {
+                chats.sendMessage(
+                    chatId,
+                    users.getAuthenticatedUser().id,
+                    ChatMessageDraft(
+                        ChatMessageType.REVIEW,
+                        reviewId = reviewId
+                    )
+                )
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isSending = false,
+                            sentChatId = chatId
+                        )
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isSending = false,
+                            error = R.string.chat_send_error
+                        )
+                    )
+                }
+            }
         }
     }
 }

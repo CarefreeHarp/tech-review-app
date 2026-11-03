@@ -161,10 +161,16 @@ fun SearchProductViewContent(
 
 /** Muestra la búsqueda de productos en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun SearchProductViewPreview() {
     DevicersAppTheme(darkTheme = false) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true) { innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true
+        ) { innerPadding ->
             SearchProductViewContent(
                 state = SearchProductState(),
                 onSearchTextChange = {},
@@ -189,10 +195,16 @@ fun SearchProductViewPreview() {
 
 /** Muestra la búsqueda de productos en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun SearchProductViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true) { innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true
+        ) { innerPadding ->
             SearchProductViewContent(
                 state = SearchProductState(),
                 onSearchTextChange = {},

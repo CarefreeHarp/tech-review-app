@@ -82,7 +82,10 @@ fun SearchProductFilterPanel(
         modifier = modifier
             .fillMaxWidth()
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 8.dp, shape = RoundedCornerShape(18.dp))
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(18.dp)
+            )
             // La superficie secundaria agrupa los filtros y los separa del fondo de la pantalla.
             .background(
                 color = LocalDevicersColors.current.surfaceSecondary,
@@ -187,9 +190,15 @@ fun SearchProductFilterPanel(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterLabel(R.string.minimum_rating, Modifier.weight(1f))
+            FilterLabel(
+                R.string.minimum_rating,
+                Modifier.weight(1f)
+            )
             Text(
-                text = stringResource(R.string.minimum_rating_format, minimumRating),
+                text = stringResource(
+                    R.string.minimum_rating_format,
+                    minimumRating
+                ),
                 color = LocalDevicersColors.current.textPrimary,
                 style = SearchControlText,
                 fontWeight = FontWeight.Bold
@@ -225,7 +234,10 @@ fun SearchProductFilterPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 // Una fecha parcial o imposible no puede aplicarse como criterio de búsqueda.
-                .clickable(enabled = isLaunchDateValid, onClick = onApplyFilters)
+                .clickable(
+                    enabled = isLaunchDateValid,
+                    onClick = onApplyFilters
+                )
                 .height(46.dp)
                 .background(
                     color = LocalDevicersColors.current.primary,
@@ -245,7 +257,10 @@ fun SearchProductFilterPanel(
 
 /** Muestra una vista previa del panel de filtros. */
 @Composable
-@Preview(showBackground = true, heightDp = 700)
+@Preview(
+    showBackground = true,
+    heightDp = 700
+)
 fun SearchProductFilterPanelPreview() {
     DevicersAppTheme {
         SearchProductFilterPanel(

@@ -35,12 +35,16 @@ class ReviewRepositoryIntegrationTest {
         val userDataSource = UserRemoteDataSourceFirestoreImplementation(db)
         val productRepository = ProductRepository(ProductRemoteDataSourceFirestoreImplementation(db))
         val commentRepository = CommentRepository(
-            CommentRemoteDataSourceFirestoreImplementation(db), userDataSource,
+            CommentRemoteDataSourceFirestoreImplementation(db),
+            userDataSource,
             CommentLikeRemoteDataSourceFirestoreImplementation(db)
         )
         reviewRepository = ReviewRepository(
-            ReviewRemoteDataSourceFirestoreImplementation(db), productRepository, userDataSource,
-            commentRepository, ReviewLikeRemoteDataSourceFirestoreImplementation(db)
+            ReviewRemoteDataSourceFirestoreImplementation(db),
+            productRepository,
+            userDataSource,
+            commentRepository,
+            ReviewLikeRemoteDataSourceFirestoreImplementation(db)
         )
 
         // Conserva el contador local para restaurarlo en tearDown.
@@ -50,25 +54,54 @@ class ReviewRepositoryIntegrationTest {
         val batch = db.batch()
         repeat(3) { i ->
             val user = generateUser(i)
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         repeat(2) { i ->
             val product = generateProduct(i)
-            batch.set(db.collection("articles").document(product["id"].toString()), product)
+            batch.set(
+                db.collection("articles").document(product["id"].toString()),
+                product
+            )
         }
         // El usuario 1001 escribió dos reseñas; los usuarios 1000 y 1002, una cada uno.
         val reviews = listOf(
-            generateReview(0, userId = 1000, productId = 1000),
-            generateReview(1, userId = 1001, productId = 1000),
-            generateReview(2, userId = 1001, productId = 1001),
-            generateReview(3, userId = 1002, productId = 1001)
+            generateReview(
+                0,
+                userId = 1000,
+                productId = 1000
+            ),
+            generateReview(
+                1,
+                userId = 1001,
+                productId = 1000
+            ),
+            generateReview(
+                2,
+                userId = 1001,
+                productId = 1001
+            ),
+            generateReview(
+                3,
+                userId = 1002,
+                productId = 1001
+            )
         )
         reviews.forEach { review ->
-            batch.set(db.collection("reviews").document(review["id"].toString()), review)
+            batch.set(
+                db.collection("reviews").document(review["id"].toString()),
+                review
+            )
         }
         // createReview toma su ID de este contador; 1100 no choca con las reseñas de faker.
         // merge cambia solo este campo y conserva los demás contadores del documento.
-        batch.set(counters, mapOf("next_review_id" to 1100), SetOptions.merge())
+        batch.set(
+            counters,
+            mapOf("next_review_id" to 1100),
+            SetOptions.merge()
+        )
         batch.commit().await()
     }
 
@@ -89,7 +122,13 @@ class ReviewRepositoryIntegrationTest {
     fun createReview_validDraft_reviewCreated() = runTest {
         // Arrange
         val userId = 1000
-        val draft = ReviewDraft(userId = userId, articleId = 1001, rating = 5, body = "Excelente producto", title = "Nueva reseña")
+        val draft = ReviewDraft(
+            userId = userId,
+            articleId = 1001,
+            rating = 5,
+            body = "Excelente producto",
+            title = "Nueva reseña"
+        )
         val oldReviews = reviewRepository.getReviewsByUser(userId).getOrNull()
         // Act
         val result = reviewRepository.createReview(draft)
@@ -120,7 +159,10 @@ class ReviewRepositoryIntegrationTest {
         val currentUserId = 1000
         val followedAuthorId = 1001
         // Act
-        val result = reviewRepository.getFeedReviews(currentUserId, authorIds = setOf(followedAuthorId))
+        val result = reviewRepository.getFeedReviews(
+            currentUserId,
+            authorIds = setOf(followedAuthorId)
+        )
         // Assert
         val feed = result.getOrNull()
         Truth.assertThat(result.isSuccess).isTrue()
@@ -140,7 +182,14 @@ class ReviewRepositoryIntegrationTest {
         }
 
         // whereIn busca las reseñas de los usuarios de prueba, incluida la que crea createReview.
-        val reviews = db.collection("reviews").whereIn("user_id", listOf(1000, 1001, 1002)).get().await()
+        val reviews = db.collection("reviews").whereIn(
+            "user_id",
+            listOf(
+                1000,
+                1001,
+                1002
+            )
+        ).get().await()
         reviews.documents.forEach { doc ->
             db.collection("reviews").document(doc.id).delete().await()
         }

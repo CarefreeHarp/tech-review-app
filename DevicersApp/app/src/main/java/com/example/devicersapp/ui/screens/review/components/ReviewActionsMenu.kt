@@ -27,18 +27,40 @@ fun ReviewActionsMenu(
 ) {
     val colors = LocalDevicersColors.current
     Box(modifier = modifier) {
-        IconButton(onClick = { onExpandedChange(true) }, enabled = enabled) {
-            Icon(painterResource(R.drawable.review_more_options), stringResource(R.string.review_actions_menu), tint = colors.textPrimary)
+        IconButton(
+            onClick = { onExpandedChange(true) },
+            enabled = enabled
+        ) {
+            Icon(
+                painterResource(R.drawable.review_more_options),
+                stringResource(R.string.review_actions_menu),
+                tint = colors.textPrimary
+            )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) },
-            containerColor = colors.surface) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) },
+            containerColor = colors.surface
+        ) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.review_action_delete), color = colors.textPrimary) },
-                enabled = enabled, onClick = onDelete
+                text = {
+                    Text(
+                        stringResource(R.string.review_action_delete),
+                        color = colors.textPrimary
+                    )
+                },
+                enabled = enabled,
+                onClick = onDelete
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.review_action_edit), color = colors.textPrimary) },
-                enabled = enabled, onClick = onEdit
+                text = {
+                    Text(
+                        stringResource(R.string.review_action_edit),
+                        color = colors.textPrimary
+                    )
+                },
+                enabled = enabled,
+                onClick = onEdit
             )
         }
     }
@@ -49,6 +71,11 @@ fun ReviewActionsMenu(
 @Composable
 fun ReviewActionsMenuPreview() {
     DevicersAppTheme {
-        ReviewActionsMenu(expanded = false, enabled = true, onExpandedChange = {}, onEdit = {}, onDelete = {})
+        ReviewActionsMenu(
+            expanded = false,
+            enabled = true,
+            onExpandedChange = {},
+            onEdit = {},
+            onDelete = {})
     }
 }

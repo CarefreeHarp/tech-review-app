@@ -1,6 +1,8 @@
 package com.example.devicersapp.data.dto.ResponseDTO.retrofit
+
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
+
 /** Respuesta de Express para usuarios; las asociaciones anidadas son opcionales según el endpoint. */
 data class UserRetrofitDto(
     val id: Int,
@@ -19,6 +21,7 @@ data class UserRetrofitDto(
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
+
 /** Conserva las fechas canónicas de SQL y usa los alias solo cuando el endpoint no las devuelve. */
 fun UserRetrofitDto.toUserInfo(): UserInfo = UserInfo(
     id = id,
@@ -37,4 +40,9 @@ fun UserRetrofitDto.toUserInfo(): UserInfo = UserInfo(
 )
 
 /** Proyección pública del mismo DTO de usuario. */
-fun UserRetrofitDto.toUserSummary() = UserSummary(id, username, biography, profile_image_url)
+fun UserRetrofitDto.toUserSummary() = UserSummary(
+    id,
+    username,
+    biography,
+    profile_image_url
+)

@@ -148,10 +148,16 @@ fun SearchProfileViewContent(
 
 /** Muestra la búsqueda de perfiles en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun SearchProfileViewPreview() {
     DevicersAppTheme(darkTheme = false) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true) { innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true
+        ) { innerPadding ->
             SearchProfileViewContent(
                 state = SearchProfileState(),
                 onSearchTextChange = {},
@@ -175,10 +181,16 @@ fun SearchProfileViewPreview() {
 
 /** Muestra la búsqueda de perfiles en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 1000)
+@Preview(
+    showBackground = true,
+    heightDp = 1000
+)
 fun SearchProfileViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true) { innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true
+        ) { innerPadding ->
             SearchProfileViewContent(
                 state = SearchProfileState(),
                 onSearchTextChange = {},

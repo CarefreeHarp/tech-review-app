@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.screens.profile_saved_reviews.components
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,7 +63,10 @@ fun SavedReviewCard(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 // La elevación da la sensación de que la fotografía flota sobre el fondo.
-                .shadow(elevation = 8.dp, shape = imageShape)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = imageShape
+                )
                 .clip(imageShape)
                 .background(colors.surface),
             contentAlignment = Alignment.BottomStart
@@ -92,7 +94,14 @@ fun SavedReviewCard(
                 fontWeight = FontWeight.Bold,
                 // La sombra derivada de la paleta mantiene legibilidad sobre fotografías claras.
                 style = MaterialTheme.typography.titleMedium.copy(
-                    shadow = Shadow(colors.textPrimary.copy(alpha = 0.6f), Offset(0f, 2f), 4f)
+                    shadow = Shadow(
+                        colors.textPrimary.copy(alpha = 0.6f),
+                        Offset(
+                            0f,
+                            2f
+                        ),
+                        4f
+                    )
                 )
             )
         }
@@ -120,7 +129,15 @@ fun SavedReviewCard(
 fun SavedReviewCardPreview() {
     DevicersAppTheme {
         SavedReviewCard(
-            review = com.example.devicersapp.ui.models.ReviewContent(authorId = "1", productNameResId = R.string.product_title, productImageResId = R.drawable.no_pfp_icon, productMetadataResId = R.string.product_brand_label, rating = 4, textResId = R.string.review_reply_text_two, likes = 0).copy(
+            review = com.example.devicersapp.ui.models.ReviewContent(
+                authorId = "1",
+                productNameResId = R.string.product_title,
+                productImageResId = R.drawable.no_pfp_icon,
+                productMetadataResId = R.string.product_brand_label,
+                rating = 4,
+                textResId = R.string.review_reply_text_two,
+                likes = 0
+            ).copy(
                 productName = stringResource(R.string.profile_saved_first_product),
                 authorName = stringResource(R.string.profile_saved_first_author)
             ),

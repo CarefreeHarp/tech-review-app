@@ -25,12 +25,20 @@ fun SkeletonBlock(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(8.dp)
 ) {
-    Box(modifier = modifier.background(LocalDevicersColors.current.border, shape))
+    Box(
+        modifier = modifier.background(
+            LocalDevicersColors.current.border,
+            shape
+        )
+    )
 }
 
 /** Permite revisar el contraste de las siluetas en ambos temas. */
 @Preview(showBackground = true)
-@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun SkeletonBlockPreview() {
     DevicersAppTheme {

@@ -41,7 +41,10 @@ fun RatingSummary(
 
     val roundedRating =
         if (reviews.isNotEmpty()) {
-            averageRating.roundToInt().coerceIn(1, 5)
+            averageRating.roundToInt().coerceIn(
+                1,
+                5
+            )
         } else {
             0
         }
@@ -54,7 +57,10 @@ fun RatingSummary(
         Column {
 
             Text(
-                text = String.format("%.1f", averageRating),
+                text = String.format(
+                    "%.1f",
+                    averageRating
+                ),
                 style = MaterialTheme.typography.displaySmall,
                 color = colors.textPrimary
             )
@@ -74,7 +80,10 @@ fun RatingSummary(
             )
 
             Text(
-                text = stringResource(R.string.remote_review_count, reviews.size),
+                text = stringResource(
+                    R.string.remote_review_count,
+                    reviews.size
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary
             )

@@ -69,12 +69,16 @@
     <string name="auth_error_email_in_use">Este correo electrónico ya está registrado.</string>
     <string name="auth_error_weak_password">La contraseña no cumple los requisitos de seguridad.</string>
     <string name="auth_error_network">No hay conexión. Revisa tu red e inténtalo nuevamente.</string>
-    <string name="auth_error_too_many_requests">Se realizaron demasiados intentos. Espera un momento antes de volver a intentarlo.</string>
+    <string name="auth_error_too_many_requests">Se realizaron demasiados intentos. Espera un momento antes de volver a
+        intentarlo.
+    </string>
     <string name="auth_error_sign_in">No fue posible iniciar sesión. Inténtalo nuevamente.</string>
     <string name="auth_error_sign_up">No fue posible crear la cuenta. Inténtalo nuevamente.</string>
     <string name="auth_error_update_profile">No fue posible actualizar tu perfil. Inténtalo nuevamente.</string>
     <string name="auth_error_sign_out">No fue posible cerrar sesión. Inténtalo nuevamente.</string>
-    <string name="auth_error_profile_storage">No fue posible guardar o recuperar tu perfil. Revisa tu conexión e inténtalo nuevamente.</string>
+    <string name="auth_error_profile_storage">No fue posible guardar o recuperar tu perfil. Revisa tu conexión e
+        inténtalo nuevamente.
+    </string>
 
     <!-- SEARCH -->
     <string name="home_tab_for_you">Para ti</string>
@@ -84,7 +88,9 @@
     <string name="home_feed_review_rating">%1$d</string>
     <string name="home_feed_loading">Cargando reseñas</string>
     <string name="home_feed_empty">Todavía no hay reseñas publicadas.</string>
-    <string name="home_feed_error_connection">No pudimos conectarnos con el servidor. Revisa tu conexión e intenta de nuevo.</string>
+    <string name="home_feed_error_connection">No pudimos conectarnos con el servidor. Revisa tu conexión e intenta de
+        nuevo.
+    </string>
     <string name="home_feed_error_server">No pudimos cargar las reseñas. Intenta de nuevo más tarde.</string>
     <string name="home_feed_retry">Reintentar</string>
     <string name="search_product_title">Buscar producto</string>
@@ -338,31 +344,58 @@
     <string name="feed_average_thirteen">4.5</string>
 
     <!-- FEED REVIEWS -->
-    <string name="feed_review_phone">Después de dos semanas usando este smartphone, la batería supera fácilmente el día completo y la pantalla AMOLED se ve increíble incluso bajo el sol. La cámara nocturna me sorprendió bastante por el nivel de detalle.</string>
+    <string name="feed_review_phone">Después de dos semanas usando este smartphone, la batería supera fácilmente el día
+        completo y la pantalla AMOLED se ve increíble incluso bajo el sol. La cámara nocturna me sorprendió bastante por
+        el nivel de detalle.
+    </string>
 
-    <string name="feed_review_audio">Estos audífonos tienen un sonido muy equilibrado y unos graves limpios. La cancelación de ruido funciona excelente en el transporte público y la comodidad es ideal para sesiones largas.</string>
+    <string name="feed_review_audio">Estos audífonos tienen un sonido muy equilibrado y unos graves limpios. La
+        cancelación de ruido funciona excelente en el transporte público y la comodidad es ideal para sesiones largas.
+    </string>
 
-    <string name="feed_review_computer">Es un portátil sólido para estudiar y programar. El rendimiento es bueno con Android Studio, aunque el ventilador se hace notar cuando compilo proyectos pesados.</string>
+    <string name="feed_review_computer">Es un portátil sólido para estudiar y programar. El rendimiento es bueno con
+        Android Studio, aunque el ventilador se hace notar cuando compilo proyectos pesados.
+    </string>
 
-    <string name="feed_review_four">El reloj inteligente destaca por su diseño elegante y la precisión del monitoreo deportivo. La sincronización con el teléfono es rápida y las notificaciones llegan al instante.</string>
+    <string name="feed_review_four">El reloj inteligente destaca por su diseño elegante y la precisión del monitoreo
+        deportivo. La sincronización con el teléfono es rápida y las notificaciones llegan al instante.
+    </string>
 
-    <string name="feed_review_five">Una tablet perfecta para consumir contenido y tomar apuntes. La pantalla tiene muy buena fidelidad de color y el lápiz responde con bastante precisión al escribir.</string>
+    <string name="feed_review_five">Una tablet perfecta para consumir contenido y tomar apuntes. La pantalla tiene muy
+        buena fidelidad de color y el lápiz responde con bastante precisión al escribir.
+    </string>
 
-    <string name="feed_review_six">Este teclado mecánico ofrece una experiencia muy cómoda al escribir. Los switches son suaves, la iluminación RGB es personalizable y la construcción transmite mucha calidad.</string>
+    <string name="feed_review_six">Este teclado mecánico ofrece una experiencia muy cómoda al escribir. Los switches son
+        suaves, la iluminación RGB es personalizable y la construcción transmite mucha calidad.
+    </string>
 
-    <string name="feed_review_seven">Probé esta cámara durante un viaje y el estabilizador hizo un trabajo excelente. El enfoque automático es rápido y el vídeo en 4K mantiene una nitidez impresionante.</string>
+    <string name="feed_review_seven">Probé esta cámara durante un viaje y el estabilizador hizo un trabajo excelente. El
+        enfoque automático es rápido y el vídeo en 4K mantiene una nitidez impresionante.
+    </string>
 
-    <string name="feed_review_eight">El monitor ultrawide mejora muchísimo la productividad. Tener varias ventanas abiertas al mismo tiempo hace que editar documentos y programar sea mucho más cómodo.</string>
+    <string name="feed_review_eight">El monitor ultrawide mejora muchísimo la productividad. Tener varias ventanas
+        abiertas al mismo tiempo hace que editar documentos y programar sea mucho más cómodo.
+    </string>
 
-    <string name="feed_review_nine">Un mouse inalámbrico muy ligero con excelente autonomía. La precisión del sensor es ideal tanto para trabajo como para juegos ocasionales, y el agarre resulta bastante natural.</string>
+    <string name="feed_review_nine">Un mouse inalámbrico muy ligero con excelente autonomía. La precisión del sensor es
+        ideal tanto para trabajo como para juegos ocasionales, y el agarre resulta bastante natural.
+    </string>
 
-    <string name="feed_review_ten">Este parlante portátil tiene un volumen sorprendente para su tamaño. Los bajos tienen buena presencia y la certificación contra agua lo hace perfecto para exteriores.</string>
+    <string name="feed_review_ten">Este parlante portátil tiene un volumen sorprendente para su tamaño. Los bajos tienen
+        buena presencia y la certificación contra agua lo hace perfecto para exteriores.
+    </string>
 
-    <string name="feed_review_eleven">La consola portátil ofrece un rendimiento excelente en juegos independientes y emulación. La pantalla tiene colores vivos y los controles responden con mucha precisión.</string>
+    <string name="feed_review_eleven">La consola portátil ofrece un rendimiento excelente en juegos independientes y
+        emulación. La pantalla tiene colores vivos y los controles responden con mucha precisión.
+    </string>
 
-    <string name="feed_review_twelve">Este SSD redujo considerablemente los tiempos de carga de mi computador. La instalación fue sencilla y las velocidades de lectura son muy cercanas a las especificaciones.</string>
+    <string name="feed_review_twelve">Este SSD redujo considerablemente los tiempos de carga de mi computador. La
+        instalación fue sencilla y las velocidades de lectura son muy cercanas a las especificaciones.
+    </string>
 
-    <string name="feed_review_thirteen">El dron es muy estable incluso con algo de viento. La aplicación es intuitiva y las fotografías aéreas tienen una calidad suficiente para compartir en redes sociales.</string>
+    <string name="feed_review_thirteen">El dron es muy estable incluso con algo de viento. La aplicación es intuitiva y
+        las fotografías aéreas tienen una calidad suficiente para compartir en redes sociales.
+    </string>
     <!-- ========================= -->
     <!-- PRODUCT -->
     <!-- ========================= -->
@@ -379,43 +412,59 @@
     <string name="product_top_reviews">Mejores reseñas</string>
     <string name="product_save">Guardar producto</string>
 
-    <string name="product_rating_five_percentage" formatted="false">68%</string>
-    <string name="product_rating_four_percentage" formatted="false">22%</string>
-    <string name="product_rating_three_percentage" formatted="false">7%</string>
-    <string name="product_rating_two_percentage" formatted="false">2%</string>
-    <string name="product_rating_one_percentage" formatted="false">1%</string>
+    <string name="product_rating_five_percentage"
+        formatted="false">68%
+    </string>
+    <string name="product_rating_four_percentage"
+        formatted="false">22%
+    </string>
+    <string name="product_rating_three_percentage"
+        formatted="false">7%
+    </string>
+    <string name="product_rating_two_percentage"
+        formatted="false">2%
+    </string>
+    <string name="product_rating_one_percentage"
+        formatted="false">1%
+    </string>
 
     <!-- Product Reviews -->
 
     <string name="review_card_username">@prueba2</string>
 
     <string name="review_card_text">
-        La calidad de sonido es excelente y la cancelación de ruido supera mis expectativas. Los he usado durante jornadas completas de trabajo y siguen siendo muy cómodos.
+        La calidad de sonido es excelente y la cancelación de ruido supera mis expectativas. Los he usado durante
+        jornadas completas de trabajo y siguen siendo muy cómodos.
     </string>
 
     <string name="product_review_author_two">@prueba3</string>
     <string name="product_review_text_two">
-        Los materiales se sienten premium y el estuche carga bastante rápido. La única mejora que me gustaría ver es una aplicación con más opciones de ecualización.
+        Los materiales se sienten premium y el estuche carga bastante rápido. La única mejora que me gustaría ver es una
+        aplicación con más opciones de ecualización.
     </string>
 
     <string name="product_review_author_three">@prueba4</string>
     <string name="product_review_text_three">
-        Después de un mes de uso la batería continúa ofreciendo cerca de 30 horas en total con el estuche. La conexión Bluetooth nunca se ha desconectado inesperadamente.
+        Después de un mes de uso la batería continúa ofreciendo cerca de 30 horas en total con el estuche. La conexión
+        Bluetooth nunca se ha desconectado inesperadamente.
     </string>
 
     <string name="product_review_author_four">@prueba1</string>
     <string name="product_review_text_four">
-        Son ideales para estudiar en la universidad. Aíslan muy bien el ruido exterior y los micrófonos ofrecen una voz clara durante videollamadas y reuniones.
+        Son ideales para estudiar en la universidad. Aíslan muy bien el ruido exterior y los micrófonos ofrecen una voz
+        clara durante videollamadas y reuniones.
     </string>
 
     <string name="product_review_author_five">@prueba2</string>
     <string name="product_review_text_five">
-        Los graves tienen buena presencia sin opacar las voces. Escucho música de distintos géneros y el balance de audio me parece bastante natural para este precio.
+        Los graves tienen buena presencia sin opacar las voces. Escucho música de distintos géneros y el balance de
+        audio me parece bastante natural para este precio.
     </string>
 
     <string name="product_review_author_six">@prueba3</string>
     <string name="product_review_text_six">
-        Una de las mejores compras que he hecho este año. Son cómodos, ligeros y la carga rápida permite obtener varias horas de reproducción en muy pocos minutos.
+        Una de las mejores compras que he hecho este año. Son cómodos, ligeros y la carga rápida permite obtener varias
+        horas de reproducción en muy pocos minutos.
     </string>
 
     <!-- ========================= -->
@@ -480,16 +529,6 @@
     <!-- Profile Reviews -->
 
 
-
-
-
-
-
-
-
-
-
-
     <!-- ========================= -->
     <!-- REVIEW -->
     <!-- ========================= -->
@@ -507,7 +546,10 @@
     <string name="review_product_average">4.7</string>
 
     <string name="review_detail_text">
-        Después de utilizar estos audífonos durante varias semanas puedo decir que ofrecen una experiencia sobresaliente. La cancelación activa de ruido reduce muy bien el sonido del entorno, la batería dura varios días con un uso moderado y la calidad de construcción transmite mucha confianza. Definitivamente son una excelente opción para estudiar, trabajar o viajar.
+        Después de utilizar estos audífonos durante varias semanas puedo decir que ofrecen una experiencia
+        sobresaliente. La cancelación activa de ruido reduce muy bien el sonido del entorno, la batería dura varios días
+        con un uso moderado y la calidad de construcción transmite mucha confianza. Definitivamente son una excelente
+        opción para estudiar, trabajar o viajar.
     </string>
 
     <string name="review_reply_placeholder">Responder a @prueba1</string>
@@ -545,7 +587,8 @@
     <!-- Reply Texts -->
 
     <string name="review_reply_text_one">
-        Totalmente de acuerdo. También me sorprendió lo cómodos que son incluso después de usarlos durante varias horas seguidas.
+        Totalmente de acuerdo. También me sorprendió lo cómodos que son incluso después de usarlos durante varias horas
+        seguidas.
     </string>
 
     <string name="review_reply_text_two">
@@ -577,7 +620,8 @@
     </string>
 
     <string name="review_reply_text_nine">
-        Gracias por compartir tu experiencia. Me ayudó bastante porque estaba buscando una opinión real antes de comprarlos.
+        Gracias por compartir tu experiencia. Me ayudó bastante porque estaba buscando una opinión real antes de
+        comprarlos.
     </string>
 
     <string name="review_reply_text_ten">
@@ -587,7 +631,6 @@
     <string name="review_reply_text_eleven">
         También me parecieron cómodos para trabajar varias horas seguidas.
     </string>
-
 
 
     <!-- ========================= -->
@@ -770,13 +813,15 @@
     <string name="edit_review_load_error">No pudimos cargar la reseña para editarla. Intenta nuevamente.</string>
     <string name="edit_review_owner_error">Solo puedes editar tus propias reseñas.</string>
     <string name="edit_review_validation_error">Selecciona una calificación y escribe tu experiencia.</string>
-    <string name="edit_review_save_error">No pudimos guardar los cambios. Tu borrador se conserva; intenta nuevamente.</string>
+    <string name="edit_review_save_error">No pudimos guardar los cambios. Tu borrador se conserva; intenta nuevamente.
+    </string>
     <string name="screen_loading">Cargando</string>
     <string name="rate_product_choose_product">Elegir producto</string>
     <string name="edit_profile_biography">Biografía</string>
     <string name="edit_profile_cancel">Cancelar</string>
     <string name="edit_profile_load_error">No pudimos cargar tu perfil. Intenta nuevamente.</string>
-    <string name="edit_profile_save_error">No pudimos guardar tu perfil. Tus cambios se conservan; intenta nuevamente.</string>
+    <string name="edit_profile_save_error">No pudimos guardar tu perfil. Tus cambios se conservan; intenta nuevamente.
+    </string>
     <string name="edit_profile_username_required">Escribe un nombre de usuario.</string>
     <string name="profile_invalid_id">Perfil no válido. Selecciona un usuario.</string>
     <string name="public_profile_load_error">No pudimos cargar este perfil. Intenta nuevamente.</string>
@@ -799,5 +844,41 @@
     <string name="rate_product_publish_error">No se pudo publicar. Tu borrador se conserva; intenta de nuevo.</string>
     <string name="profile_follow_error">No pudimos actualizar el seguimiento. Intenta nuevamente.</string>
     <string name="push_activity_channel">Actividad de Devicers</string>
-    <string name="review_comment_like_error">No pudimos actualizar el me gusta del comentario. Intenta nuevamente.</string>
+    <string name="review_comment_like_error">No pudimos actualizar el me gusta del comentario. Intenta nuevamente.
+    </string>
+
+    <!-- Conversaciones privadas y acceso a notificaciones desde Home. -->
+    <string name="chat_title">Chats</string>
+    <string name="chat_empty">Aún no tienes chats</string>
+    <string name="chat_find_users">Busca usuarios y empieza a conversar</string>
+    <string name="chat_start_message">Enviar mensaje</string>
+    <string name="chat_empty_conversation">Empieza la conversación</string>
+    <string name="chat_input_hint">Escribe un mensaje</string>
+    <string name="chat_send">Enviar mensaje</string>
+    <string name="chat_remove_photo">Quitar foto</string>
+    <string name="chat_remove_photo_symbol">×</string>
+    <string name="chat_select_photo">Seleccionar foto</string>
+    <string name="chat_remove_like">Quitar me gusta</string>
+    <string name="chat_unread">Mensajes sin leer</string>
+    <string name="chat_photo">Foto compartida</string>
+    <string name="chat_seen">Visto</string>
+    <string name="chat_share_title">Enviar reseña</string>
+    <string name="chat_share_empty">Aún no tienes chats. Inicia una conversación primero.</string>
+    <string name="chat_share_sent">Reseña enviada</string>
+    <string name="chat_shared_review">Reseña compartida</string>
+    <string name="chat_review_unavailable">Reseña no disponible</string>
+    <string name="chat_load_error">No se pudieron cargar los chats. Inténtalo nuevamente.</string>
+    <string name="chat_history_error">No se pudieron cargar los mensajes anteriores.</string>
+    <string name="chat_send_error">No se pudo enviar el mensaje. Inténtalo nuevamente.</string>
+    <string name="chat_like_error">No se pudo guardar el like.</string>
+    <string name="chat_seen_error">No se pudo confirmar la lectura de los mensajes.</string>
+    <string name="chat_liked">El destinatario dio like a este mensaje</string>
+    <string name="chat_older">Cargar mensajes anteriores</string>
+    <string name="chat_notifications">Abrir notificaciones</string>
+    <string name="chat_notification_error">No se pudieron comprobar las notificaciones.</string>
+    <string name="chat_last_message">Último mensaje: %1$s</string>
+    <string name="chat_no_messages">Sin mensajes todavía</string>
+    <string name="chat_photo_error">No se pudo cargar la foto.</string>
+    <string name="chat_back">Volver</string>
+    <string name="chat_content_error">No se pudo cargar este contenido.</string>
 </resources>

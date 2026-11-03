@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
@@ -66,12 +67,27 @@ fun BottomNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                bottom = 12.dp
+            )
             .height(66.dp)
             // Sin `clip = false` la sombra recorta a los hijos y corta el botón que sobresale.
-            .shadow(elevation = 10.dp, shape = RoundedCornerShape(33.dp), clip = false)
-            .background(colors.surface, RoundedCornerShape(33.dp))
-            .padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
+            .shadow(
+                elevation = 10.dp,
+                shape = RoundedCornerShape(33.dp),
+                clip = false
+            )
+            .background(
+                colors.surface,
+                RoundedCornerShape(33.dp)
+            )
+            .padding(
+                start = 8.dp,
+                end = 8.dp,
+                bottom = 12.dp
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         // Alinear por la base deja todas las etiquetas sobre una misma línea.
         verticalAlignment = Alignment.Bottom
@@ -97,16 +113,19 @@ fun BottomNavigationBar(
             // El botón mide más alto que el óvalo, así que se le permite desbordarlo hacia arriba.
             modifier = Modifier
                 .weight(1f)
-                .wrapContentHeight(align = Alignment.Bottom, unbounded = true),
+                .wrapContentHeight(
+                    align = Alignment.Bottom,
+                    unbounded = true
+                ),
             onClick = { onItemClick("create") }
         )
 
         NavigationItem(
-            iconResId = R.drawable.notifications_icon,
-            labelResId = R.string.navigation_activity,
-            isSelected = selectedItem == "activity",
-            modifier = Modifier.weight(1f),
-            onClick = { onItemClick("activity") }
+            iconResId = R.drawable.comment_icon,
+            labelResId = R.string.chat_title,
+            isSelected = selectedItem == "chats",
+            modifier = Modifier.weight(1f).testTag("navigation_chats"),
+            onClick = { onItemClick("chats") }
         )
 
         NavigationItem(
@@ -142,9 +161,15 @@ fun CreateNavigationButton(
         Box(
             modifier = Modifier
                 .size(54.dp)
-                .shadow(elevation = 8.dp, shape = CircleShape)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = CircleShape
+                )
                 // El botón conserva siempre el color de acción, esté seleccionado o no.
-                .background(colors.primary, CircleShape)
+                .background(
+                    colors.primary,
+                    CircleShape
+                )
                 // La navegación cambia de pantalla; no necesita el recuadro temporal de pulsación.
                 .clickable(
                     interactionSource = interactionSource,
@@ -246,7 +271,10 @@ fun FilterChip(
                 shape = chipShape
             )
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .padding(
+                horizontal = 14.dp,
+                vertical = 9.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -278,7 +306,7 @@ fun SearchBar(
     text: String,
     onTextChange: (String) -> Unit,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
-)  {
+) {
     val colors = LocalDevicersColors.current
     val resolvedBackgroundColor = backgroundColor ?: colors.background
 
@@ -366,7 +394,10 @@ fun CreateNavigationButtonPreview() {
 @Composable
 @Preview(showBackground = true)
 fun FilterChipPreview() {
-    FilterChip(R.string.all, selected = true, onClick = {})
+    FilterChip(
+        R.string.all,
+        selected = true,
+        onClick = {})
 }
 
 /** Muestra una vista previa de la barra de búsqueda. */

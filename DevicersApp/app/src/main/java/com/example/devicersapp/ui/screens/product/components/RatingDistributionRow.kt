@@ -63,6 +63,9 @@ internal fun RatingDistributionRow(
 @Composable
 private fun RatingDistributionRowPreview() {
     DevicersAppTheme {
-        RatingDistributionRow(rating = 5, progress = 0.6f)
+        RatingDistributionRow(
+            rating = 5,
+            progress = 0.6f
+        )
     }
 }

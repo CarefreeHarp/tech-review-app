@@ -38,7 +38,9 @@ data class ReviewContent(
     val title: String? = null,
     val isLiked: Boolean = false
 ) {
-    init { require(rating in 1..5) { "La calificación debe estar entre 1 y 5." } }
+    init {
+        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    }
 }
 
 /**

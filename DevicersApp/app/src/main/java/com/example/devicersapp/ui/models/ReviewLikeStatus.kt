@@ -6,4 +6,7 @@ package com.example.devicersapp.ui.models
  * @param isLiked Indica si el usuario quedó con like sobre la reseña.
  * @param likes Cantidad de likes de la reseña después de la operación.
  */
-data class ReviewLikeStatus(val isLiked: Boolean, val likes: Int)
+data class ReviewLikeStatus(
+    val isLiked: Boolean,
+    val likes: Int
+)

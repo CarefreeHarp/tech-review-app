@@ -21,25 +21,49 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /** Observa la presentación independiente de preferencias dentro del contenedor estándar. */
 @Composable
-fun UserPreferencesView(viewModel: UserPreferencesViewModel, modifier: Modifier = Modifier, onBackClick: () -> Unit = {}) {
+fun UserPreferencesView(
+    viewModel: UserPreferencesViewModel,
+    modifier: Modifier = Modifier,
+    onBackClick: () -> Unit = {}
+) {
     val state by viewModel.uiState.collectAsState()
-    Scaffold(modifier = modifier.fillMaxSize(), containerColor = LocalDevicersColors.current.background,
-        topBar = { UserPreferencesHeader(state.titleResId, onBackClick) }) { padding ->
-        UserPreferencesViewContent(state = state, modifier = Modifier.padding(padding).fillMaxSize())
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = LocalDevicersColors.current.background,
+        topBar = {
+            UserPreferencesHeader(
+                state.titleResId,
+                onBackClick
+            )
+        }) { padding ->
+        UserPreferencesViewContent(
+            state = state,
+            modifier = Modifier.padding(padding).fillMaxSize()
+        )
     }
 }
 
 /** Muestra el mensaje provisional del contenido, sin preferencias o datos de usuario. */
 @Composable
-fun UserPreferencesViewContent(state: UserPreferencesState, modifier: Modifier = Modifier) {
+fun UserPreferencesViewContent(
+    state: UserPreferencesState,
+    modifier: Modifier = Modifier
+) {
     val colors = LocalDevicersColors.current
     Column(modifier = modifier.background(colors.background).padding(20.dp)) {
-        Text(stringResource(state.emptyMessageResId), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+        Text(
+            stringResource(state.emptyMessageResId),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary
+        )
     }
 }
 
 /** Previsualiza la vista raíz sin crear una sesión ni un usuario de ejemplo. */
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 @Composable
 fun UserPreferencesViewPreview() {
     val viewModel = remember { UserPreferencesViewModel() }

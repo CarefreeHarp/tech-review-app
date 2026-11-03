@@ -34,7 +34,12 @@ fun ProfileStat(
     onClick: (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.then(onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
+        modifier = modifier.then(onClick?.let {
+            Modifier.clickable(
+                role = Role.Button,
+                onClick = it
+            )
+        } ?: Modifier),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // El número va en negrita porque es el dato que se compara entre perfiles.
@@ -66,6 +71,11 @@ private fun ProfileStatContent.testTag(): String = when (labelResId) {
 @Preview(showBackground = true)
 fun ProfileStatPreview() {
     DevicersAppTheme {
-        ProfileStat(ProfileStatContent(R.string.profile_followers_count, R.string.profile_followers))
+        ProfileStat(
+            ProfileStatContent(
+                R.string.profile_followers_count,
+                R.string.profile_followers
+            )
+        )
     }
 }

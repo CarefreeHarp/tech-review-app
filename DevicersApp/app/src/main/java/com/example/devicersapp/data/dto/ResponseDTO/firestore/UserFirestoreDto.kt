@@ -1,7 +1,9 @@
 package com.example.devicersapp.data.dto.ResponseDTO.firestore
+
 import com.example.devicersapp.ui.models.*
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
+
 /** Campos de usuarios en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class UserFirestoreDto(
     val id: Int,
@@ -18,11 +20,13 @@ data class UserFirestoreDto(
     val follows_count: Int = 0,
     val review_bookmarks_count: Int = 0
 )
+
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
 internal fun DocumentSnapshot.toUserFirestoreDto(): UserFirestoreDto {
     check(integer("id") == numericDocumentId())
     return checkNotNull(data).toUserFirestoreDto()
 }
+
 internal fun Map<String, Any?>.toUserFirestoreDto(): UserFirestoreDto = UserFirestoreDto(
     id = integer("id"),
     firebase_uid = getString("firebase_uid"),
@@ -38,6 +42,7 @@ internal fun Map<String, Any?>.toUserFirestoreDto(): UserFirestoreDto = UserFire
     follows_count = optionalInteger("follows_count") ?: 0,
     review_bookmarks_count = optionalInteger("review_bookmarks_count") ?: 0
 )
+
 /** Traduce el transporte al modelo común conservando campos y referencias. */
 fun UserFirestoreDto.toUserInfo(): UserInfo = UserInfo(
     id = id,
@@ -56,4 +61,9 @@ fun UserFirestoreDto.toUserInfo(): UserInfo = UserInfo(
 )
 
 /** Proyecta el mismo documento a una identidad pública sin otro DTO redundante. */
-fun UserFirestoreDto.toUserSummary() = UserSummary(id, username, biography, profile_image_url)
+fun UserFirestoreDto.toUserSummary() = UserSummary(
+    id,
+    username,
+    biography,
+    profile_image_url
+)

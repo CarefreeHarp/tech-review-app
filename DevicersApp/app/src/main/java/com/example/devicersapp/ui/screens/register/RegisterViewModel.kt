@@ -26,7 +26,12 @@ class RegisterViewModel @Inject constructor(
 
     /** Actualiza el nombre que la persona escribe en el formulario. */
     fun onUsernameChange(username: String) {
-        _uiState.update { it.copy(username = username, isUsernameValid = username.isNotBlank()) }
+        _uiState.update {
+            it.copy(
+                username = username,
+                isUsernameValid = username.isNotBlank()
+            )
+        }
     }
 
     /** Actualiza el correo y vuelve a calcular las validaciones relacionadas. */
@@ -85,8 +90,14 @@ class RegisterViewModel @Inject constructor(
 
         return try {
             val account = checkNotNull(Utils.getCurrentUser())
-            users.createIfMissing(UserDraft(Utils.getCurrentUserId(), account.email.orEmpty(),
-                _uiState.value.username.trim(), account.photoUrl?.toString()))
+            users.createIfMissing(
+                UserDraft(
+                    Utils.getCurrentUserId(),
+                    account.email.orEmpty(),
+                    _uiState.value.username.trim(),
+                    account.photoUrl?.toString()
+                )
+            )
             // Asocia este dispositivo a la cuenta nueva para recibir notificaciones push; el registro no depende de ello.
             users.registerFcmToken()
             true

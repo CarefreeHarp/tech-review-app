@@ -41,59 +41,114 @@ fun ProfileOptionsContent(
     onUserPreferencesClick: (() -> Unit)? = null
 ) {
     val colors = LocalDevicersColors.current
-    ModalDrawerSheet(modifier = modifier.width(300.dp).fillMaxHeight(),
-        drawerContainerColor = colors.surface, drawerContentColor = colors.textPrimary) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp)) {
-            Text(stringResource(R.string.profile_options), style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary)
+    ModalDrawerSheet(
+        modifier = modifier.width(300.dp).fillMaxHeight(),
+        drawerContainerColor = colors.surface,
+        drawerContentColor = colors.textPrimary
+    ) {
+        Column(
+            Modifier.padding(
+                horizontal = 20.dp,
+                vertical = 24.dp
+            )
+        ) {
+            Text(
+                stringResource(R.string.profile_options),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary
+            )
             Spacer(Modifier.height(24.dp))
             onEditProfileClick?.let { edit ->
-                TextButton(onClick = edit, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)) {
-                    Row(modifier = Modifier.fillMaxWidth(),
+                TextButton(
+                    onClick = edit,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painter = painterResource(R.drawable.edit_icon2),
-                            contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(stringResource(R.string.profile_edit), style = MaterialTheme.typography.labelLarge)
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.edit_icon2),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            stringResource(R.string.profile_edit),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
             onSavedReviewsClick?.let { saved ->
-                TextButton(onClick = saved, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)) {
-                    Row(modifier = Modifier.fillMaxWidth(),
+                TextButton(
+                    onClick = saved,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painter = painterResource(R.drawable.bookmark_icon),
-                            contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(stringResource(R.string.profile_saved), style = MaterialTheme.typography.labelLarge)
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.bookmark_icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            stringResource(R.string.profile_saved),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
             onUserPreferencesClick?.let { preferences ->
-                TextButton(onClick = preferences, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)) {
-                    Row(modifier = Modifier.fillMaxWidth(),
+                TextButton(
+                    onClick = preferences,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painter = painterResource(R.drawable.preferences_icon),
-                            contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(stringResource(R.string.user_preferences_title), style = MaterialTheme.typography.labelLarge)
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.preferences_icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            stringResource(R.string.user_preferences_title),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(color = colors.border)
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onSignOutClick, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.error)) {
-                Row(modifier = Modifier.fillMaxWidth(),
+            TextButton(
+                onClick = onSignOutClick,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.error)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painter = painterResource(R.drawable.logout_icon),
-                        contentDescription = null, modifier = Modifier.size(24.dp))
-                    Text(stringResource(R.string.sign_out), style = MaterialTheme.typography.labelLarge)
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.logout_icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        stringResource(R.string.sign_out),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
         }
@@ -104,5 +159,11 @@ fun ProfileOptionsContent(
 @Preview(showBackground = true)
 @Composable
 fun ProfileOptionsContentPreview() {
-    DevicersAppTheme { ProfileOptionsContent(onSignOutClick = {}, onEditProfileClick = {}, onSavedReviewsClick = {}, onUserPreferencesClick = {}) }
+    DevicersAppTheme {
+        ProfileOptionsContent(
+            onSignOutClick = {},
+            onEditProfileClick = {},
+            onSavedReviewsClick = {},
+            onUserPreferencesClick = {})
+    }
 }

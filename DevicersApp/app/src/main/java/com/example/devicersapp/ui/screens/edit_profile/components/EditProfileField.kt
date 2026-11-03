@@ -32,15 +32,31 @@ fun EditProfileField(
 ) {
     val colors = LocalDevicersColors.current
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(stringResource(labelResId), style = AuthenticationFieldLabelText, color = colors.textPrimary)
+        Text(
+            stringResource(labelResId),
+            style = AuthenticationFieldLabelText,
+            color = colors.textPrimary
+        )
         Spacer(Modifier.height(6.dp))
-        OutlinedTextField(value = value, onValueChange = onValueChange, readOnly = readOnly,
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
-            textStyle = MaterialTheme.typography.bodyMedium, singleLine = !multiline, minLines = if (multiline) 4 else 1,
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            readOnly = readOnly,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            textStyle = MaterialTheme.typography.bodyMedium,
+            singleLine = !multiline,
+            minLines = if (multiline) 4 else 1,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = colors.textPrimary, unfocusedTextColor = colors.textPrimary,
-                focusedContainerColor = colors.surface, unfocusedContainerColor = colors.surface,
-                focusedBorderColor = colors.primary, unfocusedBorderColor = colors.border, cursorColor = colors.primary))
+                focusedTextColor = colors.textPrimary,
+                unfocusedTextColor = colors.textPrimary,
+                focusedContainerColor = colors.surface,
+                unfocusedContainerColor = colors.surface,
+                focusedBorderColor = colors.primary,
+                unfocusedBorderColor = colors.border,
+                cursorColor = colors.primary
+            )
+        )
     }
 }
 
@@ -48,5 +64,10 @@ fun EditProfileField(
 @Preview(showBackground = true)
 @Composable
 fun EditProfileFieldPreview() {
-    DevicersAppTheme { EditProfileField(R.string.username, stringResource(R.string.username_placeholder), {}) }
+    DevicersAppTheme {
+        EditProfileField(
+            R.string.username,
+            stringResource(R.string.username_placeholder),
+            {})
+    }
 }

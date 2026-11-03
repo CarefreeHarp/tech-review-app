@@ -1,7 +1,6 @@
 package com.example.devicersapp.ui.screens.review.components
 
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -49,12 +48,16 @@ fun ReviewDetail(
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onSendClick: () -> Unit = {},
     actions: @Composable () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Row(
                 modifier = Modifier.weight(1f).then(
                     Modifier.clickable { onProfileClick(review.authorId) }
@@ -91,8 +94,14 @@ fun ReviewDetail(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(modifier = Modifier.clickable { onProfileClick(review.authorId) }, verticalAlignment = Alignment.CenterVertically) {
-            RatingStars(rating = review.rating, style = RatingStarsLargeText)
+        Row(
+            modifier = Modifier.clickable { onProfileClick(review.authorId) },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RatingStars(
+                rating = review.rating,
+                style = RatingStarsLargeText
+            )
             // El promedio del producto acompaña a la calificación entera que dio el autor.
             review.productAverageResId?.let { averageResId ->
                 Spacer(modifier = Modifier.width(8.dp))
@@ -107,7 +116,11 @@ fun ReviewDetail(
         Spacer(modifier = Modifier.height(14.dp))
 
         review.title?.takeIf { it.isNotBlank() }?.let { title ->
-            Text(title, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary
+            )
             Spacer(modifier = Modifier.height(8.dp))
         }
         Text(
@@ -122,7 +135,8 @@ fun ReviewDetail(
             likes = review.likes,
             comments = review.comments.size,
             isLiked = review.isLiked,
-            onLikeClick = onLikeClick
+            onLikeClick = onLikeClick,
+            onSendClick = onSendClick
         )
     }
 }
@@ -133,7 +147,15 @@ fun ReviewDetail(
 fun ReviewDetailPreview() {
     DevicersAppTheme {
         ReviewDetail(
-            review = com.example.devicersapp.ui.models.ReviewContent(authorId = "1", productNameResId = R.string.product_title, productImageResId = R.drawable.no_pfp_icon, productMetadataResId = R.string.product_brand_label, rating = 4, textResId = R.string.review_reply_text_two, likes = 0),
+            review = ReviewContent(
+                authorId = "1",
+                productNameResId = R.string.product_title,
+                productImageResId = R.drawable.no_pfp_icon,
+                productMetadataResId = R.string.product_brand_label,
+                rating = 4,
+                textResId = R.string.review_reply_text_two,
+                likes = 0
+            ),
             modifier = Modifier.padding(16.dp)
         )
     }

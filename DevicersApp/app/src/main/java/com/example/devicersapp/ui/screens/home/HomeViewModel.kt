@@ -1,5 +1,14 @@
 package com.example.devicersapp.ui.screens.home
 
+import com.example.devicersapp.ui.models.withDisplayDate
+
+import com.example.devicersapp.data.config.BackendConfig
+import com.example.devicersapp.data.repository.ChatRepository
+import com.example.devicersapp.data.repository.NotificationRepository
+import com.example.devicersapp.ui.models.ChatMessageDraft
+import com.example.devicersapp.ui.models.ChatMessageType
+import com.example.devicersapp.ui.models.ReviewShareState
+
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.FollowRepository
@@ -26,6 +35,8 @@ class HomeViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
+    private val notifications: NotificationRepository,
+    private val chats: ChatRepository,
     private val follows: FollowRepository
 ) : ViewModel() {
 
@@ -38,17 +49,44 @@ class HomeViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     /** Recarga Para ti o reinicia la escucha de Siguiendo al volver a Home. */
-    fun onResume() { loadFeed() }
+    fun onResume() {
+        loadFeed()
+        if (BackendConfig.USE_FIRESTORE) checkNotifications()
+    }
+
+    /** Comprueba una única notificación por entrada a Home, sin sustituir el estado si falla la red. */
+    private fun checkNotifications() {
+        viewModelScope.launch {
+            try {
+                val pending = notifications.hasUnseenNotifications(users.getAuthenticatedUser())
+                _uiState.update {
+                    it.copy(
+                        hasUnseenNotifications = pending,
+                        notificationCheckFailed = false
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update { it.copy(notificationCheckFailed = true) }
+            }
+        }
+    }
 
     /** Retira la escucha cuando Home deja de ser visible. */
-    fun onStop() { loadJob?.cancel() }
+    fun onStop() {
+        loadJob?.cancel()
+    }
 
     /** Consulta Para ti una vez; Siguiendo permanece escuchando las reseñas de los autores seguidos. */
     private fun loadFeed() {
         loadJob?.cancel()
         val forYou = _uiState.value.isForYouSelected
         _uiState.update { currentState ->
-            currentState.copy(isLoading = true, errorMessageResId = null)
+            currentState.copy(
+                isLoading = true,
+                errorMessageResId = null
+            )
         }
 
         loadJob = viewModelScope.launch {
@@ -59,7 +97,10 @@ class HomeViewModel @Inject constructor(
                     flowOf(articleReviews.getFeedReviews(userId).getOrThrow())
                 } else {
                     val authors = follows.getFollowedUserIds(userId)
-                    articleReviews.listenFeedReviews(userId, authors)
+                    articleReviews.listenFeedReviews(
+                        userId,
+                        authors
+                    )
                 }
                 feedUpdates.collect { feed ->
                     _uiState.update { current ->
@@ -67,7 +108,12 @@ class HomeViewModel @Inject constructor(
                         val pending = current.allFeedReviews.filter { it.reviewId in current.pendingLikeReviewIds }
                             .associateBy { it.reviewId }
                         val visible = feed.map { review ->
-                            pending[review.reviewId]?.let { review.copy(isLiked = it.isLiked, likes = it.likes) } ?: review
+                            pending[review.reviewId]?.let {
+                                review.copy(
+                                    isLiked = it.isLiked,
+                                    likes = it.likes
+                                )
+                            } ?: review
                         }
                         current.copy(
                             allFeedReviews = visible,
@@ -80,7 +126,12 @@ class HomeViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessageResId = if (e is IOException) R.string.home_feed_error_connection else R.string.home_feed_error_server) }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessageResId = if (e is IOException) R.string.home_feed_error_connection else R.string.home_feed_error_server
+                    )
+                }
             }
         }
     }
@@ -107,36 +158,166 @@ class HomeViewModel @Inject constructor(
             isPending = true
         )
         viewModelScope.launch {
-            reviewLikes.sendReviewLike(reviewId, userId)
-                .onSuccess { status -> updateLike(reviewId, status.isLiked, status.likes, isPending = false) }
-                .onFailure { updateLike(reviewId, original.isLiked, original.likes, isPending = false) }
+            reviewLikes.sendReviewLike(
+                reviewId,
+                userId
+            )
+                .onSuccess { status ->
+                    updateLike(
+                        reviewId,
+                        status.isLiked,
+                        status.likes,
+                        isPending = false
+                    )
+                }
+                .onFailure {
+                    updateLike(
+                        reviewId,
+                        original.isLiked,
+                        original.likes,
+                        isPending = false
+                    )
+                }
         }
     }
 
     /** Aplica el estado de like a la reseña tanto en el feed completo como en la pestaña visible. */
-    private fun updateLike(reviewId: Int, isLiked: Boolean, likes: Int, isPending: Boolean) {
+    private fun updateLike(
+        reviewId: Int,
+        isLiked: Boolean,
+        likes: Int,
+        isPending: Boolean
+    ) {
         fun List<FeedReviewContent>.withLike() =
-            map { if (it.reviewId == reviewId) it.copy(isLiked = isLiked, likes = likes) else it }
+            map {
+                if (it.reviewId == reviewId) it.copy(
+                    isLiked = isLiked,
+                    likes = likes
+                ) else it
+            }
 
         _uiState.update { current ->
             current.copy(
                 allFeedReviews = current.allFeedReviews.withLike(),
                 feedReviews = current.feedReviews.withLike(),
                 pendingLikeReviewIds = if (isPending) current.pendingLikeReviewIds + reviewId
-                    else current.pendingLikeReviewIds - reviewId
+                else current.pendingLikeReviewIds - reviewId
             )
         }
     }
 
     /** Selecciona Para ti y realiza una consulta puntual del feed general. */
     fun onForYouClick() {
-        _uiState.update { it.copy(isForYouSelected = true, feedReviews = emptyList()) }
+        _uiState.update {
+            it.copy(
+                isForYouSelected = true,
+                feedReviews = emptyList()
+            )
+        }
         loadFeed()
     }
 
     /** Selecciona Siguiendo y escucha únicamente las reseñas de las cuentas seguidas. */
     fun onFollowingClick() {
-        _uiState.update { it.copy(isForYouSelected = false, feedReviews = emptyList()) }
+        _uiState.update {
+            it.copy(
+                isForYouSelected = false,
+                feedReviews = emptyList()
+            )
+        }
         loadFeed()
+    }
+
+    private var shareJob: Job? = null
+
+    /** Abre el panel y escucha solo conversaciones del usuario actual. */
+    fun openReviewShare(reviewId: Int) {
+        shareJob?.cancel()
+        _uiState.update {
+            it.copy(
+                share = ReviewShareState(
+                    reviewId = reviewId,
+                    isLoading = true
+                )
+            )
+        }
+        shareJob = viewModelScope.launch {
+            try {
+                val userId = users.getAuthenticatedUser().id
+                chats.listenChats(userId).collect { records ->
+                    _uiState.update {
+                        it.copy(
+                            share = it.share.copy(
+                                chats = records.map { chat -> chat.withDisplayDate() },
+                                isLoading = false
+                            )
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isLoading = false,
+                            error = R.string.chat_load_error
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    fun closeReviewShare() {
+        if (_uiState.value.share.isSending) return
+        shareJob?.cancel()
+        _uiState.update { it.copy(share = ReviewShareState()) }
+    }
+
+    /** Conserva la reseña seleccionada si falla el envío, para que pueda reintentarse. */
+    fun shareReviewTo(chatId: String) {
+        val share = _uiState.value.share
+        val reviewId = share.reviewId ?: return
+        if (share.isSending || share.chats.none { it.chat.id == chatId }) return
+        _uiState.update {
+            it.copy(
+                share = it.share.copy(
+                    isSending = true,
+                    error = null
+                )
+            )
+        }
+        viewModelScope.launch {
+            try {
+                chats.sendMessage(
+                    chatId,
+                    users.getAuthenticatedUser().id,
+                    ChatMessageDraft(
+                        ChatMessageType.REVIEW,
+                        reviewId = reviewId
+                    )
+                )
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isSending = false,
+                            sentChatId = chatId
+                        )
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        share = it.share.copy(
+                            isSending = false,
+                            error = R.string.chat_send_error
+                        )
+                    )
+                }
+            }
+        }
     }
 }

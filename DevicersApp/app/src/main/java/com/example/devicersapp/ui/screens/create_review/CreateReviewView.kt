@@ -78,7 +78,7 @@ fun CreateReviewViewContent(
     onRequestProductClick: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     val colors = LocalDevicersColors.current
 
     if (!state.isLoading && state.errorMessage != null) {
@@ -184,8 +184,12 @@ fun CreateReviewViewContent(
             } else {
                 itemsIndexed(
                     items = state.filteredProducts,
-                    key = { _, product -> product.id }
-                ) { index, product ->
+                    key = {
+                        _,
+                        product -> product.id }
+                ) {
+                    index,
+                    product ->
 
                     ProductReviewItem(
                         product = product,

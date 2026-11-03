@@ -54,14 +54,24 @@ fun ReplyThreadConnector(
         // Centro horizontal del avatar de cada nivel: por ahí baja la línea de ese hilo.
         fun branchX(level: Int) = level * indent + avatarRadius
 
-        fun drawBranch(path: Path) = drawPath(path = path, color = colors.border, style = stroke)
+        fun drawBranch(path: Path) = drawPath(
+            path = path,
+            color = colors.border,
+            style = stroke
+        )
 
         // Los niveles superiores solo siguen bajando si todavía les queda otra respuesta por alcanzar.
         passThroughLevels.forEach { level ->
             drawBranch(
                 Path().apply {
-                    moveTo(branchX(level), 0f)
-                    lineTo(branchX(level), size.height)
+                    moveTo(
+                        branchX(level),
+                        0f
+                    )
+                    lineTo(
+                        branchX(level),
+                        size.height
+                    )
                 }
             )
         }
@@ -71,10 +81,24 @@ fun ReplyThreadConnector(
             val parentX = branchX(depth - 1)
             drawBranch(
                 Path().apply {
-                    moveTo(parentX, 0f)
-                    lineTo(parentX, avatarRadius - cornerRadius)
-                    quadraticTo(parentX, avatarRadius, parentX + cornerRadius, avatarRadius)
-                    lineTo(depth * indent, avatarRadius)
+                    moveTo(
+                        parentX,
+                        0f
+                    )
+                    lineTo(
+                        parentX,
+                        avatarRadius - cornerRadius
+                    )
+                    quadraticTo(
+                        parentX,
+                        avatarRadius,
+                        parentX + cornerRadius,
+                        avatarRadius
+                    )
+                    lineTo(
+                        depth * indent,
+                        avatarRadius
+                    )
                 }
             )
         }
@@ -83,8 +107,14 @@ fun ReplyThreadConnector(
         if (hasNestedReply) {
             drawBranch(
                 Path().apply {
-                    moveTo(branchX(depth), avatarSize.toPx())
-                    lineTo(branchX(depth), size.height)
+                    moveTo(
+                        branchX(depth),
+                        avatarSize.toPx()
+                    )
+                    lineTo(
+                        branchX(depth),
+                        size.height
+                    )
                 }
             )
         }

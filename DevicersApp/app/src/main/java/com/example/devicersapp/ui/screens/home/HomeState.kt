@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.home
 
+import com.example.devicersapp.ui.models.ReviewShareState
+
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.FeedReviewContent
 
@@ -14,6 +16,9 @@ import com.example.devicersapp.ui.models.FeedReviewContent
  * @param pendingLikeReviewIds Reseñas cuyo like se está guardando; ignoran toques repetidos hasta confirmarse.
  */
 data class HomeState(
+    val hasUnseenNotifications: Boolean = false,
+    val notificationCheckFailed: Boolean = false,
+    val share: ReviewShareState = ReviewShareState(),
     val feedReviews: List<FeedReviewContent> = emptyList(),
     val isLoading: Boolean = false,
     @param:StringRes val errorMessageResId: Int? = null,

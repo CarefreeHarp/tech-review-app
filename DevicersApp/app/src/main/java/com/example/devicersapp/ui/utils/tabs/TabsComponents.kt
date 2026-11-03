@@ -95,7 +95,11 @@ fun SectionTab(
 ) {
     val colors = LocalDevicersColors.current
     Column(
-        modifier = modifier.selectable(selected = isSelected, role = Role.Tab, onClick = onClick),
+        modifier = modifier.selectable(
+            selected = isSelected,
+            role = Role.Tab,
+            onClick = onClick
+        ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -110,7 +114,10 @@ fun SectionTab(
                 modifier = Modifier
                     .width(44.dp)
                     .height(3.dp)
-                    .background(colors.primary, RoundedCornerShape(2.dp))
+                    .background(
+                        colors.primary,
+                        RoundedCornerShape(2.dp)
+                    )
             )
         }
     }

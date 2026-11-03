@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.activity
 
+import com.example.devicersapp.data.config.BackendConfig
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -34,10 +36,20 @@ class ActivityViewModel @Inject constructor(
     /** Consulta el perfil propio y sus notificaciones con los actores y artículos que muestran las tarjetas. */
     fun loadActivity() {
         if (state.value.loading || state.value.followsInProgress.isNotEmpty()) return
-        state.update { it.copy(loading = true, error = null, followError = null) }
+        state.update {
+            it.copy(
+                loading = true,
+                error = null,
+                followError = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val profile = users.getAuthenticatedUser()
+                // Se marca la entrada, no el final de la carga: los avisos posteriores deben seguir pendientes.
+                if (BackendConfig.USE_FIRESTORE) {
+                    notifications.markNotificationsViewed(profile.id)
+                }
                 val followedIds = follows.getFollowedUserIds(profile.id)
                 val activity = notifications.getActivity(profile.id).getOrThrow()
                 val contents = activity.mapNotNull { it.toActivityContent() }.sortedByDescending { it.time }
@@ -58,7 +70,12 @@ class ActivityViewModel @Inject constructor(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                state.update { it.copy(loading = false, error = R.string.activity_load_error) }
+                state.update {
+                    it.copy(
+                        loading = false,
+                        error = R.string.activity_load_error
+                    )
+                }
             }
         }
     }
@@ -71,25 +88,37 @@ class ActivityViewModel @Inject constructor(
         if (original.activityGroups.none { group -> group.notifications.any { it.actorProfileId == profileId && it.showFollowAction } }) return
         val wasFollowed = id in original.followedUserIds
         val following = !wasFollowed
-        state.update { it.copy(
-            followedUserIds = if (following) it.followedUserIds + id else it.followedUserIds - id,
-            followsInProgress = it.followsInProgress + id, followError = null
-        ) }
+        state.update {
+            it.copy(
+                followedUserIds = if (following) it.followedUserIds + id else it.followedUserIds - id,
+                followsInProgress = it.followsInProgress + id,
+                followError = null
+            )
+        }
         viewModelScope.launch {
             try {
                 val actor = users.getAuthenticatedUser()
-                val status = follows.setFollowing(actor.id, id, following).getOrThrow()
-                state.update { it.copy(
-                    followedUserIds = if (status.isFollowing) it.followedUserIds + id else it.followedUserIds - id,
-                    followsInProgress = it.followsInProgress - id
-                ) }
+                val status = follows.setFollowing(
+                    actor.id,
+                    id,
+                    following
+                ).getOrThrow()
+                state.update {
+                    it.copy(
+                        followedUserIds = if (status.isFollowing) it.followedUserIds + id else it.followedUserIds - id,
+                        followsInProgress = it.followsInProgress - id
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                state.update { it.copy(
-                    followedUserIds = if (wasFollowed) it.followedUserIds + id else it.followedUserIds - id,
-                    followsInProgress = it.followsInProgress - id, followError = R.string.profile_follow_error
-                ) }
+                state.update {
+                    it.copy(
+                        followedUserIds = if (wasFollowed) it.followedUserIds + id else it.followedUserIds - id,
+                        followsInProgress = it.followsInProgress - id,
+                        followError = R.string.profile_follow_error
+                    )
+                }
             }
         }
     }
@@ -138,6 +167,14 @@ class ActivityViewModel @Inject constructor(
             "yesterday" to R.string.activity_group_yesterday,
             "earlier" to R.string.activity_group_earlier
         )
-        return titles.mapNotNull { (id, title) -> groups[id]?.let { ActivityGroupContent(id, title, it) } }
+        return titles.mapNotNull { (id, title) ->
+            groups[id]?.let {
+                ActivityGroupContent(
+                    id,
+                    title,
+                    it
+                )
+            }
+        }
     }
 }

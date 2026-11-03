@@ -109,11 +109,17 @@ fun ReplyItem(
                 )
                 val timeAgo = reply.createdAtMillis?.let {
                     android.text.format.DateUtils.getRelativeTimeSpanString(
-                        it, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS
+                        it,
+                        System.currentTimeMillis(),
+                        android.text.format.DateUtils.MINUTE_IN_MILLIS
                     ).toString()
                 } ?: if (reply.body == null) stringResource(reply.timeAgoResId) else null
                 if (timeAgo != null) {
-                    Text(text = timeAgo, style = CardMetadataText, color = colors.textSecondary)
+                    Text(
+                        text = timeAgo,
+                        style = CardMetadataText,
+                        color = colors.textSecondary
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))

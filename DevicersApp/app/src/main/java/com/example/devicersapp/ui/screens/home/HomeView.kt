@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.home
 
+import com.example.devicersapp.ui.utils.chat.ReviewShareSheet
+
 import com.example.devicersapp.ui.screens.home.components.HomeSkeleton
 
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -45,7 +47,6 @@ import com.example.devicersapp.ui.utils.navigation.TopBarStyle
  * @param onProductClick Acción solicitada al abrir el detalle de un artículo reseñado.
  * @param onReviewClick Acción solicitada al abrir el detalle de una reseña.
  * @param onCommentClick Acción solicitada al abrir los comentarios de una reseña.
- * @param onSendClick Acción solicitada al compartir una reseña.
  * @param modifier Modificador aplicado al contenedor de la pantalla.
  * @param viewModel ViewModel que conserva el estado de la pantalla.
  */
@@ -54,7 +55,6 @@ fun HomeView(
     onProductClick: (Int) -> Unit = {},
     onReviewClick: (Int) -> Unit = {},
     onCommentClick: (Int) -> Unit = {},
-    onSendClick: (FeedReviewContent) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel,
     onProfileClick: (String) -> Unit = {}
@@ -66,6 +66,8 @@ fun HomeView(
     HomeViewContent(
         onProfileClick = onProfileClick,
         state = uiState,
+        onShareDismiss = viewModel::closeReviewShare,
+        onShareToChat = viewModel::shareReviewTo,
         onForYouClick = viewModel::onForYouClick,
         onFollowingClick = viewModel::onFollowingClick,
         onRetryClick = viewModel::onRetryClick,
@@ -73,7 +75,7 @@ fun HomeView(
         onReviewClick = onReviewClick,
         onLikeClick = viewModel::onLikeClick,
         onCommentClick = onCommentClick,
-        onSendClick = onSendClick,
+        onSendClick = { viewModel.openReviewShare(it.reviewId) },
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -88,6 +90,8 @@ fun HomeView(
 @Composable
 fun HomeViewContent(
     state: HomeState,
+    onShareDismiss: () -> Unit = {},
+    onShareToChat: (String) -> Unit = {},
     onForYouClick: () -> Unit,
     onFollowingClick: () -> Unit,
     onRetryClick: () -> Unit,
@@ -99,11 +103,22 @@ fun HomeViewContent(
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {}
 ) {
+    ReviewShareSheet(
+        state.share,
+        onShareDismiss,
+        onShareToChat
+    )
+
     val colors = LocalDevicersColors.current
 
     Column(
         modifier = modifier.testTag("home_screen").padding(horizontal = 20.dp)
     ) {
+        if (state.notificationCheckFailed) Text(
+            stringResource(R.string.chat_notification_error),
+            color = colors.textSecondary,
+            style = MaterialTheme.typography.bodySmall
+        )
         SectionTabsRow(
             startLabelResId = R.string.home_tab_for_you,
             endLabelResId = R.string.home_tab_following,
@@ -152,8 +167,12 @@ fun HomeViewContent(
 
                     itemsIndexed(
                         items = state.feedReviews,
-                        key = { _, review -> review.reviewId }
-                    ) { index, review ->
+                        key = {
+                            _,
+                            review -> review.reviewId }
+                    ) {
+                        index,
+                        review ->
                         FeedReviewItem(
                             onProfileClick = onProfileClick,
                             review = review,
@@ -198,7 +217,10 @@ fun HomeViewContent(
 
 /** Muestra una vista previa de la pantalla principal en el tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun HomeViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(
@@ -226,7 +248,10 @@ fun HomeViewPreview() {
 
 /** Muestra una vista previa de la pantalla principal en el tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun HomeViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(

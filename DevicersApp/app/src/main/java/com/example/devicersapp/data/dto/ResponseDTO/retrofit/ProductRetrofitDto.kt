@@ -1,6 +1,8 @@
 package com.example.devicersapp.data.dto.ResponseDTO.retrofit
+
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
+
 /** Respuesta de Express para artículos; las asociaciones anidadas son opcionales según el endpoint. */
 data class ProductRetrofitDto(
     val id: Int,
@@ -23,6 +25,7 @@ data class ProductRetrofitDto(
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
+
 /** Conserva las fechas canónicas de SQL y usa los alias solo cuando el endpoint no las devuelve. */
 fun ProductRetrofitDto.toProductInfo(): ProductInfo = ProductInfo(
     id = id,

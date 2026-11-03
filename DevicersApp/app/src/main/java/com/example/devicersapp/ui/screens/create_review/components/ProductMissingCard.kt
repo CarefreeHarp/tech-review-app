@@ -45,9 +45,18 @@ fun ProductMissingCard(
         modifier = modifier
             .fillMaxWidth()
             // La sombra suave despega la tarjeta del fondo, como en el diseño editorial.
-            .shadow(elevation = 6.dp, shape = RoundedCornerShape(18.dp))
-            .background(colors.surfaceSecondary, RoundedCornerShape(18.dp))
-            .padding(horizontal = 18.dp, vertical = 18.dp),
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(18.dp)
+            )
+            .background(
+                colors.surfaceSecondary,
+                RoundedCornerShape(18.dp)
+            )
+            .padding(
+                horizontal = 18.dp,
+                vertical = 18.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {

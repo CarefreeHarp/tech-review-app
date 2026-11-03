@@ -18,12 +18,17 @@ import javax.inject.Inject
 /** Inicia la interfaz principal de Devicers y solicita el permiso para mostrar notificaciones push. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject lateinit var users: UserRepository
+    @Inject
+    lateinit var users: UserRepository
+
     // Lanzador del diálogo del sistema en el que el usuario acepta o deniega las notificaciones.
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        Log.d(TAG, if (isGranted) "Notificaciones aceptadas" else "Notificaciones denegadas")
+        Log.d(
+            TAG,
+            if (isGranted) "Notificaciones aceptadas" else "Notificaciones denegadas"
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -95,7 +95,10 @@ fun AuthenticationHeader(modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(logoRes),
             contentDescription = stringResource(R.string.devicers_logo_description),
-            modifier = Modifier.size(width = 186.dp, height = 50.dp)
+            modifier = Modifier.size(
+                width = 186.dp,
+                height = 50.dp
+            )
         )
     }
 }
@@ -254,7 +257,10 @@ fun SocialButton(
             containerColor = colors.surface,
             contentColor = colors.primaryText
         ),
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(
+            1.dp,
+            colors.border
+        ),
         contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
         Icon(
@@ -352,7 +358,10 @@ fun AuthenticationFooter(
 @Composable
 @Preview(showBackground = true)
 fun PrimaryButtonPreview() {
-    PrimaryButton(R.string.sign_in, Modifier.fillMaxWidth().height(48.dp), {})
+    PrimaryButton(
+        R.string.sign_in,
+        Modifier.fillMaxWidth().height(48.dp),
+        {})
 }
 
 /** Muestra una vista previa del encabezado de autenticación. */
@@ -366,7 +375,10 @@ fun AuthenticationHeaderPreview() {
 @Composable
 @Preview(showBackground = true)
 fun ScreenTitlePreview() {
-    ScreenTitle(R.string.sign_in_title, R.string.sign_in_description)
+    ScreenTitle(
+        R.string.sign_in_title,
+        R.string.sign_in_description
+    )
 }
 
 /** Muestra una vista previa de un campo de contraseña. */
@@ -411,5 +423,8 @@ fun SocialButtonsPreview() {
 @Composable
 @Preview(showBackground = true)
 fun AuthenticationFooterPreview() {
-    AuthenticationFooter(R.string.no_account, R.string.create_account)
+    AuthenticationFooter(
+        R.string.no_account,
+        R.string.create_account
+    )
 }

@@ -43,12 +43,21 @@ fun FoundProductsSkeleton(modifier: Modifier = Modifier) {
         item { SkeletonBlock(Modifier.width(160.dp).height(16.dp)) }
         items(6) {
             Row(
-                modifier = Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(18.dp)).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().background(
+                    colors.surface,
+                    RoundedCornerShape(18.dp)
+                ).padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SkeletonBlock(Modifier.size(62.dp), RoundedCornerShape(14.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SkeletonBlock(
+                    Modifier.size(62.dp),
+                    RoundedCornerShape(14.dp)
+                )
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     SkeletonBlock(Modifier.fillMaxWidth().height(18.dp))
                     SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(12.dp))
                     SkeletonBlock(Modifier.fillMaxWidth(0.5f).height(16.dp))
@@ -60,8 +69,15 @@ fun FoundProductsSkeleton(modifier: Modifier = Modifier) {
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun FoundProductsSkeletonPreview() {
     DevicersAppTheme {

@@ -1,5 +1,10 @@
 package com.example.devicersapp.navigation
 
+import com.example.devicersapp.ui.screens.chat.ChatView
+import com.example.devicersapp.ui.screens.chat.ChatViewModel
+import com.example.devicersapp.ui.screens.chats.ChatsView
+import com.example.devicersapp.ui.screens.chats.ChatsViewModel
+
 import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 
@@ -70,6 +75,7 @@ import com.example.devicersapp.ui.screens.splash.SplashViewModel
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 
 import android.util.Log
+
 /** Representa de forma segura las rutas que componen la navegación principal de la aplicación. */
 sealed class AppDestination(val route: String) {
     data object Splash : AppDestination("splash")
@@ -77,11 +83,23 @@ sealed class AppDestination(val route: String) {
     data object Home : AppDestination("home")
     data object SearchProduct : AppDestination("search")
     data object CreateReview : AppDestination("create")
+    data object Chats : AppDestination("chats")
+    data object NewChat : AppDestination("new-chat") {
+        val routeWithArguments = "$route/{participantId}"
+        fun createRoute(participantId: Int) = "$route/$participantId"
+    }
+
+    data object Chat : AppDestination("chat") {
+        val routeWithArguments = "$route/{chatId}"
+        fun createRoute(chatId: String) = "$route/$chatId"
+    }
+
     data object Activity : AppDestination("activity")
     data object OwnProfile : AppDestination("profile") {
         val routeWithDeletionArgument = "$route?deleteReviewId={deleteReviewId}"
         fun createDeletionRoute(reviewId: Int) = "$route?deleteReviewId=$reviewId"
     }
+
     data object Register : AppDestination("register")
     data object SearchProfile : AppDestination("search-profile")
     data object FoundProducts : AppDestination("found-products") {
@@ -93,42 +111,52 @@ sealed class AppDestination(val route: String) {
             sortBy: String
         ): String {
             return "found-products" +
-                    "?productName=$productName" +
-                    "&category=$category" +
-                    "&minimumRating=$minimumRating" +
-                    "&sortBy=$sortBy"
+                "?productName=$productName" +
+                "&category=$category" +
+                "&minimumRating=$minimumRating" +
+                "&sortBy=$sortBy"
         }
     }
+
     data object ProfileSearchResults : AppDestination("profile-search-results")
     data object Product : AppDestination("product") {
         fun createRoute(productId: Int): String {
             return "product/$productId"
         }
     }
+
     data object RateProduct : AppDestination("rateProduct") {
 
         fun createRoute(productId: Int): String {
             return "rateProduct/$productId"
         }
     }
+
     data object FollowList : AppDestination("follow-list") {
         val routeWithArguments = "$route/{profileId}?section={section}"
-        fun createRoute(profileId: Int, section: FollowListSection) = "$route/$profileId?section=${section.name}"
+        fun createRoute(
+            profileId: Int,
+            section: FollowListSection
+        ) = "$route/$profileId?section=${section.name}"
     }
+
     data object UserPreferences : AppDestination("user_preferences")
     data object EditProfile : AppDestination("edit-profile")
     data object EditReview : AppDestination("edit_review") {
         fun createRoute(reviewId: Int) = "$route/$reviewId"
     }
+
     data object Review : AppDestination("review") {
         fun createRoute(reviewId: Int) = "review/$reviewId"
         fun createLocalRoute(reviewId: Int) = "review/local/$reviewId"
 
     }
+
     data object RequestProduct : AppDestination("request-product")
     data object Profile : AppDestination("user-profile") {
         fun createRoute(profileId: String) = "user-profile/$profileId"
     }
+
     data object ProfileSavedReviews : AppDestination("profile-saved-reviews")
 }
 
@@ -177,8 +205,13 @@ fun AppNavigation(
             val state by viewModel.uiState.collectAsState()
             state
         }
+    val homeState = backStackEntry?.takeIf { route == AppDestination.Home.route }?.let { entry ->
+        val model: HomeViewModel = hiltViewModel(entry)
+        val state by model.uiState.collectAsState()
+        state
+    }
     val ownProfileId = ownProfileState?.userId ?: savedProfileState?.profile?.id
-        ?: activityState?.currentProfile?.id?.toString()
+    ?: activityState?.currentProfile?.id?.toString()
 
     val configuration = NavigationLogic.configurationFor(
         route = backStackEntry?.destination?.route
@@ -195,18 +228,30 @@ fun AppNavigation(
         }
         if (!alreadyVisible) {
             val route = if (ownProfile) AppDestination.OwnProfile.route
-                else AppDestination.Profile.createRoute(profileId)
+            else AppDestination.Profile.createRoute(profileId)
             navController.navigate(route) { launchSingleTop = true }
         }
     }
 
-    val onFollowListClick: (String, FollowListSection) -> Unit = { profileId, section ->
+    val onFollowListClick: (
+        String,
+        FollowListSection
+    ) -> Unit = {
+        profileId,
+        section ->
         profileId.toIntOrNull()?.takeIf { it > 0 }?.let { id ->
-            navController.navigate(AppDestination.FollowList.createRoute(id, section))
+            navController.navigate(
+                AppDestination.FollowList.createRoute(
+                    id,
+                    section
+                )
+            )
         }
     }
 
     DevicersScaffold(
+        hasUnseenNotifications = homeState?.hasUnseenNotifications == true,
+        onNotificationsClick = { navController.navigate(AppDestination.Activity.route) },
         onProfileClick = onProfileClick,
         selectedItem = configuration.selectedItem,
         showBottomBar = configuration.showBottomBar,
@@ -216,12 +261,13 @@ fun AppNavigation(
         topBarUserHandle = (publicProfileState?.profile?.username
             ?: ownProfileState?.displayName ?: savedProfileState?.profile?.username)?.asUserHandle(),
         topBarProfileImageUrl = ownProfileState?.profileImageUrl ?: savedProfileState?.profileImageUrl
-            ?: activityState?.currentProfile?.profileImageUrl,
+        ?: activityState?.currentProfile?.profileImageUrl,
         topBarUserId = when (route) {
             "${AppDestination.Profile.route}/{profileId}" -> backStackEntry?.arguments?.getString("profileId")
             AppDestination.OwnProfile.routeWithDeletionArgument,
             AppDestination.ProfileSavedReviews.route,
             AppDestination.Activity.route -> ownProfileId
+
             else -> null
         },
         modifier = modifier,
@@ -333,11 +379,6 @@ fun AppNavigation(
                             AppDestination.Review.createRoute(reviewId)
                         )
                     },
-                    onSendClick = {
-                        navController.navigate(
-                            AppDestination.SearchProfile.route
-                        )
-                    }
                 )
             }
             composable(route = AppDestination.SearchProduct.route) {
@@ -384,6 +425,42 @@ fun AppNavigation(
                     viewModel = createReviewViewModel
                 )
             }
+            composable(route = AppDestination.Chats.route) {
+                val chatsViewModel = viewModel<ChatsViewModel>()
+                ChatsView(
+                    viewModel = chatsViewModel,
+                    onChatClick = { navController.navigate(AppDestination.Chat.createRoute(it)) },
+                    onFindUsers = { navController.navigate(AppDestination.SearchProfile.route) }
+                )
+            }
+            composable(
+                route = AppDestination.Chat.routeWithArguments,
+                arguments = listOf(navArgument("chatId") { type = NavType.StringType })
+            ) { entry ->
+                val chatViewModel = viewModel<ChatViewModel>()
+                ChatView(
+                    chatId = requireNotNull(entry.arguments?.getString("chatId")),
+                    viewModel = chatViewModel,
+                    onBack = { navController.popBackStack() },
+                    onReview = { navController.navigate(AppDestination.Review.createRoute(it)) },
+                    // La navegación ya aplica este espacio: el header no debe sumarlo otra vez.
+                    modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
+                )
+            }
+            composable(
+                route = AppDestination.NewChat.routeWithArguments,
+                arguments = listOf(navArgument("participantId") { type = NavType.IntType })
+            ) { entry ->
+                val chatViewModel = viewModel<ChatViewModel>()
+                ChatView(
+                    chatId = null,
+                    participantId = requireNotNull(entry.arguments).getInt("participantId"),
+                    viewModel = chatViewModel,
+                    onBack = { navController.popBackStack() },
+                    onReview = { navController.navigate(AppDestination.Review.createRoute(it)) },
+                    modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
+                )
+            }
             composable(route = AppDestination.Activity.route) {
                 val activityViewModel: ActivityViewModel = hiltViewModel()
 
@@ -402,8 +479,18 @@ fun AppNavigation(
                 val ownProfileViewModel: OwnProfileViewModel = hiltViewModel()
 
                 OwnProfileView(
-                    onFollowersClick = { id -> onFollowListClick(id, FollowListSection.FOLLOWERS) },
-                    onFollowingClick = { id -> onFollowListClick(id, FollowListSection.FOLLOWING) },
+                    onFollowersClick = { id ->
+                        onFollowListClick(
+                            id,
+                            FollowListSection.FOLLOWERS
+                        )
+                    },
+                    onFollowingClick = { id ->
+                        onFollowListClick(
+                            id,
+                            FollowListSection.FOLLOWING
+                        )
+                    },
                     onEditProfileClick = { navController.navigate(AppDestination.EditProfile.route) },
                     onProfileClick = onProfileClick,
                     viewModel = ownProfileViewModel,
@@ -423,7 +510,9 @@ fun AppNavigation(
                 route = AppDestination.FollowList.routeWithArguments,
                 arguments = listOf(
                     navArgument("profileId") { type = NavType.IntType },
-                    navArgument("section") { type = NavType.StringType; defaultValue = FollowListSection.FOLLOWERS.name }
+                    navArgument("section") {
+                        type = NavType.StringType; defaultValue = FollowListSection.FOLLOWERS.name
+                    }
                 )
             ) { entry ->
                 val profileId = requireNotNull(entry.arguments).getInt("profileId")
@@ -431,8 +520,12 @@ fun AppNavigation(
                     FollowListSection.valueOf(requireNotNull(entry.arguments?.getString("section")))
                 }.getOrDefault(FollowListSection.FOLLOWERS)
                 val followListViewModel = viewModel<FollowListViewModel>()
-                FollowListView(profileId = profileId, initialSection = initialSection,
-                    viewModel = followListViewModel, onProfileClick = onProfileClick)
+                FollowListView(
+                    profileId = profileId,
+                    initialSection = initialSection,
+                    viewModel = followListViewModel,
+                    onProfileClick = onProfileClick
+                )
             }
             composable(route = AppDestination.UserPreferences.route) {
                 val userPreferencesViewModel = viewModel<UserPreferencesViewModel>()
@@ -483,10 +576,10 @@ fun AppNavigation(
             }
             composable(
                 route = "${AppDestination.FoundProducts.route}" +
-                        "?productName={productName}" +
-                        "&category={category}" +
-                        "&minimumRating={minimumRating}" +
-                        "&sortBy={sortBy}",
+                    "?productName={productName}" +
+                    "&category={category}" +
+                    "&minimumRating={minimumRating}" +
+                    "&sortBy={sortBy}",
 
                 arguments = listOf(
 
@@ -584,7 +677,9 @@ fun AppNavigation(
             }
 
             // ==================== RUTAS CON PARÁMETROS ====================
-            composable(route = "${AppDestination.Product.route}/{productId}", arguments = listOf(
+            composable(
+                route = "${AppDestination.Product.route}/{productId}",
+                arguments = listOf(
                     navArgument("productId") {
                         type = NavType.IntType
                     }
@@ -602,9 +697,10 @@ fun AppNavigation(
                         onRateClick = { id ->
                             navController.navigate(AppDestination.RateProduct.createRoute(id))
                         },
-                        onViewMoreClick = { reviewId -> navController.navigate(
+                        onViewMoreClick = { reviewId ->
+                            navController.navigate(
                                 AppDestination.Review.createRoute(reviewId)
-                        )
+                            )
                         }
                     )
                 } else {
@@ -722,11 +818,22 @@ fun AppNavigation(
                     }
 
                     ProfileView(
-                        onFollowersClick = { id -> onFollowListClick(id, FollowListSection.FOLLOWERS) },
-                        onFollowingClick = { id -> onFollowListClick(id, FollowListSection.FOLLOWING) },
+                        onFollowersClick = { id ->
+                            onFollowListClick(
+                                id,
+                                FollowListSection.FOLLOWERS
+                            )
+                        },
+                        onFollowingClick = { id ->
+                            onFollowListClick(
+                                id,
+                                FollowListSection.FOLLOWING
+                            )
+                        },
                         onProfileClick = onProfileClick,
                         viewModel = profileViewModel,
                         profileId = profileId,
+                        onConversationRequested = { navController.navigate(AppDestination.NewChat.createRoute(it)) },
                         onReviewClick = { reviewId ->
                             navController.navigate(
                                 AppDestination.Review.createRoute(reviewId)

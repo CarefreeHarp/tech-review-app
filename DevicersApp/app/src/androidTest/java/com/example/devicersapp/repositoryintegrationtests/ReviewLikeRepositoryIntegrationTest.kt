@@ -32,15 +32,32 @@ class ReviewLikeRepositoryIntegrationTest {
         val batch = db.batch()
         repeat(2) { i ->
             val user = generateUser(i)
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         val product = generateProduct(0)
-        batch.set(db.collection("articles").document(product["id"].toString()), product)
-        val review = generateReview(0, userId = 1000, productId = 1000)
-        batch.set(db.collection("reviews").document(review["id"].toString()), review)
+        batch.set(
+            db.collection("articles").document(product["id"].toString()),
+            product
+        )
+        val review = generateReview(
+            0,
+            userId = 1000,
+            productId = 1000
+        )
+        batch.set(
+            db.collection("reviews").document(review["id"].toString()),
+            review
+        )
         // La notificación del like toma su ID de este contador; 1100 no choca con las de faker.
         // merge cambia solo este campo y conserva los demás contadores del documento.
-        batch.set(counters, mapOf("next_notification_id" to 1100), SetOptions.merge())
+        batch.set(
+            counters,
+            mapOf("next_notification_id" to 1100),
+            SetOptions.merge()
+        )
         batch.commit().await()
     }
 
@@ -50,7 +67,10 @@ class ReviewLikeRepositoryIntegrationTest {
         val reviewId = 1000
         val userId = 1001
         // Act
-        val result = reviewLikeRepository.sendReviewLike(reviewId, userId)
+        val result = reviewLikeRepository.sendReviewLike(
+            reviewId,
+            userId
+        )
         // Assert
         Truth.assertThat(result.isSuccess).isTrue()
         Truth.assertThat(result.getOrNull()?.isLiked).isTrue()
@@ -62,9 +82,15 @@ class ReviewLikeRepositoryIntegrationTest {
         // Arrange
         val reviewId = 1000
         val userId = 1001
-        reviewLikeRepository.sendReviewLike(reviewId, userId)
+        reviewLikeRepository.sendReviewLike(
+            reviewId,
+            userId
+        )
         // Act
-        val result = reviewLikeRepository.sendReviewLike(reviewId, userId)
+        val result = reviewLikeRepository.sendReviewLike(
+            reviewId,
+            userId
+        )
         // Assert
         val likes = reviewLikeRepository.getReviewLikes(reviewId)
         Truth.assertThat(result.isSuccess).isTrue()
@@ -88,7 +114,13 @@ class ReviewLikeRepositoryIntegrationTest {
         review.delete().await()
         db.collection("articles").document("1000").delete().await()
         // whereIn busca las notificaciones cuyo destinatario (user_id) es un usuario de prueba.
-        val notifications = db.collection("notifications").whereIn("user_id", listOf(1000, 1001)).get().await()
+        val notifications = db.collection("notifications").whereIn(
+            "user_id",
+            listOf(
+                1000,
+                1001
+            )
+        ).get().await()
         notifications.documents.forEach { doc ->
             db.collection("notifications").document(doc.id).delete().await()
         }

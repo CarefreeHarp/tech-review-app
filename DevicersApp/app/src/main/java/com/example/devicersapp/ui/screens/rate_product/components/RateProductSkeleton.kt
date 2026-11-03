@@ -38,17 +38,29 @@ fun RateProductSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
-        contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(
+            top = 20.dp,
+            bottom = 32.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().height(90.dp).background(colors.surface, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp),
+                modifier = Modifier.fillMaxWidth().height(90.dp).background(
+                    colors.surface,
+                    RoundedCornerShape(16.dp)
+                ).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SkeletonBlock(Modifier.size(60.dp), RoundedCornerShape(14.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SkeletonBlock(
+                    Modifier.size(60.dp),
+                    RoundedCornerShape(14.dp)
+                )
+                Column(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     SkeletonBlock(Modifier.fillMaxWidth().height(20.dp))
                     SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(12.dp))
                 }
@@ -64,16 +76,31 @@ fun RateProductSkeleton(modifier: Modifier = Modifier) {
         items(4) { index ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SkeletonBlock(Modifier.width(140.dp).height(16.dp))
-                SkeletonBlock(Modifier.fillMaxWidth().height(if (index == 0) 56.dp else 112.dp), RoundedCornerShape(12.dp))
+                SkeletonBlock(
+                    Modifier.fillMaxWidth().height(if (index == 0) 56.dp else 112.dp),
+                    RoundedCornerShape(12.dp)
+                )
             }
         }
-        item { SkeletonBlock(Modifier.fillMaxWidth().height(52.dp), RoundedCornerShape(12.dp)) }
+        item {
+            SkeletonBlock(
+                Modifier.fillMaxWidth().height(52.dp),
+                RoundedCornerShape(12.dp)
+            )
+        }
     }
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun RateProductSkeletonPreview() {
     DevicersAppTheme {

@@ -42,25 +42,51 @@ fun CreateReviewSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.screen_loading)
     Column(modifier = modifier.fillMaxSize().semantics { contentDescription = description }) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(4) { SkeletonBlock(Modifier.width(88.dp).height(36.dp), RoundedCornerShape(50)) }
+            items(4) {
+                SkeletonBlock(
+                    Modifier.width(88.dp).height(36.dp),
+                    RoundedCornerShape(50)
+                )
+            }
         }
         Spacer(Modifier.height(11.dp))
-        Text(stringResource(R.string.create_review_suggested), color = colors.textPrimary, style = SearchHeadingText)
+        Text(
+            stringResource(R.string.create_review_suggested),
+            color = colors.textPrimary,
+            style = SearchHeadingText
+        )
         Spacer(Modifier.height(16.dp))
-        HorizontalDivider(thickness = 3.dp, color = colors.border)
-        LazyColumn(contentPadding = PaddingValues(top = 12.dp, bottom = 120.dp)) {
+        HorizontalDivider(
+            thickness = 3.dp,
+            color = colors.border
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(
+                top = 12.dp,
+                bottom = 120.dp
+            )
+        ) {
             items(7) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SkeletonBlock(Modifier.size(58.dp), RoundedCornerShape(14.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBlock(
+                        Modifier.size(58.dp),
+                        RoundedCornerShape(14.dp)
+                    )
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SkeletonBlock(Modifier.fillMaxWidth().height(16.dp))
                         SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(12.dp))
                     }
-                    SkeletonBlock(Modifier.width(88.dp).height(40.dp), RoundedCornerShape(50))
+                    SkeletonBlock(
+                        Modifier.width(88.dp).height(40.dp),
+                        RoundedCornerShape(50)
+                    )
                 }
                 HorizontalDivider(color = colors.border)
             }
@@ -69,8 +95,15 @@ fun CreateReviewSkeleton(modifier: Modifier = Modifier) {
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun CreateReviewSkeletonPreview() {
     DevicersAppTheme {

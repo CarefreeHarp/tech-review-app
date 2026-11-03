@@ -149,7 +149,10 @@ fun AccessViewContent(
 }
 
 @Composable
-@Preview(showBackground = true, heightDp = 800)
+@Preview(
+    showBackground = true,
+    heightDp = 800
+)
 fun AccessViewPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(topBarStyle = TopBarStyle.Authentication) { innerPadding ->
@@ -167,7 +170,10 @@ fun AccessViewPreview() {
 }
 
 @Composable
-@Preview(showBackground = true, heightDp = 800)
+@Preview(
+    showBackground = true,
+    heightDp = 800
+)
 fun AccessViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(topBarStyle = TopBarStyle.Authentication) { innerPadding ->

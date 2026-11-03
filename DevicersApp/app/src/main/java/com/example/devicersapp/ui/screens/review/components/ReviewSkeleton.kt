@@ -40,17 +40,29 @@ fun ReviewSkeleton(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize().semantics { contentDescription = description }) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(top = 30.dp, bottom = 100.dp),
+            contentPadding = PaddingValues(
+                top = 30.dp,
+                bottom = 100.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().background(
+                        colors.surface,
+                        RoundedCornerShape(20.dp)
+                    ).padding(14.dp),
                     horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SkeletonBlock(Modifier.width(136.dp).height(122.dp), RoundedCornerShape(16.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBlock(
+                        Modifier.width(136.dp).height(122.dp),
+                        RoundedCornerShape(16.dp)
+                    )
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SkeletonBlock(Modifier.fillMaxWidth().height(20.dp))
                         SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(12.dp))
                     }
@@ -58,8 +70,14 @@ fun ReviewSkeleton(modifier: Modifier = Modifier) {
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SkeletonBlock(Modifier.size(48.dp), CircleShape)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SkeletonBlock(
+                            Modifier.size(48.dp),
+                            CircleShape
+                        )
                         SkeletonBlock(Modifier.fillMaxWidth(0.55f).height(16.dp))
                     }
                     SkeletonBlock(Modifier.width(140.dp).height(22.dp))
@@ -74,8 +92,14 @@ fun ReviewSkeleton(modifier: Modifier = Modifier) {
             }
             items(3) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SkeletonBlock(Modifier.size(36.dp), CircleShape)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBlock(
+                        Modifier.size(36.dp),
+                        CircleShape
+                    )
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SkeletonBlock(Modifier.fillMaxWidth(0.5f).height(14.dp))
                         SkeletonBlock(Modifier.fillMaxWidth().height(12.dp))
                         SkeletonBlock(Modifier.fillMaxWidth(0.8f).height(12.dp))
@@ -83,13 +107,23 @@ fun ReviewSkeleton(modifier: Modifier = Modifier) {
                 }
             }
         }
-        SkeletonBlock(Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth().height(48.dp), RoundedCornerShape(24.dp))
+        SkeletonBlock(
+            Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth().height(48.dp),
+            RoundedCornerShape(24.dp)
+        )
     }
 }
 
 /** Muestra la estructura de carga sin depender del backend, en ambos temas. */
-@Preview(showBackground = true, heightDp = 900)
-@Preview(showBackground = true, heightDp = 900, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+@Preview(
+    showBackground = true,
+    heightDp = 900,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun ReviewSkeletonPreview() {
     DevicersAppTheme {

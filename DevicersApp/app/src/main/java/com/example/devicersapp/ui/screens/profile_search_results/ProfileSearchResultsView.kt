@@ -67,7 +67,12 @@ fun ProfileSearchResultsViewContent(
 
     Column(modifier = modifier.padding(horizontal = 20.dp)) {
         state.error?.let { Text(stringResource(it)); androidx.compose.material3.TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) } }
-        state.followError?.let { Text(stringResource(it), color = colors.textSecondary) }
+        state.followError?.let {
+            Text(
+                stringResource(it),
+                color = colors.textSecondary
+            )
+        }
         Spacer(modifier = Modifier.height(28.dp))
         SearchBar(
             placeholder = R.string.profile_search_results_placeholder,
@@ -84,13 +89,18 @@ fun ProfileSearchResultsViewContent(
         LazyColumn(modifier = Modifier.weight(1f)) {
             item {
                 Text(
-                    text = stringResource(R.string.profile_search_results_count, results.size),
+                    text = stringResource(
+                        R.string.profile_search_results_count,
+                        results.size
+                    ),
                     color = colors.textSecondary,
                     style = SearchControlText
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
-            items(results, key = { it.id }) { result ->
+            items(
+                results,
+                key = { it.id }) { result ->
                 ProfileResultCard(
                     result = result,
                     isFollowed = result.id.toIntOrNull() in state.followedUserIds,
@@ -109,11 +119,17 @@ fun ProfileSearchResultsViewContent(
 
 /** Muestra los resultados de perfiles en tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun ProfileSearchResultsViewPreview() {
     DevicersAppTheme(darkTheme = false) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true, topBarStyle = TopBarStyle.ProfileSearchResults) {
-                innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.ProfileSearchResults
+        ) { innerPadding ->
             ProfileSearchResultsViewContent(
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                 state = ProfileSearchResultsState(results = emptyList()),
@@ -127,11 +143,17 @@ fun ProfileSearchResultsViewPreview() {
 
 /** Muestra los resultados de perfiles en tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun ProfileSearchResultsViewDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
-        DevicersScaffold(selectedItem = "search", showBottomBar = true, topBarStyle = TopBarStyle.ProfileSearchResults) {
-                innerPadding ->
+        DevicersScaffold(
+            selectedItem = "search",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.ProfileSearchResults
+        ) { innerPadding ->
             ProfileSearchResultsViewContent(
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                 state = ProfileSearchResultsState(results = emptyList()),

@@ -1,4 +1,5 @@
 package com.example.devicersapp.data.datasource.implementations.firestore
+
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
@@ -14,7 +15,8 @@ class ReviewBookmarkRemoteDataSourceFirestoreImplementation @Inject constructor(
 ) : ReviewBookmarkRemoteDataSource {
     override suspend fun getReviewBookmarks(userId: Int): List<ReviewBookmarkInfo> {
         require(userId > 0)
-        return firestore.collection("users").document(userId.toString()).collection("review_bookmarks").get(Source.SERVER).await().documents
+        return firestore.collection("users").document(userId.toString()).collection("review_bookmarks")
+            .get(Source.SERVER).await().documents
             .map { it.toReviewBookmarkFirestoreDto().toReviewBookmarkInfo(userId) }
     }
 }

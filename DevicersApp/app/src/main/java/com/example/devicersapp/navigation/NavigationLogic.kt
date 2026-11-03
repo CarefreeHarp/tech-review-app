@@ -41,7 +41,7 @@ object NavigationLogic {
                 selectedItem = AppDestination.Home.route,
                 showBottomBar = true,
                 showDrawer = true,
-                topBarStyle = TopBarStyle.Authentication
+                topBarStyle = TopBarStyle.Home
             )
 
         AppDestination.SearchProduct.route ->
@@ -59,9 +59,19 @@ object NavigationLogic {
                 topBarStyle = TopBarStyle.CreateReview
             )
 
+        AppDestination.Chats.route ->
+            NavigationUiConfiguration(
+                selectedItem = AppDestination.Chats.route,
+                showBottomBar = true,
+                showDrawer = true
+            )
+
+        AppDestination.NewChat.routeWithArguments,
+        AppDestination.Chat.routeWithArguments -> NavigationUiConfiguration()
+
         AppDestination.Activity.route ->
             NavigationUiConfiguration(
-                selectedItem = AppDestination.Activity.route,
+                selectedItem = AppDestination.Home.route,
                 showBottomBar = true,
                 showDrawer = true,
                 topBarStyle = TopBarStyle.Activity
@@ -157,7 +167,8 @@ fun NavHostController.navigateToDestination(route: String) {
     // No se modifica la pila si el ítem pulsado ya representa
     // la pantalla visible.
     if (currentDestination?.route == route ||
-        (route == AppDestination.OwnProfile.route && currentDestination?.route == AppDestination.OwnProfile.routeWithDeletionArgument)) {
+        (route == AppDestination.OwnProfile.route && currentDestination?.route == AppDestination.OwnProfile.routeWithDeletionArgument)
+    ) {
         return
     }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.devicersapp.ui.models.ActivityContent
 import com.example.devicersapp.ui.models.ActivityGroupContent
 import com.example.devicersapp.ui.models.ActivityType
+import com.example.devicersapp.ui.screens.activity.components.ActivitySkeleton
 import com.example.devicersapp.ui.screens.activity.components.ActivityCard
 import com.example.devicersapp.ui.screens.activity.components.ActivitySection
 import com.example.devicersapp.ui.theme.DevicersAppTheme
@@ -80,14 +81,22 @@ fun ActivityViewContent(
     onRetry: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
+    if (state.loading) {
+        ActivitySkeleton(modifier)
+        return
+    }
     LazyColumn(
         modifier = modifier.padding(horizontal = 20.dp),
         contentPadding = PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         item {
-            if (state.loading) Text(stringResource(R.string.discovery_activity_loading))
-            state.followError?.let { Text(stringResource(it), color = colors.textSecondary) }
+            state.followError?.let {
+                Text(
+                    stringResource(it),
+                    color = colors.textSecondary
+                )
+            }
             state.error?.let { error ->
                 Text(stringResource(error))
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
@@ -96,7 +105,9 @@ fun ActivityViewContent(
                 Text(stringResource(R.string.discovery_activity_empty))
             }
         }
-        state.activityGroups.forEachIndexed { groupIndex, group ->
+        state.activityGroups.forEachIndexed {
+            groupIndex,
+            group ->
             item(key = "${group.id}_header") {
                 ActivitySection(titleResId = group.titleResId)
             }
@@ -126,7 +137,10 @@ fun ActivityViewContent(
 
 /** Muestra una vista previa de la pantalla de actividad en el tema claro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun ActivityScreenPreview() {
     DevicersAppTheme(darkTheme = false) {
         DevicersScaffold(
@@ -153,7 +167,10 @@ fun ActivityScreenPreview() {
 
 /** Muestra una vista previa de la pantalla de actividad en el tema oscuro. */
 @Composable
-@Preview(showBackground = true, heightDp = 900)
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
 fun ActivityScreenDarkPreview() {
     DevicersAppTheme(darkTheme = true) {
         DevicersScaffold(

@@ -35,8 +35,10 @@ class NotificationRepositoryIntegrationTest {
         val userDataSource = UserRemoteDataSourceFirestoreImplementation(db)
         val productRepository = ProductRepository(ProductRemoteDataSourceFirestoreImplementation(db))
         notificationRepository = NotificationRepository(
-            NotificationRemoteDataSourceFirestoreImplementation(db), userDataSource,
-            ReviewRemoteDataSourceFirestoreImplementation(db), productRepository
+            NotificationRemoteDataSourceFirestoreImplementation(db),
+            userDataSource,
+            ReviewRemoteDataSourceFirestoreImplementation(db),
+            productRepository
         )
         reviewLikeRepository = ReviewLikeRepository(ReviewLikeRemoteDataSourceFirestoreImplementation(db))
 
@@ -47,23 +49,55 @@ class NotificationRepositoryIntegrationTest {
         val batch = db.batch()
         repeat(4) { i ->
             val user = generateUser(i)
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         val product = generateProduct(0)
-        batch.set(db.collection("articles").document(product["id"].toString()), product)
-        val review = generateReview(0, userId = 1000, productId = 1000)
-        batch.set(db.collection("reviews").document(review["id"].toString()), review)
+        batch.set(
+            db.collection("articles").document(product["id"].toString()),
+            product
+        )
+        val review = generateReview(
+            0,
+            userId = 1000,
+            productId = 1000
+        )
+        batch.set(
+            db.collection("reviews").document(review["id"].toString()),
+            review
+        )
         // El usuario 1000 tiene dos notificaciones: un like del usuario 1001 y un seguimiento del usuario 1002.
         val notifications = listOf(
-            generateNotification(0, userId = 1000, actorUserId = 1001, type = NotificationTypes.REVIEW_LIKE, reviewId = 1000),
-            generateNotification(1, userId = 1000, actorUserId = 1002, type = NotificationTypes.FOLLOW, reviewId = null)
+            generateNotification(
+                0,
+                userId = 1000,
+                actorUserId = 1001,
+                type = NotificationTypes.REVIEW_LIKE,
+                reviewId = 1000
+            ),
+            generateNotification(
+                1,
+                userId = 1000,
+                actorUserId = 1002,
+                type = NotificationTypes.FOLLOW,
+                reviewId = null
+            )
         )
         notifications.forEach { notification ->
-            batch.set(db.collection("notifications").document(notification["id"].toString()), notification)
+            batch.set(
+                db.collection("notifications").document(notification["id"].toString()),
+                notification
+            )
         }
         // La notificación de un like nuevo toma su ID de este contador; 1100 no choca con las de faker.
         // merge cambia solo este campo y conserva los demás contadores del documento.
-        batch.set(counters, mapOf("next_notification_id" to 1100), SetOptions.merge())
+        batch.set(
+            counters,
+            mapOf("next_notification_id" to 1100),
+            SetOptions.merge()
+        )
         batch.commit().await()
     }
 
@@ -74,7 +108,10 @@ class NotificationRepositoryIntegrationTest {
         val likerId = 1003
         val oldNotifications = notificationRepository.getNotifications(authorId)
         // Act
-        reviewLikeRepository.sendReviewLike(reviewId = 1000, userId = likerId)
+        reviewLikeRepository.sendReviewLike(
+            reviewId = 1000,
+            userId = likerId
+        )
         // Assert
         val newNotifications = notificationRepository.getNotifications(authorId)
         // map obtiene el usuario que generó cada notificación.
@@ -87,7 +124,10 @@ class NotificationRepositoryIntegrationTest {
     fun getActivity_inactiveActor_notificationExcluded() = runTest {
         // Arrange
         val userId = 1000
-        db.collection("users").document("1002").update("is_active", false).await()
+        db.collection("users").document("1002").update(
+            "is_active",
+            false
+        ).await()
         // Act
         val result = notificationRepository.getActivity(userId)
         // Assert
@@ -116,7 +156,15 @@ class NotificationRepositoryIntegrationTest {
         review.delete().await()
         db.collection("articles").document("1000").delete().await()
         // whereIn busca las notificaciones cuyo destinatario (user_id) es un usuario de prueba, incluidas las nuevas.
-        val notifications = db.collection("notifications").whereIn("user_id", listOf(1000, 1001, 1002, 1003)).get().await()
+        val notifications = db.collection("notifications").whereIn(
+            "user_id",
+            listOf(
+                1000,
+                1001,
+                1002,
+                1003
+            )
+        ).get().await()
         notifications.documents.forEach { doc ->
             db.collection("notifications").document(doc.id).delete().await()
         }

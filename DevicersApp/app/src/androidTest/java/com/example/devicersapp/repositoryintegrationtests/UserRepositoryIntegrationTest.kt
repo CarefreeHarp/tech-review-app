@@ -39,17 +39,27 @@ class UserRepositoryIntegrationTest {
         val userDataSource = UserRemoteDataSourceFirestoreImplementation(db)
         val productRepository = ProductRepository(ProductRemoteDataSourceFirestoreImplementation(db))
         val commentRepository = CommentRepository(
-            CommentRemoteDataSourceFirestoreImplementation(db), userDataSource,
+            CommentRemoteDataSourceFirestoreImplementation(db),
+            userDataSource,
             CommentLikeRemoteDataSourceFirestoreImplementation(db)
         )
         val reviewRepository = ReviewRepository(
-            ReviewRemoteDataSourceFirestoreImplementation(db), productRepository, userDataSource,
-            commentRepository, ReviewLikeRemoteDataSourceFirestoreImplementation(db)
+            ReviewRemoteDataSourceFirestoreImplementation(db),
+            productRepository,
+            userDataSource,
+            commentRepository,
+            ReviewLikeRemoteDataSourceFirestoreImplementation(db)
         )
-        val followRepository = FollowRepository(FollowRemoteDataSourceFirestoreImplementation(db), userDataSource)
+        val followRepository = FollowRepository(
+            FollowRemoteDataSourceFirestoreImplementation(db),
+            userDataSource
+        )
         userRepository = UserRepository(
-            userDataSource, reviewRepository, StorageRemoteDataSource(FirebaseStorage.getInstance(db.app)),
-            MessagingRemoteDataSource(FirebaseMessaging.getInstance()), followRepository
+            userDataSource,
+            reviewRepository,
+            StorageRemoteDataSource(FirebaseStorage.getInstance(db.app)),
+            MessagingRemoteDataSource(FirebaseMessaging.getInstance()),
+            followRepository
         )
 
         // Datos replicables y autónomos: cada prueba empieza con los mismos 10 usuarios (IDs 1000 a 1009).
@@ -57,7 +67,10 @@ class UserRepositoryIntegrationTest {
         repeat(10) { i ->
             val user = generateUser(i)
             // El ID del documento es el mismo valor de su campo id.
-            batch.set(db.collection("users").document(user["id"].toString()), user)
+            batch.set(
+                db.collection("users").document(user["id"].toString()),
+                user
+            )
         }
         batch.commit().await()
     }
@@ -81,7 +94,10 @@ class UserRepositoryIntegrationTest {
         val id = 1001
         val newBiography = "Biografía actualizada desde la prueba"
         // Act
-        userRepository.updateProfile(id, UserChanges(biography = newBiography))
+        userRepository.updateProfile(
+            id,
+            UserChanges(biography = newBiography)
+        )
         // Assert
         val result = userRepository.getById(id)
         Truth.assertThat(result.biography).isEqualTo(newBiography)
@@ -90,14 +106,24 @@ class UserRepositoryIntegrationTest {
     @Test
     fun getSummaries_inactiveUser_onlyActiveUsers() = runTest {
         // Arrange
-        db.collection("users").document("1002").update("is_active", false).await()
-        val ids = setOf(1000, 1001, 1002)
+        db.collection("users").document("1002").update(
+            "is_active",
+            false
+        ).await()
+        val ids = setOf(
+            1000,
+            1001,
+            1002
+        )
         // Act
         val result = userRepository.getSummaries(ids)
         // Assert
         // map obtiene solo los IDs de los perfiles devueltos.
         val resultIds = result.map { it.id }
-        Truth.assertThat(resultIds).containsExactly(1000, 1001)
+        Truth.assertThat(resultIds).containsExactly(
+            1000,
+            1001
+        )
     }
 
     @After

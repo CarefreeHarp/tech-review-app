@@ -1,7 +1,9 @@
 package com.example.devicersapp.data.dto.ResponseDTO.firestore
+
 import com.example.devicersapp.ui.models.*
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
+
 /** Campos de notificaciones en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class NotificationFirestoreDto(
     val id: Int,
@@ -13,11 +15,13 @@ data class NotificationFirestoreDto(
     val is_read: Boolean,
     val created_at: Timestamp?
 )
+
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
 internal fun DocumentSnapshot.toNotificationFirestoreDto(): NotificationFirestoreDto {
     check(integer("id") == numericDocumentId())
     return checkNotNull(data).toNotificationFirestoreDto()
 }
+
 internal fun Map<String, Any?>.toNotificationFirestoreDto(): NotificationFirestoreDto = NotificationFirestoreDto(
     id = integer("id"),
     user_id = integer("user_id"),
@@ -28,6 +32,7 @@ internal fun Map<String, Any?>.toNotificationFirestoreDto(): NotificationFiresto
     is_read = flag("is_read"),
     created_at = getTimestamp("created_at")
 )
+
 /** Traduce el transporte al modelo común conservando campos y referencias. */
 fun NotificationFirestoreDto.toNotificationInfo(): NotificationInfo = NotificationInfo(
     id = id.toString(),

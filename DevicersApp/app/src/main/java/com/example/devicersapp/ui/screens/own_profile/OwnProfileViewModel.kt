@@ -44,13 +44,18 @@ class OwnProfileViewModel @Inject constructor(
     }
 
     /** Cierra la sesión mantenida por Firebase Auth. */
-    fun signOut() { auth.signOut() }
+    fun signOut() {
+        auth.signOut()
+    }
 
     /** Refresca las reseñas creadas, la biografía y los conteos del usuario de la sesión actual. */
     fun loadProfile() {
         if (_uiState.value.deleting) return
         savedStateHandle.get<Int>("pendingDeleteReviewId")?.let {
-            deleteReviewAndLoadProfile(it, retry = true)
+            deleteReviewAndLoadProfile(
+                it,
+                retry = true
+            )
             return
         }
         loadJob?.cancel()
@@ -61,15 +66,24 @@ class OwnProfileViewModel @Inject constructor(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.update { it.copy(loading = false, errorMessageResId = R.string.own_profile_load_error) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        errorMessageResId = R.string.own_profile_load_error
+                    )
+                }
             }
         }
     }
 
     /** Ejecuta la eliminación desde el destino para que salir del detalle no cancele la escritura. */
-    fun deleteReviewAndLoadProfile(reviewId: Int, retry: Boolean = false) {
+    fun deleteReviewAndLoadProfile(
+        reviewId: Int,
+        retry: Boolean = false
+    ) {
         if (!retry && savedStateHandle.get<Int>("pendingDeleteReviewId") == reviewId &&
-            _uiState.value.errorMessageResId != null) return
+            _uiState.value.errorMessageResId != null
+        ) return
         if (_uiState.value.deleting) return
         if (savedStateHandle.get<Int>("completedDeleteReviewId") == reviewId) {
             loadProfile()
@@ -92,7 +106,13 @@ class OwnProfileViewModel @Inject constructor(
             } catch (exception: Exception) {
                 val error = if (savedStateHandle.get<Int>("pendingDeleteReviewId") != null)
                     R.string.review_delete_error else R.string.own_profile_load_error
-                _uiState.update { it.copy(loading = false, deleting = false, errorMessageResId = error) }
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        deleting = false,
+                        errorMessageResId = error
+                    )
+                }
             }
         }
     }
@@ -100,8 +120,11 @@ class OwnProfileViewModel @Inject constructor(
     private fun startLoading(deleting: Boolean = false) {
         _uiState.update {
             it.copy(
-                loading = true, deleting = deleting, errorMessageResId = null,
-                profile = null, reviews = emptyList()
+                loading = true,
+                deleting = deleting,
+                errorMessageResId = null,
+                profile = null,
+                reviews = emptyList()
             )
         }
     }
@@ -109,13 +132,24 @@ class OwnProfileViewModel @Inject constructor(
     private suspend fun fetchProfile() {
         val user = users.getAuthenticatedUser()
         val data = users.getProfile(user.id)
-        val profile = data.user.toProfileContent(data.reviews.size, data.followerCount, data.followingCount)
+        val profile = data.user.toProfileContent(
+            data.reviews.size,
+            data.followerCount,
+            data.followingCount
+        )
         val contents = data.reviews.map { it.toReviewContent() }
         val userId = user.id
         _uiState.update {
-            it.copy(userId = userId.toString(), displayName = user.username, email = user.email,
-                profileImageUrl = user.profileImageUrl, profile = profile, reviews = contents,
-                loading = false, deleting = false)
+            it.copy(
+                userId = userId.toString(),
+                displayName = user.username,
+                email = user.email,
+                profileImageUrl = user.profileImageUrl,
+                profile = profile,
+                reviews = contents,
+                loading = false,
+                deleting = false
+            )
         }
     }
 
