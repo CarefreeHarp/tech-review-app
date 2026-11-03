@@ -25,12 +25,9 @@ import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
-/** Cantidad mínima de reseñas para que un resumen tenga sentido. */
-const val MIN_REVIEWS_FOR_SUMMARY = 3
-
 /**
- * Tarjeta con el resumen de reseñas generado con IA. No se muestra si falta la clave de Gemini o si
- * el producto tiene menos de [MIN_REVIEWS_FOR_SUMMARY] reseñas.
+ * Tarjeta con el resumen de reseñas generado con IA. Aparece en todos los productos; solo se oculta si
+ * falta la clave de Gemini. Si el producto aún no tiene reseñas, lo indica en lugar de ofrecer el botón.
  */
 @Composable
 fun ReviewSummaryCard(
@@ -39,7 +36,7 @@ fun ReviewSummaryCard(
     onSummarizeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (!state.isAvailable || reviewCount < MIN_REVIEWS_FOR_SUMMARY) return
+    if (!state.isAvailable) return
     val colors = LocalDevicersColors.current
 
     Column(
@@ -64,6 +61,12 @@ fun ReviewSummaryCard(
                 strokeWidth = 2.dp
             )
             summary != null -> SummaryContent(summary)
+            reviewCount == 0 -> Text(
+                text = stringResource(R.string.product_ai_summary_empty),
+                modifier = Modifier.testTag("product_ai_summary_empty"),
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
             else -> {
                 if (state.failed) {
                     Text(

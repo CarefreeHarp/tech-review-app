@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.product
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.ai.ReviewSummary
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 /** Estado de la tarjeta de resumen con IA del detalle de producto. */
 data class ReviewSummaryState(
@@ -38,7 +40,16 @@ class ReviewSummaryViewModel @Inject constructor(
         viewModelScope.launch {
             summaries.summarize(productName, reviews)
                 .onSuccess { summary -> _uiState.update { it.copy(isLoading = false, summary = summary) } }
-                .onFailure { _uiState.update { it.copy(isLoading = false, failed = true) } }
+                .onFailure { error ->
+                    // Deja en Logcat el motivo (por ejemplo, la respuesta de Gemini) para poder diagnosticarlo.
+                    val detail = (error as? HttpException)?.response()?.errorBody()?.string()
+                    Log.w(TAG, "No se pudo generar el resumen: ${error.message} ${detail.orEmpty()}", error)
+                    _uiState.update { it.copy(isLoading = false, failed = true) }
+                }
         }
+    }
+
+    private companion object {
+        const val TAG = "ReviewSummary"
     }
 }

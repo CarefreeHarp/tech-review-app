@@ -413,6 +413,7 @@
     <string name="product_ai_summary_title">Resumen de reseñas</string>
     <string name="product_ai_summary_action">Resumir reseñas con IA</string>
     <string name="product_ai_summary_retry">Intentar de nuevo</string>
+    <string name="product_ai_summary_empty">Este producto aún no tiene reseñas para resumir.</string>
     <string name="product_ai_summary_error">No se pudo generar el resumen.</string>
     <string name="product_ai_summary_pros">A favor</string>
     <string name="product_ai_summary_cons">En contra</string>

@@ -29,7 +29,9 @@ data class GeminiPart(val text: String)
 data class GeminiGenerationConfig(
     val responseMimeType: String = "application/json",
     val temperature: Double = 0.3,
-    val maxOutputTokens: Int = 800
+    // Holgado a propósito: el razonamiento interno del modelo también gasta tokens de salida y con poco margen
+    // el JSON llega cortado.
+    val maxOutputTokens: Int = 4096
 )
 
 /** Respuesta de Gemini; solo se usa el texto del primer candidato. */

@@ -76,7 +76,7 @@ class ReviewSummaryRepository @Inject constructor(
 
     companion object {
         const val GEMINI_API_KEY = "gemini_api_key"
-        const val MODEL = "gemini-3.5-flash"
+        const val MODEL = "gemini-3.1-flash-lite"
         const val MAX_REVIEWS = 40
         const val MAX_BODY_CHARS = 600
     }
