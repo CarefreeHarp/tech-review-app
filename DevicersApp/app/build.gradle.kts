@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,11 @@ plugins {
     alias(libs.plugins.dagger.hilt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+}
+
+// Configuración local de cada integrante; local.properties está en .gitignore.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -27,6 +34,13 @@ android {
             "String",
             "DEVICERS_API_BASE_URL",
             "\"${providers.gradleProperty("devicersApiBaseUrl").orElse("http://10.0.2.2:3000/").get()}\""
+        )
+        // Clave de Gemini para el resumen de reseñas. Se lee de local.properties (gemini.apiKey), que no se
+        // sube al repositorio. Sin clave el resumen simplemente no se muestra.
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${localProperties.getProperty("gemini.apiKey", "")}\""
         )
 
     }

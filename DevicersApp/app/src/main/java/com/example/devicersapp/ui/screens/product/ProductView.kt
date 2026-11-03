@@ -32,6 +32,8 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.screens.product.components.ProductImageCard
 import com.example.devicersapp.ui.screens.product.components.RatingSummary
 import com.example.devicersapp.ui.screens.product.components.ReviewCard
+import com.example.devicersapp.ui.screens.product.components.ReviewSummaryCard
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
@@ -49,6 +51,9 @@ fun ProductView(
     onProfileClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // El resumen con IA tiene su propio ViewModel: si falla, no afecta la carga del producto.
+    val summaryViewModel: ReviewSummaryViewModel = hiltViewModel()
+    val summaryState by summaryViewModel.uiState.collectAsState()
 
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId)
@@ -61,6 +66,15 @@ fun ProductView(
         onViewMoreClick = onViewMoreClick,
         onRetry = {
             viewModel.loadProduct(productId)
+        },
+        aiSummary = {
+            ReviewSummaryCard(
+                state = summaryState,
+                reviewCount = uiState.reviews.size,
+                onSummarizeClick = {
+                    summaryViewModel.onSummarizeClick(uiState.product?.name.orEmpty(), uiState.reviews)
+                }
+            )
         },
         modifier = modifier
             .fillMaxSize()
@@ -80,7 +94,8 @@ fun ProductViewContent(
     onViewMoreClick: (Int) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    onProfileClick: (String) -> Unit = {}
+    onProfileClick: (String) -> Unit = {},
+    aiSummary: @Composable () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -204,6 +219,12 @@ fun ProductViewContent(
                 RatingSummary(
                     reviews = state.reviews
                 )
+
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
+
+                aiSummary()
 
                 Spacer(
                     modifier = Modifier.height(24.dp)

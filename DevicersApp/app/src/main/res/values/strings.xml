@@ -410,6 +410,13 @@
 
     <string name="product_rate">Calificar producto</string>
     <string name="product_top_reviews">Mejores reseñas</string>
+    <string name="product_ai_summary_title">Resumen de reseñas</string>
+    <string name="product_ai_summary_action">Resumir reseñas con IA</string>
+    <string name="product_ai_summary_retry">Intentar de nuevo</string>
+    <string name="product_ai_summary_error">No se pudo generar el resumen.</string>
+    <string name="product_ai_summary_pros">A favor</string>
+    <string name="product_ai_summary_cons">En contra</string>
+    <string name="product_ai_summary_disclaimer">Generado con IA a partir de las reseñas; puede contener errores.</string>
     <string name="product_save">Guardar producto</string>
 
     <string name="product_rating_five_percentage"
