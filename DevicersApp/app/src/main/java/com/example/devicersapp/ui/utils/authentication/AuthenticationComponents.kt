@@ -327,7 +327,8 @@ fun AuthenticationFooter(
     @StringRes textResId: Int,
     @StringRes actionResId: Int,
     onActionClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionModifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
 
@@ -346,7 +347,7 @@ fun AuthenticationFooter(
 
         Text(
             text = stringResource(actionResId),
-            modifier = Modifier.clickable(onClick = onActionClick),
+            modifier = actionModifier.clickable(onClick = onActionClick),
             color = colors.primaryText,
             style = AuthenticationSupportText,
             fontWeight = FontWeight.Bold

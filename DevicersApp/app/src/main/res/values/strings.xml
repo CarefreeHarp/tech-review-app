@@ -890,4 +890,7 @@
     <string name="chat_photo_error">No se pudo cargar la foto.</string>
     <string name="chat_back">Volver</string>
     <string name="chat_content_error">No se pudo cargar este contenido.</string>
+    <string name="review_reply_error">No pudimos publicar tu comentario. Tu texto se conserva; intenta nuevamente.</string>
+    <string name="review_replying_to">Respondiendo a %1$s</string>
+    <string name="review_reply_cancel">Cancelar</string>
 </resources>

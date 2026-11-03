@@ -108,3 +108,11 @@ private fun CommentThreadItem.toReplyContent() = ReplyContent(
     id = comment.id,
     isLiked = isLiked
 )
+
+/**
+ * Proyecta un comentario recién publicado, todavía sin likes propios.
+ *
+ * @param depth Nivel en el hilo: 0 para un comentario a la reseña y uno más que su padre para una respuesta.
+ */
+fun CommentInfo.toReplyContent(depth: Int = 0): ReplyContent =
+    CommentThreadItem(comment = this, depth = depth, likes = likesCount).toReplyContent()

@@ -44,10 +44,10 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Prueba el recorrido de un usuario con cuenta existente: contraseña incorrecta, acceso correcto,
+ * Prueba el registro de un usuario nuevo: contraseña inválida, registro correcto,
  * consulta del producto y comprobación del like de un comentario después de reabrir la reseña.
  *
- * Arrange: [setup] crea dos cuentas y el contenido mínimo en los emuladores locales de Firebase.
+ * Arrange: [setup] crea una cuenta autora y el contenido mínimo en los emuladores locales de Firebase.
  * Act y Assert: el test realiza las acciones desde la interfaz y comprueba sus resultados visibles.
  * Limpieza: [tearDown] elimina únicamente las cuentas y documentos preparados por esta ejecución.
  */
@@ -71,22 +71,20 @@ class NewUserRegistrationAndCommentLikeE2ETest {
     private val authorEmail = "author.${System.currentTimeMillis()}@example.com"
 
     // Las colecciones tienen IDs independientes: autor, categoría, producto, reseña y comentario usan 1000.
-    // El usuario que inicia sesión usa 1001; las referencias enlazan cada documento con el autor correcto.
+    // El perfil de la cuenta registrada por la interfaz recibe un ID asignado por la aplicación.
     private val testDataId = 1000
-    private val testUserId = 1001
 
     // Cada marca se activa después de confirmar la creación correspondiente. Así @After puede limpiar
     // una preparación incompleta sin borrar documentos ajenos si, por ejemplo, el ID 1000 estaba ocupado.
     private var authorAccountCreated = false
-    private var testAccountCreated = false
     private var flowDataCreated = false
     private lateinit var authorAuth: FirebaseAuth
 
     /**
      * Prepara el entorno local, las cuentas y los documentos necesarios para recorrer la interfaz.
      *
-     * El usuario 1 publica la reseña y el comentario; el usuario 2 inicia sesión y reacciona a ese contenido.
-     * Las cuentas ya existen antes del test: se comprueba un inicio de sesión, no un registro.
+     * El autor publica la reseña y el comentario; el usuario nuevo se crea desde la interfaz y reacciona.
+     * La cuenta nueva no se prepara aquí para que el recorrido compruebe el registro real.
      * La sesión principal permanece cerrada y la preparación termina con la espera solicitada de 3 segundos.
      */
     @Before
@@ -140,13 +138,6 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         ).await()
         authorAccountCreated = true
 
-        // Usuario 2: cuenta existente con perfil 1001. Probará 1234 y luego su contraseña real, 123456.
-        // Ambas cuentas se crean en el cliente secundario; la sesión de la interfaz sigue cerrada.
-        val testAccount = authorAuth.createUserWithEmailAndPassword(
-            testUserEmail,
-            "123456"
-        ).await()
-        testAccountCreated = true
         // Este Firestore usa la sesión del cliente secundario para cumplir las reglas locales.
         // Se comprueba también su host, porque es una instancia distinta de Firebase.firestore.
         val db = FirebaseFirestore.getInstance(authorApp)
@@ -157,7 +148,6 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         assertThat(db.firestoreSettings.host).isEqualTo("10.0.2.2:8080")
         // Definir referencias todavía no crea documentos: todas las escrituras se harán en la transacción.
         val author = db.collection("users").document(testDataId.toString())
-        val testUser = db.collection("users").document(testUserId.toString())
         val category = db.collection("categories").document(testDataId.toString())
         val product = db.collection("articles").document(testDataId.toString())
         val review = db.collection("reviews").document(testDataId.toString())
@@ -184,13 +174,6 @@ class NewUserRegistrationAndCommentLikeE2ETest {
             checkNotNull(authorAccount.user).uid,
             authorEmail,
             "Autor E2E",
-            now
-        )
-        val testUserData = generateUser(
-            testUserId,
-            checkNotNull(testAccount.user).uid,
-            testUserEmail,
-            "Usuario E2E",
             now
         )
         // Categoría y producto: proporcionan los datos que se comprobarán en la pantalla de detalle.
@@ -220,7 +203,6 @@ class NewUserRegistrationAndCommentLikeE2ETest {
             // Verifica todos los IDs antes de escribir: nunca reemplaza datos previos del emulador.
             listOf(
                 author,
-                testUser,
                 category,
                 product,
                 review,
@@ -231,10 +213,6 @@ class NewUserRegistrationAndCommentLikeE2ETest {
             transaction.set(
                 author,
                 authorData
-            )
-            transaction.set(
-                testUser,
-                testUserData
             )
             transaction.set(
                 category,
@@ -256,7 +234,7 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // La transacción confirma todos los documentos juntos; solo entonces pueden borrarse en la limpieza.
         flowDataCreated = true
 
-        // El usuario 2 todavía no ha dado like al comentario: el recorrido esperado es 0 → 1 → 0.
+        // El usuario nuevo todavía no ha dado like al comentario: el recorrido esperado es 0 → 1 → 0.
         // Evita que el diálogo del sistema interrumpa la interacción con el formulario.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -270,46 +248,52 @@ class NewUserRegistrationAndCommentLikeE2ETest {
     }
 
     /**
-     * Recorre Acceso → Home → Reseña → Producto → Mejores reseñas → Comentario.
+     * Recorre Acceso → Registro → Home → Reseña → Producto → Mejores reseñas → Comentario.
      *
-     * Comprueba el aviso por contraseña incorrecta y los valores conocidos del producto preparado.
+     * Comprueba el aviso por contraseña corta y los valores conocidos del producto preparado.
      * El comentario empieza con 0 likes, sube a 1 y debe conservar ese 1 al volver a abrir la reseña.
      * El segundo clic retira el like y deja nuevamente el contador en 0.
      * Las esperas consultan los nodos de Compose y fallan si la condición no se cumple en 5 segundos.
      * Después de las acciones se pausa medio segundo para observar el recorrido en el dispositivo.
      */
     @Test
-    fun existingUser_correctsPassword_checksProductDetails_andAddsAndRemovesCommentLike() {
-        // Las pausas de 500 ms permiten observar las acciones; waitUntil sigue esperando los resultados.
-        // 1. Acceso fallido. El correo corresponde a la cuenta del usuario 2 creada en setup.
-        // assertTextContains comprueba el contenido editable sin depender del placeholder del campo.
-        composeRule.onNodeWithTag("access_email_field").performTextInput(testUserEmail)
+    fun newUser_registersAfterCorrectingPassword_checksProduct_andAddsAndRemovesCommentLike() {
+        // La cuenta todavía no existe: la navegación comienza en Acceso y abre el formulario de registro.
+        composeRule.onNodeWithTag("access_create_account").performScrollTo().performClick()
         Thread.sleep(500)
-        composeRule.onNodeWithTag("access_email_field").assertTextContains(
+        composeRule.waitUntil(timeoutMillis = 5000) {
+            composeRule.onAllNodesWithTag("register_username").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("register_username").performTextInput("Usuario E2E")
+        Thread.sleep(500)
+        composeRule.onNodeWithTag("register_email").performScrollTo().performTextInput(testUserEmail)
+        Thread.sleep(500)
+        composeRule.onNodeWithTag("register_email").assertTextContains(
             testUserEmail,
             substring = true
         )
-        composeRule.onNodeWithTag("access_password_field").performTextInput("1234")
+        composeRule.onNodeWithTag("register_password").performScrollTo().performTextInput("1234")
         Thread.sleep(500)
-        composeRule.onNodeWithTag("access_sign_in").performScrollTo().performClick()
+        composeRule.onNodeWithTag("register_confirmation").performScrollTo().performTextInput("1234")
         Thread.sleep(500)
-        // El error viene de una operación asíncrona de Firebase: se espera a que exista su nodo.
-        // performScrollTo mantiene accesible el botón aunque el teclado reduzca el espacio disponible.
+        composeRule.onNodeWithTag("register_submit").performScrollTo().performClick()
+        Thread.sleep(500)
+        // La validación local rechaza cuatro caracteres antes de crear la cuenta en Firebase Auth.
         composeRule.waitUntil(timeoutMillis = 5000) {
-            composeRule.onAllNodesWithTag("access_error").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("register_password_error").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("access_error").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("register_password_error").performScrollTo().assertIsDisplayed()
         Thread.sleep(500)
-        // Existir en el árbol no garantiza estar visible: primero se comprueba la visibilidad y luego
-        // el texto exacto del aviso. El recurso evita depender de un mensaje técnico enviado por Firebase.
-        composeRule.onNodeWithTag("access_error")
-            .assertTextEquals(composeRule.activity.getString(R.string.auth_error_invalid_credentials))
+        composeRule.onNodeWithTag("register_password_error")
+            .assertTextEquals(composeRule.activity.getString(R.string.register_validation_password))
 
 
-        // 2. Acceso correcto. Se reemplaza 1234 por 123456; performTextInput lo añadiría al texto anterior.
-        composeRule.onNodeWithTag("access_password_field").performTextReplacement("123456")
+        // Se reemplazan ambos campos para que la confirmación coincida con la contraseña válida.
+        composeRule.onNodeWithTag("register_password").performScrollTo().performTextReplacement("123456")
         Thread.sleep(500)
-        composeRule.onNodeWithTag("access_sign_in").performScrollTo().performClick()
+        composeRule.onNodeWithTag("register_confirmation").performScrollTo().performTextReplacement("123456")
+        Thread.sleep(500)
+        composeRule.onNodeWithTag("register_submit").performScrollTo().performClick()
         Thread.sleep(500)
         // Se espera al contenido del feed, no solo al contenedor de Home, que puede seguir cargando.
         composeRule.waitUntil(timeoutMillis = 5000) {
@@ -413,14 +397,10 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // También se protege la instancia secundaria, que es la utilizada para borrar los documentos.
         if (db.firestoreSettings.host != "10.0.2.2:8080") return@runTest
         try {
-            // Elimina la cuenta del usuario 2 solo si llegó a crearse durante esta preparación.
-            if (testAccountCreated) {
-                val account = authorAuth.signInWithEmailAndPassword(
-                    testUserEmail,
-                    "123456"
-                ).await()
-                checkNotNull(account.user).delete().await()
-            }
+            // La cuenta solo se elimina si la sesión de la app corresponde al correo único de esta ejecución.
+            // Esto también cubre un fallo después de crear Auth y antes de terminar de crear el perfil.
+            val registeredUser = Firebase.auth.currentUser?.takeIf { it.email == testUserEmail }
+            val registeredUid = registeredUser?.uid
             // Recupera la sesión del autor para limpiar los documentos y eliminar después su cuenta.
             val authorAccount = authorAuth.signInWithEmailAndPassword(
                 authorEmail,
@@ -444,8 +424,17 @@ class NewUserRegistrationAndCommentLikeE2ETest {
                     batch.delete(db.collection("articles").document(testDataId.toString()))
                     batch.delete(db.collection("categories").document(testDataId.toString()))
                     batch.delete(db.collection("users").document(testDataId.toString()))
-                    batch.delete(db.collection("users").document(testUserId.toString()))
                 }.await()
+            }
+            if (registeredUser != null && registeredUid != null) {
+                // El perfil se busca por UID, ya que la aplicación asigna el ID numérico al registrarse.
+                // Solo se elimina el documento vinculado a la cuenta creada por este recorrido.
+                val profiles = Firebase.firestore.collection("users").whereEqualTo(
+                    "firebase_uid",
+                    registeredUid
+                ).get().await()
+                profiles.documents.forEach { profile -> profile.reference.delete().await() }
+                registeredUser.delete().await()
             }
             checkNotNull(authorAccount.user).delete().await()
         } finally {

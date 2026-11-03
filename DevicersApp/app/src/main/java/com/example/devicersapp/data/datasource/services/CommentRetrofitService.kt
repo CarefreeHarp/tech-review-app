@@ -9,4 +9,10 @@ import retrofit2.http.*
 interface CommentRetrofitService {
     @GET("comments")
     suspend fun getComments(): List<CommentRetrofitDto>
+
+    @POST("reviews/{id}/comments")
+    suspend fun create(
+        @Path("id") reviewId: Int,
+        @Body request: CreateCommentRequestDto
+    ): CommentRetrofitDto
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -85,14 +86,16 @@ fun RegisterViewContent(
             labelResId = R.string.username,
             placeholderResId = R.string.username_placeholder,
             value = state.username,
-            onValueChange = onUsernameChange
+            onValueChange = onUsernameChange,
+            textFieldModifier = Modifier.testTag("register_username")
         )
         Spacer(modifier = Modifier.height(18.dp))
         AuthenticationField(
             labelResId = R.string.email,
             placeholderResId = R.string.email_placeholder,
             value = state.email,
-            onValueChange = onEmailChange
+            onValueChange = onEmailChange,
+            textFieldModifier = Modifier.testTag("register_email")
         )
         Spacer(modifier = Modifier.height(18.dp))
         AuthenticationField(
@@ -102,7 +105,8 @@ fun RegisterViewContent(
             onValueChange = onPasswordChange,
             isPassword = true,
             isPasswordVisible = state.isPasswordVisible,
-            onPasswordVisibilityChange = onPasswordVisibilityChange
+            onPasswordVisibilityChange = onPasswordVisibilityChange,
+            textFieldModifier = Modifier.testTag("register_password")
         )
         Spacer(modifier = Modifier.height(18.dp))
         AuthenticationField(
@@ -112,7 +116,8 @@ fun RegisterViewContent(
             onValueChange = onConfirmationPasswordChange,
             isPassword = true,
             isPasswordVisible = state.isPasswordVisible,
-            onPasswordVisibilityChange = onPasswordVisibilityChange
+            onPasswordVisibilityChange = onPasswordVisibilityChange,
+            textFieldModifier = Modifier.testTag("register_confirmation")
         )
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -133,7 +138,10 @@ fun RegisterViewContent(
 
         PrimaryButton(
             textResId = R.string.create_account,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .testTag("register_submit"),
             onClick = onCreateAccount
         )
         Spacer(modifier = Modifier.height(26.dp))

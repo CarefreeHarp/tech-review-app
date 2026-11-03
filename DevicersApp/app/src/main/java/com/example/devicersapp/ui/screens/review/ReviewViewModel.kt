@@ -8,6 +8,7 @@ import com.example.devicersapp.ui.models.ChatMessageType
 import com.example.devicersapp.ui.models.ReviewShareState
 
 import com.example.devicersapp.data.repository.CommentLikeRepository
+import com.example.devicersapp.data.repository.CommentRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 
@@ -16,6 +17,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.example.devicersapp.ui.models.CommentDraft
+import com.example.devicersapp.ui.models.CommentInfo
+import com.example.devicersapp.ui.models.ReplyTarget
+import com.example.devicersapp.ui.models.toReplyContent
 import com.example.devicersapp.ui.models.toReviewContent
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.R
@@ -33,7 +38,8 @@ class ReviewViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
-    private val commentLikes: CommentLikeRepository
+    private val commentLikes: CommentLikeRepository,
+    private val comments: CommentRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReviewState())
@@ -235,10 +241,13 @@ class ReviewViewModel @Inject constructor(
         }
     }
 
-    /** Limpia el compositor después de enviar una respuesta válida. */
-    fun clearReplyText() {
-        _uiState.update { currentState ->
-            currentState.copy(replyText = "")
+    /** Prepara el compositor para responder al comentario indicado en lugar de a la reseña. */
+    fun onReplyToComment(commentId: Int) {
+        _uiState.update { state ->
+            // Los comentarios sin ID todavía no existen en la fuente de datos y no admiten respuestas.
+            val comment = state.replies.firstOrNull { it.id == commentId && it.id > 0 }
+            if (comment == null || state.replyInProgress) return@update state
+            state.copy(replyTarget = ReplyTarget(comment.id, comment.authorName.orEmpty()), replyError = null)
         }
     }
 
@@ -333,5 +342,78 @@ class ReviewViewModel @Inject constructor(
                 }
             }
         }
+    }
+    /** Descarta la respuesta al comentario: el compositor se vacía y vuelve a responder a la reseña. */
+    fun onCancelReply() {
+        _uiState.update { state ->
+            if (state.replyInProgress) state else state.copy(replyTarget = null, replyText = "", replyError = null)
+        }
+    }
+
+    /**
+     * Publica el texto del compositor como comentario de la reseña o como respuesta al comentario elegido.
+     * Al confirmarse aparece en su lugar del hilo y el compositor se vacía; si falla, el texto y el
+     * destino se conservan para intentarlo de nuevo.
+     */
+    fun onSendReply() {
+        val current = _uiState.value
+        val reviewId = current.review?.id ?: return
+        val userId = currentUserId ?: return
+        val body = current.replyText.trim()
+        if (body.isEmpty() || current.replyInProgress) return
+        val draft = CommentDraft(
+            reviewId = reviewId,
+            userId = userId,
+            body = body,
+            parentCommentId = current.replyTarget?.commentId
+        )
+
+        _uiState.update { it.copy(replyInProgress = true, replyError = null) }
+        viewModelScope.launch {
+            val result = comments.createComment(draft)
+            _uiState.update { state ->
+                // Si la pantalla recargó otra reseña mientras tanto, solo se libera el indicador.
+                if (state.review?.id != reviewId) return@update state.copy(replyInProgress = false)
+                result.fold(
+                    onSuccess = { comment ->
+                        state.withPublishedComment(comment).copy(
+                            replyText = "",
+                            replyTarget = null,
+                            replyInProgress = false
+                        )
+                    },
+                    onFailure = { state.copy(replyInProgress = false, replyError = R.string.review_reply_error) }
+                )
+            }
+        }
+    }
+
+    /**
+     * Agrega el comentario publicado al hilo sin volver a consultarlo. Un comentario a la reseña es el más
+     * reciente del primer nivel y va al final. Una respuesta va al final de la rama de su comentario, un
+     * nivel más adentro, y esa rama queda desplegada para que la respuesta se vea.
+     */
+    private fun ReviewState.withPublishedComment(comment: CommentInfo): ReviewState {
+        val parentIndex = replies.indexOfFirst { it.id == comment.parentCommentId }
+        if (comment.parentCommentId == null || parentIndex < 0) {
+            val updatedReplies = replies + comment.toReplyContent()
+            return copy(replies = updatedReplies, review = review?.copy(comments = updatedReplies))
+        }
+
+        val parentDepth = replies[parentIndex].depth
+        // La rama termina antes de la primera respuesta del mismo nivel que el comentario, o de uno superior.
+        val insertIndex = (parentIndex + 1 until replies.size)
+            .firstOrNull { replies[it].depth <= parentDepth } ?: replies.size
+        val updatedReplies = replies.toMutableList().apply {
+            add(insertIndex, comment.toReplyContent(depth = parentDepth + 1))
+        }
+        // Las ramas desplegadas se guardan por posición: las que quedan después de la respuesta se corren un lugar.
+        val updatedExpanded = expandedReplies
+            .mapKeys { (index, _) -> if (index >= insertIndex) index + 1 else index } + (parentIndex to true)
+        return copy(
+            replies = updatedReplies,
+            review = review?.copy(comments = updatedReplies),
+            expandedReplies = updatedExpanded
+        )
     }
 }

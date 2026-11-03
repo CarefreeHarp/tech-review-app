@@ -116,7 +116,8 @@ dependencies {
     // Pruebas unitarias locales.
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
-    testImplementation("io.mockk:mockk:1.14.11")
-    testImplementation(libs.truth)
+    // Pruebas unitarias de repositorios con mocks; corren en la JVM, sin emulador.
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.truth)
 }

@@ -32,6 +32,8 @@ import com.example.devicersapp.ui.theme.SearchHeadingText
  * @param expandedReplies Estado que indica qué respuestas muestran sus contestaciones.
  * @param onViewAnswers Acción que solicita revelar las contestaciones de una respuesta.
  * @param modifier Modificador aplicado al hilo.
+ * @param onReplyClick Acción solicitada al tocar "Responder" en una respuesta; recibe su ID.
+ * @param replyEnabled Permite responder; se desactiva mientras se publica otra respuesta.
  */
 @Composable
 fun ReplyList(
@@ -42,8 +44,20 @@ fun ReplyList(
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onLikeClick: (Int) -> Unit = {},
-    pendingLikeIds: Set<Int> = emptySet()
+    pendingLikeIds: Set<Int> = emptySet(),
+    onReplyClick: (Int) -> Unit = {},
+    replyEnabled: Boolean = true
 ) {
+    // Las ramas cerradas pueden ocultar el último descendiente real; el cierre debe seguir
+    // al último elemento visible, no a un elemento que LazyColumn no llega a dibujar.
+    val visibleIndexes = replies.indices.filter { index ->
+        ancestorIndexesFor(
+            replies = replies,
+            index = index
+        ).all { expandedReplies[it] == true }
+    }
+    val visibleIndexSet = visibleIndexes.toSet()
+
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         // El espacio final permite que la última respuesta suba por encima del compositor flotante.
@@ -70,8 +84,7 @@ fun ReplyList(
                 replies,
                 index
             )
-            val areAncestorsExpanded = ancestorIndexes.all { expandedReplies[it] == true }
-            val nextReplyDepth = replies.getOrNull(index + 1)?.depth
+            val areAncestorsExpanded = index in visibleIndexSet
             val hasNestedReplies = hasPendingReplyAtLevel(
                 replies,
                 index,
@@ -97,15 +110,17 @@ fun ReplyList(
                         reply = reply,
                         onLikeClick = { onLikeClick(reply.id) },
                         likeEnabled = reply.id > 0 && reply.id !in pendingLikeIds,
+                        onReplyClick = { onReplyClick(reply.id) },
+                        replyEnabled = replyEnabled && reply.id > 0,
                         // Un ancestro expandido mantiene su línea hasta que alcance su control de ocultar.
                         passThroughLevels = passThroughLevels,
                         // La rama se conecta al control tanto cerrada como desplegada.
                         hasNestedReply = hasNestedReplies,
-                        // Una respuesta y la que cuelga de ella van juntas; los hilos distintos se separan.
-                        bottomSpacing = when {
-                            nextReplyDepth == null -> 0.dp
-                            nextReplyDepth > reply.depth -> 12.dp
-                            else -> 26.dp
+                        // El control aporta su propio alto; evita acumular un espacio adicional antes de él.
+                        bottomSpacing = if (hasNestedReplies && !areAnswersVisible) {
+                            0.dp
+                        } else {
+                            8.dp
                         }
                     )
                     if (hasNestedReplies && !areAnswersVisible) {
@@ -135,9 +150,10 @@ fun ReplyList(
                                     parentIndex,
                                     replies[parentIndex].depth
                                 ) &&
-                                lastNestedReplyIndex(
-                                    replies,
-                                    parentIndex
+                                lastVisibleNestedReplyIndex(
+                                    replies = replies,
+                                    parentIndex = parentIndex,
+                                    visibleIndexes = visibleIndexSet
                                 ) == index
                         }
                         .sortedDescending()
@@ -187,14 +203,16 @@ private fun directNestedReplyCount(
 ): Int =
     replies.drop(index + 1).takeWhile { it.depth > level }.count { it.depth == level + 1 }
 
-/** Devuelve el último índice que pertenece a la rama anidada de una respuesta. */
-private fun lastNestedReplyIndex(
+/** Busca el último descendiente visible para ubicar el control al final de la rama mostrada. */
+private fun lastVisibleNestedReplyIndex(
     replies: List<ReplyContent>,
-    index: Int
-): Int {
-    val level = replies[index].depth
-    return (index + 1 until replies.size).firstOrNull { replies[it].depth <= level }?.minus(1)
-        ?: replies.lastIndex
+    parentIndex: Int,
+    visibleIndexes: Set<Int>
+): Int? {
+    val parentDepth = replies[parentIndex].depth
+    return (parentIndex + 1 until replies.size)
+        .takeWhile { replies[it].depth > parentDepth }
+        .lastOrNull { it in visibleIndexes }
 }
 
 /**
@@ -254,6 +272,10 @@ fun ReplyListPreview() {
                     textResId = R.string.review_reply_text_four,
                     depth = 1
                 )
+            ),
+            expandedReplies = mapOf(
+                0 to true,
+                1 to true
             ),
             modifier = Modifier.padding(16.dp)
         )

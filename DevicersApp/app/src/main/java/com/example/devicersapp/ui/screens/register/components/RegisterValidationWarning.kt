@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,7 @@ fun RegisterValidationWarning(
         if (!isPasswordValid) {
             Text(
                 text = stringResource(R.string.register_validation_password),
+                modifier = Modifier.testTag("register_password_error"),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalDevicersColors.current.error
             )

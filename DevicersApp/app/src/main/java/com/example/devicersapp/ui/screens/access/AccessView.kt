@@ -141,7 +141,8 @@ fun AccessViewContent(
         AuthenticationFooter(
             textResId = R.string.no_account,
             actionResId = R.string.create_account,
-            onActionClick = onCreateAccountClick
+            onActionClick = onCreateAccountClick,
+            actionModifier = Modifier.testTag("access_create_account")
         )
 
         Spacer(modifier = Modifier.height(24.dp))

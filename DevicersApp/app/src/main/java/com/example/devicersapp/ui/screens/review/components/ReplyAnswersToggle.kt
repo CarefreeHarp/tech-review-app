@@ -41,7 +41,11 @@ fun ReplyAnswersToggle(
 ) {
     val colors = LocalDevicersColors.current
 
-    Box(modifier = modifier.fillMaxWidth().height(42.dp)) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(32.dp)
+    ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val indent = ReplyThreadIndent.toPx()
             val avatarRadius = ReplyAvatarSize.toPx() / 2f

@@ -17,8 +17,11 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,6 +37,8 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * @param onValueChange Acción que solicita actualizar el texto.
  * @param onSendClick Acción solicitada al enviar la respuesta.
  * @param modifier Modificador aplicado al compositor.
+ * @param enabled Permite escribir y enviar; se desactiva mientras se publica una respuesta.
+ * @param focusRequester Permite que la pantalla lleve el foco al campo, por ejemplo al elegir "Responder".
  */
 @Composable
 fun ReplyComposer(
@@ -41,7 +46,9 @@ fun ReplyComposer(
     onValueChange: (String) -> Unit,
     onSendClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String? = null
+    placeholder: String? = null,
+    enabled: Boolean = true,
+    focusRequester: FocusRequester = remember { FocusRequester() }
 ) {
     val colors = LocalDevicersColors.current
 
@@ -59,6 +66,7 @@ fun ReplyComposer(
             onValueChange = onValueChange,
             modifier = Modifier
                 .weight(1f)
+                .focusRequester(focusRequester)
                 .height(48.dp)
                 // La pastilla completa iguala la forma de los demás controles del diseño.
                 .background(
@@ -71,6 +79,7 @@ fun ReplyComposer(
                     CircleShape
                 )
                 .padding(horizontal = 18.dp),
+            enabled = enabled,
             singleLine = true,
             textStyle = LocalTextStyle.current.copy(
                 color = colors.textPrimary,
@@ -93,11 +102,15 @@ fun ReplyComposer(
             modifier = Modifier
                 .padding(start = 10.dp)
                 .size(48.dp)
+                // El tono suave indica que el envío está en curso y el botón no responde.
                 .background(
-                    colors.primary,
-                    CircleShape
+                    color = if (enabled) colors.primary else colors.primarySoft,
+                    shape = CircleShape
                 )
-                .clickable(onClick = onSendClick),
+                .clickable(
+                    enabled = enabled,
+                    onClick = onSendClick
+                ),
             contentAlignment = Alignment.Center
         ) {
             // El ícono de envío va en crema para contrastar con el burgundy del botón.

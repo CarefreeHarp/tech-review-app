@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,8 @@ val ReplyAvatarSize: Dp = 34.dp
  * @param passThroughLevels Niveles superiores cuya línea debe atravesar esta respuesta.
  * @param hasNestedReply Indica si de esta respuesta cuelga al menos una contestación.
  * @param bottomSpacing Espacio que separa esta respuesta de la siguiente.
+ * @param onReplyClick Acción solicitada al tocar "Responder" para contestar esta respuesta.
+ * @param replyEnabled Permite tocar "Responder"; se desactiva mientras se publica otra respuesta.
  */
 @Composable
 fun ReplyItem(
@@ -63,7 +66,9 @@ fun ReplyItem(
     bottomSpacing: Dp = 0.dp,
     onProfileClick: (String) -> Unit = {},
     onLikeClick: () -> Unit = {},
-    likeEnabled: Boolean = true
+    likeEnabled: Boolean = true,
+    onReplyClick: () -> Unit = {},
+    replyEnabled: Boolean = true
 ) {
     val colors = LocalDevicersColors.current
 
@@ -154,7 +159,11 @@ fun ReplyItem(
                     Text(
                         text = stringResource(R.string.review_reply_action),
                         style = CardMetadataText,
-                        color = colors.primaryText
+                        color = colors.primaryText,
+                        // El relleno amplía el área táctil sin cambiar el tamaño visible del texto.
+                        modifier = Modifier
+                            .clickable(enabled = replyEnabled, role = Role.Button, onClick = onReplyClick)
+                            .padding(horizontal = 4.dp, vertical = 8.dp)
                     )
                 }
             }

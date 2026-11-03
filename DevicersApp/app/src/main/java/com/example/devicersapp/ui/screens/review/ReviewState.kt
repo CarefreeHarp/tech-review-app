@@ -4,12 +4,16 @@ import com.example.devicersapp.ui.models.ReviewShareState
 
 import com.example.devicersapp.ui.models.ProductContent
 import com.example.devicersapp.ui.models.ReplyContent
+import com.example.devicersapp.ui.models.ReplyTarget
 import com.example.devicersapp.ui.models.ReviewContent
 
 /**
  * Representa el estado visible del detalle de una reseña.
  *
  * @param likeInProgress Indica que el like de la reseña se está guardando; ignora toques repetidos.
+ * @param replyInProgress Indica que el comentario escrito se está publicando; bloquea el compositor.
+ * @param replyError Mensaje que se muestra cuando no se pudo publicar el comentario.
+ * @param replyTarget Comentario al que se está respondiendo, o null cuando se responde a la reseña.
  */
 data class ReviewState(
     val share: ReviewShareState = ReviewShareState(),
@@ -26,5 +30,8 @@ data class ReviewState(
     val expandedReplies: Map<Int, Boolean> = emptyMap(),
     val likeInProgress: Boolean = false,
     val pendingCommentLikeIds: Set<Int> = emptySet(),
-    val commentLikeError: Int? = null
+    val commentLikeError: Int? = null,
+    val replyInProgress: Boolean = false,
+    val replyError: Int? = null,
+    val replyTarget: ReplyTarget? = null
 )
