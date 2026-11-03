@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.product
 
+import android.util.Log
+import com.example.devicersapp.data.ai.ReviewSummaryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
@@ -13,6 +15,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.asStateFlow
+import retrofit2.HttpException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,16 +25,27 @@ import javax.inject.Inject
 class ProductViewModel @Inject constructor(
     private val products: ProductRepository,
     private val reviewRepository: ReviewRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val summaries: ReviewSummaryRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(ProductState())
-    val uiState: StateFlow<ProductState> = _uiState
+    private val _uiState = MutableStateFlow(
+        ProductState(isSummaryAvailable = summaries.isAvailable)
+    )
+    val uiState: StateFlow<ProductState> = _uiState.asStateFlow()
     private var loadJob: Job? = null
+    private var summaryJob: Job? = null
 
     /** Renueva el detalle; una consulta fallida no se presenta como ausencia de reseñas. */
     fun loadProduct(productId: Int) {
         loadJob?.cancel()
-        _uiState.update { ProductState(isLoading = true) }
+        // Evita aplicar al nuevo producto una respuesta pendiente del anterior.
+        summaryJob?.cancel()
+        _uiState.update {
+            ProductState(
+                isSummaryAvailable = summaries.isAvailable,
+                isLoading = true
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 val product = products.getProductById(productId).getOrThrow()
@@ -44,16 +59,68 @@ class ProductViewModel @Inject constructor(
                 }
                     .sortedByDescending { java.time.Instant.parse(it.createdAt) }
                 _uiState.update {
-                    ProductState(
+                    it.copy(
                         product = product,
-                        reviews = reviews
+                        reviews = reviews,
+                        isLoading = false
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { ProductState(errorMessageResId = R.string.remote_product_load_error) }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessageResId = R.string.remote_product_load_error
+                    )
+                }
             }
         }
     }
+
+    /** Solicita a Gemini un resumen de las reseñas cargadas sin afectar el detalle del producto. */
+    fun summarizeReviews() {
+        val state = _uiState.value
+        val product = state.product ?: return
+        if (state.isSummaryLoading || !state.isSummaryAvailable) return
+
+        _uiState.update {
+            it.copy(
+                isSummaryLoading = true,
+                summaryFailed = false
+            )
+        }
+        summaryJob = viewModelScope.launch {
+            summaries.summarize(
+                productName = product.name,
+                reviews = state.reviews
+            ).onSuccess { summary ->
+                _uiState.update {
+                    it.copy(
+                        isSummaryLoading = false,
+                        reviewSummary = summary
+                    )
+                }
+            }.onFailure { error ->
+                // El detalle de la API queda en Logcat; la interfaz ofrece reintentar.
+                val detail = (error as? HttpException)?.response()?.errorBody()?.string()
+                Log.w(
+                    TAG,
+                    "No se pudo generar el resumen: ${error.message} ${detail.orEmpty()}",
+                    error
+                )
+                _uiState.update {
+                    it.copy(
+                        isSummaryLoading = false,
+                        summaryFailed = true
+                    )
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "ReviewSummary"
+    }
+
 }

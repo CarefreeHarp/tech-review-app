@@ -5,7 +5,7 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** Endpoint generateContent de la API de Gemini; la clave viaja en el encabezado x-goog-api-key. */
+/** Define la petición de Retrofit a Gemini; la clave se envía en un encabezado HTTP. */
 interface GeminiService {
     @POST("v1beta/models/{model}:generateContent")
     suspend fun generateContent(
@@ -15,26 +15,28 @@ interface GeminiService {
     ): GeminiResponse
 }
 
-/** Cuerpo de la petición: un único turno de texto y la configuración de salida. */
+/** Contiene la instrucción y las opciones de generación enviadas a Gemini. */
 data class GeminiRequest(
     val contents: List<GeminiContent>,
     val generationConfig: GeminiGenerationConfig = GeminiGenerationConfig()
 )
 
+/** Agrupa las partes de texto de un mensaje para la API. */
 data class GeminiContent(val parts: List<GeminiPart>)
 
+/** Representa una parte de texto de una petición o respuesta. */
 data class GeminiPart(val text: String)
 
-/** Pide la respuesta como JSON para leer el resumen sin interpretar texto libre. */
+/** Solicita una respuesta JSON y define los límites de generación del modelo. */
 data class GeminiGenerationConfig(
     val responseMimeType: String = "application/json",
     val temperature: Double = 0.3,
-    // Holgado a propósito: el razonamiento interno del modelo también gasta tokens de salida y con poco margen
-    // el JSON llega cortado.
+    // El razonamiento del modelo también consume tokens; el margen evita respuestas truncadas.
     val maxOutputTokens: Int = 4096
 )
 
-/** Respuesta de Gemini; solo se usa el texto del primer candidato. */
+/** Contiene los candidatos devueltos por Gemini; se utiliza el primero. */
 data class GeminiResponse(val candidates: List<GeminiCandidate>? = null)
 
+/** Contiene el mensaje de un candidato de la respuesta. */
 data class GeminiCandidate(val content: GeminiContent? = null)

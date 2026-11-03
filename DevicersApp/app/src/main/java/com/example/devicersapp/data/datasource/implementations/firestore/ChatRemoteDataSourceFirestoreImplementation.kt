@@ -171,7 +171,11 @@ class ChatRemoteDataSourceFirestoreImplementation @Inject constructor(
         awaitClose { listener.remove() }
     }.distinctUntilChanged()
 
-    /** Cursor por contador confirmado; nunca usa offsets ni presupone que no existen huecos. */
+    /**
+     * Cursor por contador confirmado; nunca usa offsets ni presupone que no existen huecos.
+     * Source.SERVER evita interpretar una página incompleta de caché como el final del historial.
+     * Si el servidor no está disponible, se propaga el error para permitir reintentar la página.
+     */
     override suspend fun getMessagesPage(
         chatId: String,
         senderId: Int,
@@ -257,7 +261,12 @@ class ChatRemoteDataSourceFirestoreImplementation @Inject constructor(
         )
     }
 
-    /** Consulta solo el último mensaje del otro remitente cuando el resumen pertenece a uno propio. */
+    /**
+     * Consulta solo el último mensaje del otro remitente cuando el resumen pertenece a uno propio.
+     * Source.SERVER exige una respuesta del servidor para no calcular los pendientes con una caché
+     * desactualizada. A diferencia de get() sin fuente explícita, no recurre a la caché si falla la
+     * conexión: propaga el error en lugar de presentar una comprobación antigua como vigente.
+     */
     override suspend fun getLatestMessageAt(
         chatId: String,
         senderId: Int

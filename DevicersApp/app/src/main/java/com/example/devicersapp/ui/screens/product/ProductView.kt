@@ -33,7 +33,6 @@ import com.example.devicersapp.ui.screens.product.components.ProductImageCard
 import com.example.devicersapp.ui.screens.product.components.RatingSummary
 import com.example.devicersapp.ui.screens.product.components.ReviewCard
 import com.example.devicersapp.ui.screens.product.components.ReviewSummaryCard
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
@@ -51,9 +50,6 @@ fun ProductView(
     onProfileClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    // El resumen con IA tiene su propio ViewModel: si falla, no afecta la carga del producto.
-    val summaryViewModel: ReviewSummaryViewModel = hiltViewModel()
-    val summaryState by summaryViewModel.uiState.collectAsState()
 
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId)
@@ -67,15 +63,7 @@ fun ProductView(
         onRetry = {
             viewModel.loadProduct(productId)
         },
-        aiSummary = {
-            ReviewSummaryCard(
-                state = summaryState,
-                reviewCount = uiState.reviews.size,
-                onSummarizeClick = {
-                    summaryViewModel.onSummarizeClick(uiState.product?.name.orEmpty(), uiState.reviews)
-                }
-            )
-        },
+        onSummarizeClick = viewModel::summarizeReviews,
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -95,7 +83,7 @@ fun ProductViewContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    aiSummary: @Composable () -> Unit = {}
+    onSummarizeClick: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -224,7 +212,10 @@ fun ProductViewContent(
                     modifier = Modifier.height(16.dp)
                 )
 
-                aiSummary()
+                ReviewSummaryCard(
+                    state = state,
+                    onSummarizeClick = onSummarizeClick
+                )
 
                 Spacer(
                     modifier = Modifier.height(24.dp)

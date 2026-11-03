@@ -13,6 +13,11 @@ import javax.inject.Inject
 class NotificationRemoteDataSourceFirestoreImplementation @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : NotificationRemoteDataSource {
+    /**
+     * Consulta una sola notificación para decidir el indicador de la campana.
+     * Source.SERVER evita dar por revisadas las novedades a partir de una caché desactualizada.
+     * Sin acceso al servidor, propaga el error en vez de recurrir a la caché como get() por defecto.
+     */
     override suspend fun getLatestNotification(userId: Int): NotificationInfo? {
         require(userId > 0)
         return firestore.collection("notifications").whereEqualTo(

@@ -27,11 +27,27 @@ class ReviewSummaryRepository @Inject constructor(
     /** Indica si hay clave configurada; sin ella la app no ofrece el resumen. */
     val isAvailable: Boolean get() = apiKey.isNotBlank()
 
-    suspend fun summarize(productName: String, reviews: List<ReviewInfo>): Result<ReviewSummary> = try {
+    /** Envía las reseñas recibidas y transforma la respuesta o devuelve el error sin ocultarlo. */
+    suspend fun summarize(
+        productName: String,
+        reviews: List<ReviewInfo>
+    ): Result<ReviewSummary> = try {
         require(isAvailable) { "No hay una clave de Gemini configurada." }
         require(reviews.isNotEmpty()) { "No hay reseñas para resumir." }
-        val request = GeminiRequest(listOf(GeminiContent(listOf(GeminiPart(buildPrompt(productName, reviews))))))
-        val text = service.generateContent(MODEL, apiKey, request)
+        val request = GeminiRequest(
+            contents = listOf(
+                GeminiContent(
+                    parts = listOf(
+                        GeminiPart(text = buildPrompt(productName, reviews))
+                    )
+                )
+            )
+        )
+        val text = service.generateContent(
+            model = MODEL,
+            apiKey = apiKey,
+            request = request
+        )
             .candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
         Result.success(parse(checkNotNull(text) { "Gemini no devolvió texto." }))
     } catch (e: CancellationException) {
@@ -41,7 +57,10 @@ class ReviewSummaryRepository @Inject constructor(
     }
 
     /** Arma la instrucción en español con un número acotado de reseñas para no exceder los tokens. */
-    internal fun buildPrompt(productName: String, reviews: List<ReviewInfo>): String = buildString {
+    internal fun buildPrompt(
+        productName: String,
+        reviews: List<ReviewInfo>
+    ): String = buildString {
         appendLine("Eres un asistente que resume reseñas de productos tecnológicos para una app en español.")
         appendLine("Resume las opiniones de los usuarios sobre \"$productName\".")
         appendLine("Responde únicamente con un JSON con esta forma exacta:")
@@ -49,20 +68,29 @@ class ReviewSummaryRepository @Inject constructor(
         appendLine("Usa solo lo que dicen las reseñas; no inventes datos. Si no hay puntos en contra, deja la lista vacía.")
         appendLine()
         appendLine("Reseñas:")
+        // Se limita el volumen enviado y se excluyen los datos de identidad del autor.
         reviews.take(MAX_REVIEWS).forEachIndexed { index, review ->
-            val title = review.title?.takeIf { it.isNotBlank() }?.let { " – $it" }.orEmpty()
+            val title = review.title
+                ?.takeIf { it.isNotBlank() }
+                ?.let { " – $it" }
+                .orEmpty()
             appendLine("${index + 1}. (${review.rating}/5)$title: ${review.body.take(MAX_BODY_CHARS)}")
         }
     }
 
     /** Convierte el JSON de Gemini en el modelo; tolera bloques ```json alrededor de la respuesta. */
     internal fun parse(text: String): ReviewSummary {
-        val json = text.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        val json = text.trim()
+            .removePrefix("```json")
+            .removePrefix("```")
+            .removeSuffix("```")
+            .trim()
         val raw = try {
             Gson().fromJson(json, RawSummary::class.java)
         } catch (e: JsonParseException) {
             throw IllegalStateException("La respuesta de Gemini no es un JSON válido.", e)
         }
+        // Se exige texto principal; las listas opcionales se limpian y limitan antes de mostrarlas.
         val summary = raw?.summary?.trim().orEmpty()
         check(summary.isNotBlank()) { "La respuesta de Gemini no trae resumen." }
         return ReviewSummary(
@@ -72,7 +100,12 @@ class ReviewSummaryRepository @Inject constructor(
         )
     }
 
-    private data class RawSummary(val summary: String?, val pros: List<String>?, val cons: List<String>?)
+    /** Representa la respuesta antes de validar sus campos opcionales. */
+    private data class RawSummary(
+        val summary: String?,
+        val pros: List<String>?,
+        val cons: List<String>?
+    )
 
     companion object {
         const val GEMINI_API_KEY = "gemini_api_key"

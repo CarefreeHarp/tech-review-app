@@ -1,5 +1,4 @@
 package com.example.devicersapp.ui.screens.profile_search_results
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -12,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.ui.screens.search_profile.SearchProfileState
 
 /** Consulta perfiles a partir del usuario actual de Firebase Auth. */
 @HiltViewModel
@@ -23,36 +23,54 @@ class ProfileSearchResultsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileSearchResultsState())
     val uiState = _uiState.asStateFlow()
     private var profiles: List<ProfileSearchResultContent> = emptyList()
-
-    init {
-        loadResults()
-    }
-
+    private var searchFilters = SearchProfileState()
     /** Carga la identidad bajo demanda y conserva los resultados solo en el estado de esta pantalla. */
-    fun loadResults() {
-        if (_uiState.value.loading || _uiState.value.followsInProgress.isNotEmpty()) return
+
+    fun loadResults(filters: SearchProfileState) {
+        if (_uiState.value.loading ||
+            _uiState.value.followsInProgress.isNotEmpty()
+        ) return
+
+        searchFilters = filters
+
         _uiState.update {
             it.copy(
                 loading = true,
                 error = null,
-                followError = null
+                followError = null,
+                searchText = filters.searchText
             )
         }
+
         viewModelScope.launch {
             try {
                 val currentId = users.getAuthenticatedUser().id
+
                 val followedIds = follows.getFollowedUserIds(currentId)
-                val counts =
-                    reviews.getReviews().getOrThrow().filter { it.isActive }.groupingBy { it.userId }.eachCount()
-                profiles = users.getUsers(currentId).filter { it.isActive }
-                    .map { it.toSearchContent(counts[it.id] ?: 0) }
+
+                val counts = reviews.getReviews()
+                    .getOrThrow()
+                    .filter { it.isActive }
+                    .groupingBy { it.userId }
+                    .eachCount()
+
+                profiles = users.getUsers(currentId)
+                    .filter { it.isActive }
+                    .map {
+                        it.toSearchContent(counts[it.id] ?: 0)
+                    }
+
                 _uiState.update {
                     it.copy(
-                        results = filteredProfiles(it.searchText),
+                        results = filteredProfiles(
+                            searchFilters,
+                            followedIds
+                        ),
                         followedUserIds = followedIds,
                         loading = false
                     )
                 }
+
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -68,10 +86,18 @@ class ProfileSearchResultsViewModel @Inject constructor(
 
     /** Actualiza el filtro visible de la lista. */
     fun onSearchTextChange(searchText: String) {
+
+        searchFilters = searchFilters.copy(
+            searchText = searchText
+        )
+
         _uiState.update {
             it.copy(
                 searchText = searchText,
-                results = filteredProfiles(searchText)
+                results = filteredProfiles(
+                    searchFilters,
+                    it.followedUserIds
+                )
             )
         }
     }
@@ -83,10 +109,12 @@ class ProfileSearchResultsViewModel @Inject constructor(
         if (original.loading || id in original.followsInProgress || profiles.none { it.id == profileId }) return
         val wasFollowed = id in original.followedUserIds
         val following = !wasFollowed
-        _uiState.update {
-            it.copy(
-                followedUserIds = if (following) it.followedUserIds + id else it.followedUserIds - id,
-                followsInProgress = it.followsInProgress + id,
+        _uiState.update { state ->
+            val followedIds = if (following) state.followedUserIds + id else state.followedUserIds - id
+            state.copy(
+                followedUserIds = followedIds,
+                results = filteredProfiles(searchFilters, followedIds),
+                followsInProgress = state.followsInProgress + id,
                 followError = null
             )
         }
@@ -98,19 +126,23 @@ class ProfileSearchResultsViewModel @Inject constructor(
                     id,
                     following
                 ).getOrThrow()
-                _uiState.update {
-                    it.copy(
-                        followedUserIds = if (status.isFollowing) it.followedUserIds + id else it.followedUserIds - id,
-                        followsInProgress = it.followsInProgress - id
+                _uiState.update { state ->
+                    val followedIds = if (status.isFollowing) state.followedUserIds + id else state.followedUserIds - id
+                    state.copy(
+                        followedUserIds = followedIds,
+                        results = filteredProfiles(searchFilters, followedIds),
+                        followsInProgress = state.followsInProgress - id
                     )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _uiState.update {
-                    it.copy(
-                        followedUserIds = if (wasFollowed) it.followedUserIds + id else it.followedUserIds - id,
-                        followsInProgress = it.followsInProgress - id,
+                _uiState.update { state ->
+                    val followedIds = if (wasFollowed) state.followedUserIds + id else state.followedUserIds - id
+                    state.copy(
+                        followedUserIds = followedIds,
+                        results = filteredProfiles(searchFilters, followedIds),
+                        followsInProgress = state.followsInProgress - id,
                         followError = R.string.profile_follow_error
                     )
                 }
@@ -118,10 +150,59 @@ class ProfileSearchResultsViewModel @Inject constructor(
         }
     }
 
-    private fun filteredProfiles(text: String): List<ProfileSearchResultContent> = profiles.filter {
-        it.username.orEmpty().contains(
-            text.trim(),
-            ignoreCase = true
-        )
+    private fun filteredProfiles(
+        filters: SearchProfileState,
+        followedUserIds: Set<Int>
+    ): List<ProfileSearchResultContent> {
+
+        val searchText = filters.searchText.trim()
+        val username = filters.username.trim()
+        val interests = filters.interests.trim()
+
+        val filtered = profiles.filter { profile ->
+
+            // Búsqueda general: nombre de usuario o biografía.
+            val matchesSearch =
+                searchText.isEmpty() ||
+                        profile.username.orEmpty().contains(searchText, ignoreCase = true) ||
+                        profile.biography.orEmpty().contains(searchText, ignoreCase = true)
+
+            // Filtro específico por nombre de usuario.
+            val matchesUsername =
+                username.isEmpty() ||
+                        profile.username.orEmpty().contains(username, ignoreCase = true)
+
+            // Filtro por intereses.
+            val matchesInterests =
+                interests.isEmpty() ||
+                        profile.biography.orEmpty().contains(interests, ignoreCase = true)
+
+            // Cantidad mínima de reseñas.
+            val matchesReviews =
+                (profile.reviewCount ?: 0) >= filters.minimumReviews.toInt()
+
+            // Relación con el usuario autenticado.
+            val matchesRelationship = when (filters.relationship) {
+                "following" -> profile.id.toIntOrNull() in followedUserIds
+                else -> true
+            }
+
+            matchesSearch &&
+                    matchesUsername &&
+                    matchesInterests &&
+                    matchesReviews &&
+                    matchesRelationship
+        }
+
+        // Ordenamiento de resultados.
+        return when (filters.sortBy) {
+            "reviews" -> filtered.sortedByDescending {
+                it.reviewCount ?: 0
+            }
+
+            else -> filtered.sortedBy {
+                it.username.orEmpty().lowercase()
+            }
+        }
     }
 }

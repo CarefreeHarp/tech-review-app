@@ -113,7 +113,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.dagger.hilt.testing)
     kspAndroidTest(libs.dagger.ksp)
-    // Pruebas unitarias locales incorporadas desde task/#1.
+    // Pruebas unitarias locales.
     testImplementation("junit:junit:4.13.2")
     testImplementation(kotlin("test"))
+    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation(libs.truth)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
