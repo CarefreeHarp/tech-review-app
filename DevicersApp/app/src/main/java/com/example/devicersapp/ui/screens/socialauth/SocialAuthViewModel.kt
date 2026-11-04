@@ -24,7 +24,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Coordina la sesión social y la creación del perfil de la cuenta autenticada. */
+/**
+ * Coordina proveedor → sesión de Firebase → perfil de Devicers, sin mantener una sesión paralela.
+ *
+ * Los proveedores representan cuentas independientes, aunque compartan correo. Esto requiere mantener
+ * habilitada en Firebase la opción de varias cuentas por proveedor; aquí no se vinculan credenciales.
+ * Las validaciones del username y las decisiones de carga pertenecen a este ViewModel.
+ */
 @HiltViewModel
 class SocialAuthViewModel @Inject constructor(
     private val auth: AuthRepository,
@@ -43,7 +49,10 @@ class SocialAuthViewModel @Inject constructor(
         return shouldStart
     }
 
-    /** Solicita una cuenta de Google y entrega su credencial a Firebase. */
+    /**
+     * Abre el selector de Google y entrega a Firebase un ID token: una prueba de identidad, no una contraseña.
+     * Firebase valida esa prueba y crea o reutiliza la cuenta correspondiente antes de consultar el perfil.
+     */
     fun startGoogle(
         activity: Activity,
         onSuccess: () -> Unit,
@@ -57,6 +66,8 @@ class SocialAuthViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
+                // El plugin Google Services genera este recurso desde el cliente OAuth web de
+                // google-services.json. No debe sustituirse por el ID del cliente Android.
                 val option = GetSignInWithGoogleOption.Builder(
                     activity.getString(R.string.default_web_client_id)
                 ).build()
@@ -67,6 +78,7 @@ class SocialAuthViewModel @Inject constructor(
                     context = activity,
                     request = request
                 )
+                // Credential Manager admite varios tipos de credenciales; solo aceptamos el token de Google.
                 val credential = result.credential as? CustomCredential
                     ?: error("Credencial de Google inválida")
                 check(credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)
@@ -156,7 +168,11 @@ class SocialAuthViewModel @Inject constructor(
         }
     }
 
-    /** Guarda un perfil solo para el UID autenticado; no modifica perfiles existentes. */
+    /**
+     * Crea el perfil para el UID de Firebase actual mediante el mecanismo existente de createIfMissing.
+     * La fuente de usuarios asigna el ID entero interno; no se usa el correo como identificador.
+     * El username solo debe ser no vacío tras recortarlo: puede coincidir con el de otro perfil.
+     */
     fun createProfile(
         emptyNameMessage: String,
         errorMessage: String,
@@ -176,6 +192,8 @@ class SocialAuthViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
+                // Se toman únicamente el correo y la foto disponibles en Firebase; no se consulta
+                // el perfil completo del proveedor ni se almacena su token en el documento del usuario.
                 val user = checkNotNull(Utils.getCurrentUser())
                 users.createIfMissing(
                     UserDraft(
@@ -195,13 +213,20 @@ class SocialAuthViewModel @Inject constructor(
         }
     }
 
-    /** Cierra una sesión social cuyo perfil se canceló antes de completarse. */
+    /**
+     * Cierra la sesión de Firebase y regresa a la pantalla anterior.
+     * No elimina una cuenta que Firebase ya haya creado ni revoca el permiso concedido al proveedor.
+     */
     fun cancel(onCancel: () -> Unit) {
         auth.signOut()
         onCancel()
     }
 
-    /** Reutiliza por UID el perfil existente o solicita el nombre para crear uno nuevo. */
+    /**
+     * Busca por UID, nunca por correo: repetir el acceso con la misma identidad reutiliza su perfil.
+     * Si falta, la autenticación ya terminó, pero se espera el username antes de crear datos en Firestore.
+     * Esta comprobación pertenece al flujo social; no añade recuperación general a la pantalla inicial.
+     */
     private suspend fun loadProfile(onSuccess: () -> Unit) {
         val profile = users.findByFirebaseUid(Utils.getCurrentUserId())
         if (profile == null) {

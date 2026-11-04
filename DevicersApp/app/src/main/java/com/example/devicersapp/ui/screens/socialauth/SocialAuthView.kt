@@ -43,7 +43,16 @@ import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import kotlinx.coroutines.CancellationException
 
-/** Inicia el proveedor elegido y conecta sus resultados con el estado de la pantalla. */
+/**
+ * Conecta el proveedor recibido por navegación con su SDK y representa el estado del ViewModel.
+ * El header compartido lo aporta el Scaffold de navegación con el estilo Authentication.
+ *
+ * @param provider Opción enviada desde Access o Register: google, facebook o github.
+ * @param viewModel Coordina autenticación, consulta del perfil y validación del username.
+ * @param onSuccess Navega a Home cuando el perfil está listo.
+ * @param onCancel Regresa al destino que abrió este flujo.
+ * @param modifier Ajusta el contenedor raíz de la pantalla.
+ */
 @Composable
 fun SocialAuthView(
     provider: String,
@@ -55,6 +64,7 @@ fun SocialAuthView(
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val activity = context.findActivity()
+    // Los callbacks del SDK deben usar la navegación más reciente sin volver a registrar el listener.
     val currentOnSuccess by rememberUpdatedState(onSuccess)
     val currentOnCancel by rememberUpdatedState(onCancel)
     // El SDK de Meta solo participa en Facebook, para que su configuración no afecte otros proveedores.
@@ -65,9 +75,12 @@ fun SocialAuthView(
         if (loginManager == null) {
             null
         } else {
+            // El launcher abre Meta y entrega el resultado al CallbackManager, que invoca
+            // onSuccess, onCancel u onError. La app recibe un token, nunca la contraseña de Facebook.
             val launcher = rememberLauncherForActivityResult(
                 contract = loginManager.createLogInActivityResultContract(callbackManager)
             ) { }
+            // Registrar mientras la vista existe y retirar al salir evita conservar callbacks de otra vista.
             DisposableEffect(callbackManager) {
                 loginManager.registerCallback(
                     callbackManager,
@@ -91,6 +104,7 @@ fun SocialAuthView(
                 )
                 onDispose { loginManager.unregisterCallback(callbackManager) }
             }
+            // Los permisos solicitados a Facebook se modifican aquí; no garantizan que haya correo disponible.
             val launch: () -> Unit = {
                 launcher.launch(
                     listOf(
@@ -105,6 +119,7 @@ fun SocialAuthView(
         null
     }
 
+    // La vista envía el argumento de navegación una vez por ViewModel; recomponer no debe abrir otro login.
     LaunchedEffect(provider) {
         if (!viewModel.beginAuthentication()) return@LaunchedEffect
         try {
@@ -154,7 +169,10 @@ fun SocialAuthView(
     )
 }
 
-/** Presenta la carga, los errores y el nombre requerido para el nuevo perfil. */
+/**
+ * Presenta carga, errores o el formulario según el estado completo recibido.
+ * Reutiliza los campos, botones y estilos de autenticación; solo emite eventos al padre.
+ */
 @Composable
 fun SocialAuthViewContent(
     state: SocialAuthState,

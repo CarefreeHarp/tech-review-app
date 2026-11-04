@@ -369,6 +369,8 @@ fun AppNavigation(
                     }
                 )
             }
+            // Access y Register comparten este destino. El proveedor se inicia en SocialAuthView;
+            // solo se navega a Home cuando el ViewModel confirma que el perfil está disponible.
             composable(route = AppDestination.SocialAuth.routeWithProvider) { entry ->
                 val socialAuthViewModel = viewModel<SocialAuthViewModel>()
                 SocialAuthView(

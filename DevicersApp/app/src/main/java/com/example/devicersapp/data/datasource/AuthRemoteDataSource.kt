@@ -11,7 +11,11 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-/** Encapsula Firebase Auth, compartido por ambas opciones de persistencia de datos. */
+/**
+ * Encapsula Firebase Authentication, que mantiene la sesión tanto con Firestore como con Retrofit.
+ * Autenticar crea o reutiliza una cuenta de Firebase; el perfil de Devicers se gestiona por separado.
+ * Los métodos sociales inician sesión sin vincular credenciales ni buscar cuentas por correo.
+ */
 class AuthRemoteDataSource @Inject constructor(private val auth: FirebaseAuth) {
     val currentUser: FirebaseUser? get() = auth.currentUser
     suspend fun signIn(
@@ -34,7 +38,7 @@ class AuthRemoteDataSource @Inject constructor(private val auth: FirebaseAuth) {
         ).await()
     }
 
-    /** Autentica la identidad de Google sin vincularla a otra cuenta. */
+    /** Convierte el ID token de Google en una credencial que Firebase valida para establecer su sesión. */
     suspend fun signInWithGoogle(idToken: String) {
         val credential = GoogleAuthProvider.getCredential(
             idToken,
@@ -43,13 +47,17 @@ class AuthRemoteDataSource @Inject constructor(private val auth: FirebaseAuth) {
         auth.signInWithCredential(credential).await()
     }
 
-    /** Autentica la identidad de Facebook sin vincularla a otra cuenta. */
+    /** Convierte el access token obtenido por el SDK de Meta en una credencial de Firebase. */
     suspend fun signInWithFacebook(accessToken: String) {
         val credential = FacebookAuthProvider.getCredential(accessToken)
         auth.signInWithCredential(credential).await()
     }
 
-    /** Inicia el flujo OAuth de GitHub o recupera el resultado pendiente de una actividad recreada. */
+    /**
+     * Delega en Firebase la autorización web de GitHub y el establecimiento de la sesión.
+     * pendingAuthResult recupera una operación OAuth pendiente, por ejemplo tras recrearse la actividad,
+     * para no abrir otro flujo. No es una copia de la sesión ni un perfil de usuario.
+     */
     suspend fun signInWithGithub(activity: Activity) {
         val pending = auth.pendingAuthResult
         if (pending != null) {

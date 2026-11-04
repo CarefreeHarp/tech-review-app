@@ -45,7 +45,9 @@
             </intent-filter>
         </service>
 
-        <!-- Facebook Login -->
+        <!-- Facebook Login: App ID en strings.xml y Client Token generado por Gradle desde local.properties.
+             Meta también exige registrar externamente el key hash del certificado que firma esta app.
+             Las huellas SHA de Google se registran en Firebase y se reflejan en google-services.json. -->
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id"/>
@@ -59,6 +61,7 @@
             android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
             android:exported="false"/>
 
+        <!-- Recibe el retorno del acceso web de Meta; el esquema debe corresponder al mismo App ID. -->
         <activity
             android:name="com.facebook.CustomTabActivity"
             android:exported="true">

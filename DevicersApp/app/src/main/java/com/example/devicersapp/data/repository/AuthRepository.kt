@@ -79,7 +79,11 @@ class AuthRepository @Inject constructor(
     suspend fun updateProfileImage(url: String): Result<Unit> =
         runAuthenticationOperation(R.string.auth_error_update_profile) { authRemoteDataSource.updateProfileImage(url) }
 
-    /** Ejecuta una operación remota y convierte errores técnicos en mensajes comprensibles. */
+    /**
+     * Convierte fallos técnicos en mensajes de recursos y conserva la excepción original como causa.
+     * El flujo social muestra su mensaje genérico, pero examina esa causa para reconocer la cancelación
+     * web de GitHub. La cancelación de corrutinas se propaga para respetar el ciclo de vida del ViewModel.
+     */
     private suspend fun runAuthenticationOperation(
         @StringRes defaultErrorMessage: Int,
         operation: suspend () -> Unit

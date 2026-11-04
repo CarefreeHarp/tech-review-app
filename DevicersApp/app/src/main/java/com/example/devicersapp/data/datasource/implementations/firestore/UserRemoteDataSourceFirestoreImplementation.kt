@@ -46,6 +46,11 @@ class UserRemoteDataSourceFirestoreImplementation @Inject constructor(
         return found.singleOrNull()?.toUserFirestoreDto()?.toUserInfo()
     }
 
+    /**
+     * Reutiliza el perfil por firebase_uid o crea users/{idEntero} junto con el avance del contador.
+     * El UID identifica la cuenta Auth; el entero enlaza reseñas y otras entidades de Devicers.
+     * La transacción coordina las creaciones que usan este contador; no reserva usernames ni correos.
+     */
     override suspend fun createIfMissing(draft: UserDraft): UserInfo {
         require(draft.firebaseUid.isNotBlank() && draft.username.isNotBlank())
         val sequence = firestore.collection("counters").document("next_id")

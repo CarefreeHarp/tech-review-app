@@ -43,7 +43,9 @@ android {
             "\"${localProperties.getProperty("gemini.apiKey", "")}\""
         )
 
-        // Identificador de cliente requerido por el SDK de Meta; se configura localmente.
+        // El Client Token de Meta se lee de local.properties (facebook.clientToken), ignorado por Git.
+        // Se empaqueta como recurso del cliente: no es el App Secret ni una credencial administrativa.
+        // El manifiesto consume este recurso; el App ID y el esquema de retorno están en strings.xml.
         resValue(
             "string",
             "facebook_client_token",
@@ -80,6 +82,8 @@ kotlin {
 dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(platform(libs.androidx.compose.bom))
+    // Meta usa su SDK de Login; Google usa Credential Manager y Google Identity Services.
+    // GitHub utiliza OAuth a través de Firebase Auth y no necesita un SDK de GitHub adicional.
     implementation("com.facebook.android:facebook-login:18.1.3")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
