@@ -1,5 +1,8 @@
 <resources>
 
+    <string name="facebook_app_id">1473932552462020</string>
+    <string name="fb_login_protocol_scheme">fb1473932552462020</string>
+
     <!-- APP -->
     <string name="app_name">Devicers</string>
     <string name="devicers_logo_description">Logotipo de Devicers</string>
@@ -25,11 +28,11 @@
 
     <string name="social_google">Google</string>
     <string name="social_facebook">Facebook</string>
-    <string name="social_phone">Teléfono</string>
+    <string name="social_github">GitHub</string>
 
     <string name="google_sign_in">Continuar con Google</string>
     <string name="facebook_sign_in">Continuar con Facebook</string>
-    <string name="phone_sign_in">Continuar con teléfono</string>
+    <string name="github_sign_in">Continuar con GitHub</string>
 
     <string name="sign_in_title">Bienvenido de nuevo</string>
     <string name="sign_in_description">
@@ -893,4 +896,11 @@
     <string name="review_reply_error">No pudimos publicar tu comentario. Tu texto se conserva; intenta nuevamente.</string>
     <string name="review_replying_to">Respondiendo a %1$s</string>
     <string name="review_reply_cancel">Cancelar</string>
+    <string name="social_profile_title">Completa tu perfil</string>
+    <string name="social_profile_description">Elige el nombre que se mostrará en Devicers.</string>
+    <string name="social_profile_continue">Continuar</string>
+    <string name="social_profile_error">No se pudo guardar tu perfil. Intenta nuevamente.</string>
+    <string name="social_auth_error">No se pudo iniciar sesión. Intenta nuevamente.</string>
+    <string name="social_auth_cancel">Volver</string>
+    <string name="social_facebook_unavailable">El acceso con Facebook no está disponible en esta instalación.</string>
 </resources>

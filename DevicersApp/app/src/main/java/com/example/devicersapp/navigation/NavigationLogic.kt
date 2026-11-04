@@ -33,7 +33,8 @@ object NavigationLogic {
             NavigationUiConfiguration()
 
         AppDestination.Login.route,
-        AppDestination.Register.route ->
+        AppDestination.Register.route,
+        AppDestination.SocialAuth.routeWithProvider ->
             NavigationUiConfiguration(topBarStyle = TopBarStyle.Authentication)
 
         AppDestination.Home.route ->

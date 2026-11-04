@@ -240,17 +240,19 @@ fun AuthenticationDividerText(modifier: Modifier = Modifier) {
  * @param labelResId Recurso de la etiqueta corta mostrada junto al ícono.
  * @param contentDescriptionResId Recurso de texto usado como descripción accesible.
  * @param modifier Modificador aplicado al botón.
+ * @param onClick Evento que la pantalla conecta con el flujo del proveedor.
  */
 @Composable
 fun SocialButton(
     @DrawableRes iconResId: Int,
     @StringRes labelResId: Int,
     @StringRes contentDescriptionResId: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     Button(
-        onClick = {},
+        onClick = onClick,
         modifier = modifier.height(44.dp),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
@@ -284,12 +286,22 @@ fun SocialButton(
 }
 
 /**
- * Muestra las alternativas sociales de Google, Facebook y teléfono.
+ * Muestra las alternativas sociales de Google, Facebook y GitHub.
+ *
+ * La pantalla decide la navegación; estos controles solo notifican la opción elegida.
  *
  * @param modifier Modificador aplicado a la fila de acciones.
+ * @param onGoogleClick Solicita autenticar con Google.
+ * @param onFacebookClick Solicita autenticar con Facebook.
+ * @param onGithubClick Solicita autenticar con GitHub.
  */
 @Composable
-fun SocialButtons(modifier: Modifier = Modifier) {
+fun SocialButtons(
+    modifier: Modifier = Modifier,
+    onGoogleClick: () -> Unit = {},
+    onFacebookClick: () -> Unit = {},
+    onGithubClick: () -> Unit = {}
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -298,19 +310,22 @@ fun SocialButtons(modifier: Modifier = Modifier) {
             iconResId = R.drawable.google,
             labelResId = R.string.social_google,
             contentDescriptionResId = R.string.google_sign_in,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            onClick = onGoogleClick
         )
         SocialButton(
             iconResId = R.drawable.facebook_app_symbol,
             labelResId = R.string.social_facebook,
             contentDescriptionResId = R.string.facebook_sign_in,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            onClick = onFacebookClick
         )
         SocialButton(
-            iconResId = R.drawable.phone_call,
-            labelResId = R.string.social_phone,
-            contentDescriptionResId = R.string.phone_sign_in,
-            modifier = Modifier.weight(1f)
+            iconResId = R.drawable.github_icon,
+            labelResId = R.string.social_github,
+            contentDescriptionResId = R.string.github_sign_in,
+            modifier = Modifier.weight(1f),
+            onClick = onGithubClick
         )
     }
 }

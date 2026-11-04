@@ -1,5 +1,6 @@
 package com.example.devicersapp.data.repository
 
+import android.app.Activity
 import android.content.Context
 import androidx.annotation.StringRes
 import com.example.devicersapp.R
@@ -43,6 +44,24 @@ class AuthRepository @Inject constructor(
                 email.trim(),
                 password
             )
+        }
+
+    /** Intercambia el token de Google por la sesión de Firebase Authentication. */
+    suspend fun signInWithGoogle(idToken: String): Result<Unit> =
+        runAuthenticationOperation(R.string.auth_error_sign_in) {
+            authRemoteDataSource.signInWithGoogle(idToken)
+        }
+
+    /** Intercambia el token de Facebook por la sesión de Firebase Authentication. */
+    suspend fun signInWithFacebook(accessToken: String): Result<Unit> =
+        runAuthenticationOperation(R.string.auth_error_sign_in) {
+            authRemoteDataSource.signInWithFacebook(accessToken)
+        }
+
+    /** Ejecuta el acceso con GitHub mediante el proveedor OAuth de Firebase. */
+    suspend fun signInWithGithub(activity: Activity): Result<Unit> =
+        runAuthenticationOperation(R.string.auth_error_sign_in) {
+            authRemoteDataSource.signInWithGithub(activity)
         }
 
     /** Cierra directamente la sesión mantenida por Firebase. */

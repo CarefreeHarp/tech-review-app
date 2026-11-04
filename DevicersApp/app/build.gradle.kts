@@ -43,6 +43,13 @@ android {
             "\"${localProperties.getProperty("gemini.apiKey", "")}\""
         )
 
+        // Identificador de cliente requerido por el SDK de Meta; se configura localmente.
+        resValue(
+            "string",
+            "facebook_client_token",
+            localProperties.getProperty("facebook.clientToken", "").trim()
+        )
+
     }
 
     buildTypes {
@@ -62,6 +69,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
@@ -72,6 +80,10 @@ kotlin {
 dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(platform(libs.androidx.compose.bom))
+    implementation("com.facebook.android:facebook-login:18.1.3")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)

@@ -36,12 +36,14 @@ fun RegisterView(
     onCreateAccountClick: () -> Unit = {},
     onSignInClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: RegisterViewModel
+    viewModel: RegisterViewModel,
+    onSocialClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     RegisterViewContent(
         state = uiState,
+        onSocialClick = onSocialClick,
         onUsernameChange = viewModel::onUsernameChange,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
@@ -61,6 +63,7 @@ fun RegisterView(
 @Composable
 fun RegisterViewContent(
     state: RegisterState,
+    onSocialClick: (String) -> Unit = {},
     onUsernameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -147,7 +150,11 @@ fun RegisterViewContent(
         Spacer(modifier = Modifier.height(26.dp))
         AuthenticationDividerText()
         Spacer(modifier = Modifier.height(18.dp))
-        SocialButtons()
+        SocialButtons(
+            onGoogleClick = { onSocialClick("google") },
+            onFacebookClick = { onSocialClick("facebook") },
+            onGithubClick = { onSocialClick("github") }
+        )
         Spacer(modifier = Modifier.height(28.dp))
         AuthenticationFooter(
             textResId = R.string.already_have_account,

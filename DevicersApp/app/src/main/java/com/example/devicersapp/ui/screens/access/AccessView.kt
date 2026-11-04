@@ -38,12 +38,14 @@ fun AccessView(
     modifier: Modifier = Modifier,
     onSignInClick: () -> Unit,
     onCreateAccountClick: () -> Unit = {},
-    viewModel: AccessViewModel
+    viewModel: AccessViewModel,
+    onSocialClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     AccessViewContent(
         state = uiState,
+        onSocialClick = onSocialClick,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
@@ -61,6 +63,7 @@ fun AccessView(
 @Composable
 fun AccessViewContent(
     state: AccessState,
+    onSocialClick: (String) -> Unit = {},
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onPasswordVisibilityChange: () -> Unit,
@@ -134,7 +137,11 @@ fun AccessViewContent(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        SocialButtons()
+        SocialButtons(
+            onGoogleClick = { onSocialClick("google") },
+            onFacebookClick = { onSocialClick("facebook") },
+            onGithubClick = { onSocialClick("github") }
+        )
 
         Spacer(modifier = Modifier.height(28.dp))
 

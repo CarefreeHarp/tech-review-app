@@ -1,0 +1,242 @@
+package com.example.devicersapp.ui.screens.socialauth
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.devicersapp.R
+import com.example.devicersapp.ui.theme.DevicersAppTheme
+import com.example.devicersapp.ui.theme.LocalDevicersColors
+import com.example.devicersapp.ui.utils.authentication.AuthenticationField
+import com.example.devicersapp.ui.utils.authentication.PrimaryButton
+import com.example.devicersapp.ui.utils.authentication.ScreenTitle
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
+import kotlinx.coroutines.CancellationException
+
+/** Inicia el proveedor elegido y conecta sus resultados con el estado de la pantalla. */
+@Composable
+fun SocialAuthView(
+    provider: String,
+    viewModel: SocialAuthViewModel,
+    onSuccess: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val activity = context.findActivity()
+    val currentOnSuccess by rememberUpdatedState(onSuccess)
+    val currentOnCancel by rememberUpdatedState(onCancel)
+    // El SDK de Meta solo participa en Facebook, para que su configuración no afecte otros proveedores.
+    val facebookConfigured = context.getString(R.string.facebook_client_token).isNotBlank()
+    val launchFacebook: (() -> Unit)? = if (provider == "facebook" && facebookConfigured) {
+        val callbackManager = remember { CallbackManager.Factory.create() }
+        val loginManager = remember { runCatching { LoginManager.getInstance() }.getOrNull() }
+        if (loginManager == null) {
+            null
+        } else {
+            val launcher = rememberLauncherForActivityResult(
+                contract = loginManager.createLogInActivityResultContract(callbackManager)
+            ) { }
+            DisposableEffect(callbackManager) {
+                loginManager.registerCallback(
+                    callbackManager,
+                    object : FacebookCallback<LoginResult> {
+                        override fun onSuccess(result: LoginResult) {
+                            viewModel.finishFacebook(
+                                token = result.accessToken.token,
+                                errorMessage = context.getString(R.string.social_auth_error),
+                                onSuccess = { currentOnSuccess() }
+                            )
+                        }
+
+                        override fun onCancel() {
+                            viewModel.cancel { currentOnCancel() }
+                        }
+
+                        override fun onError(error: FacebookException) {
+                            viewModel.showError(context.getString(R.string.social_auth_error))
+                        }
+                    }
+                )
+                onDispose { loginManager.unregisterCallback(callbackManager) }
+            }
+            val launch: () -> Unit = {
+                launcher.launch(
+                    listOf(
+                        "email",
+                        "public_profile"
+                    )
+                )
+            }
+            launch
+        }
+    } else {
+        null
+    }
+
+    LaunchedEffect(provider) {
+        if (!viewModel.beginAuthentication()) return@LaunchedEffect
+        try {
+            when (provider) {
+                "google" -> viewModel.startGoogle(
+                    activity = activity,
+                    onSuccess = { currentOnSuccess() },
+                    onCancel = { viewModel.cancel { currentOnCancel() } }
+                )
+                "facebook" -> {
+                    if (launchFacebook != null) {
+                        launchFacebook()
+                    } else {
+                        viewModel.showError(context.getString(R.string.social_facebook_unavailable))
+                    }
+                }
+                "github" -> viewModel.startGithub(
+                    activity = activity,
+                    onSuccess = { currentOnSuccess() },
+                    onCancel = { viewModel.cancel { currentOnCancel() } }
+                )
+                else -> viewModel.showError(context.getString(R.string.social_auth_error))
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            viewModel.showError(context.getString(R.string.social_auth_error))
+        }
+    }
+
+    // Durante el guardado se espera su confirmación; la cancelación del proveedor llega por su SDK.
+    BackHandler {
+        if (!state.isLoading) viewModel.cancel { currentOnCancel() }
+    }
+    SocialAuthViewContent(
+        state = state,
+        onUsernameChange = viewModel::onUsernameChange,
+        onSubmit = {
+            viewModel.createProfile(
+                emptyNameMessage = context.getString(R.string.edit_profile_username_required),
+                errorMessage = context.getString(R.string.social_profile_error),
+                onSuccess = onSuccess
+            )
+        },
+        onCancel = { viewModel.cancel(onCancel) },
+        modifier = modifier
+    )
+}
+
+/** Presenta la carga, los errores y el nombre requerido para el nuevo perfil. */
+@Composable
+fun SocialAuthViewContent(
+    state: SocialAuthState,
+    onUsernameChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(LocalDevicersColors.current.background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+    ) {
+        Spacer(modifier = Modifier.height(36.dp))
+        ScreenTitle(
+            titleResId = if (state.needsUsername) R.string.social_profile_title else R.string.sign_in_title,
+            descriptionResId = if (state.needsUsername) {
+                R.string.social_profile_description
+            } else {
+                R.string.sign_in_description
+            }
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+        if (state.isLoading) {
+            CircularProgressIndicator(color = LocalDevicersColors.current.primary)
+        } else {
+            if (state.needsUsername) {
+                AuthenticationField(
+                    labelResId = R.string.username,
+                    placeholderResId = R.string.username_placeholder,
+                    value = state.username,
+                    onValueChange = onUsernameChange
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                PrimaryButton(
+                    textResId = R.string.social_profile_continue,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    onClick = onSubmit
+                )
+            }
+            state.errorMessage?.let { error ->
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = error,
+                    color = LocalDevicersColors.current.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            TextButton(onClick = onCancel) {
+                Text(
+                    text = stringResource(R.string.social_auth_cancel),
+                    color = LocalDevicersColors.current.primaryText
+                )
+            }
+        }
+    }
+}
+
+/** Resuelve la actividad incluso cuando Compose recibe un contexto decorado por el tema. */
+private tailrec fun Context.findActivity(): Activity = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> error("La autenticación social requiere una actividad Android.")
+}
+
+/** Muestra el formulario de nombre del perfil social. */
+@Preview(showBackground = true)
+@Composable
+private fun SocialAuthViewPreview() {
+    DevicersAppTheme {
+        SocialAuthViewContent(
+            state = SocialAuthState(
+                isLoading = false,
+                needsUsername = true
+            ),
+            onUsernameChange = {},
+            onSubmit = {},
+            onCancel = {}
+        )
+    }
+}

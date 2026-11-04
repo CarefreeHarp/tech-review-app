@@ -72,6 +72,8 @@ import com.example.devicersapp.ui.screens.search_profile.SearchProfileView
 import com.example.devicersapp.ui.screens.search_profile.SearchProfileViewModel
 import com.example.devicersapp.ui.screens.splash.SplashView
 import com.example.devicersapp.ui.screens.splash.SplashViewModel
+import com.example.devicersapp.ui.screens.socialauth.SocialAuthView
+import com.example.devicersapp.ui.screens.socialauth.SocialAuthViewModel
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 
 
@@ -102,6 +104,10 @@ sealed class AppDestination(val route: String) {
         fun createDeletionRoute(reviewId: Int) = "$route?deleteReviewId=$reviewId"
     }
 
+    data object SocialAuth : AppDestination("social-auth") {
+        val routeWithProvider = "$route/{provider}"
+        fun createRoute(provider: String) = "$route/$provider"
+    }
     data object Register : AppDestination("register")
     data object SearchProfile : AppDestination("search-profile")
     data object FoundProducts : AppDestination("found-products") {
@@ -357,7 +363,23 @@ fun AppNavigation(
                     onCreateAccountClick = {
                         navController.navigate(AppDestination.Register.route)
                     },
-                    viewModel = accessViewModel
+                    viewModel = accessViewModel,
+                    onSocialClick = { provider ->
+                        navController.navigate(AppDestination.SocialAuth.createRoute(provider))
+                    }
+                )
+            }
+            composable(route = AppDestination.SocialAuth.routeWithProvider) { entry ->
+                val socialAuthViewModel = viewModel<SocialAuthViewModel>()
+                SocialAuthView(
+                    provider = entry.arguments?.getString("provider").orEmpty(),
+                    viewModel = socialAuthViewModel,
+                    onSuccess = {
+                        navController.navigate(AppDestination.Home.route) {
+                            popUpTo(AppDestination.Login.route) { inclusive = true }
+                        }
+                    },
+                    onCancel = { navController.popBackStack() }
                 )
             }
             composable(route = AppDestination.Home.route) {
@@ -551,6 +573,9 @@ fun AppNavigation(
 
                 RegisterView(
                     viewModel = registerViewModel,
+                    onSocialClick = { provider ->
+                        navController.navigate(AppDestination.SocialAuth.createRoute(provider))
+                    },
                     onCreateAccountClick = {
                         navController.navigate(AppDestination.Home.route) {
                             popUpTo(AppDestination.Login.route) {
