@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.location.LocationProvider
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.ReviewCluster
 import com.example.devicersapp.ui.models.ReviewLocation
+import com.example.devicersapp.ui.models.SpiderfyNode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,35 +15,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.example.devicersapp.ui.models.ReviewCluster
-import com.example.devicersapp.ui.models.SpiderfyNode
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
  * Coordina todo lo que la pantalla necesita saber, pero no dibuja el mapa por sí mismo.
- * Pide las reseñas al repositorio y guarda el resultado en MapState. La pantalla observa ese
- * estado para saber qué mostrar: una carga, un error, una lista vacía o las reseñas recibidas.
- * También pide la ubicación del teléfono cuando hay que centrar el mapa y decide qué hacer si
- * no está disponible. El mapa recibe esa decisión y mueve la cámara hacia el lugar indicado.
+ * Pide las reseñas al repositorio y guarda el resultado en MapState.
+ * Agrupa reseñas en clústeres y calcula el despliegue en espiral.
  */
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val reviews: ReviewRepository,
     private val locationProvider: LocationProvider
 ) : ViewModel() {
-    // Aquí se guardan los datos de la pantalla. Solo este ViewModel puede modificarlos;
-    // la vista observa la versión de lectura llamada state y se actualiza cuando cambia.
+
     private val _state = MutableStateFlow(MapState())
     val state: StateFlow<MapState> = _state.asStateFlow()
 
     init {
-        // Al entrar, se piden las reseñas una vez. Si aparece una nueva mientras el mapa sigue
-        // abierto, no se añade automáticamente: hay que salir y volver a entrar para recargar.
         viewModelScope.launch {
-            // El repositorio calcula el límite de 24 horas y el DataSource consulta Firestore.
-            // Cuando llegan aquí, ya se descartaron las reseñas inactivas o sin ubicación.
             val result = reviews.getRecentMapReviews()
             if (result.isSuccess) {
                 val recentReviews = result.getOrThrow()
@@ -49,14 +41,13 @@ class MapViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         reviews = recentReviews,
-                        clusters = clusters, // <- NUEVO
-                        individualReviews = individuals, // <- NUEVO
-                        geoJson = generateGeoJson(recentReviews), // <- NUEVO
+                        clusters = clusters,
+                        individualReviews = individuals,
+                        geoJson = generateGeoJson(recentReviews),
                         loading = false
                     )
                 }
             } else {
-                // Si falla, la pantalla muestra un mensaje de error.
                 _state.update {
                     it.copy(
                         loading = false,
@@ -69,9 +60,6 @@ class MapViewModel @Inject constructor(
 
     /**
      * Decide si la pantalla debe preguntarle a Android por el permiso de ubicación.
-     * Si ya se preguntó durante esta instancia de la pantalla, no vuelve a pedirlo. Si el permiso
-     * ya estaba concedido, busca la ubicación y devuelve false porque no hace falta preguntar.
-     * Si todavía falta el permiso, devuelve true para que la vista muestre la pregunta de Android.
      */
     fun onMapOpened(): Boolean {
         if (_state.value.locationRequested) return false
@@ -84,8 +72,7 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Recibe la respuesta a la pregunta de Android: si se aceptó, busca la posición actual;
-     * si se rechazó, muestra Bogotá para que el mapa siga siendo útil sin permiso.
+     * Recibe la respuesta al diálogo de permisos de Android.
      */
     fun onPermissionResult(granted: Boolean) {
         _state.update { it.copy(permissionDenied = !granted) }
@@ -93,15 +80,10 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Pide una ubicación nueva al abrir el mapa con permiso o al pulsar «Centrar mapa».
-     * Si no hay permiso o no se obtiene un punto, usa Bogotá. El número de zoom indica qué
-     * tanto se acerca el mapa: 14 para la posición y 10 para ver una zona amplia de Bogotá.
-     * cameraRequest aumenta en cada intento para que el mapa vuelva a centrarse incluso si
-     * el destino es el mismo, por ejemplo después de que el usuario haya movido el mapa.
+     * Centra el mapa en la posición actual o en Bogotá si no hay permisos.
      */
     fun centerMap() {
         viewModelScope.launch {
-            // Obtener este punto para mirar el mapa no lo guarda en ninguna reseña ni en Firestore.
             val point = locationProvider.getCurrentLocation()
             _state.update {
                 it.copy(
@@ -142,15 +124,7 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(bearing = bearing) }
     }
 
-    private companion object {
-        val BOGOTA = ReviewLocation(
-            4.6097,
-            -74.0817
-        )
-    }
-
-    //Funcion que convierte la lista de MapReview a un FeatureCollection de GeoJSON, se llama la funcion cuando lleguen los datos del repo
-    /** Convierte la lista de reseñas al formato que MapTiler exige para clústeres y heatmaps. */
+    /** Convierte la lista de reseñas al formato GeoJSON para clústeres y heatmaps. */
     private fun generateGeoJson(reviews: List<MapReview>): String {
         val features = reviews.joinToString(",") { mapReview ->
             val reviewId = mapReview.review.id
@@ -182,11 +156,11 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Agrupa reseñas cercanas en clústeres basados en distancia aproximada en coordenadas.
+     * Agrupa reseñas cercanas en clústeres según el umbral configurado.
      */
     private fun computeClusters(
         reviews: List<MapReview>,
-        thresholdDegrees: Double = 0.015 // ~350-400 metros (0.0035)
+        thresholdDegrees: Double = CLUSTER_DISTANCE_THRESHOLD
     ): Pair<List<ReviewCluster>, List<MapReview>> {
         val visited = BooleanArray(reviews.size)
         val clusters = mutableListOf<ReviewCluster>()
@@ -227,23 +201,17 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Calcula la posición en espiral de Arquímedes para las reseñas de un clúster seleccionado.
+     * Calcula la posición en espiral de Arquímedes para un clúster seleccionado.
      */
     fun onClusterClicked(cluster: ReviewCluster) {
         if (_state.value.activeClusterId == cluster.id) {
-            // Si pulsa el mismo clúster activo, se colapsa la espiral
             dismissSpiderfy()
             return
         }
 
-        val count = cluster.reviews.size
-        val angleSeparation = 0.75 // Radianes de paso
-        val baseRadius = 0.00065  // Radio base en grados
-        val radiusStep = 0.00015  // Incremento por cada nodo
-
         val nodes = cluster.reviews.mapIndexed { index, mapReview ->
-            val angle = index * angleSeparation
-            val radius = baseRadius + (index * radiusStep)
+            val angle = index * SPIDERFY_ANGLE_SEPARATION
+            val radius = SPIDERFY_BASE_RADIUS + (index * SPIDERFY_RADIUS_STEP)
             val newLat = cluster.center.latitude + (radius * sin(angle))
             val newLon = cluster.center.longitude + (radius * cos(angle))
 
@@ -262,9 +230,7 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Oculta el despliegue en espiral.
-     */
+    /** Oculta el despliegue en espiral. */
     fun dismissSpiderfy() {
         _state.update {
             it.copy(
@@ -274,10 +240,22 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Actualiza el zoom actual para determinar la visibilidad del heatmap vs marcadores.
-     */
+    /** Actualiza el zoom actual para la transición visual. */
     fun onZoomChanged(newZoom: Double) {
         _state.update { it.copy(cameraZoom = newZoom) }
+    }
+
+    companion object {
+        // Coordenada por defecto
+        val BOGOTA = ReviewLocation(4.6097, -74.0817)
+
+        // Configuración de Agrupación (Clustering)
+        // ~1.5 km (~0.015 grados). Reducir a 0.0035 para ~350 metros.
+        const val CLUSTER_DISTANCE_THRESHOLD = 0.015
+
+        // Configuración de Despliegue en Espiral (Spiderfy)
+        const val SPIDERFY_ANGLE_SEPARATION = 0.75 // Paso angular en radianes
+        const val SPIDERFY_BASE_RADIUS = 0.00065   // Radio inicial
+        const val SPIDERFY_RADIUS_STEP = 0.00015   // Incremento por cada nodo adicional
     }
 }

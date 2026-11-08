@@ -48,9 +48,7 @@ import java.net.URL
 
 /**
  * Muestra el mapa de MapTiler con los colores de Devicers y los marcadores de las reseñas.
- * Recibe del estado las reseñas ya consultadas y el lugar al que debe moverse el mapa. Aquí
- * no se consultan ni se eligen las reseñas: el ViewModel las recibe a través del repositorio.
- * Este componente prepara la apariencia del mapa y le indica a MapTiler dónde dibujar cada punto.
+ * Recibe del estado las reseñas ya consultadas y el lugar al que debe moverse el mapa.
  *
  * @param state Reseñas y último encuadre solicitado por la pantalla.
  * @param onBearingChanged Comunica la orientación del mapa para dibujar la brújula.
@@ -68,15 +66,14 @@ fun ReviewMap(
     onZoomChanged: (Double) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-
     // Asignar inmediatamente antes de que cualquier vista de MapTiler se instancie
     MTConfig.apiKey = BuildConfig.MAPTILER_API_KEY
 
     val context = LocalContext.current
     val colors = LocalDevicersColors.current
     val scope = rememberCoroutineScope()
+
     // El controlador nos permite darle instrucciones a MapTiler, como mover la cámara.
-    // Si cambia el tema claro u oscuro, se crea otro para volver a aplicar los colores correctos.
     val controller = remember(colors.isDarkTheme, state.satellite) { MTMapViewController(context) }
     val variant = MTMapStyleVariant.DEFAULT_VARIANT
     val referenceStyle = if (state.satellite) {
@@ -86,24 +83,18 @@ fun ReviewMap(
     } else {
         MTMapReferenceStyle.STREETS
     }
-    // El mapa aún no está listo para mostrarse hasta que sus colores se hayan adaptado.
+
     var ready by remember(controller, variant) { mutableStateOf(false) }
     var mapError by remember(controller, variant) { mutableStateOf(false) }
     val rendered = remember(controller) { RenderedMap() }
 
-    // El delegado es la forma en que MapTiler nos avisa, por ejemplo, que terminó de iniciar.
-    // Al recibir ese aviso podemos empezar a preparar los colores del mapa.
     DisposableEffect(controller, variant) {
-        // Esta clave identifica el proyecto ante MapTiler; se leyó de la configuración local.
         MTConfig.apiKey = BuildConfig.MAPTILER_API_KEY
         controller.delegate = object : MTMapViewDelegate {
             override fun onMapViewInitialized() {
                 scope.launch {
                     try {
                         val style = checkNotNull(controller.style)
-                        // Un estilo describe cómo se ve el mapa. Pedimos el de calles para saber
-                        // qué partes contiene y poder cambiar sus colores por los de Devicers.
-                        // Las fotografías satelitales mantienen sus colores originales.
                         if (state.satellite) {
                             applySatelliteLabelColors(
                                 style = style,
@@ -118,11 +109,8 @@ fun ReviewMap(
                             variant = variant,
                             colors = colors
                         )
-                        // Al preparar el estilo de nuevo, reiniciamos la cámara solicitada.
                         rendered.cameraRequest = -1
                         ready = true
-                        // Si la operación se cancela, dejamos que la cancelación continúe.
-                        // Para otros errores mostramos el mensaje del proveedor del mapa.
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
@@ -144,20 +132,15 @@ fun ReviewMap(
                 }
             }
         }
-        // Al salir, el controlador deja de enviar eventos a esta vista.
         onDispose { controller.delegate = null }
     }
 
-    // Cuando el mapa está listo, comparamos lo que ya tiene con la información de la pantalla.
-    // Así solo cambiamos la cámara cuando realmente hay algo nuevo que aplicar.
     SideEffect {
         if (ready) {
             if (rendered.northRequest != state.northRequest) {
                 controller.resetNorth(null)
                 rendered.northRequest = state.northRequest
             }
-            // Aunque el destino sea igual, cada pulsación aumenta el contador: así podemos
-            // centrar de nuevo después de que el usuario haya movido o girado el mapa.
             if (rendered.cameraRequest != state.cameraRequest) {
                 controller.flyTo(
                     MTCameraOptions(
@@ -166,7 +149,6 @@ fun ReviewMap(
                             state.cameraTarget.latitude
                         ),
                         zoom = state.cameraZoom,
-                        // Además de centrar y acercar, devuelve norte arriba y elimina la inclinación.
                         bearing = 0.0,
                         pitch = 0.0
                     ),
@@ -177,8 +159,8 @@ fun ReviewMap(
         }
     }
 
-    // Con zoom menor a 11.5 se considera vista lejana para activar el mapa de calor.
-    val isZoomOut = state.cameraZoom < 11.5
+    // Compara el zoom actual con el umbral parametrizado en ReviewMapDefaults.
+    val isZoomOut = state.cameraZoom < ReviewMapDefaults.ZOOM_HEATMAP_THRESHOLD
 
     Box(modifier = modifier) {
         key(controller) {
@@ -196,7 +178,7 @@ fun ReviewMap(
                 styleVariant = variant
             )
         }
-        // El SDK coloca el indicador sobre la coordenada y lo mantiene alineado al mover el mapa.
+
         if (ready) {
             // Posición actual del usuario.
             state.userLocation?.let { location ->
@@ -309,8 +291,7 @@ fun ReviewMap(
                 }
             }
         }
-        // Cubrimos temporalmente el mapa mientras se aplican nuestros colores. Si la preparación
-        // falla, esta misma zona muestra el mensaje de error del proveedor.
+
         if (!ready) {
             Box(
                 modifier = Modifier
@@ -330,6 +311,15 @@ fun ReviewMap(
 }
 
 /**
+ * Configuración general del mapa para modificar fácilmente el comportamiento visual.
+ */
+object ReviewMapDefaults {
+    // Nivel de zoom donde el heatmap cambia a marcadores individuales.
+    // Sube a 14.0 o 15.0 si quieres que el heatmap continúe visible incluso más cerca.
+    const val ZOOM_HEATMAP_THRESHOLD = 14.5
+}
+
+/**
  * Recuerda qué movimiento ya se envió a MapTiler para no repetirlo innecesariamente.
  */
 private class RenderedMap {
@@ -337,7 +327,6 @@ private class RenderedMap {
     var northRequest = 0
 }
 
-/** Muestra el mapa de reseñas con el tema de la aplicación. */
 @Preview(showBackground = true)
 @Composable
 fun ReviewMapPreview() {

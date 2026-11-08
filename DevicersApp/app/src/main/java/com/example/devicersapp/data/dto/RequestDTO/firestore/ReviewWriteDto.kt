@@ -4,31 +4,33 @@ import com.example.devicersapp.ui.models.*
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.GeoPoint
 
-/** Reseña plana; solo guarda referencias al usuario y al artículo. */
+/** Reseña plana; guarda referencias y opcionalmente categoría desnormalizada. */
 data class CreateReviewFirestoreDto(
     val user_id: Int,
     val article_id: Int,
     val rating: Int,
     val title: String?,
     val body: String,
-    val location: ReviewLocation? = null
+    val location: ReviewLocation? = null,
+    val category_id: Int? = null,
+    val category_name: String? = null
 ) {
     fun fields(id: Int): Map<String, Any?> = buildMap {
         putAll(mapOf(
-        "id" to id,
-        "user_id" to user_id,
-        "article_id" to article_id,
-        "rating" to rating,
-        "title" to title,
-        "body" to body,
-        "likes_count" to 0,
-        "comments_count" to 0,
-        "is_active" to true,
-        "created_at" to FieldValue.serverTimestamp(),
-        "updated_at" to FieldValue.serverTimestamp()
+            "id" to id,
+            "user_id" to user_id,
+            "article_id" to article_id,
+            "rating" to rating,
+            "title" to title,
+            "body" to body,
+            "likes_count" to 0,
+            "comments_count" to 0,
+            "is_active" to true,
+            "created_at" to FieldValue.serverTimestamp(),
+            "updated_at" to FieldValue.serverTimestamp()
         ))
-        // Firestore guarda las dos coordenadas juntas como un GeoPoint dentro de location.
-        // Si el usuario no comparte su ubicación, la reseña se guarda sin ese campo.
+        category_id?.let { put("category_id", it) }
+        category_name?.let { put("category_name", it) }
         location?.let {
             put(
                 "location",
@@ -58,49 +60,20 @@ data class UpdateReviewFirestoreDto(
     val body: String?,
     val is_active: Boolean?,
     val user_id: Int?,
-    val article_id: Int?
+    val article_id: Int?,
+    val category_id: Int? = null,
+    val category_name: String? = null
 ) {
     fun fields(): Map<String, Any> = buildMap {
-        rating?.let {
-            put(
-                "rating",
-                it
-            )
-        }
-        title?.let {
-            put(
-                "title",
-                it
-            )
-        }
-        body?.let {
-            put(
-                "body",
-                it
-            )
-        }
-        is_active?.let {
-            put(
-                "is_active",
-                it
-            )
-        }
-        user_id?.let {
-            put(
-                "user_id",
-                it
-            )
-        }
-        article_id?.let {
-            put(
-                "article_id",
-                it
-            )
-        }
-        put(
-            "updated_at",
-            FieldValue.serverTimestamp()
-        )
+        rating?.let { put("rating", it) }
+        title?.let { put("title", it) }
+        body?.let { put("body", it) }
+        is_active?.let { put("is_active", it) }
+        user_id?.let { put("user_id", it) }
+        article_id?.let { put("article_id", it) }
+        category_id?.let { put("category_id", it) }
+        category_name?.let { put("category_name", it) }
+        put("updated_at", FieldValue.serverTimestamp())
     }
 }
 
