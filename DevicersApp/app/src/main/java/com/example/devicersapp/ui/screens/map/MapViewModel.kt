@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.location.LocationProvider
 import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.ui.models.MapReview
 import com.example.devicersapp.ui.models.ReviewLocation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +13,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.ui.models.ReviewCluster
+import com.example.devicersapp.ui.models.SpiderfyNode
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Coordina todo lo que la pantalla necesita saber, pero no dibuja el mapa por sí mismo.
@@ -38,11 +44,14 @@ class MapViewModel @Inject constructor(
             // Cuando llegan aquí, ya se descartaron las reseñas inactivas o sin ubicación.
             val result = reviews.getRecentMapReviews()
             if (result.isSuccess) {
-                // Si la consulta funciona, la vista recibe la lista y deja de mostrar la carga.
                 val recentReviews = result.getOrThrow()
+                val (clusters, individuals) = computeClusters(recentReviews)
                 _state.update {
                     it.copy(
                         reviews = recentReviews,
+                        clusters = clusters, // <- NUEVO
+                        individualReviews = individuals, // <- NUEVO
+                        geoJson = generateGeoJson(recentReviews), // <- NUEVO
                         loading = false
                     )
                 }
@@ -138,5 +147,137 @@ class MapViewModel @Inject constructor(
             4.6097,
             -74.0817
         )
+    }
+
+    //Funcion que convierte la lista de MapReview a un FeatureCollection de GeoJSON, se llama la funcion cuando lleguen los datos del repo
+    /** Convierte la lista de reseñas al formato que MapTiler exige para clústeres y heatmaps. */
+    private fun generateGeoJson(reviews: List<MapReview>): String {
+        val features = reviews.joinToString(",") { mapReview ->
+            val reviewId = mapReview.review.id
+            val category = mapReview.review.article?.categoryName ?: "General"
+            val categoryId = mapReview.review.article?.categoryId ?: 0
+
+            """
+            {
+              "type": "Feature",
+              "geometry": {
+                "type": "Point",
+                "coordinates": [${mapReview.location.longitude}, ${mapReview.location.latitude}]
+              },
+              "properties": {
+                "id": $reviewId,
+                "categoryId": $categoryId,
+                "category": "$category"
+              }
+            }
+            """.trimIndent()
+        }
+
+        return """
+        {
+          "type": "FeatureCollection",
+          "features": [$features]
+        }
+        """.trimIndent()
+    }
+
+    /**
+     * Agrupa reseñas cercanas en clústeres basados en distancia aproximada en coordenadas.
+     */
+    private fun computeClusters(
+        reviews: List<MapReview>,
+        thresholdDegrees: Double = 0.015 // ~350-400 metros (0.0035)
+    ): Pair<List<ReviewCluster>, List<MapReview>> {
+        val visited = BooleanArray(reviews.size)
+        val clusters = mutableListOf<ReviewCluster>()
+        val individuals = mutableListOf<MapReview>()
+
+        for (i in reviews.indices) {
+            if (visited[i]) continue
+            visited[i] = true
+
+            val group = mutableListOf(reviews[i])
+            for (j in i + 1 until reviews.size) {
+                if (visited[j]) continue
+                val dLat = reviews[i].location.latitude - reviews[j].location.latitude
+                val dLon = reviews[i].location.longitude - reviews[j].location.longitude
+                val distanceSquared = dLat * dLat + dLon * dLon
+
+                if (distanceSquared <= thresholdDegrees * thresholdDegrees) {
+                    visited[j] = true
+                    group.add(reviews[j])
+                }
+            }
+
+            if (group.size > 1) {
+                val avgLat = group.map { it.location.latitude }.average()
+                val avgLon = group.map { it.location.longitude }.average()
+                clusters.add(
+                    ReviewCluster(
+                        id = "cluster_${reviews[i].review.id}",
+                        center = ReviewLocation(avgLat, avgLon),
+                        reviews = group
+                    )
+                )
+            } else {
+                individuals.add(reviews[i])
+            }
+        }
+        return Pair(clusters, individuals)
+    }
+
+    /**
+     * Calcula la posición en espiral de Arquímedes para las reseñas de un clúster seleccionado.
+     */
+    fun onClusterClicked(cluster: ReviewCluster) {
+        if (_state.value.activeClusterId == cluster.id) {
+            // Si pulsa el mismo clúster activo, se colapsa la espiral
+            dismissSpiderfy()
+            return
+        }
+
+        val count = cluster.reviews.size
+        val angleSeparation = 0.75 // Radianes de paso
+        val baseRadius = 0.00065  // Radio base en grados
+        val radiusStep = 0.00015  // Incremento por cada nodo
+
+        val nodes = cluster.reviews.mapIndexed { index, mapReview ->
+            val angle = index * angleSeparation
+            val radius = baseRadius + (index * radiusStep)
+            val newLat = cluster.center.latitude + (radius * sin(angle))
+            val newLon = cluster.center.longitude + (radius * cos(angle))
+
+            SpiderfyNode(
+                review = mapReview,
+                initialLocation = cluster.center,
+                targetLocation = ReviewLocation(newLat, newLon)
+            )
+        }
+
+        _state.update {
+            it.copy(
+                activeClusterId = cluster.id,
+                spiderfyNodes = nodes
+            )
+        }
+    }
+
+    /**
+     * Oculta el despliegue en espiral.
+     */
+    fun dismissSpiderfy() {
+        _state.update {
+            it.copy(
+                activeClusterId = null,
+                spiderfyNodes = emptyList()
+            )
+        }
+    }
+
+    /**
+     * Actualiza el zoom actual para determinar la visibilidad del heatmap vs marcadores.
+     */
+    fun onZoomChanged(newZoom: Double) {
+        _state.update { it.copy(cameraZoom = newZoom) }
     }
 }

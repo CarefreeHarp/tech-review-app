@@ -1,7 +1,11 @@
 package com.example.devicersapp.ui.screens.map.components
 
-import androidx.compose.foundation.background
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -14,20 +18,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.devicersapp.BuildConfig
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.ReviewCluster
 import com.example.devicersapp.ui.screens.map.MapState
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.maptiler.maptilersdk.MTConfig
-import com.maptiler.maptilersdk.annotations.MTMarker
 import com.maptiler.maptilersdk.annotations.MTCustomAnnotationView
 import com.maptiler.maptilersdk.events.MTEvent
 import com.maptiler.maptilersdk.map.LngLat
@@ -51,14 +54,24 @@ import java.net.URL
  *
  * @param state Reseñas y último encuadre solicitado por la pantalla.
  * @param onBearingChanged Comunica la orientación del mapa para dibujar la brújula.
+ * @param onClusterClick Avisa cuando se pulsa un grupo para abrir o cerrar la espiral.
+ * @param onReviewClick Avisa cuando se pulsa una reseña individual.
+ * @param onZoomChanged Comunica cambios en el zoom para alternar entre calor y marcadores.
  * @param modifier Tamaño y disposición del mapa dentro de su contenedor.
  */
 @Composable
 fun ReviewMap(
     state: MapState,
     onBearingChanged: (Float) -> Unit = {},
+    onClusterClick: (ReviewCluster) -> Unit = {},
+    onReviewClick: (MapReview) -> Unit = {},
+    onZoomChanged: (Double) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+
+    // Asignar inmediatamente antes de que cualquier vista de MapTiler se instancie
+    MTConfig.apiKey = BuildConfig.MAPTILER_API_KEY
+
     val context = LocalContext.current
     val colors = LocalDevicersColors.current
     val scope = rememberCoroutineScope()
@@ -105,14 +118,11 @@ fun ReviewMap(
                             variant = variant,
                             colors = colors
                         )
-                        // Al preparar el estilo de nuevo, también hay que volver a colocar los
-                        // marcadores y aplicar el último encuadre solicitado por el ViewModel.
-                        rendered.reviews = emptyList()
-                        rendered.markers = emptyList()
+                        // Al preparar el estilo de nuevo, reiniciamos la cámara solicitada.
                         rendered.cameraRequest = -1
                         ready = true
-                    // Si la operación se cancela, dejamos que la cancelación continúe.
-                    // Para otros errores mostramos el mensaje del proveedor del mapa.
+                        // Si la operación se cancela, dejamos que la cancelación continúe.
+                        // Para otros errores mostramos el mensaje del proveedor del mapa.
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
@@ -129,6 +139,9 @@ fun ReviewMap(
                 if (event == MTEvent.ON_ROTATE || event == MTEvent.ON_ROTATE_END) {
                     scope.launch { onBearingChanged(controller.getBearing().toFloat()) }
                 }
+                if (event == MTEvent.ON_ZOOM || event == MTEvent.ON_ZOOM_END) {
+                    scope.launch { onZoomChanged(controller.getZoom()) }
+                }
             }
         }
         // Al salir, el controlador deja de enviar eventos a esta vista.
@@ -136,31 +149,9 @@ fun ReviewMap(
     }
 
     // Cuando el mapa está listo, comparamos lo que ya tiene con la información de la pantalla.
-    // Así solo cambiamos los marcadores o la cámara cuando realmente hay algo nuevo que aplicar.
+    // Así solo cambiamos la cámara cuando realmente hay algo nuevo que aplicar.
     SideEffect {
         if (ready) {
-            val style = controller.style
-            if (style != null && rendered.reviews != state.reviews) {
-                // Si la lista cambió, quitamos los marcadores anteriores antes de crear los nuevos.
-                rendered.markers.forEach(style::removeMarker)
-                // Cada elemento ya tiene ubicación: el DataSource seleccionó las reseñas válidas.
-                rendered.markers = state.reviews.map { mapReview ->
-                    // Cada marcador lleva el identificador de su reseña para poder distinguirlo.
-                    // MapTiler espera primero longitud y después latitud; nuestro modelo las
-                    // declara en el orden contrario, por eso aquí se pasan de esta manera.
-                    MTMarker(
-                        identifier = "review_${mapReview.review.id}",
-                        _coordinates = LngLat(
-                            mapReview.location.longitude,
-                            mapReview.location.latitude
-                        )
-                    ).also {
-                        it.color = colors.primary.toArgb()
-                        style.addMarker(it)
-                    }
-                }
-                rendered.reviews = state.reviews
-            }
             if (rendered.northRequest != state.northRequest) {
                 controller.resetNorth(null)
                 rendered.northRequest = state.northRequest
@@ -186,6 +177,9 @@ fun ReviewMap(
         }
     }
 
+    // Con zoom menor a 11.5 se considera vista lejana para activar el mapa de calor.
+    val isZoomOut = state.cameraZoom < 11.5
+
     Box(modifier = modifier) {
         key(controller) {
             MTMapView(
@@ -204,8 +198,9 @@ fun ReviewMap(
         }
         // El SDK coloca el indicador sobre la coordenada y lo mantiene alineado al mover el mapa.
         if (ready) {
+            // Posición actual del usuario.
             state.userLocation?.let { location ->
-                key(controller) {
+                key("user_location", controller) {
                     MTCustomAnnotationView(
                         controller = controller,
                         coordinates = LngLat(
@@ -217,12 +212,110 @@ fun ReviewMap(
                     }
                 }
             }
+
+            // Al alejar el mapa se muestra el mapa de calor en las zonas con reseñas.
+            if (isZoomOut) {
+                state.individualReviews.forEach { mapReview ->
+                    key("heat_ind_${mapReview.review.id}", controller) {
+                        MTCustomAnnotationView(
+                            controller = controller,
+                            coordinates = LngLat(
+                                mapReview.location.longitude,
+                                mapReview.location.latitude
+                            )
+                        ) {
+                            ReviewHeatmapBlob(visible = true, intensity = 1)
+                        }
+                    }
+                }
+
+                state.clusters.forEach { cluster ->
+                    key("heat_cluster_${cluster.id}", controller) {
+                        MTCustomAnnotationView(
+                            controller = controller,
+                            coordinates = LngLat(
+                                cluster.center.longitude,
+                                cluster.center.latitude
+                            )
+                        ) {
+                            ReviewHeatmapBlob(visible = true, intensity = cluster.reviews.size)
+                        }
+                    }
+                }
+            }
+
+            // Al acercar el mapa se muestran los marcadores por categoría y los grupos.
+            if (!isZoomOut) {
+                // Marcadores individuales con el ícono de su categoría.
+                state.individualReviews.forEach { mapReview ->
+                    key("review_${mapReview.review.id}", controller) {
+                        MTCustomAnnotationView(
+                            controller = controller,
+                            coordinates = LngLat(
+                                mapReview.location.longitude,
+                                mapReview.location.latitude
+                            )
+                        ) {
+                            ReviewCategoryMarker(
+                                categoryId = mapReview.review.article?.categoryId,
+                                categoryName = mapReview.review.article?.categoryName,
+                                onClick = { onReviewClick(mapReview) }
+                            )
+                        }
+                    }
+                }
+
+                // Grupos de reseñas representados con el logo de Devicers y su cantidad.
+                state.clusters.forEach { cluster ->
+                    key(cluster.id, controller) {
+                        MTCustomAnnotationView(
+                            controller = controller,
+                            coordinates = LngLat(
+                                cluster.center.longitude,
+                                cluster.center.latitude
+                            )
+                        ) {
+                            ClusterMarker(
+                                count = cluster.reviews.size,
+                                onClick = { onClusterClick(cluster) }
+                            )
+                        }
+                    }
+                }
+
+                // Reseñas desplegadas en espiral alrededor del grupo seleccionado.
+                state.spiderfyNodes.forEach { node ->
+                    key("spider_${node.review.review.id}", controller) {
+                        MTCustomAnnotationView(
+                            controller = controller,
+                            coordinates = LngLat(
+                                node.targetLocation.longitude,
+                                node.targetLocation.latitude
+                            )
+                        ) {
+                            AnimatedVisibility(
+                                visible = true,
+                                enter = scaleIn(animationSpec = tween(durationMillis = 300)) +
+                                        fadeIn(animationSpec = tween(durationMillis = 300))
+                            ) {
+                                ReviewCategoryMarker(
+                                    categoryId = node.review.review.article?.categoryId,
+                                    categoryName = node.review.review.article?.categoryName,
+                                    onClick = { onReviewClick(node.review) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
         // Cubrimos temporalmente el mapa mientras se aplican nuestros colores. Si la preparación
         // falla, esta misma zona muestra el mensaje de error del proveedor.
         if (!ready) {
             Box(
-                modifier = Modifier.fillMaxSize().background(colors.background),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.background),
                 contentAlignment = Alignment.Center
             ) {
                 if (mapError) {
@@ -237,13 +330,9 @@ fun ReviewMap(
 }
 
 /**
- * Recuerda qué marcadores y qué movimiento ya se enviaron a MapTiler.
- * Sirve para no repetir el mismo trabajo cada vez que Compose actualiza la pantalla.
- * Los datos de la pantalla siguen perteneciendo a MapState.
+ * Recuerda qué movimiento ya se envió a MapTiler para no repetirlo innecesariamente.
  */
 private class RenderedMap {
-    var reviews = emptyList<MapReview>()
-    var markers = emptyList<MTMarker>()
     var cameraRequest = -1
     var northRequest = 0
 }

@@ -2,6 +2,8 @@ package com.example.devicersapp.ui.screens.map
 
 import com.example.devicersapp.ui.models.MapReview
 import com.example.devicersapp.ui.models.ReviewLocation
+import com.example.devicersapp.ui.models.ReviewCluster
+import com.example.devicersapp.ui.models.SpiderfyNode
 
 /**
  * Guarda una fotografía de lo que la pantalla necesita mostrar en un momento dado.
@@ -22,12 +24,14 @@ import com.example.devicersapp.ui.models.ReviewLocation
  */
 data class MapState(
     val reviews: List<MapReview> = emptyList(),
+    val geoJson: String = "",
+    val clusters: List<ReviewCluster> = emptyList(),
+    val individualReviews: List<MapReview> = emptyList(),
+    val spiderfyNodes: List<SpiderfyNode> = emptyList(),
+    val activeClusterId: String? = null,
     val loading: Boolean = true,
     val error: Boolean = false,
-    val cameraTarget: ReviewLocation = ReviewLocation(
-        4.6097,
-        -74.0817
-    ),
+    val cameraTarget: ReviewLocation = ReviewLocation(4.6097, -74.0817),
     val cameraZoom: Double = 10.0,
     val cameraRequest: Int = 0,
     val locationRequested: Boolean = false,

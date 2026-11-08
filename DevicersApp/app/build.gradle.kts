@@ -147,4 +147,6 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.truth)
+    // Para iconos graficos de compose
+    implementation(libs.androidx.compose.material.icons.extended)
 }

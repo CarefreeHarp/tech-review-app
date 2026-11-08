@@ -7,8 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -20,22 +20,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.ReviewCluster
 import com.example.devicersapp.ui.screens.map.components.ReviewMap
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /**
- * Conecta la pantalla con su ViewModel y con la pregunta de permisos del teléfono.
- * La vista observa el estado para mostrarlo y avisa al ViewModel cuando ocurre una acción.
+ * Conecta la pantalla con su ViewModel y con la solicitud de permisos del teléfono.
  *
- * @param viewModel Coordina la carga y las decisiones de ubicación y cámara.
+ * @param viewModel Coordina la carga, el filtrado temporal y las decisiones de cámara.
  * @param modifier Ajustes de presentación que recibe la pantalla desde su contenedor.
  */
 @Composable
@@ -43,20 +44,20 @@ fun MapView(
     viewModel: MapViewModel,
     modifier: Modifier = Modifier
 ) {
-    // Cuando cambia la información del ViewModel, Compose vuelve a mostrar la parte necesaria.
+    // Observa el estado del ViewModel para recomponer la vista ante cualquier cambio.
     val state by viewModel.state.collectAsState()
-    // Android responde por separado para ubicación precisa y aproximada. Con cualquiera de las
-    // dos podemos buscar un punto; la respuesta se envía al ViewModel para decidir qué hacer.
+
+    // Permite solicitar permisos de ubicación fina y aproximada en tiempo de ejecución.
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         viewModel.onPermissionResult(
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                    permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         )
     }
-    // Al abrir la pantalla, preguntamos al ViewModel si hace falta mostrar el permiso. Android
-    // puede volver a avisar que la pantalla está visible; el ViewModel evita preguntar otra vez.
+
+    // Al abrir la pantalla, verifica si se requiere solicitar permisos de ubicación.
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         if (viewModel.onMapOpened()) {
             launcher.launch(
@@ -67,26 +68,33 @@ fun MapView(
             )
         }
     }
-    // La parte visual recibe el estado completo y avisa al ViewModel si se pulsa «Centrar mapa».
+
+    // Ensambla el mapa y los controles de interfaz.
     MapViewContent(
         state = state,
         onCenter = viewModel::centerMap,
         onToggleSatellite = viewModel::toggleSatellite,
         onNorth = viewModel::orientNorth,
         onBearingChanged = viewModel::onBearingChanged,
+        onClusterClick = viewModel::onClusterClicked,
+        onReviewClick = { /* Callback preparado para la navegación al detalle en la tarea #4 */ },
+        onZoomChanged = viewModel::onZoomChanged,
         modifier = modifier
     )
 }
 
 /**
- * Ensambla el mapa, el resultado de la consulta y el botón de encuadre.
+ * Ensambla el lienzo del mapa, los mensajes de estado y los controles flotantes.
  *
- * @param state Datos y destino de cámara que se deben representar.
- * @param onCenter Solicita una nueva posición sin volver a abrir el diálogo de permisos.
- * @param onToggleSatellite Cambia entre el mapa de calles y la vista satelital.
- * @param onNorth Solicita que el mapa vuelva a orientarse hacia el norte.
- * @param onBearingChanged Comunica los giros del mapa para actualizar la brújula.
- * @param modifier Ajustes de tamaño y disposición proporcionados por el contenedor.
+ * @param state Datos actuales y solicitudes de movimiento de la cámara.
+ * @param onCenter Solicita volver a centrar el mapa en la ubicación del usuario o Bogotá.
+ * @param onToggleSatellite Alterna entre la vista satelital y el estilo de calles.
+ * @param onNorth Restablece la orientación del mapa apuntando al norte.
+ * @param onBearingChanged Comunica la rotación del mapa para girar el ícono de brújula.
+ * @param onClusterClick Solicita abrir o cerrar el despliegue en espiral de un clúster.
+ * @param onReviewClick Acción al tocar una reseña individual.
+ * @param onZoomChanged Notifica cambios en el nivel de zoom para controlar el mapa de calor.
+ * @param modifier Modificador de diseño del contenedor.
  */
 @Composable
 fun MapViewContent(
@@ -95,17 +103,22 @@ fun MapViewContent(
     onToggleSatellite: () -> Unit = {},
     onNorth: () -> Unit = {},
     onBearingChanged: (Float) -> Unit = {},
+    onClusterClick: (ReviewCluster) -> Unit = {},
+    onReviewClick: (MapReview) -> Unit = {},
+    onZoomChanged: (Double) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // Box permite colocar el mapa al fondo y los mensajes y el botón encima de él.
     Box(modifier = modifier.fillMaxSize().navigationBarsPadding()) {
         ReviewMap(
             state = state,
             onBearingChanged = onBearingChanged,
+            onClusterClick = onClusterClick,
+            onReviewClick = onReviewClick,
+            onZoomChanged = onZoomChanged,
             modifier = Modifier.fillMaxSize()
         )
-        // Estos mensajes describen la consulta de reseñas. El mapa de MapTiler tiene su propia
-        // carga: puede aparecer aunque no haya reseñas o la consulta de Firestore haya fallado.
+
+        // Muestra avisos sobre el estado de la consulta inicial de reseñas.
         if (state.loading || state.error || state.reviews.isEmpty()) {
             Column(
                 modifier = Modifier
@@ -120,6 +133,8 @@ fun MapViewContent(
                 }
             }
         }
+
+        // Aviso cuando el usuario deniega el permiso de ubicación.
         if (state.permissionDenied) {
             Text(
                 text = stringResource(R.string.map_location_permission_denied),
@@ -131,7 +146,8 @@ fun MapViewContent(
                     .padding(8.dp)
             )
         }
-        // La brújula gira con el mapa y vuelve a orientar el norte al pulsarla.
+
+        // Botón flotante para restablecer la orientación al norte.
         FilledIconButton(
             onClick = onNorth,
             modifier = Modifier
@@ -151,6 +167,8 @@ fun MapViewContent(
                     .graphicsLayer { rotationZ = -state.bearing }
             )
         }
+
+        // Botón flotante para alternar entre vista satelital y mapa base.
         FilledIconButton(
             onClick = onToggleSatellite,
             modifier = Modifier
@@ -170,7 +188,8 @@ fun MapViewContent(
                 modifier = Modifier.size(30.dp)
             )
         }
-        // Al pulsar, se pide al ViewModel un nuevo encuadre sin volver a preguntar por permiso.
+
+        // Botón flotante para reencuadrar la vista en la posición actual.
         FilledIconButton(
             onClick = onCenter,
             modifier = Modifier
@@ -191,7 +210,7 @@ fun MapViewContent(
     }
 }
 
-/** Presenta la pantalla del mapa con una carga inicial. */
+/** Previsualización de la pantalla del mapa en estado de reposo. */
 @Preview(showBackground = true)
 @Composable
 fun MapViewPreview() {
