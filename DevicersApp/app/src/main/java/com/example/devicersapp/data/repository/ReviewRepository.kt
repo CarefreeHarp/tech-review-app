@@ -18,6 +18,13 @@ class ReviewRepository(
     private val likes: ReviewLikeRemoteDataSource
 ) {
     suspend fun getReviews(): Result<List<ReviewInfo>> = repositoryResult { source.getReviews() }
+    /** Obtiene las reseñas publicadas en las últimas 24 horas que pueden aparecer en el mapa. */
+    // Calculamos hace 24 horas a partir del momento de la consulta y enviamos esa fecha al
+    // DataSource. Aunque la limpieza de ubicaciones antiguas todavía no haya ocurrido,
+    // la consulta del mapa sigue solicitando solamente las reseñas recientes.
+    suspend fun getRecentMapReviews(): Result<List<MapReview>> = repositoryResult {
+        source.getRecentMapReviews(Instant.now().minusSeconds(24 * 60 * 60))
+    }
     suspend fun getReviewById(reviewId: Int): Result<ReviewInfo> = repositoryResult { source.getReviewById(reviewId) }
     suspend fun getReviewsByUser(userId: Int): Result<List<ReviewInfo>> =
         repositoryResult { source.getReviewsByUser(userId) }

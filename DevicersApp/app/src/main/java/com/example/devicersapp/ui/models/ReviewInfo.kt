@@ -21,4 +21,5 @@ data class ReviewInfo(
     val commentsCount: Int = 0,
     val comments: List<ReplyContent>? = null,
     val isLiked: Boolean = false,
+    val location: ReviewLocation? = null,
 )

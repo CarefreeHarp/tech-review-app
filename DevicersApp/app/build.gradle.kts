@@ -43,6 +43,14 @@ android {
             "\"${localProperties.getProperty("gemini.apiKey", "")}\""
         )
 
+        // Cada integrante configura la clave en local.properties; BuildConfig la incorpora a la app.
+        // Puede extraerse del APK, por lo que no debe confundirse con una credencial administrativa.
+        buildConfigField(
+            "String",
+            "MAPTILER_API_KEY",
+            "\"${localProperties.getProperty("MAPTILER_API_KEY", "").trim()}\""
+        )
+
         // El Client Token de Meta se lee de local.properties (facebook.clientToken), ignorado por Git.
         // Se empaqueta como recurso del cliente: no es el App Secret ni una credencial administrativa.
         // El manifiesto consume este recurso; el App ID y el esquema de retorno están en strings.xml.
@@ -88,6 +96,9 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    // Ubicación puntual del dispositivo y SDK que dibuja y controla el mapa, respectivamente.
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("com.maptiler:maptiler-sdk-kotlin:2.0.0")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)

@@ -1,4 +1,13 @@
 <resources>
+    <string name="map_title">Mapa</string>
+    <string name="map_center">Centrar mapa</string>
+    <string name="map_loading">Cargando reseñas…</string>
+    <string name="map_load_error">No se pudieron cargar las reseñas.</string>
+    <string name="map_provider_error">No se pudo cargar el mapa. Vuelve a entrar para intentarlo de nuevo.</string>
+    <string name="map_empty">No hay reseñas con ubicación en las últimas 24 horas.</string>
+    <string name="review_share_location">Compartir ubicación de la reseña</string>
+    <string name="review_location_approximate">La ubicación puede ser aproximada</string>
+    <string name="review_location_unavailable">No se pudo obtener la ubicación. Inténtalo de nuevo o desactiva la opción para publicar sin ella.</string>
 
     <string name="facebook_app_id">1473932552462020</string>
     <string name="fb_login_protocol_scheme">fb1473932552462020</string>
@@ -903,4 +912,8 @@
     <string name="social_auth_error">No se pudo iniciar sesión. Intenta nuevamente.</string>
     <string name="social_auth_cancel">Volver</string>
     <string name="social_facebook_unavailable">El acceso con Facebook no está disponible en esta instalación.</string>
+    <string name="map_location_permission_denied">Sin permiso de ubicación no podemos mostrar tu ubicación actual.</string>
+    <string name="map_style_streets">Mapa</string>
+    <string name="map_style_satellite">Satélite</string>
+    <string name="map_compass">Orientar hacia el norte</string>
 </resources>

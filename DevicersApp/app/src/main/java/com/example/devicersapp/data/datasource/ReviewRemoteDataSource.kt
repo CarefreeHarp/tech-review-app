@@ -3,10 +3,15 @@ package com.example.devicersapp.data.datasource
 import com.example.devicersapp.ui.models.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.time.Instant
 
 /** Operaciones de reseñas; devuelve modelos comunes y propaga los errores de la fuente seleccionada. */
 interface ReviewRemoteDataSource {
     suspend fun getReviews(): List<ReviewInfo>
+
+    /** Consulta las reseñas recientes para el mapa desde la fuente configurada. */
+    suspend fun getRecentMapReviews(since: Instant): List<MapReview> =
+        throw UnsupportedOperationException("El mapa solo está disponible con Firestore.")
 
     /** Emite reseñas de los autores seleccionados; los transportes sin escucha entregan una lectura. */
     fun listenReviews(userIds: Set<Int>? = null): Flow<List<ReviewInfo>> = flow {

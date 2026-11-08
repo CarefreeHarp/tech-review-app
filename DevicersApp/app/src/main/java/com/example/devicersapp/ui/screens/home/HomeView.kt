@@ -38,7 +38,7 @@ import com.example.devicersapp.ui.screens.home.components.FeedReviewItem
 import com.example.devicersapp.ui.screens.home.components.HomeFeedErrorMessage
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
-import com.example.devicersapp.ui.utils.tabs.SectionTabsRow
+import com.example.devicersapp.ui.screens.home.components.HomeTabs
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 
 /**
@@ -57,7 +57,8 @@ fun HomeView(
     onCommentClick: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel,
-    onProfileClick: (String) -> Unit = {}
+    onProfileClick: (String) -> Unit = {},
+    onMapClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
@@ -70,6 +71,7 @@ fun HomeView(
         onShareToChat = viewModel::shareReviewTo,
         onForYouClick = viewModel::onForYouClick,
         onFollowingClick = viewModel::onFollowingClick,
+        onMapClick = onMapClick,
         onRetryClick = viewModel::onRetryClick,
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
@@ -101,7 +103,8 @@ fun HomeViewContent(
     onCommentClick: (Int) -> Unit,
     onSendClick: (FeedReviewContent) -> Unit,
     modifier: Modifier = Modifier,
-    onProfileClick: (String) -> Unit = {}
+    onProfileClick: (String) -> Unit = {},
+    onMapClick: () -> Unit = {}
 ) {
     ReviewShareSheet(
         state.share,
@@ -119,14 +122,12 @@ fun HomeViewContent(
             color = colors.textSecondary,
             style = MaterialTheme.typography.bodySmall
         )
-        SectionTabsRow(
-            startLabelResId = R.string.home_tab_for_you,
-            endLabelResId = R.string.home_tab_following,
-            isStartSelected = state.isForYouSelected,
-            onStartClick = onForYouClick,
-            onEndClick = onFollowingClick,
-            startModifier = Modifier.testTag("home_tab_for_you"),
-            endModifier = Modifier.testTag("home_tab_following")
+        Spacer(modifier = Modifier.height(8.dp))
+        HomeTabs(
+            isForYouSelected = state.isForYouSelected,
+            onForYouClick = onForYouClick,
+            onMapClick = onMapClick,
+            onFollowingClick = onFollowingClick
         )
 
         Spacer(modifier = Modifier.height(12.dp))

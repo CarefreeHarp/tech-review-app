@@ -35,7 +35,14 @@ data class DevicersColorPalette(
     val likeBadge: Color,
     val commentBadge: Color,
     val followBadge: Color,
-    val error: Color
+    val error: Color,
+    val mapLand: Color,
+    val mapWater: Color,
+    val mapPark: Color,
+    val mapBuilding: Color,
+    val mapRoad: Color,
+    val mapMajorRoad: Color,
+    val mapLocation: Color
 )
 
 
@@ -65,7 +72,14 @@ val LightDevicersColors = DevicersColorPalette(
     likeBadge = Color(0xFF770002),
     commentBadge = Color(0xFF3F6B4F),
     followBadge = Color(0xFF3B5E82),
-    error = Color(0xFFB3261E)
+    error = Color(0xFFB3261E),
+    mapLand = Color(0xFFF4EAE0),
+    mapWater = Color(0xFFB8CCD0),
+    mapPark = Color(0xFFC8D4BA),
+    mapBuilding = Color(0xFFDCC8BB),
+    mapRoad = Color(0xFFE4D6C9),
+    mapMajorRoad = Color(0xFFC3A796),
+    mapLocation = Color(0xFF3B5E82)
 )
 
 
@@ -97,7 +111,14 @@ val DarkDevicersColors = DevicersColorPalette(
     likeBadge = Color(0xFF770002),
     commentBadge = Color(0xFF7FA98B),
     followBadge = Color(0xFF8FB0CC),
-    error = Color(0xFFFFB4AB)
+    error = Color(0xFFFFB4AB),
+    mapLand = Color(0xFF241D1A),
+    mapWater = Color(0xFF263D44),
+    mapPark = Color(0xFF303F32),
+    mapBuilding = Color(0xFF49372F),
+    mapRoad = Color(0xFF51433D),
+    mapMajorRoad = Color(0xFF8A7062),
+    mapLocation = Color(0xFF8FB0CC)
 )
 
 /** Expone la paleta activa a todos los composables de la aplicación. */

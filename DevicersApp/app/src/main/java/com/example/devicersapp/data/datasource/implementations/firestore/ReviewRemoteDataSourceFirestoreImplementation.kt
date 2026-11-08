@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
+import java.time.Instant
+import java.util.Date
 
 /** Implementa las operaciones de reseñas con las rutas y campos de Firestore v9. */
 class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
@@ -22,6 +24,31 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
     private val reviews get() = firestore.collection("reviews")
     override suspend fun getReviews(): List<ReviewInfo> =
         reviews.get(Source.SERVER).await().documents.map { it.toReviewFirestoreDto().toReviewInfo() }
+
+    /**
+     * Pide a Firestore las reseñas creadas desde la fecha que recibe del repositorio.
+     * Firestore filtra la fecha antes de enviarlas. Una vez llegan, esta aplicación convierte
+     * cada documento a ReviewInfo y descarta las reseñas inactivas y las que no tienen ubicación.
+     * Las restantes se entregan como MapReview, que garantiza una ubicación para el mapa.
+     * La consulta se hace una vez: no se añaden ni se quitan puntos automáticamente al dejar
+     * el mapa abierto. Para cargar otra lista hay que salir de la pantalla y volver a entrar.
+     */
+    override suspend fun getRecentMapReviews(since: Instant): List<MapReview> =
+        reviews.whereGreaterThanOrEqualTo(
+            "created_at",
+            Date.from(since)
+        ).get(Source.SERVER).await().documents.mapNotNull { document ->
+            val review = document.toReviewFirestoreDto().toReviewInfo()
+            val location = review.location
+            if (!review.isActive || location == null) {
+                null
+            } else {
+                MapReview(
+                    review = review,
+                    location = location
+                )
+            }
+        }
 
     /** Escucha altas, cambios y bajas, agrupando el filtro IN sin duplicar reseñas entre emisiones. */
     override fun listenReviews(userIds: Set<Int>?): Flow<List<ReviewInfo>> {

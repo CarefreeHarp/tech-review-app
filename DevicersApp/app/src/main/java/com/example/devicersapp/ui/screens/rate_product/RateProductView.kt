@@ -28,6 +28,13 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.example.devicersapp.ui.screens.rate_product.components.ShareReviewLocation
 
 /** Renderiza la calificación y solicita la carga del producto que llega por argumento. */
 @Composable
@@ -39,6 +46,16 @@ fun RateProductView(
     viewModel: RateProductViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    // El switch solo se activa cuando Android concede ubicación precisa o aproximada.
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        viewModel.onShareLocationChange(
+            permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        )
+    }
 
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId)
@@ -55,6 +72,25 @@ fun RateProductView(
         onAdvantageChange = viewModel::onAdvantageChange,
         onDisadvantageChange = viewModel::onDisadvantageChange,
         onChangeProduct = viewModel::onChangeProduct,
+        onShareLocationChange = { enabled ->
+            // Apagar no necesita permiso; al encender, solo se pregunta si todavía no existe.
+            val granted = listOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ).any { permission ->
+                ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+            }
+            if (!enabled || granted) {
+                viewModel.onShareLocationChange(enabled)
+            } else {
+                locationPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            }
+        },
         onPublishClick = viewModel::publish,
         modifier = modifier
             .fillMaxSize()
@@ -89,6 +125,7 @@ fun RateProductViewContent(
     onDisadvantageChange: (String) -> Unit,
     onChangeProduct: () -> Unit,
     onPublishClick: () -> Unit,
+    onShareLocationChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
@@ -147,6 +184,11 @@ fun RateProductViewContent(
         }
 
         item {
+            ShareReviewLocation(
+                checked = state.shareLocation,
+                enabled = !state.saving,
+                onCheckedChange = onShareLocationChange
+            )
             ReviewForm(
                 title = state.title,
                 onTitleChange = onTitleChange,

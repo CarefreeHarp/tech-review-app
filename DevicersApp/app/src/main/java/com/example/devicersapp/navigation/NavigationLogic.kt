@@ -45,6 +45,9 @@ object NavigationLogic {
                 topBarStyle = TopBarStyle.Home
             )
 
+        AppDestination.Map.route ->
+            NavigationUiConfiguration(topBarStyle = TopBarStyle.Map)
+
         AppDestination.SearchProduct.route ->
             NavigationUiConfiguration(
                 selectedItem = AppDestination.SearchProduct.route,

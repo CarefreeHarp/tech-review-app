@@ -4,11 +4,65 @@ const {
     onDocumentWritten,
 } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
 
 admin.initializeApp();
 
 const firestore = admin.firestore();
+
+/**
+ * Esta función se ejecuta todos los días a medianoche, hora de Bogotá. Busca reseñas que
+ * cumplieron 24 horas y les quita únicamente el campo location: la reseña y su contenido
+ * permanecen disponibles para el perfil y las demás pantallas de la aplicación.
+ *
+ * Como la función solo se ejecuta una vez al día, una ubicación puede permanecer guardada
+ * cerca de 48 horas, o más si alguna ejecución falla. Por eso, para mostrar el mapa, la
+ * aplicación consulta aparte solo las reseñas de las últimas 24 horas.
+ */
+exports.removeExpiredReviewLocations = onSchedule(
+    {
+        schedule: "0 0 * * *",
+        timeZone: "America/Bogota"
+    },
+    async () => {
+        // Por ejemplo, si se ejecuta hoy a medianoche, el límite es ayer a medianoche.
+        const cutoff = admin.firestore.Timestamp.fromMillis(
+            Date.now() - 24 * 60 * 60 * 1000
+        );
+        // Firestore solo incluye documentos que contienen los campos usados para ordenar.
+        // Por eso, ordenar por location evita volver a encontrar reseñas ya limpiadas o que
+        // nunca tuvieron ubicación. El orden y la fecha necesitan el índice de Firestore.
+        const query = firestore.collection("reviews")
+            .where(
+                "created_at",
+                "<=",
+                cutoff
+            )
+            .orderBy("created_at")
+            .orderBy("location")
+            .limit(400);
+
+        // Se limpian hasta 400 reseñas por grupo, para no intentar escribirlas todas a la vez.
+        // Después se consulta otro grupo y se repite hasta que no queden ubicaciones vencidas.
+        while (true) {
+            const snapshot = await query.get();
+            if (snapshot.empty) return;
+            const batch = firestore.batch();
+            snapshot.docs.forEach((document) => {
+                batch.update(
+                    document.ref,
+                    {
+                        location: admin.firestore.FieldValue.delete()
+                    }
+                );
+            });
+            // Al guardar los cambios, esas reseñas dejan de aparecer en la siguiente consulta
+            // porque ya no tienen location. Sus demás campos y documentos se conservan.
+            await batch.commit();
+        }
+    }
+);
 
 /**
  * Envía una notificación push al autor de una reseña cuando otro usuario le da like.

@@ -7,6 +7,7 @@ data class ReviewDraft(
     val rating: Int,
     val body: String,
     val title: String? = null,
+    val location: ReviewLocation? = null,
 )
 
 /** Cambios opcionales que el front solicita para una reseña existente. */

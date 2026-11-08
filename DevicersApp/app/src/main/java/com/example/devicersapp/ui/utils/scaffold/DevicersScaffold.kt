@@ -182,6 +182,11 @@ fun DevicersScaffold(
 
                                 TopBarStyle.Authentication -> AuthenticationTopBar()
 
+                                TopBarStyle.Map -> TitleTopBar(
+                                    R.string.map_title,
+                                    onTopBarBackClick
+                                )
+
                                 TopBarStyle.Product -> ProductTopBar(
                                     onBackClick = onTopBarBackClick
                                 )

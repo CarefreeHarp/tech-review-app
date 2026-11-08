@@ -10,6 +10,7 @@ data class RateProductState(
     val experience: String = "",
     val advantage: String = "",
     val disadvantage: String = "",
+    val shareLocation: Boolean = false,
     val loading: Boolean = false,
     val saving: Boolean = false,
     val published: Boolean = false,

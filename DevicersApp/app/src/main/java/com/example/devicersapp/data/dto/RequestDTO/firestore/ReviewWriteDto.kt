@@ -2,6 +2,7 @@ package com.example.devicersapp.data.dto.RequestDTO.firestore
 
 import com.example.devicersapp.ui.models.*
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.GeoPoint
 
 /** Reseña plana; solo guarda referencias al usuario y al artículo. */
 data class CreateReviewFirestoreDto(
@@ -9,9 +10,11 @@ data class CreateReviewFirestoreDto(
     val article_id: Int,
     val rating: Int,
     val title: String?,
-    val body: String
+    val body: String,
+    val location: ReviewLocation? = null
 ) {
-    fun fields(id: Int): Map<String, Any?> = mapOf(
+    fun fields(id: Int): Map<String, Any?> = buildMap {
+        putAll(mapOf(
         "id" to id,
         "user_id" to user_id,
         "article_id" to article_id,
@@ -23,7 +26,19 @@ data class CreateReviewFirestoreDto(
         "is_active" to true,
         "created_at" to FieldValue.serverTimestamp(),
         "updated_at" to FieldValue.serverTimestamp()
-    )
+        ))
+        // Firestore guarda las dos coordenadas juntas como un GeoPoint dentro de location.
+        // Si el usuario no comparte su ubicación, la reseña se guarda sin ese campo.
+        location?.let {
+            put(
+                "location",
+                GeoPoint(
+                    it.latitude,
+                    it.longitude
+                )
+            )
+        }
+    }
 }
 
 /** Convierte el borrador sin copiar los datos del artículo dentro de la reseña. */
@@ -32,7 +47,8 @@ fun ReviewDraft.toCreateReviewFirestoreDto() = CreateReviewFirestoreDto(
     articleId,
     rating,
     title,
-    body
+    body,
+    location
 )
 
 /** Campos editables de una reseña; null significa conservar el valor existente. */

@@ -3,6 +3,7 @@ package com.example.devicersapp.ui.screens.rate_product
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import com.example.devicersapp.data.repository.*
+import com.example.devicersapp.data.location.LocationProvider
 import com.example.devicersapp.ui.models.ReviewDraft
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.R
@@ -18,7 +19,8 @@ import javax.inject.Inject
 class RateProductViewModel @Inject constructor(
     private val products: ProductRepository,
     private val reviews: ReviewRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val locationProvider: LocationProvider
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RateProductState())
@@ -61,6 +63,23 @@ class RateProductViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
+                // El switch indica que el usuario quiere compartir su ubicación en esta reseña.
+                // El punto se pide al publicar, no al activar el switch, para usar uno reciente.
+                // Si no se consigue, no se publica todavía y el formulario conserva lo escrito;
+                // el usuario puede reintentar o apagar el switch y publicar sin ubicación.
+                val location = if (draft.shareLocation) {
+                    locationProvider.getCurrentLocation() ?: run {
+                        _uiState.update {
+                            it.copy(
+                                saving = false,
+                                error = R.string.review_location_unavailable
+                            )
+                        }
+                        return@launch
+                    }
+                } else {
+                    null
+                }
                 val userId = users.getAuthenticatedUser().id
                 val body = buildString {
                     append(draft.experience.trim())
@@ -73,7 +92,9 @@ class RateProductViewModel @Inject constructor(
                         articleId = productId,
                         rating = draft.rating,
                         body = body,
-                        title = draft.title.trim()
+                        title = draft.title.trim(),
+                        // Sin el switch, el borrador viaja sin coordenadas.
+                        location = location
                     )
                 ).getOrThrow()
                 _uiState.update {
@@ -92,6 +113,17 @@ class RateProductViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    /** Activa la ubicación solo después de obtener el permiso solicitado por la vista. */
+    fun onShareLocationChange(enabled: Boolean) {
+        if (_uiState.value.saving) return
+        _uiState.update {
+            it.copy(
+                shareLocation = enabled,
+                error = null
+            )
         }
     }
 

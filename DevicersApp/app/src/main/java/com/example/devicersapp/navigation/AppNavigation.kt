@@ -77,6 +77,8 @@ import com.example.devicersapp.ui.screens.socialauth.SocialAuthViewModel
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 
 
+import com.example.devicersapp.ui.screens.map.MapView
+import com.example.devicersapp.ui.screens.map.MapViewModel
 import android.util.Log
 import androidx.compose.runtime.remember
 
@@ -85,6 +87,7 @@ sealed class AppDestination(val route: String) {
     data object Splash : AppDestination("splash")
     data object Login : AppDestination("login")
     data object Home : AppDestination("home")
+    data object Map : AppDestination("map")
     data object SearchProduct : AppDestination("search")
     data object CreateReview : AppDestination("create")
     data object Chats : AppDestination("chats")
@@ -388,6 +391,7 @@ fun AppNavigation(
                 val homeViewModel: HomeViewModel = hiltViewModel()
 
                 HomeView(
+                    onMapClick = { navController.navigate(AppDestination.Map.route) },
                     onProfileClick = onProfileClick,
                     viewModel = homeViewModel,
                     onProductClick = { productId ->
@@ -406,6 +410,10 @@ fun AppNavigation(
                         )
                     },
                 )
+            }
+            composable(route = AppDestination.Map.route) {
+                val mapViewModel = viewModel<MapViewModel>()
+                MapView(viewModel = mapViewModel)
             }
             composable(route = AppDestination.SearchProduct.route) {
                 val searchProductViewModel: SearchProductViewModel = hiltViewModel()

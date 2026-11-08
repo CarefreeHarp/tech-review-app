@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Declarar ambos permite que Android ofrezca ubicación aproximada o precisa.
+         La autorización se solicita aparte durante la ejecución de la aplicación. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <!-- Permiso para notificaciones en Android 13 o superior. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
