@@ -1,6 +1,5 @@
 package com.example.devicersapp.ui.screens.review.components
 
-
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -33,13 +32,13 @@ import com.example.devicersapp.ui.utils.review.ReviewActionsRow
 /**
  * Muestra el cuerpo de una reseña: su autor, su calificación, su texto y sus interacciones.
  *
- * El contenido se apoya directamente sobre el fondo, separado por aire y divisores, en vez
- * de encerrarse en una tarjeta, tal como lo plantea el diseño editorial.
- *
  * @param review Información visible de la reseña.
  * @param modifier Modificador aplicado al contenedor.
  * @param onProfileClick Acción solicitada al abrir el perfil del autor.
  * @param onLikeClick Acción solicitada al dar o quitar el like de la reseña.
+ * @param onSendClick Acción solicitada al compartir la reseña.
+ * @param isSaved Indica si la reseña ya está guardada en favoritos.
+ * @param onSaveClick Acción solicitada al guardar o quitar de guardados.
  * @param actions Acciones del autor alineadas al extremo derecho de su misma fila.
  */
 @Composable
@@ -49,6 +48,8 @@ fun ReviewDetail(
     onProfileClick: (String) -> Unit = {},
     onLikeClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
+    isSaved: Boolean = false, // <- RECIBE EL ESTADO DE GUARDADO
+    onSaveClick: () -> Unit = {}, // <- RECIBE EL CLICK
     actions: @Composable () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
@@ -135,8 +136,10 @@ fun ReviewDetail(
             likes = review.likes,
             comments = review.comments.size,
             isLiked = review.isLiked,
+            isSaved = isSaved, // <- CONECTADO AL ROW
             onLikeClick = onLikeClick,
-            onSendClick = onSendClick
+            onSendClick = onSendClick,
+            onSaveClick = onSaveClick // <- CONECTADO AL ROW
         )
     }
 }
@@ -156,6 +159,8 @@ fun ReviewDetailPreview() {
                 textResId = R.string.review_reply_text_two,
                 likes = 0
             ),
+            isSaved = false,
+            onSaveClick = {},
             modifier = Modifier.padding(16.dp)
         )
     }

@@ -40,7 +40,9 @@ data class FeedReviewContent(
     val likes: Int,
     val comments: Int,
     val createdAtMillis: Long,
+    val isBookmarked: Boolean = false, //NUEVO CAMPO
     val isLiked: Boolean = false
+
 ) {
     init {
         require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }

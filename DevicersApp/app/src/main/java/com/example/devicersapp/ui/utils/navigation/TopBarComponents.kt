@@ -216,11 +216,10 @@ private fun ReviewStepTopBar(
 @Composable
 fun ReviewTopBar(
     onBackClick: () -> Unit = {},
-    onSaveClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
-    Column() {
+    Column {
         Row(
             modifier = modifier
                 .fillMaxWidth()
@@ -245,14 +244,6 @@ fun ReviewTopBar(
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.textPrimary
             )
-            IconButton(onClick = onSaveClick) {
-                Icon(
-                    painter = painterResource(R.drawable.bookmark_icon),
-                    contentDescription = stringResource(R.string.review_save),
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),

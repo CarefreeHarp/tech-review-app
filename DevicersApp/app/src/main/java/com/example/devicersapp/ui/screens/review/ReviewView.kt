@@ -57,10 +57,7 @@ fun ReviewView(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(
-        reviewId,
-        localReview
-    ) {
+    LaunchedEffect(reviewId, localReview) {
         if (localReview) viewModel.loadLocalReview(reviewId) else viewModel.loadReview(reviewId)
     }
 
@@ -68,28 +65,29 @@ fun ReviewView(
         state = uiState,
         onShareDismiss = viewModel::closeReviewShare,
         onShareToChat = viewModel::shareReviewTo,
-            onRetry = { viewModel.loadReview(reviewId) },
-            onEditClick = { id ->
-                if (uiState.canManage && !uiState.deletionRequested) {
-                    viewModel.setActionsMenuExpanded(false)
-                    onEditClick(id)
-                }
-            },
-            onDeleteClick = { viewModel.requestDeletion()?.let(onDeleteRequested) },
-            onActionsMenuChange = viewModel::setActionsMenuExpanded,
-            onShareReview = { viewModel.openReviewShare(reviewId) },
-            onLikeClick = viewModel::onLikeClick,
-            onCommentLikeClick = viewModel::onCommentLikeClick,
-            onAuthorClick = onAuthorClick,
-            onReplyTextChange = viewModel::onReplyTextChange,
-            onProductClick = onProductClick,
-            onSendReply = viewModel::onSendReply,
-            onViewAnswers = viewModel::onViewAnswers,
-            onReplyClick = viewModel::onReplyToComment,
-            onCancelReply = viewModel::onCancelReply,
-            modifier = modifier
-                .fillMaxSize()
-                .background(LocalDevicersColors.current.background)
+        onRetry = { viewModel.loadReview(reviewId) },
+        onEditClick = { id ->
+            if (uiState.canManage && !uiState.deletionRequested) {
+                viewModel.setActionsMenuExpanded(false)
+                onEditClick(id)
+            }
+        },
+        onDeleteClick = { viewModel.requestDeletion()?.let(onDeleteRequested) },
+        onActionsMenuChange = viewModel::setActionsMenuExpanded,
+        onShareReview = { viewModel.openReviewShare(reviewId) },
+        onLikeClick = viewModel::onLikeClick,
+        onSaveClick = viewModel::onBookmarkClick, // <- 3. AQUÍ SE CONECTA AL VIEWMODEL
+        onCommentLikeClick = viewModel::onCommentLikeClick,
+        onAuthorClick = onAuthorClick,
+        onReplyTextChange = viewModel::onReplyTextChange,
+        onProductClick = onProductClick,
+        onSendReply = viewModel::onSendReply,
+        onViewAnswers = viewModel::onViewAnswers,
+        onReplyClick = viewModel::onReplyToComment,
+        onCancelReply = viewModel::onCancelReply,
+        modifier = modifier
+            .fillMaxSize()
+            .background(LocalDevicersColors.current.background)
     )
 }
 
@@ -115,6 +113,7 @@ fun ReviewViewContent(
     onReplyTextChange: (String) -> Unit,
     onProductClick: (Int) -> Unit,
     onSendReply: () -> Unit,
+    onSaveClick: () -> Unit = {}, //NUEVO
     onViewAnswers: (Int) -> Unit = {},
     onReplyClick: (Int) -> Unit = {},
     onCancelReply: () -> Unit = {},
@@ -175,6 +174,8 @@ fun ReviewViewContent(
                         },
                         onSendClick = if (state.isLocal) ({}) else onShareReview,
                         onLikeClick = onLikeClick,
+                        isSaved = state.isBookmarked,
+                        onSaveClick = onSaveClick, //Nuevo
                         onProfileClick = onAuthorClick
                     )
 

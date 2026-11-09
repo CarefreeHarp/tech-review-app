@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
+import com.example.devicersapp.data.repository.ReviewBookmarkRepository
 
 /** Conserva y modifica el estado de la pantalla principal. */
 @HiltViewModel
@@ -35,6 +36,7 @@ class HomeViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
+    private val reviewBookmarks: ReviewBookmarkRepository, // <- AQUÍ SE DECLARA
     private val notifications: NotificationRepository,
     private val chats: ChatRepository,
     private val follows: FollowRepository
@@ -93,6 +95,14 @@ class HomeViewModel @Inject constructor(
             try {
                 val userId = users.getAuthenticatedUser().id
                 currentUserId = userId
+
+                // 1. Obtenemos los IDs de reseñas que el usuario tiene guardadas en Firestore
+                val savedReviewIds = try {
+                    reviewBookmarks.getReviewBookmarks(userId).map { it.reviewId }.toSet()
+                } catch (e: Exception) {
+                    emptySet()
+                }
+
                 val feedUpdates = if (forYou) {
                     flowOf(articleReviews.getFeedReviews(userId).getOrThrow())
                 } else {
@@ -102,19 +112,27 @@ class HomeViewModel @Inject constructor(
                         authors
                     )
                 }
+
                 feedUpdates.collect { feed ->
                     _uiState.update { current ->
-                        // Una emisión remota no debe sobrescribir el like optimista que aún se está guardando.
-                        val pending = current.allFeedReviews.filter { it.reviewId in current.pendingLikeReviewIds }
+                        // Preservar likes pendientes que aún se estén enviando
+                        val pending = current.allFeedReviews
+                            .filter { it.reviewId in current.pendingLikeReviewIds }
                             .associateBy { it.reviewId }
+
+                        // 2. Mapeamos cada reseña asignando isBookmarked según Firestore
                         val visible = feed.map { review ->
-                            pending[review.reviewId]?.let {
-                                review.copy(
+                            val withBookmark = review.copy(
+                                isBookmarked = review.reviewId in savedReviewIds
+                            )
+                            pending[withBookmark.reviewId]?.let {
+                                withBookmark.copy(
                                     isLiked = it.isLiked,
                                     likes = it.likes
                                 )
-                            } ?: review
+                            } ?: withBookmark
                         }
+
                         current.copy(
                             allFeedReviews = visible,
                             feedReviews = visible,
@@ -178,6 +196,39 @@ class HomeViewModel @Inject constructor(
                         isPending = false
                     )
                 }
+        }
+    }
+
+    /** Alterna el guardado de la reseña de manera optimista en la UI y persiste en Firestore. */
+    fun onBookmarkClick(reviewId: Int) {
+        val userId = currentUserId ?: return
+        val original = _uiState.value.allFeedReviews.firstOrNull { it.reviewId == reviewId } ?: return
+        val targetState = !original.isBookmarked
+
+        // Cambio visual optimista inmediato
+        updateBookmark(reviewId, targetState)
+
+        viewModelScope.launch {
+            reviewBookmarks.toggleReviewBookmark(userId, reviewId)
+                .onSuccess { finalState ->
+                    updateBookmark(reviewId, finalState)
+                }
+                .onFailure {
+                    // Revertir al estado original en caso de error
+                    updateBookmark(reviewId, original.isBookmarked)
+                }
+        }
+    }
+
+    private fun updateBookmark(reviewId: Int, isBookmarked: Boolean) {
+        fun List<FeedReviewContent>.withBookmark() = map {
+            if (it.reviewId == reviewId) it.copy(isBookmarked = isBookmarked) else it
+        }
+        _uiState.update { current ->
+            current.copy(
+                allFeedReviews = current.allFeedReviews.withBookmark(),
+                feedReviews = current.feedReviews.withBookmark()
+            )
         }
     }
 

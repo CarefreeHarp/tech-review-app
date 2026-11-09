@@ -19,6 +19,7 @@ data class ReviewState(
     val share: ReviewShareState = ReviewShareState(),
     val loading: Boolean = false,
     val error: Int? = null,
+    val isBookmarked: Boolean = false, // <- NUEVO CAMPO
     val product: ProductContent? = null,
     val review: ReviewContent? = null,
     val isLocal: Boolean = false,

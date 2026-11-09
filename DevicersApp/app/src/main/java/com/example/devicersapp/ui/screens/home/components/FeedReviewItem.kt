@@ -1,12 +1,9 @@
 package com.example.devicersapp.ui.screens.home.components
 
-
-import com.example.devicersapp.ui.utils.profile.asUserHandle
-import com.example.devicersapp.ui.theme.LocalDevicersColors
-
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,15 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,23 +34,17 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.FeedReviewContent
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.FeedReviewActionCountText
+import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.RatingStarsLargeText
 import com.example.devicersapp.ui.theme.ReviewContentText
 import com.example.devicersapp.ui.utils.images.localImageResIdFor
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
-import com.example.devicersapp.ui.utils.review.ReviewActionsRow
+import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.utils.rating.RatingStars
+import com.example.devicersapp.ui.utils.review.ReviewActionsRow
 
 /**
  * Muestra una reseña del feed editorial: miniatura del producto, autor, calificación y acciones.
- *
- * @param review Reseña obtenida del backend con su artículo, autor y conteos.
- * @param onProductClick Acción solicitada al abrir el detalle del artículo reseñado.
- * @param onViewMoreClick Acción solicitada al mostrar el detalle completo de la reseña.
- * @param onLikeClick Acción solicitada al dar o quitar el like de la reseña.
- * @param onCommentClick Acción solicitada al abrir los comentarios de la reseña.
- * @param onSendClick Acción solicitada al compartir la reseña.
- * @param modifier Modificador aplicado al contenedor de la reseña.
  */
 @Composable
 fun FeedReviewItem(
@@ -61,6 +54,7 @@ fun FeedReviewItem(
     onLikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
+    onBookmarkClick: () -> Unit = {}, // Recibe la acción de guardar
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {}
 ) {
@@ -72,9 +66,8 @@ fun FeedReviewItem(
         )
         .clip(RoundedCornerShape(16.dp))
         .clickable(onClick = onProductClick)
-    // El backend envía el nombre de un drawable local; si no lo reconoce, el valor se trata como URL.
+
     val productImageResId = localImageResIdFor(review.productImage)
-    // La antigüedad se calcula con el formato relativo del sistema, ya traducido al idioma del dispositivo.
     val timeAgo = DateUtils.getRelativeTimeSpanString(
         review.createdAtMillis,
         System.currentTimeMillis(),
@@ -86,7 +79,6 @@ fun FeedReviewItem(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top
         ) {
-            // La miniatura se muestra directamente, sin marco ni superficie intermedia.
             if (productImageResId != null) {
                 Image(
                     painter = painterResource(productImageResId),
@@ -95,7 +87,6 @@ fun FeedReviewItem(
                     contentScale = ContentScale.Fit
                 )
             } else {
-                // Sin imagen o con una URL inválida se muestra el ícono de la app como respaldo neutro.
                 AsyncImage(
                     model = review.productImage,
                     contentDescription = stringResource(R.string.review_product_image),
@@ -182,14 +173,12 @@ fun FeedReviewItem(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // El título es opcional en el backend; solo ocupa espacio cuando la reseña lo tiene.
         if (!review.title.isNullOrBlank()) {
             Text(
                 text = review.title,
                 color = colors.textPrimary,
                 style = MaterialTheme.typography.titleSmall
             )
-
             Spacer(modifier = Modifier.height(4.dp))
         }
 
@@ -197,7 +186,6 @@ fun FeedReviewItem(
             text = review.body,
             color = colors.textSecondary,
             style = ReviewContentText,
-            // El feed muestra un adelanto de la reseña; el detalle completo vive en su pantalla.
             maxLines = 3,
             overflow = TextOverflow.Ellipsis
         )
@@ -219,12 +207,13 @@ fun FeedReviewItem(
             likes = review.likes,
             comments = review.comments,
             isLiked = review.isLiked,
-            // El feed prioriza estas acciones con una escala 30 % superior a la del detalle.
+            isSaved = review.isBookmarked, // <- Pasamos el estado de guardado
             iconSize = 24.7.dp,
             countTextStyle = FeedReviewActionCountText,
             onLikeClick = onLikeClick,
             onCommentClick = onCommentClick,
-            onSendClick = onSendClick
+            onSendClick = onSendClick,
+            onSaveClick = onBookmarkClick // <- Conectamos el evento
         )
     }
 }
@@ -236,23 +225,26 @@ fun FeedReviewItemPreview() {
     DevicersAppTheme {
         FeedReviewItem(
             review = com.example.devicersapp.ui.models.FeedReviewContent(
-                1,
-                1,
-                stringResource(R.string.product_title),
-                stringResource(R.string.product_brand_label),
-                "",
-                null,
-                4f,
-                1,
-                stringResource(R.string.username_placeholder),
-                null,
-                4,
-                null,
-                stringResource(R.string.review_reply_text_two),
-                0,
-                0,
-                0L
+                reviewId = 1,
+                productId = 1,
+                productName = stringResource(R.string.product_title),
+                productBrand = stringResource(R.string.product_brand_label),
+                productCategory = "",
+                productImage = null,
+                productAverage = 4.5f,
+                authorId = 1,
+                authorUsername = stringResource(R.string.username_placeholder),
+                authorImage = null,
+                rating = 4,
+                title = null,
+                body = stringResource(R.string.review_reply_text_two),
+                likes = 1,
+                comments = 4,
+                createdAtMillis = 0L,
+                isBookmarked = false,
+                isLiked = false
             ),
+            onBookmarkClick = {},
             modifier = Modifier.padding(16.dp)
         )
     }

@@ -49,6 +49,7 @@ fun ReviewActionsRow(
     comments: Int,
     modifier: Modifier = Modifier,
     isLiked: Boolean = false,
+    isSaved: Boolean = false, // <- NUEVO: para saber si está guardada
     iconSize: Dp = 19.dp,
     countTextStyle: TextStyle = CardHighlightText,
     onLikeClick: () -> Unit = {},
@@ -63,7 +64,6 @@ fun ReviewActionsRow(
     ) {
         ReviewAction(
             iconResId = R.drawable.like_icon,
-            // La descripción accesible anuncia la acción que ejecutará el siguiente toque.
             contentDescriptionResId = if (isLiked) R.string.review_action_unlike else R.string.review_action_like,
             count = likes,
             iconSize = iconSize,
@@ -86,6 +86,17 @@ fun ReviewActionsRow(
             contentDescriptionResId = R.string.review_action_send,
             iconSize = iconSize,
             onClick = onSendClick
+        )
+
+        // Empuja la acción de guardar al extremo derecho
+        Spacer(modifier = Modifier.weight(1f))
+
+        ReviewAction(
+            iconResId = R.drawable.bookmark_icon,
+            contentDescriptionResId = R.string.review_action_save, // Si no existe en strings.xml, usa R.string.review_action_send temporalmente
+            iconSize = iconSize,
+            tint = if (isSaved) colors.primary else colors.textSecondary,
+            onClick = onSaveClick
         )
     }
 }

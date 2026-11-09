@@ -1,11 +1,8 @@
 package com.example.devicersapp.ui.screens.home
 
 import com.example.devicersapp.ui.utils.chat.ReviewShareSheet
-
 import com.example.devicersapp.ui.screens.home.components.HomeSkeleton
-
 import com.example.devicersapp.ui.theme.LocalDevicersColors
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +73,7 @@ fun HomeView(
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
         onLikeClick = viewModel::onLikeClick,
+        onBookmarkClick = viewModel::onBookmarkClick, // CONEXIÓN AL VIEWMODEL
         onCommentClick = onCommentClick,
         onSendClick = { viewModel.openReviewShare(it.reviewId) },
         modifier = modifier
@@ -100,6 +98,7 @@ fun HomeViewContent(
     onProductClick: (Int) -> Unit,
     onReviewClick: (Int) -> Unit,
     onLikeClick: (Int) -> Unit,
+    onBookmarkClick: (Int) -> Unit, // NUEVO PARÁMETRO
     onCommentClick: (Int) -> Unit,
     onSendClick: (FeedReviewContent) -> Unit,
     modifier: Modifier = Modifier,
@@ -168,12 +167,8 @@ fun HomeViewContent(
 
                     itemsIndexed(
                         items = state.feedReviews,
-                        key = {
-                            _,
-                            review -> review.reviewId }
-                    ) {
-                        index,
-                        review ->
+                        key = { _, review -> review.reviewId }
+                    ) { index, review ->
                         FeedReviewItem(
                             onProfileClick = onProfileClick,
                             review = review,
@@ -191,6 +186,9 @@ fun HomeViewContent(
                             },
                             onSendClick = {
                                 onSendClick(review)
+                            },
+                            onBookmarkClick = {
+                                onBookmarkClick(review.reviewId) // CONECTADO
                             }
                         )
 
@@ -240,6 +238,7 @@ fun HomeViewPreview() {
                 onProductClick = {},
                 onReviewClick = {},
                 onLikeClick = {},
+                onBookmarkClick = {}, // AGREGADO
                 onCommentClick = {},
                 onSendClick = {}
             )
@@ -271,6 +270,7 @@ fun HomeViewDarkPreview() {
                 onProductClick = {},
                 onReviewClick = {},
                 onLikeClick = {},
+                onBookmarkClick = {}, // AGREGADO
                 onCommentClick = {},
                 onSendClick = {}
             )

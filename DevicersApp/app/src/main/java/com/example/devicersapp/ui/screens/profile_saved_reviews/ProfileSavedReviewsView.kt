@@ -33,6 +33,8 @@ import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.tabs.SectionTabsRow
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 
 /** Renderiza las reseñas guardadas a partir del estado administrado por el ViewModel. */
 @Composable
@@ -45,6 +47,10 @@ fun ProfileSavedReviewsView(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    // Recarga la lista de reseñas guardadas cada vez que la pantalla entra en primer plano (ON_RESUME)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.loadSavedReviews()
+    }
 
     ProfileSavedReviewsViewContent(
         onProfileClick = onProfileClick,
@@ -54,7 +60,11 @@ fun ProfileSavedReviewsView(
             viewModel.onReviewsSelected()
             onReviewsClick()
         },
-        onSavedClick = viewModel::onSavedSelected,
+        // 2. Al tocar la pestaña "Guardados", actualiza la selección visual y recarga Firestore
+        onSavedClick = {
+            viewModel.onSavedSelected()
+            viewModel.loadSavedReviews()
+        },
         onReviewClick = onReviewClick,
         modifier = modifier
             .fillMaxSize()
