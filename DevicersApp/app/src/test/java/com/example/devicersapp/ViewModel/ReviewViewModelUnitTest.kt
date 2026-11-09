@@ -46,6 +46,7 @@ class ReviewViewModelUnitTest {
             articleReviews,
             users,
             reviewLikes,
+            mockk(),
             commentLikes,
             mockk()
         )

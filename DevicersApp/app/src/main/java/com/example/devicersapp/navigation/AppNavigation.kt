@@ -413,7 +413,12 @@ fun AppNavigation(
             }
             composable(route = AppDestination.Map.route) {
                 val mapViewModel = viewModel<MapViewModel>()
-                MapView(viewModel = mapViewModel)
+                MapView(
+                    viewModel = mapViewModel,
+                    onOpenReview = { reviewId ->
+                        navController.navigate(AppDestination.Review.createRoute(reviewId))
+                    }
+                )
             }
             composable(route = AppDestination.SearchProduct.route) {
                 val searchProductViewModel: SearchProductViewModel = hiltViewModel()

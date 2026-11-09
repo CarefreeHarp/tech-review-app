@@ -916,4 +916,19 @@
     <string name="map_style_streets">Mapa</string>
     <string name="map_style_satellite">Satélite</string>
     <string name="map_compass">Orientar hacia el norte</string>
+    <string name="map_filters">Filtros del mapa</string>
+    <string name="map_filters_clear">Limpiar</string>
+    <string name="map_filter_recency">Publicadas hace máximo</string>
+    <string name="map_filter_recency_value">%1$d h</string>
+    <string name="map_filter_rating">Calificación</string>
+    <string name="map_filter_rating_value">%1$d a %2$d estrellas</string>
+    <string name="map_filter_category">Categoría</string>
+    <string name="map_filter_category_all">Todas</string>
+    <string name="map_filter_following">Solo personas que sigo</string>
+    <string name="map_filtered_empty">Ninguna reseña cumple los filtros.</string>
+    <string name="map_review_preview_open">Ver reseña</string>
+    <string name="map_review_preview_close">Cerrar</string>
+    <string name="map_review_preview_by">por @%1$s</string>
+    <string name="map_review_preview_minutes">Hace %1$d min</string>
+    <string name="map_review_preview_hours">Hace %1$d h</string>
 </resources>

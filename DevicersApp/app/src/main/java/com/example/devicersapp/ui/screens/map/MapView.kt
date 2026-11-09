@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -20,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,7 +32,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.MapReviewFilters
 import com.example.devicersapp.ui.models.ReviewCluster
+import com.example.devicersapp.ui.screens.map.components.MapFilterPanel
+import com.example.devicersapp.ui.screens.map.components.MapReviewPreviewCard
 import com.example.devicersapp.ui.screens.map.components.ReviewMap
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -37,11 +44,13 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * Conecta la pantalla con su ViewModel y con la solicitud de permisos del teléfono.
  *
  * @param viewModel Coordina la carga, el filtrado temporal y las decisiones de cámara.
+ * @param onOpenReview Abre el detalle de una reseña desde su panel en el mapa.
  * @param modifier Ajustes de presentación que recibe la pantalla desde su contenedor.
  */
 @Composable
 fun MapView(
     viewModel: MapViewModel,
+    onOpenReview: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Observa el estado del ViewModel para recomponer la vista ante cualquier cambio.
@@ -77,8 +86,13 @@ fun MapView(
         onNorth = viewModel::orientNorth,
         onBearingChanged = viewModel::onBearingChanged,
         onClusterClick = viewModel::onClusterClicked,
-        onReviewClick = { /* Callback preparado para la navegación al detalle en la tarea #4 */ },
+        onReviewClick = viewModel::onReviewClicked,
         onZoomChanged = viewModel::onZoomChanged,
+        onToggleFilters = viewModel::toggleFilters,
+        onFiltersChange = viewModel::onFiltersChanged,
+        onClearFilters = viewModel::clearFilters,
+        onOpenReview = onOpenReview,
+        onDismissReview = viewModel::dismissReviewPreview,
         modifier = modifier
     )
 }
@@ -94,6 +108,11 @@ fun MapView(
  * @param onClusterClick Solicita abrir o cerrar el despliegue en espiral de un clúster.
  * @param onReviewClick Acción al tocar una reseña individual.
  * @param onZoomChanged Notifica cambios en el nivel de zoom para controlar el mapa de calor.
+ * @param onToggleFilters Abre o cierra el panel de filtros.
+ * @param onFiltersChange Aplica una nueva combinación de filtros.
+ * @param onClearFilters Restablece todos los filtros.
+ * @param onOpenReview Abre el detalle de la reseña mostrada en el panel.
+ * @param onDismissReview Cierra el panel de la reseña seleccionada.
  * @param modifier Modificador de diseño del contenedor.
  */
 @Composable
@@ -106,8 +125,17 @@ fun MapViewContent(
     onClusterClick: (ReviewCluster) -> Unit = {},
     onReviewClick: (MapReview) -> Unit = {},
     onZoomChanged: (Double) -> Unit = {},
+    onToggleFilters: () -> Unit = {},
+    onFiltersChange: (MapReviewFilters) -> Unit = {},
+    onClearFilters: () -> Unit = {},
+    onOpenReview: (Int) -> Unit = {},
+    onDismissReview: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Hay reseñas cargadas, pero ninguna cumple los filtros activos.
+    val filteredEmpty = state.reviews.isNotEmpty() &&
+        state.clusters.isEmpty() && state.individualReviews.isEmpty()
+
     Box(modifier = modifier.fillMaxSize().navigationBarsPadding()) {
         ReviewMap(
             state = state,
@@ -119,10 +147,12 @@ fun MapViewContent(
         )
 
         // Muestra avisos sobre el estado de la consulta inicial de reseñas.
-        if (state.loading || state.error || state.reviews.isEmpty()) {
+        if (state.loading || state.error || state.reviews.isEmpty() || filteredEmpty) {
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    // Deja libres los botones de filtros y brújula de las esquinas superiores.
+                    .padding(horizontal = 72.dp, vertical = 16.dp)
                     .background(LocalDevicersColors.current.surface)
                     .padding(8.dp)
             ) {
@@ -130,6 +160,7 @@ fun MapViewContent(
                     state.loading -> Text(stringResource(R.string.map_loading))
                     state.error -> Text(stringResource(R.string.map_load_error))
                     state.reviews.isEmpty() -> Text(stringResource(R.string.map_empty))
+                    filteredEmpty -> Text(stringResource(R.string.map_filtered_empty))
                 }
             }
         }
@@ -144,6 +175,59 @@ fun MapViewContent(
                     .padding(top = 56.dp)
                     .background(LocalDevicersColors.current.surface)
                     .padding(8.dp)
+            )
+        }
+
+        // Botón flotante para abrir los filtros; se resalta cuando hay alguno activo.
+        FilledIconButton(
+            onClick = onToggleFilters,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+                .size(48.dp)
+                .testTag("map_filters_button"),
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = if (state.filters.isActive) {
+                    LocalDevicersColors.current.selection
+                } else {
+                    LocalDevicersColors.current.primary
+                },
+                contentColor = if (state.filters.isActive) {
+                    LocalDevicersColors.current.textOnSelection
+                } else {
+                    LocalDevicersColors.current.textOnPrimary
+                }
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.FilterList,
+                contentDescription = stringResource(R.string.map_filters),
+                modifier = Modifier.size(24.dp)
+            )
+        }
+
+        if (state.filtersVisible) {
+            MapFilterPanel(
+                filters = state.filters,
+                categoryOptions = state.categoryOptions,
+                onFiltersChange = onFiltersChange,
+                onClearFilters = onClearFilters,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(start = 16.dp, top = 76.dp, end = 16.dp)
+            )
+        }
+
+        // Panel de la reseña tocada, por encima de los botones inferiores.
+        state.selectedReview?.let { preview ->
+            MapReviewPreviewCard(
+                preview = preview,
+                onOpenReview = onOpenReview,
+                onDismiss = onDismissReview,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 96.dp)
             )
         }
 

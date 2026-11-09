@@ -1,6 +1,9 @@
 package com.example.devicersapp.ui.screens.map
 
+import com.example.devicersapp.ui.models.MapCategoryOption
 import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.MapReviewFilters
+import com.example.devicersapp.ui.models.MapReviewPreview
 import com.example.devicersapp.ui.models.ReviewLocation
 import com.example.devicersapp.ui.models.ReviewCluster
 import com.example.devicersapp.ui.models.SpiderfyNode
@@ -21,6 +24,10 @@ import com.example.devicersapp.ui.models.SpiderfyNode
  * @param satellite Selecciona la vista satelital en lugar del mapa de Devicers.
  * @param northRequest Solicita volver a orientar el mapa hacia el norte.
  * @param bearing Orientación actual del mapa para mostrar la brújula.
+ * @param filters Filtros activos; los clústeres y el mapa de calor solo usan las reseñas que los cumplen.
+ * @param categoryOptions Categorías presentes en las reseñas cargadas, ofrecidas como filtro.
+ * @param filtersVisible Indica si el panel de filtros está abierto.
+ * @param selectedReview Reseña tocada en el mapa, mostrada en un panel pequeño.
  */
 data class MapState(
     val reviews: List<MapReview> = emptyList(),
@@ -39,5 +46,9 @@ data class MapState(
     val permissionDenied: Boolean = false,
     val satellite: Boolean = false,
     val northRequest: Int = 0,
-    val bearing: Float = 0f
+    val bearing: Float = 0f,
+    val filters: MapReviewFilters = MapReviewFilters(),
+    val categoryOptions: List<MapCategoryOption> = emptyList(),
+    val filtersVisible: Boolean = false,
+    val selectedReview: MapReviewPreview? = null
 )

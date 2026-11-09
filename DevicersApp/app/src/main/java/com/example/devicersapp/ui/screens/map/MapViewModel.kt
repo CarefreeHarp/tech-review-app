@@ -3,12 +3,21 @@ package com.example.devicersapp.ui.screens.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.location.LocationProvider
+import com.example.devicersapp.data.repository.FollowRepository
+import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.MapReview
+import com.example.devicersapp.ui.models.MapReviewFilters
+import com.example.devicersapp.ui.models.MapReviewPreview
+import com.example.devicersapp.ui.models.applyMapFilters
+import com.example.devicersapp.ui.models.mapCategoryOptions
 import com.example.devicersapp.ui.models.ReviewCluster
 import com.example.devicersapp.ui.models.ReviewLocation
 import com.example.devicersapp.ui.models.SpiderfyNode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,31 +31,46 @@ import kotlin.math.sin
  * Coordina todo lo que la pantalla necesita saber, pero no dibuja el mapa por sí mismo.
  * Pide las reseñas al repositorio y guarda el resultado en MapState.
  * Agrupa reseñas en clústeres y calcula el despliegue en espiral.
+ * Aplica los filtros en memoria y prepara el panel de la reseña que se toca.
  */
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val reviews: ReviewRepository,
-    private val locationProvider: LocationProvider
+    private val locationProvider: LocationProvider,
+    private val follows: FollowRepository,
+    private val users: UserRepository,
+    private val products: ProductRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MapState())
     val state: StateFlow<MapState> = _state.asStateFlow()
 
+    /** Autores que sigue el usuario; se consulta una vez y alimenta el filtro de seguidos. */
+    private var followedUserIds: Set<Int> = emptySet()
+
     init {
+        viewModelScope.launch {
+            followedUserIds = try {
+                follows.getFollowedUserIds(users.getAuthenticatedUser().id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                emptySet()
+            }
+            if (_state.value.filters.onlyFollowing) refreshVisibleReviews()
+        }
         viewModelScope.launch {
             val result = reviews.getRecentMapReviews()
             if (result.isSuccess) {
                 val recentReviews = result.getOrThrow()
-                val (clusters, individuals) = computeClusters(recentReviews)
                 _state.update {
                     it.copy(
                         reviews = recentReviews,
-                        clusters = clusters,
-                        individualReviews = individuals,
-                        geoJson = generateGeoJson(recentReviews),
+                        categoryOptions = recentReviews.mapCategoryOptions(),
                         loading = false
                     )
                 }
+                refreshVisibleReviews()
             } else {
                 _state.update {
                     it.copy(
@@ -122,6 +146,85 @@ class MapViewModel @Inject constructor(
     /** Guarda la orientación que comunica el mapa para girar la brújula. */
     fun onBearingChanged(bearing: Float) {
         _state.update { it.copy(bearing = bearing) }
+    }
+
+    /** Abre o cierra el panel de filtros. */
+    fun toggleFilters() {
+        _state.update { it.copy(filtersVisible = !it.filtersVisible) }
+    }
+
+    /** Guarda los filtros elegidos y vuelve a calcular lo que se dibuja en el mapa. */
+    fun onFiltersChanged(filters: MapReviewFilters) {
+        _state.update { it.copy(filters = filters) }
+        refreshVisibleReviews()
+    }
+
+    /** Restablece todos los filtros a sus valores por defecto. */
+    fun clearFilters() {
+        onFiltersChanged(MapReviewFilters())
+    }
+
+    /**
+     * Recalcula clústeres, marcadores y mapa de calor con las reseñas que cumplen los filtros.
+     * Cierra la espiral abierta y el panel de una reseña que haya quedado oculta.
+     */
+    private fun refreshVisibleReviews() {
+        val current = _state.value
+        val visible = current.reviews.applyMapFilters(current.filters, followedUserIds)
+        val (clusters, individuals) = computeClusters(visible)
+        val visibleIds = visible.map { it.review.id }.toSet()
+        _state.update {
+            it.copy(
+                clusters = clusters,
+                individualReviews = individuals,
+                geoJson = generateGeoJson(visible),
+                activeClusterId = null,
+                spiderfyNodes = emptyList(),
+                selectedReview = it.selectedReview?.takeIf { selected ->
+                    selected.mapReview.review.id in visibleIds
+                }
+            )
+        }
+    }
+
+    /**
+     * Muestra el panel de la reseña tocada, ya sea un marcador suelto o uno de la espiral,
+     * y consulta en paralelo el nombre del producto y del autor.
+     */
+    fun onReviewClicked(mapReview: MapReview) {
+        val reviewId = mapReview.review.id
+        _state.update { it.copy(selectedReview = MapReviewPreview(mapReview = mapReview)) }
+        viewModelScope.launch {
+            val product = async { products.getProductById(mapReview.review.articleId).getOrNull() }
+            val author = async {
+                try {
+                    users.getById(mapReview.review.userId)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    null
+                }
+            }
+            val productName = product.await()?.name
+            val authorName = author.await()?.username
+            _state.update {
+                val selected = it.selectedReview
+                // Si la persona ya tocó otra reseña, esta respuesta llega tarde y se descarta.
+                if (selected == null || selected.mapReview.review.id != reviewId) return@update it
+                it.copy(
+                    selectedReview = selected.copy(
+                        productName = productName,
+                        authorName = authorName,
+                        loading = false
+                    )
+                )
+            }
+        }
+    }
+
+    /** Cierra el panel de la reseña seleccionada. */
+    fun dismissReviewPreview() {
+        _state.update { it.copy(selectedReview = null) }
     }
 
     /** Convierte la lista de reseñas al formato GeoJSON para clústeres y heatmaps. */
