@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -110,20 +111,22 @@ fun RateProductViewContent(
     }
     // La calificación solo se puede mostrar cuando el ViewModel ya resolvió el producto.
     val product = state.product
+    val listState = rememberLazyListState()
+
+    // El aviso se muestra junto al formulario; al aparecer, la lista se desplaza hasta él
+    // para que se vea aunque la persona esté abajo, junto al botón de publicar.
+    LaunchedEffect(state.error) {
+        if (state.error != null) listState.animateScrollToItem(FORM_ITEM_INDEX)
+    }
 
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
+        state = listState
     ) {
 
         item {
-            state.error?.let {
-                androidx.compose.material3.Text(
-                    stringResource(it),
-                    color = LocalDevicersColors.current.error
-                )
-            }
             Spacer(modifier = Modifier.height(20.dp))
         }
 
@@ -147,6 +150,13 @@ fun RateProductViewContent(
         }
 
         item {
+            state.error?.let {
+                Text(
+                    stringResource(it),
+                    color = LocalDevicersColors.current.error
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
             ReviewForm(
                 title = state.title,
                 onTitleChange = onTitleChange,
@@ -168,6 +178,9 @@ fun RateProductViewContent(
         }
     }
 }
+
+/** Posición del bloque de la reseña en la lista: espacio, producto, calificación y formulario. */
+private const val FORM_ITEM_INDEX = 3
 
 /** Muestra la calificación de producto en tema claro. */
 @Composable

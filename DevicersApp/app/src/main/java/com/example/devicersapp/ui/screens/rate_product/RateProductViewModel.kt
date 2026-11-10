@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.screens.rate_product
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
+import com.example.devicersapp.data.ai.ContentModerationRepository
 import com.example.devicersapp.data.repository.*
 import com.example.devicersapp.ui.models.ReviewDraft
 import com.example.devicersapp.ui.models.toProductContent
@@ -18,7 +19,8 @@ import javax.inject.Inject
 class RateProductViewModel @Inject constructor(
     private val products: ProductRepository,
     private val reviews: ReviewRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val moderation: ContentModerationRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RateProductState())
@@ -66,6 +68,16 @@ class RateProductViewModel @Inject constructor(
                     append(draft.experience.trim())
                     if (draft.advantage.isNotBlank()) append("\n\nVentajas: ${draft.advantage.trim()}")
                     if (draft.disadvantage.isNotBlank()) append("\n\nDesventajas: ${draft.disadvantage.trim()}")
+                }
+                // Antes de publicar, Gemini revisa que la reseña no tenga lenguaje ofensivo.
+                if (!moderation.review("${draft.title.trim()}\n$body").allowed) {
+                    _uiState.update {
+                        it.copy(
+                            saving = false,
+                            error = R.string.review_offensive_content_error
+                        )
+                    }
+                    return@launch
                 }
                 reviews.createReview(
                     ReviewDraft(

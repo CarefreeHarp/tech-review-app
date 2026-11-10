@@ -3,6 +3,7 @@ package com.example.devicersapp.ui.screens.edit_review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
+import com.example.devicersapp.data.ai.ContentModerationRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.data.repository.ProductRepository
@@ -22,7 +23,8 @@ import kotlinx.coroutines.launch
 class EditReviewViewModel @Inject constructor(
     private val reviews: ReviewRepository,
     private val products: ProductRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val moderation: ContentModerationRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditReviewState())
     val uiState: StateFlow<EditReviewState> = _uiState
@@ -112,6 +114,16 @@ class EditReviewViewModel @Inject constructor(
                 }
                 val review = reviews.getReviewById(reviewId).getOrThrow()
                 require(review.userId == userId)
+                // Los cambios pasan por la misma revisión de lenguaje ofensivo que una reseña nueva.
+                if (!moderation.review("${draft.title}\n$body").allowed) {
+                    _uiState.update {
+                        it.copy(
+                            saving = false,
+                            errorResId = R.string.review_offensive_content_error
+                        )
+                    }
+                    return@launch
+                }
                 reviews.updateReview(
                     reviewId,
                     ReviewChanges(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,15 +79,20 @@ fun EditReviewViewContent(
         )
         return
     }
-    LazyColumn(modifier = modifier.padding(horizontal = 20.dp)) {
+    val listState = rememberLazyListState()
+
+    // El aviso se muestra junto al formulario; al aparecer, la lista se desplaza hasta él
+    // para que se vea aunque la persona esté abajo, junto al botón de guardar.
+    LaunchedEffect(state.errorResId) {
+        if (state.errorResId != null) listState.animateScrollToItem(FORM_ITEM_INDEX)
+    }
+
+    LazyColumn(
+        modifier = modifier.padding(horizontal = 20.dp),
+        state = listState
+    ) {
         item {
             Spacer(Modifier.height(20.dp))
-            state.errorResId?.let {
-                Text(
-                    stringResource(it),
-                    color = colors.textPrimary
-                )
-            }
             Text(
                 stringResource(R.string.edit_review_description),
                 style = MaterialTheme.typography.bodyMedium,
@@ -107,6 +113,13 @@ fun EditReviewViewContent(
             Spacer(Modifier.height(28.dp))
         }
         item {
+            state.errorResId?.let {
+                Text(
+                    stringResource(it),
+                    color = colors.error
+                )
+                Spacer(Modifier.height(12.dp))
+            }
             ReviewForm(
                 title = state.title,
                 onTitleChange = onTitleChange,
@@ -125,6 +138,9 @@ fun EditReviewViewContent(
         }
     }
 }
+
+/** Posición del bloque de la reseña en la lista: encabezado y producto, calificación y formulario. */
+private const val FORM_ITEM_INDEX = 2
 
 /** Muestra el formulario de edición con datos precargados para revisar su presentación. */
 @Preview(

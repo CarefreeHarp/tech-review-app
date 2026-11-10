@@ -18,8 +18,13 @@ interface GeminiService {
 /** Contiene la instrucción y las opciones de generación enviadas a Gemini. */
 data class GeminiRequest(
     val contents: List<GeminiContent>,
-    val generationConfig: GeminiGenerationConfig = GeminiGenerationConfig()
+    val generationConfig: GeminiGenerationConfig = GeminiGenerationConfig(),
+    // Solo el moderador la envía; los nulos no se incluyen en el JSON de la petición.
+    val safetySettings: List<GeminiSafetySetting>? = null
 )
+
+/** Ajusta qué tan estricto es Gemini con una categoría de contenido sensible. */
+data class GeminiSafetySetting(val category: String, val threshold: String)
 
 /** Agrupa las partes de texto de un mensaje para la API. */
 data class GeminiContent(val parts: List<GeminiPart>)
@@ -36,7 +41,16 @@ data class GeminiGenerationConfig(
 )
 
 /** Contiene los candidatos devueltos por Gemini; se utiliza el primero. */
-data class GeminiResponse(val candidates: List<GeminiCandidate>? = null)
+data class GeminiResponse(
+    val candidates: List<GeminiCandidate>? = null,
+    val promptFeedback: GeminiPromptFeedback? = null
+)
+
+/** Indica si Gemini bloqueó la instrucción completa por sus filtros de seguridad. */
+data class GeminiPromptFeedback(val blockReason: String? = null)
 
 /** Contiene el mensaje de un candidato de la respuesta. */
-data class GeminiCandidate(val content: GeminiContent? = null)
+data class GeminiCandidate(
+    val content: GeminiContent? = null,
+    val finishReason: String? = null
+)
