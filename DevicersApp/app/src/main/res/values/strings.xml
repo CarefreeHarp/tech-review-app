@@ -855,6 +855,11 @@
     <string name="rate_product_load_error">No se pudo cargar el producto. Elige uno del catálogo actualizado.</string>
     <string name="rate_product_publish_error">No se pudo publicar. Tu borrador se conserva; intenta de nuevo.</string>
     <string name="review_offensive_content_error">Tu reseña tiene lenguaje ofensivo. Edítala para poder publicarla.</string>
+    <string name="review_improve_action">✨ Mejorar redacción con IA</string>
+    <string name="review_improve_loading">Mejorando redacción…</string>
+    <string name="review_improve_undo">Deshacer</string>
+    <string name="review_improve_error">No se pudo mejorar la redacción. Tu texto se conserva.</string>
+    <string name="review_improve_empty">Escribe tu experiencia antes de mejorar la redacción.</string>
     <string name="profile_follow_error">No pudimos actualizar el seguimiento. Intenta nuevamente.</string>
     <string name="push_activity_channel">Actividad de Devicers</string>
     <string name="review_comment_like_error">No pudimos actualizar el me gusta del comentario. Intenta nuevamente.

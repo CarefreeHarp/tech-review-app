@@ -49,6 +49,8 @@ fun EditReviewView(
         onAdvantageChange = viewModel::onAdvantageChange,
         onDisadvantageChange = viewModel::onDisadvantageChange,
         onSave = viewModel::save,
+        onImproveClick = if (viewModel.canImproveWriting) viewModel::improveWriting else null,
+        onUndoImproveClick = viewModel::undoImproveWriting,
         modifier = modifier.fillMaxSize().background(LocalDevicersColors.current.background)
     )
 }
@@ -64,6 +66,8 @@ fun EditReviewViewContent(
     onAdvantageChange: (String) -> Unit,
     onDisadvantageChange: (String) -> Unit,
     onSave: () -> Unit,
+    onImproveClick: (() -> Unit)? = null,
+    onUndoImproveClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -130,9 +134,12 @@ fun EditReviewViewContent(
                 disadvantage = state.disadvantage,
                 onDisadvantageChange = onDisadvantageChange,
                 onPublishClick = onSave,
-                enabled = !state.saving && !state.saved,
+                enabled = !state.saving && !state.saved && !state.improving,
                 submitLabelResId = R.string.edit_review_save,
-                experienceMaxLength = null
+                experienceMaxLength = null,
+                onImproveClick = onImproveClick,
+                improving = state.improving,
+                onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null }
             )
             Spacer(Modifier.height(32.dp))
         }

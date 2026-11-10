@@ -57,6 +57,8 @@ fun RateProductView(
         onDisadvantageChange = viewModel::onDisadvantageChange,
         onChangeProduct = viewModel::onChangeProduct,
         onPublishClick = viewModel::publish,
+        onImproveClick = if (viewModel.canImproveWriting) viewModel::improveWriting else null,
+        onUndoImproveClick = viewModel::undoImproveWriting,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -76,6 +78,8 @@ fun RateProductView(
  * @param onDisadvantageChange Acción al cambiar la desventaja.
  * @param onChangeProduct Acción para cambiar de producto.
  * @param onPublishClick Acción para publicar la calificación.
+ * @param onImproveClick Mejora la redacción con IA; nulo si no hay clave de Gemini.
+ * @param onUndoImproveClick Devuelve el texto anterior a la mejora.
  * @param modifier Modificador aplicado a la lista raíz.
  */
 @Composable
@@ -90,6 +94,8 @@ fun RateProductViewContent(
     onDisadvantageChange: (String) -> Unit,
     onChangeProduct: () -> Unit,
     onPublishClick: () -> Unit,
+    onImproveClick: (() -> Unit)? = null,
+    onUndoImproveClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
@@ -171,7 +177,10 @@ fun RateProductViewContent(
                 onDisadvantageChange = onDisadvantageChange,
 
                 onPublishClick = onPublishClick,
-                enabled = !state.saving
+                enabled = !state.saving && !state.improving,
+                onImproveClick = onImproveClick,
+                improving = state.improving,
+                onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null }
             )
 
             Spacer(modifier = Modifier.height(32.dp))

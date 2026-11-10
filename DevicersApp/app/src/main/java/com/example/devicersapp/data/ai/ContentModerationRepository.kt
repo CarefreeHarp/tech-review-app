@@ -24,6 +24,9 @@ class ContentModerationRepository @Inject constructor(
     private val service: GeminiService,
     @param:Named(ReviewSummaryRepository.GEMINI_API_KEY) private val apiKey: String
 ) {
+    /** Espera antes de reintentar cuando Gemini está saturado; las pruebas la ponen en cero. */
+    internal var retryDelayMillis: Long = 1_000
+
     /** Indica si hay clave configurada; sin ella no se revisa nada. */
     val isAvailable: Boolean get() = apiKey.isNotBlank()
 
@@ -37,7 +40,7 @@ class ContentModerationRepository @Inject constructor(
                 // El moderador necesita leer el texto ofensivo para juzgarlo, así que no se filtra.
                 safetySettings = SAFETY_CATEGORIES.map { GeminiSafetySetting(it, "BLOCK_NONE") }
             )
-            val response = service.generateContent(ReviewSummaryRepository.MODEL, apiKey, request)
+            val response = service.generateWithFallback(ReviewSummaryRepository.MODEL, apiKey, request, retryDelayMillis)
             val candidate = response.candidates?.firstOrNull()
             // Si aun así Gemini bloquea el texto por seguridad, el contenido es ofensivo.
             if (response.promptFeedback?.blockReason != null || candidate?.finishReason in BLOCKED_REASONS) {

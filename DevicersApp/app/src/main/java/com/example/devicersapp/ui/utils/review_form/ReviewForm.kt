@@ -7,14 +7,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,6 +43,9 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * @param enabled Deshabilita los campos y el envío mientras hay una operación pendiente.
  * @param submitLabelResId Texto del botón para publicar o guardar cambios.
  * @param experienceMaxLength Límite opcional; la edición conserva cuerpos existentes completos.
+ * @param onImproveClick Pide mejorar la redacción con IA; si es nulo, el botón no se muestra.
+ * @param improving Indica que la mejora está en curso.
+ * @param onUndoImproveClick Devuelve el texto anterior a la mejora; si es nulo, no se ofrece.
  * @param modifier Modificador aplicado al formulario.
  */
 @Composable
@@ -54,6 +62,9 @@ fun ReviewForm(
     enabled: Boolean = true,
     @androidx.annotation.StringRes submitLabelResId: Int = R.string.rate_product_publish,
     experienceMaxLength: Int? = 500,
+    onImproveClick: (() -> Unit)? = null,
+    improving: Boolean = false,
+    onUndoImproveClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -96,6 +107,15 @@ fun ReviewForm(
             minLines = 4,
             maxLength = experienceMaxLength
         )
+
+        if (onImproveClick != null) {
+            ImproveWritingRow(
+                improving = improving,
+                enabled = enabled,
+                onImproveClick = onImproveClick,
+                onUndoImproveClick = onUndoImproveClick
+            )
+        }
 
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -168,6 +188,63 @@ fun ReviewForm(
     }
 }
 
+/**
+ * Botón para mejorar la redacción con IA y, después de usarlo, la opción de deshacer.
+ *
+ * @param improving Muestra un indicador mientras Gemini responde.
+ * @param enabled Deshabilita el botón mientras el formulario está ocupado.
+ * @param onImproveClick Pide mejorar la redacción.
+ * @param onUndoImproveClick Devuelve el texto anterior; si es nulo, no se muestra.
+ */
+@Composable
+private fun ImproveWritingRow(
+    improving: Boolean,
+    enabled: Boolean,
+    onImproveClick: () -> Unit,
+    onUndoImproveClick: (() -> Unit)?
+) {
+    val colors = LocalDevicersColors.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(
+            onClick = onImproveClick,
+            enabled = enabled && !improving,
+            modifier = Modifier.testTag("review_improve_button")
+        ) {
+            if (improving) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    color = colors.primary,
+                    strokeWidth = 2.dp
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = stringResource(
+                    if (improving) R.string.review_improve_loading else R.string.review_improve_action
+                ),
+                color = colors.primaryText,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+        if (onUndoImproveClick != null && !improving) {
+            TextButton(
+                onClick = onUndoImproveClick,
+                enabled = enabled,
+                modifier = Modifier.testTag("review_improve_undo")
+            ) {
+                Text(
+                    text = stringResource(R.string.review_improve_undo),
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun ReviewFormPreview() {
@@ -182,6 +259,7 @@ fun ReviewFormPreview() {
             disadvantage = "",
             onDisadvantageChange = {},
             onPublishClick = {},
+            onImproveClick = {},
             modifier = Modifier.padding(16.dp)
         )
     }

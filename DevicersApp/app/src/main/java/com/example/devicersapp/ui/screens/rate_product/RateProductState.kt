@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.rate_product
 
+import com.example.devicersapp.data.ai.ReviewText
 import com.example.devicersapp.ui.models.ProductContent
 
 /** Representa el producto calificado y el formulario completo de la reseña. */
@@ -13,5 +14,8 @@ data class RateProductState(
     val loading: Boolean = false,
     val saving: Boolean = false,
     val published: Boolean = false,
+    // Mejora de redacción con IA: si está en curso y el texto previo para poder deshacerla.
+    val improving: Boolean = false,
+    val textBeforeImprovement: ReviewText? = null,
     @param:androidx.annotation.StringRes val error: Int? = null
 )
