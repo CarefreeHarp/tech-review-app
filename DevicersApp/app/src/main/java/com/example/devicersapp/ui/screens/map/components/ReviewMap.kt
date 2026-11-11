@@ -47,7 +47,8 @@ import kotlinx.coroutines.launch
 import java.net.URL
 
 /**
- * Muestra el mapa de MapTiler con los colores de Devicers y los marcadores de las reseñas.
+ * Muestra las calles con la paleta Devicers y la vista satelital con el estilo original de MapTiler.
+ * Los controles y marcadores de reseñas conservan los colores de la aplicación en ambas vistas.
  * Recibe del estado las reseñas ya consultadas y el lugar al que debe moverse el mapa.
  *
  * @param state Reseñas y último encuadre solicitado por la pantalla.
@@ -94,21 +95,14 @@ fun ReviewMap(
             override fun onMapViewInitialized() {
                 scope.launch {
                     try {
-                        val style = checkNotNull(controller.style)
-                        if (state.satellite) {
-                            applySatelliteLabelColors(
-                                style = style,
-                                styleUrl = (referenceStyle as MTMapReferenceStyle.CUSTOM).url,
+                        // El estilo híbrido conserva sus etiquetas, iconos y vías originales.
+                        if (!state.satellite) {
+                            applyDevicersMapColors(
+                                style = checkNotNull(controller.style),
+                                variant = variant,
                                 colors = colors
                             )
-                            ready = true
-                            return@launch
                         }
-                        applyDevicersMapColors(
-                            style = style,
-                            variant = variant,
-                            colors = colors
-                        )
                         rendered.cameraRequest = -1
                         ready = true
                     } catch (cancelled: CancellationException) {
@@ -160,7 +154,7 @@ fun ReviewMap(
     }
 
     // Compara el zoom actual con el umbral parametrizado en ReviewMapDefaults.
-    val isZoomOut = state.cameraZoom < ReviewMapDefaults.ZOOM_HEATMAP_THRESHOLD
+    val isZoomOut = state.cameraZoom <= ReviewMapDefaults.ZOOM_HEATMAP_THRESHOLD
 
     Box(modifier = modifier) {
         key(controller) {
@@ -236,7 +230,8 @@ fun ReviewMap(
                             coordinates = LngLat(
                                 mapReview.location.longitude,
                                 mapReview.location.latitude
-                            )
+                            ),
+                            anchor = Alignment.BottomCenter
                         ) {
                             ReviewCategoryMarker(
                                 categoryId = mapReview.review.article?.categoryId,
@@ -255,7 +250,8 @@ fun ReviewMap(
                             coordinates = LngLat(
                                 cluster.center.longitude,
                                 cluster.center.latitude
-                            )
+                            ),
+                            anchor = Alignment.BottomCenter
                         ) {
                             ClusterMarker(
                                 count = cluster.reviews.size,
@@ -273,7 +269,8 @@ fun ReviewMap(
                             coordinates = LngLat(
                                 node.targetLocation.longitude,
                                 node.targetLocation.latitude
-                            )
+                            ),
+                            anchor = Alignment.Center
                         ) {
                             AnimatedVisibility(
                                 visible = true,
@@ -283,7 +280,8 @@ fun ReviewMap(
                                 ReviewCategoryMarker(
                                     categoryId = node.review.review.article?.categoryId,
                                     categoryName = node.review.review.article?.categoryName,
-                                    onClick = { onReviewClick(node.review) }
+                                    onClick = { onReviewClick(node.review) },
+                                    showPointer = false
                                 )
                             }
                         }
@@ -314,9 +312,8 @@ fun ReviewMap(
  * Configuración general del mapa para modificar fácilmente el comportamiento visual.
  */
 object ReviewMapDefaults {
-    // Nivel de zoom donde el heatmap cambia a marcadores individuales.
-    // Sube a 14.0 o 15.0 si quieres que el heatmap continúe visible incluso más cerca.
-    const val ZOOM_HEATMAP_THRESHOLD = 14.5
+    // El umbral está incluido: hasta este zoom se muestra calor; por encima, clústeres y marcadores.
+    const val ZOOM_HEATMAP_THRESHOLD = 3.0
 }
 
 /**

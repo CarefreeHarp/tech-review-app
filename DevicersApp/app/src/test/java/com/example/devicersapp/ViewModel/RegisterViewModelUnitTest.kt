@@ -139,6 +139,11 @@ class RegisterViewModelUnitTest {
             users.registerFcmToken()
         } returns Result.success(Unit)
 
+        // Simulamos el envío exitoso del correo de verificación.
+        coEvery {
+            authRepository.sendEmailVerification()
+        } returns Result.success(Unit)
+
         var callbackExecuted = false
 
         // act

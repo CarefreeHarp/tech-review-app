@@ -64,7 +64,8 @@ fun ActivityCard(
     profileImageUrl: String? = null,
     actorName: String = "",
     productName: String? = null,
-    followEnabled: Boolean = true
+    followEnabled: Boolean = true,
+    isActorVerified: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     // El tiempo se deriva al renderizar para evitar guardar textos como "Hace 5 m" en los datos.
@@ -109,7 +110,8 @@ fun ActivityCard(
             userId = activity.actorProfileId.toIntOrNull(),
             profileId = activity.actorProfileId,
             type = activity.type,
-            ringColor = if (isHighlighted) colors.surface else colors.background
+            ringColor = if (isHighlighted) colors.surface else colors.background,
+            isVerified = isActorVerified
         )
 
         Spacer(modifier = Modifier.width(16.dp))

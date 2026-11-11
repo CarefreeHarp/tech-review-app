@@ -129,8 +129,38 @@ class OwnProfileViewModel @Inject constructor(
         }
     }
 
+    /** Reenvía el correo de verificación y muestra si se envió o el motivo del fallo. */
+    fun onResendVerificationEmail() {
+        if (_uiState.value.verificationEmailSending) return
+        _uiState.update {
+            it.copy(
+                verificationEmailSending = true,
+                verificationMessageResId = null,
+                verificationErrorMessage = null
+            )
+        }
+        viewModelScope.launch {
+            val result = auth.sendEmailVerification()
+            _uiState.update {
+                it.copy(
+                    verificationEmailSending = false,
+                    verificationMessageResId = if (result.isSuccess) R.string.email_verification_sent else null,
+                    verificationErrorMessage = result.exceptionOrNull()?.message
+                )
+            }
+        }
+    }
+
     private suspend fun fetchProfile() {
-        val user = users.getAuthenticatedUser()
+        val storedUser = users.getAuthenticatedUser()
+        // Si el usuario ya pulsó el enlace, el perfil se marca antes de leerlo; un fallo conserva lo guardado.
+        val user = try {
+            users.syncEmailVerification(storedUser)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            storedUser
+        }
         val data = users.getProfile(user.id)
         val profile = data.user.toProfileContent(
             data.reviews.size,
@@ -148,7 +178,8 @@ class OwnProfileViewModel @Inject constructor(
                 profile = profile,
                 reviews = contents,
                 loading = false,
-                deleting = false
+                deleting = false,
+                isEmailVerified = data.user.isEmailVerified
             )
         }
     }

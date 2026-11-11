@@ -19,7 +19,8 @@ data class CommentThreadItem(
     val depth: Int,
     val likes: Int,
     val authorImageUrl: String? = comment.userProfileImageUrl,
-    val isLiked: Boolean = false
+    val isLiked: Boolean = false,
+    val authorIsVerified: Boolean = false
 )
 
 /** Reseña completa con las relaciones necesarias para su detalle. */

@@ -19,13 +19,15 @@ object RepositoryModule {
         reviews: ReviewRepository,
         storage: StorageRemoteDataSource,
         messaging: MessagingRemoteDataSource,
-        follows: FollowRepository
+        follows: FollowRepository,
+        auth: AuthRemoteDataSource
     ): UserRepository = UserRepository(
         source,
         reviews,
         storage,
         messaging,
-        follows
+        follows,
+        auth
     )
 
     @Provides

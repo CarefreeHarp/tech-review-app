@@ -47,16 +47,20 @@ class ReviewViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var currentUserId: Int? = null
 
-    /** Carga la reseña solicitada, si está guardada y su estado de interacción. */
+    /** Verificación del usuario autenticado; se aplica a los comentarios que publica sin recargar el hilo. */
+    private var currentUserIsVerified = false
+
+    /** Carga la reseña, el producto, su estado de guardado y las interacciones del usuario. */
     fun loadReview(reviewId: Int) {
         if (_uiState.value.deletionRequested) return
         loadJob?.cancel()
         _uiState.update { ReviewState(loading = true) }
         loadJob = viewModelScope.launch {
             try {
-                val currentId = users.getAuthenticatedUser().id
+                val currentUser = users.getAuthenticatedUser()
+                val currentId = currentUser.id
                 currentUserId = currentId
-
+                currentUserIsVerified = currentUser.isEmailVerified
                 val review = articleReviews.getReviewDetail(
                     reviewId,
                     currentId
@@ -388,7 +392,7 @@ class ReviewViewModel @Inject constructor(
     private fun ReviewState.withPublishedComment(comment: CommentInfo): ReviewState {
         val parentIndex = replies.indexOfFirst { it.id == comment.parentCommentId }
         if (comment.parentCommentId == null || parentIndex < 0) {
-            val updatedReplies = replies + comment.toReplyContent()
+            val updatedReplies = replies + comment.toReplyContent(authorIsVerified = currentUserIsVerified)
             return copy(replies = updatedReplies, review = review?.copy(comments = updatedReplies))
         }
 
@@ -396,7 +400,13 @@ class ReviewViewModel @Inject constructor(
         val insertIndex = (parentIndex + 1 until replies.size)
             .firstOrNull { replies[it].depth <= parentDepth } ?: replies.size
         val updatedReplies = replies.toMutableList().apply {
-            add(insertIndex, comment.toReplyContent(depth = parentDepth + 1))
+            add(
+                insertIndex,
+                comment.toReplyContent(
+                    depth = parentDepth + 1,
+                    authorIsVerified = currentUserIsVerified
+                )
+            )
         }
         val updatedExpanded = expandedReplies
             .mapKeys { (index, _) -> if (index >= insertIndex) index + 1 else index } + (parentIndex to true)

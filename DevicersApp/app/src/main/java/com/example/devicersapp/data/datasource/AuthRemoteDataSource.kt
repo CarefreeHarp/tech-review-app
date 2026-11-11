@@ -70,6 +70,33 @@ class AuthRemoteDataSource @Inject constructor(private val auth: FirebaseAuth) {
         }
     }
 
+    /**
+     * Pide a Firebase que envíe el correo con el enlace para crear una contraseña nueva.
+     * Solo aplica a cuentas de correo y contraseña; las cuentas sociales son independientes.
+     */
+    suspend fun sendPasswordResetEmail(email: String) {
+        // Sin esta indicación, Firebase usa el idioma de la plantilla de la consola (inglés por defecto).
+        auth.setLanguageCode("es")
+        auth.sendPasswordResetEmail(email).await()
+    }
+
+    /** Envía a la cuenta actual el correo con el enlace que confirma que la dirección le pertenece. */
+    suspend fun sendEmailVerification() {
+        val user = checkNotNull(auth.currentUser) { "Usuario no autenticado" }
+        auth.setLanguageCode("es")
+        user.sendEmailVerification().await()
+    }
+
+    /**
+     * Consulta de nuevo la cuenta en Firebase y devuelve si su correo ya está verificado.
+     * La copia local de la cuenta no cambia sola cuando el usuario pulsa el enlace en otra aplicación.
+     */
+    suspend fun reloadEmailVerification(): Boolean {
+        val user = checkNotNull(auth.currentUser) { "Usuario no autenticado" }
+        user.reload().await()
+        return auth.currentUser?.isEmailVerified == true
+    }
+
     fun signOut() {
         auth.signOut()
     }

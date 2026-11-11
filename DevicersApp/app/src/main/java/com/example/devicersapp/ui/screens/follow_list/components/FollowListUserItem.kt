@@ -41,7 +41,8 @@ fun FollowListUserItem(
             avatarResId = R.drawable.no_pfp_icon,
             imageUrl = user.imageUrl,
             userId = user.id,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(48.dp),
+            isVerified = user.isVerified
         )
         Column(
             Modifier.weight(1f),

@@ -7,7 +7,8 @@ data class CreateUserRequestDto(
     val firebase_uid: String,
     val email: String,
     val username: String,
-    val profile_image_url: String?
+    val profile_image_url: String?,
+    val email_verified: Boolean
 )
 
 /** Traduce el modelo de registro al contrato HTTP. */
@@ -15,5 +16,6 @@ fun UserDraft.toCreateUserRequestDto() = CreateUserRequestDto(
     firebaseUid,
     email,
     username,
-    profileImageUrl
+    profileImageUrl,
+    isEmailVerified
 )

@@ -16,4 +16,6 @@ data class UserInfo(
     val followersCount: Int = 0,
     val followsCount: Int = 0,
     val reviewBookmarksCount: Int = 0,
+    // Indica si el correo fue verificado; habilita la palomita junto a la foto del usuario.
+    val isEmailVerified: Boolean = false,
 )

@@ -18,7 +18,8 @@ class UserRepository(
     private val reviews: ReviewRepository,
     private val storage: StorageRemoteDataSource,
     private val messaging: MessagingRemoteDataSource,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val auth: AuthRemoteDataSource
 ) {
     /** Resuelve el perfil por el UID actual de Auth sin conservar una copia global. */
     suspend fun getAuthenticatedUser(): UserInfo {
@@ -45,6 +46,33 @@ class UserRepository(
             changes
         )
     }
+
+    /** Marca el perfil como verificado; lo usan las cuentas sociales, que se consideran verificadas. */
+    suspend fun markEmailVerified(userId: Int): UserInfo =
+        source.updateProfile(
+            userId,
+            UserChanges(isEmailVerified = true)
+        )
+
+    /**
+     * Copia al perfil la verificación que Firebase Auth confirma para la cuenta actual.
+     * Firebase solo informa la verificación al propio usuario; guardarla en el perfil permite que los
+     * demás vean la palomita. Un perfil ya verificado se devuelve sin consultar Firebase.
+     */
+    suspend fun syncEmailVerification(user: UserInfo): UserInfo {
+        if (user.isEmailVerified) return user
+        return if (auth.reloadEmailVerification()) markEmailVerified(user.id) else user
+    }
+
+    /** Sincroniza la verificación del usuario autenticado sin bloquear el flujo que la invoca. */
+    suspend fun syncAuthenticatedEmailVerification(): Result<Unit> =
+        withTimeoutOrNull(EMAIL_VERIFICATION_TIMEOUT_MS) {
+            repositoryResult {
+                if (Utils.getCurrentUser() == null) return@repositoryResult
+                syncEmailVerification(getAuthenticatedUser())
+                Unit
+            }
+        } ?: Result.failure(TimeoutException("Sincronizar la verificación superó el tiempo de espera."))
 
     /** Publica la foto en una ruta nueva y actualiza el perfil mediante la implementación elegida. */
     suspend fun saveProfile(
@@ -103,5 +131,6 @@ class UserRepository(
 
     private companion object {
         const val FCM_TOKEN_TIMEOUT_MS = 5_000L
+        const val EMAIL_VERIFICATION_TIMEOUT_MS = 5_000L
     }
 }

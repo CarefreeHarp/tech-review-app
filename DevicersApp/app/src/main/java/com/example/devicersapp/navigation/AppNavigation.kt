@@ -62,6 +62,9 @@ import com.example.devicersapp.ui.screens.rate_product.RateProductView
 import com.example.devicersapp.ui.screens.rate_product.RateProductViewModel
 import com.example.devicersapp.ui.screens.register.RegisterView
 import com.example.devicersapp.ui.screens.register.RegisterViewModel
+import com.example.devicersapp.ui.screens.forgot_password.ForgotPasswordView
+import com.example.devicersapp.ui.screens.forgot_password.ForgotPasswordViewModel
+import android.net.Uri
 import com.example.devicersapp.ui.screens.request_product.RequestProductView
 import com.example.devicersapp.ui.screens.request_product.RequestProductViewModel
 import com.example.devicersapp.ui.screens.review.ReviewView
@@ -112,6 +115,12 @@ sealed class AppDestination(val route: String) {
         fun createRoute(provider: String) = "$route/$provider"
     }
     data object Register : AppDestination("register")
+    data object ForgotPassword : AppDestination("forgot-password") {
+        val routeWithEmail = "$route?email={email}"
+
+        // El correo se codifica porque puede contener caracteres reservados en una ruta, como "+".
+        fun createRoute(email: String) = "$route?email=${Uri.encode(email)}"
+    }
     data object SearchProfile : AppDestination("search-profile")
     data object FoundProducts : AppDestination("found-products") {
 
@@ -273,6 +282,10 @@ fun AppNavigation(
             ?: ownProfileState?.displayName ?: savedProfileState?.profile?.username)?.asUserHandle(),
         topBarProfileImageUrl = ownProfileState?.profileImageUrl ?: savedProfileState?.profileImageUrl
         ?: activityState?.currentProfile?.profileImageUrl,
+        // Todos estos estados describen al usuario autenticado, así que basta con que uno lo confirme.
+        topBarProfileVerified = ownProfileState?.isEmailVerified == true ||
+            savedProfileState?.profile?.isVerified == true ||
+            activityState?.currentProfile?.isEmailVerified == true,
         topBarUserId = when (route) {
             "${AppDestination.Profile.route}/{profileId}" -> backStackEntry?.arguments?.getString("profileId")
             AppDestination.OwnProfile.routeWithDeletionArgument,
@@ -369,7 +382,21 @@ fun AppNavigation(
                     viewModel = accessViewModel,
                     onSocialClick = { provider ->
                         navController.navigate(AppDestination.SocialAuth.createRoute(provider))
+                    },
+                    onForgotPasswordClick = { email ->
+                        navController.navigate(AppDestination.ForgotPassword.createRoute(email))
                     }
+                )
+            }
+            composable(
+                route = AppDestination.ForgotPassword.routeWithEmail,
+                arguments = listOf(navArgument("email") { type = NavType.StringType; defaultValue = "" })
+            ) {
+                val forgotPasswordViewModel = viewModel<ForgotPasswordViewModel>()
+
+                ForgotPasswordView(
+                    viewModel = forgotPasswordViewModel,
+                    onSignInClick = { navController.popBackStack() }
                 )
             }
             // Access y Register comparten este destino. El proveedor se inicia en SocialAuthView;

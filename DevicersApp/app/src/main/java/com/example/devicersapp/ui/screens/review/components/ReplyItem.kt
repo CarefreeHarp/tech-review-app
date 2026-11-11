@@ -100,7 +100,8 @@ fun ReplyItem(
                 imageUrl = reply.authorImageUrl,
                 userId = reply.authorId.toIntOrNull(),
                 profileId = reply.authorId,
-                modifier = Modifier.size(ReplyAvatarSize)
+                modifier = Modifier.size(ReplyAvatarSize),
+                isVerified = reply.authorIsVerified
             )
 
             Spacer(Modifier.width(12.dp))

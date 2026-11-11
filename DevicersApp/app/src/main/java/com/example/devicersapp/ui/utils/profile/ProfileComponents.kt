@@ -24,6 +24,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import coil3.compose.AsyncImage
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Icon
+import com.example.devicersapp.ui.theme.DevicersAppTheme
+
+/** Fracción del avatar que ocupa la insignia de verificado, para que escale con cada tamaño de foto. */
+private const val VERIFIED_BADGE_FRACTION = 0.36f
 
 /** Presenta un único prefijo @ sin mantener datos de autenticación ni estado global. */
 fun String.asUserHandle(): String {
@@ -40,6 +48,8 @@ fun String.asUserHandle(): String {
  * @param userId Identificador del usuario al que conduce el avatar.
  * @param profileId Identificador del perfil al que conduce la foto, incluidos los perfiles locales.
  * @param onProfileClick Acción del padre al pulsar la foto; recibe el identificador del perfil.
+ * @param isVerified Muestra la palomita de correo verificado sobre una esquina de la foto.
+ * @param verifiedBadgeAlignment Esquina de la palomita; permite evitar otras insignias superpuestas.
  */
 @Composable
 fun ProfileAvatar(
@@ -48,10 +58,13 @@ fun ProfileAvatar(
     modifier: Modifier = Modifier,
     userId: Int? = null,
     profileId: String? = userId?.toString(),
-    onProfileClick: ((String) -> Unit)? = null
+    onProfileClick: ((String) -> Unit)? = null,
+    isVerified: Boolean = false,
+    verifiedBadgeAlignment: Alignment = Alignment.BottomEnd
 ) {
     val resolvedImageUrl = imageUrl
-    val avatarModifier = modifier.clip(CircleShape).then(
+    // El recorte circular se aplica solo a la foto para que la palomita pueda sobresalir del círculo.
+    val imageModifier = Modifier.fillMaxSize().clip(CircleShape).then(
         if (!profileId.isNullOrBlank() && onProfileClick != null) {
             Modifier.clickable { onProfileClick(profileId) }
         } else Modifier
@@ -60,15 +73,57 @@ fun ProfileAvatar(
     val placeholderPainter = painterResource(avatarResId)
     val errorPainter = painterResource(R.drawable.pfp_error)
 
-    AsyncImage(
-        model = resolvedImageUrl?.takeIf { it.isNotBlank() },
-        contentDescription = null,
-        placeholder = placeholderPainter,
-        fallback = fallbackPainter,
-        error = errorPainter,
-        modifier = avatarModifier,
-        contentScale = ContentScale.Crop
-    )
+    Box(modifier = modifier) {
+        AsyncImage(
+            model = resolvedImageUrl?.takeIf { it.isNotBlank() },
+            contentDescription = null,
+            placeholder = placeholderPainter,
+            fallback = fallbackPainter,
+            error = errorPainter,
+            modifier = imageModifier,
+            contentScale = ContentScale.Crop
+        )
+        if (isVerified) {
+            VerifiedBadge(
+                modifier = Modifier
+                    .align(verifiedBadgeAlignment)
+                    .fillMaxSize(VERIFIED_BADGE_FRACTION)
+            )
+        }
+    }
+}
+
+/**
+ * Insignia circular con una palomita que indica que el usuario verificó su correo.
+ * Su tamaño lo define el padre; [ProfileAvatar] la escala en proporción a la foto.
+ *
+ * @param modifier Modificador aplicado al círculo de la insignia.
+ */
+@Composable
+fun VerifiedBadge(modifier: Modifier = Modifier) {
+    val colors = LocalDevicersColors.current
+
+    Box(
+        modifier = modifier
+            .background(
+                colors.primary,
+                CircleShape
+            )
+            // El anillo del color del fondo separa la insignia de la foto que tiene detrás.
+            .border(
+                1.5.dp,
+                colors.background,
+                CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.verified_icon),
+            contentDescription = stringResource(R.string.verified_badge_description),
+            tint = colors.textOnPrimary,
+            modifier = Modifier.fillMaxSize(0.65f)
+        )
+    }
 }
 
 /** Muestra un error del perfil con la acción de reintento, sin datos de muestra. */
@@ -104,10 +159,22 @@ fun ProfileLoadStatus(
 @Composable
 @Preview(showBackground = true)
 fun ProfileAvatarPreview() {
-    ProfileAvatar(
-        avatarResId = R.drawable.no_pfp_icon,
-        modifier = Modifier.size(64.dp)
-    )
+    DevicersAppTheme {
+        ProfileAvatar(
+            avatarResId = R.drawable.no_pfp_icon,
+            modifier = Modifier.size(64.dp),
+            isVerified = true
+        )
+    }
+}
+
+/** Muestra una vista previa de la insignia de correo verificado. */
+@Composable
+@Preview(showBackground = true)
+fun VerifiedBadgePreview() {
+    DevicersAppTheme {
+        VerifiedBadge(modifier = Modifier.size(24.dp))
+    }
 }
 
 /** Muestra el mensaje de error y el reintento del perfil. */

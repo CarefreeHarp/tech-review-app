@@ -5,7 +5,9 @@ import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.datasource.AuthRemoteDataSource
 import com.example.devicersapp.data.datasource.MessagingRemoteDataSource
+import com.google.firebase.auth.FirebaseAuth
 import com.example.devicersapp.data.datasource.StorageRemoteDataSource
 import com.example.devicersapp.data.datasource.implementations.firestore.CommentLikeRemoteDataSourceFirestoreImplementation
 import com.example.devicersapp.data.datasource.implementations.firestore.CommentRemoteDataSourceFirestoreImplementation
@@ -59,7 +61,8 @@ class UserRepositoryIntegrationTest {
             reviewRepository,
             StorageRemoteDataSource(FirebaseStorage.getInstance(db.app)),
             MessagingRemoteDataSource(FirebaseMessaging.getInstance()),
-            followRepository
+            followRepository,
+            AuthRemoteDataSource(FirebaseAuth.getInstance(db.app))
         )
 
         // Datos replicables y autónomos: cada prueba empieza con los mismos 10 usuarios (IDs 1000 a 1009).

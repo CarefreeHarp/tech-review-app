@@ -31,9 +31,9 @@ class CommentRepository(
                     { it.id })
             )
         // Un mismo autor puede comentar varias veces: se resuelve cada ID solo una vez por carga.
-        val missingPhotoUserIds = comments.filter { it.userProfileImageUrl.isNullOrBlank() }
-            .map { it.userId }.toSet()
-        val authors = if (missingPhotoUserIds.isEmpty()) emptyMap() else users.getByIds(missingPhotoUserIds)
+        // Se consultan todos los autores porque la verificación del correo no se copia en los comentarios.
+        val authorIds = comments.map { it.userId }.toSet()
+        val authors = if (authorIds.isEmpty()) emptyMap() else users.getByIds(authorIds)
         val commentsByParentId = comments.groupBy { it.parentCommentId }
         val activeCommentIds = comments.map { it.id }.toSet()
         val visitedCommentIds = mutableSetOf<Int>()
@@ -49,7 +49,8 @@ class CommentRepository(
                 likes = comment.likesCount,
                 isLiked = comment.id in likedIds,
                 authorImageUrl = comment.userProfileImageUrl?.takeIf { it.isNotBlank() }
-                    ?: authors[comment.userId]?.profileImageUrl
+                    ?: authors[comment.userId]?.profileImageUrl,
+                authorIsVerified = authors[comment.userId]?.isEmailVerified == true
             )
             commentsByParentId[comment.id].orEmpty().forEach {
                 appendComment(

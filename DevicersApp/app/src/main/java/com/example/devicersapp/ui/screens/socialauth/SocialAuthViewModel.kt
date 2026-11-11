@@ -200,7 +200,9 @@ class SocialAuthViewModel @Inject constructor(
                         firebaseUid = Utils.getCurrentUserId(),
                         email = user.email.orEmpty(),
                         username = username,
-                        profileImageUrl = user.photoUrl?.toString()
+                        profileImageUrl = user.photoUrl?.toString(),
+                        // Google, Facebook y GitHub ya validaron la cuenta, así que se crea verificada de una vez.
+                        isEmailVerified = true
                     )
                 )
                 users.registerFcmToken()
@@ -237,6 +239,8 @@ class SocialAuthViewModel @Inject constructor(
                 )
             }
         } else {
+            // Los perfiles sociales creados antes de la verificación se marcan al volver a iniciar sesión.
+            if (!profile.isEmailVerified) users.markEmailVerified(profile.id)
             users.registerFcmToken()
             onSuccess()
         }

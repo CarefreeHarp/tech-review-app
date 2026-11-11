@@ -18,7 +18,8 @@ data class UserFirestoreDto(
     val updated_at: Timestamp?,
     val followers_count: Int = 0,
     val follows_count: Int = 0,
-    val review_bookmarks_count: Int = 0
+    val review_bookmarks_count: Int = 0,
+    val email_verified: Boolean = false
 )
 
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
@@ -40,7 +41,9 @@ internal fun Map<String, Any?>.toUserFirestoreDto(): UserFirestoreDto = UserFire
     updated_at = getTimestamp("updated_at"),
     followers_count = optionalInteger("followers_count") ?: 0,
     follows_count = optionalInteger("follows_count") ?: 0,
-    review_bookmarks_count = optionalInteger("review_bookmarks_count") ?: 0
+    review_bookmarks_count = optionalInteger("review_bookmarks_count") ?: 0,
+    // Los perfiles creados antes de la verificación no tienen el campo y se tratan como no verificados.
+    email_verified = if (get("email_verified") == null) false else flag("email_verified")
 )
 
 /** Traduce el transporte al modelo común conservando campos y referencias. */
@@ -57,7 +60,8 @@ fun UserFirestoreDto.toUserInfo(): UserInfo = UserInfo(
     updatedAt = checkNotNull(updated_at.isoText()) { "Fecha updated_at ausente" },
     followersCount = followers_count,
     followsCount = follows_count,
-    reviewBookmarksCount = review_bookmarks_count
+    reviewBookmarksCount = review_bookmarks_count,
+    isEmailVerified = email_verified
 )
 
 /** Proyecta el mismo documento a una identidad pública sin otro DTO redundante. */
@@ -65,5 +69,6 @@ fun UserFirestoreDto.toUserSummary() = UserSummary(
     id,
     username,
     biography,
-    profile_image_url
+    profile_image_url,
+    email_verified
 )

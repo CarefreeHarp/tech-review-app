@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
  * @param topBarUserHandleResId Recurso del nombre de usuario que muestra la barra superior de perfil.
  * @param topBarUserHandle Alias dinámico de la cuenta autenticada que sustituye el recurso cuando existe.
  * @param topBarProfileImageUrl URL de la foto del usuario autenticado para encabezados que la muestran.
+ * @param topBarProfileVerified Indica si el usuario autenticado verificó su correo, para su foto del encabezado.
  * @param modifier Modificador aplicado al contenedor principal.
  * @param onNavigationItemClick Acción solicitada al seleccionar un elemento de navegación.
  * @param onTopBarBackClick Acción solicitada por una barra superior con regreso interactivo.
@@ -63,6 +64,7 @@ fun DevicersScaffold(
     @StringRes topBarUserHandleResId: Int? = null,
     topBarUserHandle: String? = null,
     topBarProfileImageUrl: String? = null,
+    topBarProfileVerified: Boolean = false,
     topBarUserId: String? = null,
     modifier: Modifier = Modifier,
     onNavigationItemClick: (String) -> Unit = {},
@@ -224,7 +226,8 @@ fun DevicersScaffold(
                                 TopBarStyle.Activity -> ActivityTopBar(
                                     onProfileClick = onProfileClick,
                                     profileImageUrl = topBarProfileImageUrl,
-                                    profileId = topBarUserId
+                                    profileId = topBarUserId,
+                                    isProfileVerified = topBarProfileVerified
                                 )
 
                                 null -> Unit

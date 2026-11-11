@@ -106,7 +106,8 @@ fun FeedReviewItem(
                         avatarResId = R.drawable.no_pfp_icon,
                         userId = review.authorId,
                         imageUrl = review.authorImage,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(34.dp),
+                        isVerified = review.authorIsVerified
                     )
                     Spacer(modifier = Modifier.width(9.dp))
                     Text(

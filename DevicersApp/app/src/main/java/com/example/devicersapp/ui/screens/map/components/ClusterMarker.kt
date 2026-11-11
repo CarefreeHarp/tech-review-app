@@ -4,7 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.Image
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,9 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.devicersapp.ui.theme.DevicersAppTheme
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
@@ -60,24 +64,34 @@ fun ClusterMarker(
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
+                .width(52.dp)
+                .height(64.dp)
                 .clickable { onClick() }
         ) {
             // Burbuja central con el logo de Devicers
             Box(
                 modifier = Modifier
-                    .size(46.dp)
-                    .align(Alignment.Center)
-                    .shadow(elevation = 8.dp, shape = CircleShape)
-                    .clip(CircleShape)
+                    .width(46.dp)
+                    .height(60.dp)
+                    .align(Alignment.BottomCenter)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = MapMarkerShape
+                    )
+                    .clip(MapMarkerShape)
                     .background(colors.surface)
-                    .border(2.5.dp, colors.primary, CircleShape)
-                    .padding(6.dp),
-                contentAlignment = Alignment.Center
+                    .border(
+                        width = 2.5.dp,
+                        color = colors.primary,
+                        shape = MapMarkerShape
+                    )
+                    .padding(top = 9.dp),
+                contentAlignment = Alignment.TopCenter
             ) {
-                Image(
-                    painter = painterResource(R.drawable.centermap_icon), // Sustituye por el nombre de tu logo si es diferente
-                    contentDescription = "Cluster Devicers",
+                Icon(
+                    painter = painterResource(R.drawable.logo_icono_claro),
+                    contentDescription = stringResource(R.string.map_cluster_marker),
+                    tint = colors.textPrimary,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -86,19 +100,32 @@ fun ClusterMarker(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 2.dp, y = (-2).dp)
+                    .offset(
+                        x = 2.dp,
+                        y = (-2).dp
+                    )
                     .size(20.dp)
                     .clip(CircleShape)
                     .background(colors.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (count > 99) "99+" else count.toString(),
+                    text = if (count > 99) stringResource(R.string.map_cluster_count_overflow) else count.toString(),
                     color = colors.textOnPrimary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.labelSmall
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ClusterMarkerPreview() {
+    DevicersAppTheme {
+        ClusterMarker(
+            count = 25,
+            onClick = {}
+        )
     }
 }

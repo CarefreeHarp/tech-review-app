@@ -12,51 +12,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.net.URL
-
-/** Aplica colores legibles de la paleta a los nombres y vías sobre la imagen satelital. */
-internal suspend fun applySatelliteLabelColors(
-    style: MTStyle,
-    styleUrl: URL,
-    colors: DevicersColorPalette
-) {
-    val layerJson = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(styleUrl).build()
-        OkHttpClient().newCall(request).execute().use { response ->
-            check(response.isSuccessful)
-            checkNotNull(response.body?.string())
-        }
-    }
-    val layers = JSONObject(layerJson).getJSONArray("layers")
-    for (index in 0 until layers.length()) {
-        val layer = layers.getJSONObject(index)
-        val id = layer.getString("id")
-        when (layer.getString("type")) {
-            "symbol" -> {
-                style.setPaintPropertyAwait(
-                    id,
-                    "text-color",
-                    PropertyValue.Color(colors.textOnPrimary.toArgb())
-                )
-                style.setPaintPropertyAwait(
-                    id,
-                    "text-halo-color",
-                    PropertyValue.Color(colors.primary.toArgb())
-                )
-                style.setPaintPropertyAwait(
-                    id,
-                    "icon-opacity",
-                    PropertyValue.Num(0.0)
-                )
-            }
-            "line" -> style.setPaintPropertyAwait(
-                id,
-                "line-color",
-                PropertyValue.Color(colors.mapMajorRoad.toArgb())
-            )
-        }
-    }
-}
 
 /**
  * Descarga el estilo de calles y adapta cada parte a los colores del tema de Devicers.

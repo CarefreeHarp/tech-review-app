@@ -12,7 +12,8 @@ data class ProfileContent(
     val username: String? = null,
     val biography: String? = null,
     val imageUrl: String? = null,
-    val stats: List<ProfileStatContent>
+    val stats: List<ProfileStatContent>,
+    val isVerified: Boolean = false
 )
 
 /** Representa una estadística visible dentro de un perfil. */
@@ -49,5 +50,6 @@ data class ProfileSearchResultContent(
     val username: String? = null,
     val biography: String? = null,
     val imageUrl: String? = null,
-    val reviewCount: Int? = null
+    val reviewCount: Int? = null,
+    val isVerified: Boolean = false
 )

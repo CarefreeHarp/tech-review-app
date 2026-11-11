@@ -39,13 +39,16 @@ fun AccessView(
     onSignInClick: () -> Unit,
     onCreateAccountClick: () -> Unit = {},
     viewModel: AccessViewModel,
-    onSocialClick: (String) -> Unit = {}
+    onSocialClick: (String) -> Unit = {},
+    onForgotPasswordClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     AccessViewContent(
         state = uiState,
         onSocialClick = onSocialClick,
+        // Se entrega el correo ya escrito para precargarlo en la pantalla de recuperación.
+        onForgotPasswordClick = { onForgotPasswordClick(uiState.email.trim()) },
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
@@ -64,6 +67,7 @@ fun AccessView(
 fun AccessViewContent(
     state: AccessState,
     onSocialClick: (String) -> Unit = {},
+    onForgotPasswordClick: () -> Unit = {},
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onPasswordVisibilityChange: () -> Unit,
@@ -108,7 +112,10 @@ fun AccessViewContent(
         )
 
         ForgotPasswordLink(
-            modifier = Modifier.align(Alignment.End)
+            onClick = onForgotPasswordClick,
+            modifier = Modifier
+                .align(Alignment.End)
+                .testTag("access_forgot_password")
         )
 
         val errorMessage = state.signInErrorMessageResId?.let { stringResource(it) }

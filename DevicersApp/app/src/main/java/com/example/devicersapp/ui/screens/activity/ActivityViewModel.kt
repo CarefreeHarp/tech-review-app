@@ -60,6 +60,8 @@ class ActivityViewModel @Inject constructor(
                         activityGroups = contents.groupByDay(),
                         profileImages = activity.associate { item -> item.actor.id to item.actor.profileImageUrl },
                         actorNames = activity.associate { item -> item.actor.id to item.actor.username },
+                        verifiedActorIds = activity.filter { item -> item.actor.isEmailVerified }
+                            .map { item -> item.actor.id }.toSet(),
                         productNames = activity.mapNotNull { item ->
                             val reviewId = item.notification.reviewId ?: return@mapNotNull null
                             item.productName?.let { name -> reviewId to name }

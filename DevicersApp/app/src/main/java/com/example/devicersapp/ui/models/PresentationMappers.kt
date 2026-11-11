@@ -32,7 +32,8 @@ fun UserInfo.toProfileContent(
             labelResId = R.string.profile_following,
             number = following.toString()
         )
-    )
+    ),
+    isVerified = isEmailVerified
 )
 
 /** Proyecta un usuario a la tarjeta de búsqueda sin consultar una sesión global. */
@@ -45,7 +46,8 @@ fun UserInfo.toSearchContent(reviewCount: Int) = ProfileSearchResultContent(
     username = username,
     biography = biography,
     imageUrl = profileImageUrl,
-    reviewCount = reviewCount
+    reviewCount = reviewCount,
+    isVerified = isEmailVerified
 )
 
 /** Adapta la ficha del producto al contenido visible del detalle. */
@@ -83,7 +85,8 @@ fun ReviewInfo.toReviewContent(): ReviewContent {
         authorName = author.username,
         authorImageUrl = author.profileImageUrl,
         title = title,
-        isLiked = isLiked
+        isLiked = isLiked,
+        authorIsVerified = author.isEmailVerified
     )
 }
 
@@ -106,13 +109,20 @@ private fun CommentThreadItem.toReplyContent() = ReplyContent(
     body = comment.body,
     createdAtMillis = Instant.parse(comment.createdAt).toEpochMilli(),
     id = comment.id,
-    isLiked = isLiked
+    isLiked = isLiked,
+    authorIsVerified = authorIsVerified
 )
 
 /**
  * Proyecta un comentario recién publicado, todavía sin likes propios.
  *
  * @param depth Nivel en el hilo: 0 para un comentario a la reseña y uno más que su padre para una respuesta.
+ * @param authorIsVerified Indica si el autor, que es el usuario actual, tiene el correo verificado.
  */
-fun CommentInfo.toReplyContent(depth: Int = 0): ReplyContent =
-    CommentThreadItem(comment = this, depth = depth, likes = likesCount).toReplyContent()
+fun CommentInfo.toReplyContent(depth: Int = 0, authorIsVerified: Boolean = false): ReplyContent =
+    CommentThreadItem(
+        comment = this,
+        depth = depth,
+        likes = likesCount,
+        authorIsVerified = authorIsVerified
+    ).toReplyContent()

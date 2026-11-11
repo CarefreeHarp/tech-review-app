@@ -8,7 +8,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Devices
@@ -30,21 +33,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.devicersapp.R
+import com.example.devicersapp.ui.theme.DevicersAppTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /**
- * Marcador circular animado que adapta su ícono según la categoría del producto reseñado.
+ * Marcador de categoría con punta para ubicaciones originales y círculo para el despliegue spiderfy.
+ *
+ * @param showPointer Muestra la punta inferior; se desactiva para las posiciones desplazadas.
  */
 @Composable
 fun ReviewCategoryMarker(
     categoryId: Int?,
     categoryName: String?,
     onClick: () -> Unit,
+    showPointer: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
+    val markerShape = if (showPointer) MapMarkerShape else CircleShape
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -53,24 +64,38 @@ fun ReviewCategoryMarker(
 
     AnimatedVisibility(
         visible = visible,
-        enter = scaleIn(animationSpec = tween(durationMillis = 350)) + fadeIn(animationSpec = tween(durationMillis = 350)),
+        enter = scaleIn(animationSpec = tween(durationMillis = 350)) +
+                fadeIn(animationSpec = tween(durationMillis = 350)),
         modifier = modifier
     ) {
         Box(
             modifier = Modifier
-                .size(42.dp)
-                .shadow(elevation = 6.dp, shape = CircleShape)
-                .clip(CircleShape)
+                .width(42.dp)
+                .height(if (showPointer) 54.dp else 42.dp)
+                .shadow(
+                    elevation = 6.dp,
+                    shape = markerShape
+                )
+                .clip(markerShape)
                 .background(colors.surface)
-                .border(2.dp, colors.primary, CircleShape)
+                .border(
+                    width = 2.dp,
+                    color = colors.primary,
+                    shape = markerShape
+                )
                 .clickable { onClick() },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
             Icon(
-                imageVector = resolveCategoryIcon(categoryId, categoryName),
-                contentDescription = categoryName ?: "Categoría",
+                imageVector = resolveCategoryIcon(
+                    categoryId = categoryId,
+                    categoryName = categoryName
+                ),
+                contentDescription = categoryName ?: stringResource(R.string.map_filter_category),
                 tint = colors.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier
+                    .padding(top = 10.dp)
+                    .size(22.dp)
             )
         }
     }
@@ -79,7 +104,10 @@ fun ReviewCategoryMarker(
 /**
  * Resuelve el ícono de Compose según el identificador o nombre de categoría.
  */
-private fun resolveCategoryIcon(categoryId: Int?, categoryName: String?): ImageVector {
+private fun resolveCategoryIcon(
+    categoryId: Int?,
+    categoryName: String?
+): ImageVector {
     val name = categoryName?.lowercase() ?: ""
     return when {
         // ID 2: Celulares
@@ -94,5 +122,17 @@ private fun resolveCategoryIcon(categoryId: Int?, categoryName: String?): ImageV
         categoryId == 5 || name.contains("videojuego") || name.contains("consola") || name.contains("juego") || name.contains("gaming") -> Icons.Default.VideogameAsset
         // Fallback genérico si no coincide ninguna
         else -> Icons.Default.Devices
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ReviewCategoryMarkerPreview() {
+    DevicersAppTheme {
+        ReviewCategoryMarker(
+            categoryId = 2,
+            categoryName = null,
+            onClick = {}
+        )
     }
 }

@@ -82,7 +82,8 @@ fun ProfileResultCard(
             imageUrl = result.imageUrl,
             userId = result.id.toIntOrNull(),
             profileId = result.id,
-            modifier = Modifier.size(52.dp)
+            modifier = Modifier.size(52.dp),
+            isVerified = result.isVerified
         )
 
         Spacer(modifier = Modifier.width(14.dp))

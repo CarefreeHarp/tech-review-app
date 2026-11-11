@@ -34,6 +34,7 @@ object NavigationLogic {
 
         AppDestination.Login.route,
         AppDestination.Register.route,
+        AppDestination.ForgotPassword.routeWithEmail,
         AppDestination.SocialAuth.routeWithProvider ->
             NavigationUiConfiguration(topBarStyle = TopBarStyle.Authentication)
 

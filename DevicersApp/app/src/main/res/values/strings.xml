@@ -88,6 +88,36 @@
     <string name="auth_error_sign_up">No fue posible crear la cuenta. Inténtalo nuevamente.</string>
     <string name="auth_error_update_profile">No fue posible actualizar tu perfil. Inténtalo nuevamente.</string>
     <string name="auth_error_sign_out">No fue posible cerrar sesión. Inténtalo nuevamente.</string>
+    <string name="auth_error_password_reset">No fue posible enviar el correo de recuperación. Inténtalo nuevamente.</string>
+    <string name="auth_error_email_verification">No fue posible enviar el correo de verificación. Inténtalo nuevamente.</string>
+
+    <string name="verified_badge_description">Correo verificado</string>
+    <string name="email_verification_pending_title">Verifica tu correo</string>
+    <string name="email_verification_pending_description">
+        Te enviamos un enlace a tu correo. Cuando lo abras, tu perfil mostrará la palomita de verificado.
+    </string>
+    <string name="email_verification_resend">Reenviar correo</string>
+    <string name="email_verification_sending">Enviando…</string>
+    <string name="email_verification_check">Ya lo verifiqué</string>
+    <string name="email_verification_sent">
+        Te enviamos un nuevo correo de verificación. Revisa también la carpeta de spam.
+    </string>
+
+    <string name="forgot_password_title">Recupera tu contraseña</string>
+    <string name="forgot_password_description">
+        Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
+    </string>
+    <string name="forgot_password_send">Enviar enlace</string>
+    <string name="forgot_password_sending">Enviando…</string>
+    <string name="forgot_password_email_sent">
+        Si existe una cuenta con este correo, te enviamos un enlace para restablecer tu contraseña. Revisa también la
+        carpeta de spam.
+    </string>
+    <string name="forgot_password_social_hint">
+        Si creaste tu cuenta con Google, Facebook o GitHub, no tienes contraseña de Devicers: inicia sesión con ese
+        botón.
+    </string>
+    <string name="forgot_password_remembered">¿Recordaste tu contraseña?</string>
     <string name="auth_error_profile_storage">No fue posible guardar o recuperar tu perfil. Revisa tu conexión e
         inténtalo nuevamente.
     </string>
@@ -863,6 +893,12 @@
     <string name="catalog_timeout_error">El servidor está tardando demasiado en responder.</string>
     <string name="rate_product_load_error">No se pudo cargar el producto. Elige uno del catálogo actualizado.</string>
     <string name="rate_product_publish_error">No se pudo publicar. Tu borrador se conserva; intenta de nuevo.</string>
+    <string name="review_offensive_content_error">Tu reseña tiene lenguaje ofensivo. Edítala para poder publicarla.</string>
+    <string name="review_improve_action">✨ Mejorar redacción con IA</string>
+    <string name="review_improve_loading">Mejorando redacción…</string>
+    <string name="review_improve_undo">Deshacer</string>
+    <string name="review_improve_error">No se pudo mejorar la redacción. Tu texto se conserva.</string>
+    <string name="review_improve_empty">Escribe tu experiencia antes de mejorar la redacción.</string>
     <string name="profile_follow_error">No pudimos actualizar el seguimiento. Intenta nuevamente.</string>
     <string name="push_activity_channel">Actividad de Devicers</string>
     <string name="review_comment_like_error">No pudimos actualizar el me gusta del comentario. Intenta nuevamente.
@@ -931,4 +967,6 @@
     <string name="map_review_preview_by">por @%1$s</string>
     <string name="map_review_preview_minutes">Hace %1$d min</string>
     <string name="map_review_preview_hours">Hace %1$d h</string>
+    <string name="map_cluster_marker">Grupo de reseñas de Devicers</string>
+    <string name="map_cluster_count_overflow">99+</string>
 </resources>

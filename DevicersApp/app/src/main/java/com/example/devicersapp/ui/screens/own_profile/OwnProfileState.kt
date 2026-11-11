@@ -15,5 +15,9 @@ data class OwnProfileState(
     val reviews: List<ReviewContent> = emptyList(),
     val loading: Boolean = false,
     val deleting: Boolean = false,
-    @param:StringRes val errorMessageResId: Int? = null
+    @param:StringRes val errorMessageResId: Int? = null,
+    val isEmailVerified: Boolean = false,
+    val verificationEmailSending: Boolean = false,
+    @param:StringRes val verificationMessageResId: Int? = null,
+    val verificationErrorMessage: String? = null
 )

@@ -100,6 +100,8 @@ class RegisterViewModel @Inject constructor(
             )
             // Asocia este dispositivo a la cuenta nueva para recibir notificaciones push; el registro no depende de ello.
             users.registerFcmToken()
+            // El correo de verificación tampoco bloquea el registro: puede reenviarse desde el perfil propio.
+            authRepository.sendEmailVerification()
             true
         } catch (cancelled: CancellationException) {
             throw cancelled

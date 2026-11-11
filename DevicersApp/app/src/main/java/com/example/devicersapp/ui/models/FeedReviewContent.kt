@@ -22,6 +22,7 @@ package com.example.devicersapp.ui.models
  * @param comments Cantidad de comentarios activos publicados en la reseña.
  * @param createdAtMillis Momento de publicación en milisegundos desde la época Unix.
  * @param isLiked Indica si el usuario autenticado ya dio like a la reseña.
+ * @param authorIsVerified Indica si el autor verificó su correo, para mostrar la palomita en su foto.
  */
 data class FeedReviewContent(
     val reviewId: Int,
@@ -40,9 +41,9 @@ data class FeedReviewContent(
     val likes: Int,
     val comments: Int,
     val createdAtMillis: Long,
-    val isBookmarked: Boolean = false, //NUEVO CAMPO
-    val isLiked: Boolean = false
-
+    val isBookmarked: Boolean = false,
+    val isLiked: Boolean = false,
+    val authorIsVerified: Boolean = false
 ) {
     init {
         require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }

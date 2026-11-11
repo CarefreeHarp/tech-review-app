@@ -64,6 +64,18 @@ class AuthRepository @Inject constructor(
             authRemoteDataSource.signInWithGithub(activity)
         }
 
+    /** Solicita el correo de recuperación de contraseña para la dirección indicada. */
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit> =
+        runAuthenticationOperation(R.string.auth_error_password_reset) {
+            authRemoteDataSource.sendPasswordResetEmail(email.trim())
+        }
+
+    /** Envía el correo de verificación a la cuenta autenticada. */
+    suspend fun sendEmailVerification(): Result<Unit> =
+        runAuthenticationOperation(R.string.auth_error_email_verification) {
+            authRemoteDataSource.sendEmailVerification()
+        }
+
     /** Cierra directamente la sesión mantenida por Firebase. */
     fun signOut(): Result<Unit> = try {
         authRemoteDataSource.signOut()

@@ -6,7 +6,8 @@ data class FollowListUser(
     val username: String,
     val biography: String,
     val imageUrl: String?,
-    val isBiographyTruncated: Boolean = false
+    val isBiographyTruncated: Boolean = false,
+    val isVerified: Boolean = false
 )
 
 /** Selecciona el sentido de la relación consultada para el mismo perfil. */

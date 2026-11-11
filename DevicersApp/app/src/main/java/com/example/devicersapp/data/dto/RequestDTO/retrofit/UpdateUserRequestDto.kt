@@ -6,12 +6,14 @@ import com.example.devicersapp.ui.models.UserChanges
 data class UpdateUserRequestDto(
     val username: String?,
     val biography: String?,
-    val profile_image_url: String?
+    val profile_image_url: String?,
+    val email_verified: Boolean?
 )
 
 /** Traduce la actualización común al cuerpo HTTP. */
 fun UserChanges.toUpdateUserRequestDto() = UpdateUserRequestDto(
     username,
     biography,
-    profileImageUrl
+    profileImageUrl,
+    isEmailVerified
 )

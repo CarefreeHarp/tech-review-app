@@ -18,6 +18,7 @@ data class UserRetrofitDto(
     val reviews: List<ReviewRetrofitDto>? = null,
     val followers_count: Int = 0,
     val follows_count: Int = 0,
+    val email_verified: Boolean = false,
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
@@ -36,7 +37,8 @@ fun UserRetrofitDto.toUserInfo(): UserInfo = UserInfo(
     updatedAt = checkNotNull(updated_at ?: updatedAt) { "Fecha updated_at ausente" },
     reviews = reviews.orEmpty().map { it.toReviewInfo() },
     followersCount = followers_count,
-    followsCount = follows_count
+    followsCount = follows_count,
+    isEmailVerified = email_verified
 )
 
 /** Proyección pública del mismo DTO de usuario. */
@@ -44,5 +46,6 @@ fun UserRetrofitDto.toUserSummary() = UserSummary(
     id,
     username,
     biography,
-    profile_image_url
+    profile_image_url,
+    email_verified
 )

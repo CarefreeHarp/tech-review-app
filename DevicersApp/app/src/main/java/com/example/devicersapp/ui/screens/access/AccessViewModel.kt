@@ -69,6 +69,8 @@ class AccessViewModel @Inject constructor(
             if (signIn()) {
                 // Las cuentas creadas antes de las notificaciones push obtienen aquí su token; el acceso no depende de ello.
                 users.registerFcmToken()
+                // Si la persona ya pulsó el enlace de verificación, su perfil recibe la palomita al entrar.
+                users.syncAuthenticatedEmailVerification()
                 onSignInSuccess()
             }
         }

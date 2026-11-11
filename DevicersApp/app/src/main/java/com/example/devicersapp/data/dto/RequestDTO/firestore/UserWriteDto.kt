@@ -8,7 +8,8 @@ data class CreateUserFirestoreDto(
     val firebase_uid: String,
     val email: String,
     val username: String,
-    val profile_image_url: String?
+    val profile_image_url: String?,
+    val email_verified: Boolean
 ) {
     fun fields(id: Int): Map<String, Any?> = mapOf(
         "id" to id,
@@ -16,6 +17,7 @@ data class CreateUserFirestoreDto(
         "email" to email,
         "username" to username,
         "profile_image_url" to profile_image_url,
+        "email_verified" to email_verified,
         "followers_count" to 0,
         "follows_count" to 0,
         "review_bookmarks_count" to 0,
@@ -32,14 +34,16 @@ fun UserDraft.toCreateUserFirestoreDto() = CreateUserFirestoreDto(
     firebaseUid,
     email,
     username,
-    profileImageUrl
+    profileImageUrl,
+    isEmailVerified
 )
 
 /** Actualización parcial: las claves ausentes conservan su valor almacenado. */
 data class UpdateUserFirestoreDto(
     val username: String?,
     val biography: String?,
-    val profile_image_url: String?
+    val profile_image_url: String?,
+    val email_verified: Boolean?
 ) {
     fun fields(): Map<String, Any> = buildMap {
         username?.let {
@@ -60,6 +64,12 @@ data class UpdateUserFirestoreDto(
                 it
             )
         }
+        email_verified?.let {
+            put(
+                "email_verified",
+                it
+            )
+        }
         put(
             "updated_at",
             FieldValue.serverTimestamp()
@@ -71,7 +81,8 @@ data class UpdateUserFirestoreDto(
 fun UserChanges.toUpdateUserFirestoreDto() = UpdateUserFirestoreDto(
     username,
     biography,
-    profileImageUrl
+    profileImageUrl,
+    isEmailVerified
 )
 
 /** Token FCM del dispositivo con sesión iniciada; null elimina el campo del documento. */

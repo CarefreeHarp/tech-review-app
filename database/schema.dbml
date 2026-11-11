@@ -11,6 +11,7 @@ Table users {
   biography text
   profile_image_url text
   notifications_last_viewed_at timestamp
+  email_verified boolean [not null, default: false]
 
   is_active boolean [not null, default: true]
   created_at timestamp [not null, default: `now()`]

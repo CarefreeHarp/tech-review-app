@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -92,6 +93,8 @@ fun RateProductView(
             }
         },
         onPublishClick = viewModel::publish,
+        onImproveClick = if (viewModel.canImproveWriting) viewModel::improveWriting else null,
+        onUndoImproveClick = viewModel::undoImproveWriting,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -111,6 +114,8 @@ fun RateProductView(
  * @param onDisadvantageChange Acción al cambiar la desventaja.
  * @param onChangeProduct Acción para cambiar de producto.
  * @param onPublishClick Acción para publicar la calificación.
+ * @param onImproveClick Mejora la redacción con IA; nulo si no hay clave de Gemini.
+ * @param onUndoImproveClick Devuelve el texto anterior a la mejora.
  * @param modifier Modificador aplicado a la lista raíz.
  */
 @Composable
@@ -126,6 +131,8 @@ fun RateProductViewContent(
     onChangeProduct: () -> Unit,
     onPublishClick: () -> Unit,
     onShareLocationChange: (Boolean) -> Unit = {},
+    onImproveClick: (() -> Unit)? = null,
+    onUndoImproveClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
@@ -147,20 +154,24 @@ fun RateProductViewContent(
     }
     // La calificación solo se puede mostrar cuando el ViewModel ya resolvió el producto.
     val product = state.product
+    val listState = rememberLazyListState()
+
+    // Los errores generales se muestran al inicio del formulario. El rechazo por lenguaje
+    // ofensivo permanece abajo, encima del botón, sin desplazar la lista hacia el título.
+    LaunchedEffect(state.error) {
+        if (state.error != null && state.error != R.string.review_offensive_content_error) {
+            listState.animateScrollToItem(FORM_ITEM_INDEX)
+        }
+    }
 
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
+        state = listState
     ) {
 
         item {
-            state.error?.let {
-                androidx.compose.material3.Text(
-                    stringResource(it),
-                    color = LocalDevicersColors.current.error
-                )
-            }
             Spacer(modifier = Modifier.height(20.dp))
         }
 
@@ -189,6 +200,13 @@ fun RateProductViewContent(
                 enabled = !state.saving,
                 onCheckedChange = onShareLocationChange
             )
+            state.error?.takeUnless { it == R.string.review_offensive_content_error }?.let {
+                Text(
+                    stringResource(it),
+                    color = LocalDevicersColors.current.error
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
             ReviewForm(
                 title = state.title,
                 onTitleChange = onTitleChange,
@@ -203,13 +221,22 @@ fun RateProductViewContent(
                 onDisadvantageChange = onDisadvantageChange,
 
                 onPublishClick = onPublishClick,
-                enabled = !state.saving
+                enabled = !state.saving && !state.improving,
+                onImproveClick = onImproveClick,
+                improving = state.improving,
+                onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
+                submissionErrorResId = state.error?.takeIf {
+                    it == R.string.review_offensive_content_error
+                }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
+
+/** Posición del bloque de la reseña en la lista: espacio, producto, calificación y formulario. */
+private const val FORM_ITEM_INDEX = 3
 
 /** Muestra la calificación de producto en tema claro. */
 @Composable

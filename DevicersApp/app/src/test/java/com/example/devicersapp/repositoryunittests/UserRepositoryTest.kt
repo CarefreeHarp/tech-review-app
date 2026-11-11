@@ -1,5 +1,6 @@
 package com.example.devicersapp.repositoryunittests
 
+import com.example.devicersapp.data.datasource.AuthRemoteDataSource
 import com.example.devicersapp.data.datasource.MessagingRemoteDataSource
 import com.example.devicersapp.data.datasource.StorageRemoteDataSource
 import com.example.devicersapp.data.datasource.UserRemoteDataSource
@@ -22,8 +23,9 @@ class UserRepositoryTest {
     private val storageDataSource = mockk<StorageRemoteDataSource>()
     private val messagingDataSource = mockk<MessagingRemoteDataSource>()
     private val followRepository = mockk<FollowRepository>()
+    private val authDataSource = mockk<AuthRemoteDataSource>()
     private val repository = UserRepository(
-        mockDataSource, reviewRepository, storageDataSource, messagingDataSource, followRepository
+        mockDataSource, reviewRepository, storageDataSource, messagingDataSource, followRepository, authDataSource
     )
 
     /** Genera un usuario con los campos obligatorios de [UserInfo]. */

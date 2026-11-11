@@ -353,6 +353,7 @@ fun AuthenticationTopBar(modifier: Modifier = Modifier) {
 fun ActivityTopBar(
     profileImageUrl: String? = null,
     profileId: String? = null,
+    isProfileVerified: Boolean = false,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {}
 ) {
@@ -388,7 +389,8 @@ fun ActivityTopBar(
                 avatarResId = R.drawable.no_pfp_icon,
                 imageUrl = profileImageUrl,
                 profileId = profileId,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(42.dp),
+                isVerified = isProfileVerified
             )
         }
         HorizontalDivider(

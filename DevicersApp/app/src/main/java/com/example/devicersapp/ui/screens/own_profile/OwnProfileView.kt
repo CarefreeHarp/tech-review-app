@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.own_profile
 
+import com.example.devicersapp.ui.screens.own_profile.components.EmailVerificationNotice
 import com.example.devicersapp.ui.screens.own_profile.components.OwnProfileSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,9 @@ fun OwnProfileView(
         onFollowingClick = onFollowingClick,
         state = uiState,
         onRetry = viewModel::loadProfile,
+        onResendVerificationClick = viewModel::onResendVerificationEmail,
+        // Recargar el perfil vuelve a consultar en Firebase si el correo ya se verificó.
+        onCheckVerificationClick = viewModel::loadProfile,
         onSavedClick = onSavedReviewsClick,
         onEditProfileClick = onEditProfileClick,
         onReviewClick = onReviewClick,
@@ -75,6 +79,8 @@ fun OwnProfileViewContent(
     onReviewClick: (Int) -> Unit,
     onEditProfileClick: () -> Unit = {},
     onRetry: () -> Unit = {},
+    onResendVerificationClick: () -> Unit = {},
+    onCheckVerificationClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onFollowersClick: (String) -> Unit = {},
@@ -118,6 +124,19 @@ fun OwnProfileViewContent(
                     onActionClick = onEditProfileClick,
                     showDisplayName = false
                 )
+
+                // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
+                if (!state.isEmailVerified) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    EmailVerificationNotice(
+                        isSending = state.verificationEmailSending,
+                        message = state.verificationErrorMessage
+                            ?: state.verificationMessageResId?.let { stringResource(it) },
+                        isError = state.verificationErrorMessage != null,
+                        onResendClick = onResendVerificationClick,
+                        onCheckClick = onCheckVerificationClick
+                    )
+                }
             }
         }
 

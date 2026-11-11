@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.map
 
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.location.LocationProvider
@@ -24,8 +25,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.PI
+import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.hypot
+import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * Coordina todo lo que la pantalla necesita saber, pero no dibuja el mapa por sí mismo.
@@ -118,6 +126,7 @@ class MapViewModel @Inject constructor(
                     cameraRequest = it.cameraRequest + 1
                 )
             }
+            refreshVisibleReviews()
         }
     }
 
@@ -131,6 +140,7 @@ class MapViewModel @Inject constructor(
                 cameraRequest = it.cameraRequest + 1
             )
         }
+        refreshVisibleReviews()
     }
 
     /** Cambia entre el mapa de Devicers y la imagen satelital. */
@@ -171,7 +181,10 @@ class MapViewModel @Inject constructor(
     private fun refreshVisibleReviews() {
         val current = _state.value
         val visible = current.reviews.applyMapFilters(current.filters, followedUserIds)
-        val (clusters, individuals) = computeClusters(visible)
+        val (clusters, individuals) = computeClusters(
+            reviews = visible,
+            thresholdDegrees = clusterRadiusForZoom(current.cameraZoom)
+        )
         val visibleIds = visible.map { it.review.id }.toSet()
         _state.update {
             it.copy(
@@ -259,11 +272,11 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Agrupa reseñas cercanas en clústeres según el umbral configurado.
+     * Agrupa reseñas cercanas en clústeres según el radio calculado para el zoom actual.
      */
     private fun computeClusters(
         reviews: List<MapReview>,
-        thresholdDegrees: Double = CLUSTER_DISTANCE_THRESHOLD
+        thresholdDegrees: Double
     ): Pair<List<ReviewCluster>, List<MapReview>> {
         val visited = BooleanArray(reviews.size)
         val clusters = mutableListOf<ReviewCluster>()
@@ -304,7 +317,9 @@ class MapViewModel @Inject constructor(
     }
 
     /**
-     * Calcula la posición en espiral de Arquímedes para un clúster seleccionado.
+     * Despliega grupos pequeños en círculo y los grandes en una espiral con separación uniforme.
+     * Calcula distancias visuales y las convierte a coordenadas Web Mercator según el zoom actual.
+     * Las posiciones desplazadas solo sirven para presentar las reseñas; no cambian su ubicación real.
      */
     fun onClusterClicked(cluster: ReviewCluster) {
         if (_state.value.activeClusterId == cluster.id) {
@@ -312,16 +327,68 @@ class MapViewModel @Inject constructor(
             return
         }
 
+        val count = cluster.reviews.size
+        if (count == 0) return
+        val spacing = SPIDERFY_MARKER_SPACING.value.toDouble()
+        val minimumRadius = SPIDERFY_MINIMUM_RADIUS.value.toDouble()
+        val offsets = mutableListOf<Pair<Double, Double>>()
+        var spiralAngle = 0.0
+        // Una vuelta completa deja espacio entre brazos, además del margen entre marcadores.
+        val spiralGrowth = spacing * 1.2 / (2.0 * PI)
+        val circleRadius = if (count > 1) {
+            maxOf(
+                minimumRadius,
+                spacing / (2.0 * sin(PI / count))
+            )
+        } else {
+            minimumRadius
+        }
+
+        // El SDK usa un mundo Mercator de 512 unidades visuales en el nivel de zoom cero.
+        val worldSize = MAP_TILE_SIZE * 2.0.pow(_state.value.cameraZoom)
+        val centerLatitude = cluster.center.latitude.coerceIn(
+            -MERCATOR_MAX_LATITUDE,
+            MERCATOR_MAX_LATITUDE
+        )
+        val centerLatitudeRadians = centerLatitude * PI / 180.0
+        val centerMercatorY = ln(tan(PI / 4.0 + centerLatitudeRadians / 2.0))
         val nodes = cluster.reviews.mapIndexed { index, mapReview ->
-            val angle = index * SPIDERFY_ANGLE_SEPARATION
-            val radius = SPIDERFY_BASE_RADIUS + (index * SPIDERFY_RADIUS_STEP)
-            val newLat = cluster.center.latitude + (radius * sin(angle))
-            val newLon = cluster.center.longitude + (radius * cos(angle))
+            val offset = if (count <= SPIDERFY_CIRCLE_LIMIT) {
+                val angle = -PI / 2.0 + index * 2.0 * PI / count
+                Pair(
+                    circleRadius * cos(angle),
+                    circleRadius * sin(angle)
+                )
+            } else {
+                var candidate: Pair<Double, Double>
+                // Evita colisiones también entre brazos distintos de la espiral.
+                do {
+                    val radius = minimumRadius + spiralGrowth * spiralAngle
+                    candidate = Pair(
+                        radius * cos(spiralAngle),
+                        radius * sin(spiralAngle)
+                    )
+                    spiralAngle += SPIDERFY_ANGLE_STEP
+                } while (offsets.any { previous ->
+                    hypot(
+                        candidate.first - previous.first,
+                        candidate.second - previous.second
+                    ) < spacing
+                })
+                candidate
+            }
+            offsets.add(offset)
+            val longitude = cluster.center.longitude + offset.first * 360.0 / worldSize
+            val mercatorY = centerMercatorY - offset.second * 2.0 * PI / worldSize
+            val latitude = (2.0 * atan(exp(mercatorY)) - PI / 2.0) * 180.0 / PI
 
             SpiderfyNode(
                 review = mapReview,
                 initialLocation = cluster.center,
-                targetLocation = ReviewLocation(newLat, newLon)
+                targetLocation = ReviewLocation(
+                    latitude = latitude,
+                    longitude = ((longitude + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+                )
             )
         }
 
@@ -343,22 +410,32 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /** Actualiza el zoom actual para la transición visual. */
+    /** Reduce el radio a la mitad por cada nivel de acercamiento respecto al zoom base. */
+    private fun clusterRadiusForZoom(zoom: Double): Double =
+        CLUSTER_BASE_RADIUS_DEGREES * 2.0.pow(CLUSTER_BASE_ZOOM - zoom)
+
+    /** Actualiza el zoom, reagrupa las reseñas y cierra el despliegue cuya agrupación cambió. */
     fun onZoomChanged(newZoom: Double) {
+        if (!newZoom.isFinite() || newZoom == _state.value.cameraZoom) return
         _state.update { it.copy(cameraZoom = newZoom) }
+        refreshVisibleReviews()
     }
 
     companion object {
         // Coordenada por defecto
         val BOGOTA = ReviewLocation(4.6097, -74.0817)
 
-        // Configuración de Agrupación (Clustering)
-        // ~1.5 km (~0.015 grados). Reducir a 0.0035 para ~350 metros.
-        const val CLUSTER_DISTANCE_THRESHOLD = 0.015
+        // Conserva el radio original al mostrar Bogotá con su zoom inicial.
+        const val CLUSTER_BASE_ZOOM = 10.0
+        const val CLUSTER_BASE_RADIUS_DEGREES = 0.015
 
-        // Configuración de Despliegue en Espiral (Spiderfy)
-        const val SPIDERFY_ANGLE_SEPARATION = 0.75 // Paso angular en radianes
-        const val SPIDERFY_BASE_RADIUS = 0.00065   // Radio inicial
-        const val SPIDERFY_RADIUS_STEP = 0.00015   // Incremento por cada nodo adicional
+        // En el spiderfy se usan círculos de 42 dp sin punta; sus bordes quedan juntos.
+        private val SPIDERFY_MARKER_SPACING = 42.dp
+        // Reserva espacio alrededor del marcador original, que conserva su punta.
+        private val SPIDERFY_MINIMUM_RADIUS = 60.dp
+        private const val SPIDERFY_CIRCLE_LIMIT = 8
+        private const val SPIDERFY_ANGLE_STEP = 0.05
+        private const val MAP_TILE_SIZE = 512.0
+        private const val MERCATOR_MAX_LATITUDE = 85.0511287798066
     }
 }

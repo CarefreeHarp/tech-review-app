@@ -71,7 +71,8 @@ fun ReviewDetail(
                     imageUrl = review.authorImageUrl,
                     userId = review.authorId.toIntOrNull(),
                     profileId = review.authorId,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(48.dp),
+                    isVerified = review.authorIsVerified
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {

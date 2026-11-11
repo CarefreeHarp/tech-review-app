@@ -8,6 +8,7 @@ data class ActivityState(
     val activityGroups: List<ActivityGroupContent> = emptyList(),
     val profileImages: Map<Int, String?> = emptyMap(),
     val actorNames: Map<Int, String> = emptyMap(),
+    val verifiedActorIds: Set<Int> = emptySet(),
     val productNames: Map<Int, String> = emptyMap(),
     val loading: Boolean = false,
     val error: Int? = null,

@@ -14,12 +14,17 @@ import com.example.devicersapp.ui.theme.AuthenticationSupportText
 
 /**
  * Muestra la acción de recuperación de contraseña como un enlace acentuado.
- * El callback vacío conserva intencionalmente el prototipo actual solo de frontend.
+ *
+ * @param onClick Abre la pantalla de recuperación de contraseña.
+ * @param modifier Modificador aplicado al botón de texto.
  */
 @Composable
-fun ForgotPasswordLink(modifier: Modifier = Modifier) {
+fun ForgotPasswordLink(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     TextButton(
-        onClick = {},
+        onClick = onClick,
         modifier = modifier
     ) {
         Text(
@@ -32,9 +37,9 @@ fun ForgotPasswordLink(modifier: Modifier = Modifier) {
     }
 }
 
-/** Muestra una vista previa del enlace estático de recuperación de contraseña. */
+/** Muestra una vista previa del enlace de recuperación de contraseña. */
 @Composable
 @Preview(showBackground = true)
 fun ForgotPasswordLinkPreview() {
-    ForgotPasswordLink()
+    ForgotPasswordLink(onClick = {})
 }
