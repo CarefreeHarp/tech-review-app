@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProfileContent
@@ -46,6 +47,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
  * @param showDisplayName Indica si debe mostrarse el nombre debajo de la foto.
  * @param showStats Indica si se muestran las métricas de reseñas, seguidores y seguidos.
  * @param showAction Indica si se muestra el botón de acción principal.
+ * @param actionHorizontalPadding Margen interno exclusivo del botón, sin afectar identidad ni métricas.
  * @param actionIsSecondary Muestra la acción en gris cuando representa un seguimiento existente.
  * @param showBiography Indica si se muestra la biografía del perfil.
  * @param onActionClick Acción solicitada al pulsar el botón principal.
@@ -65,6 +67,7 @@ fun ProfileHeader(
     showStats: Boolean = true,
     showAction: Boolean = true,
     actionEnabled: Boolean = true,
+    actionHorizontalPadding: Dp = 0.dp,
     actionIsSecondary: Boolean = false,
     showBiography: Boolean = true,
     onActionClick: () -> Unit = {},
@@ -138,6 +141,7 @@ fun ProfileHeader(
                 enabled = actionEnabled,
                 modifier = Modifier
                     .testTag("profile_action_button")
+                    .padding(horizontal = actionHorizontalPadding)
                     .fillMaxWidth()
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),

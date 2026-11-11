@@ -74,6 +74,7 @@ fun DevicersScaffold(
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
+    homeContentWidthFraction: Float = 1f,
     hasUnseenNotifications: Boolean = false,
     onNotificationsClick: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
@@ -158,7 +159,8 @@ fun DevicersScaffold(
                             when (topBarStyle) {
                                 TopBarStyle.Home -> HomeTopBar(
                                     hasUnseenNotifications,
-                                    onNotificationsClick
+                                    onNotificationsClick,
+                                    contentWidthFraction = homeContentWidthFraction
                                 )
 
                                 TopBarStyle.Profile -> ProfileTopBar(

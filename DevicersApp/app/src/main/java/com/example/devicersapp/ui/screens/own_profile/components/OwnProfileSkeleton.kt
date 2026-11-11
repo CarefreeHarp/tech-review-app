@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.own_profile.OwnProfileState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
@@ -33,19 +35,24 @@ import com.example.devicersapp.ui.utils.tabs.SectionTabsRow
 
 /**
  * Anticipa la identidad y la cuadrícula del perfil mientras se consultan sus datos.
+ * @param state Estado compartido con el contenido real para reproducir columnas y márgenes.
  * @param onSavedClick Acción para abrir los guardados aun durante la carga.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
 fun OwnProfileSkeleton(
     onSavedClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    state: OwnProfileState = OwnProfileState()
 ) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
+        columns = GridCells.Fixed(state.reviewColumnCount),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
+            .semantics { contentDescription = description },
         contentPadding = PaddingValues(
             top = 16.dp,
             bottom = 110.dp
@@ -79,7 +86,10 @@ fun OwnProfileSkeleton(
                     }
                 }
                 SkeletonBlock(
-                    Modifier.fillMaxWidth().height(48.dp),
+                    Modifier
+                        .padding(horizontal = state.editButtonHorizontalPadding)
+                        .fillMaxWidth()
+                        .height(48.dp),
                     RoundedCornerShape(12.dp)
                 )
                 SkeletonBlock(Modifier.fillMaxWidth().height(14.dp))
@@ -94,7 +104,8 @@ fun OwnProfileSkeleton(
                 )
             }
         }
-        items(6) {
+        // Tres filas completas en cada tamaño: dos, tres o cuatro tarjetas por fila.
+        items(state.reviewColumnCount * 3) {
             Column(
                 modifier = Modifier.fillMaxWidth().background(
                     colors.surface,

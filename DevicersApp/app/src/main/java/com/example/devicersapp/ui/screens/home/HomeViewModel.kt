@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.home
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.withDisplayDate
 
 import com.example.devicersapp.data.config.BackendConfig
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Job
 import com.example.devicersapp.data.repository.UserRepository
 
 import androidx.lifecycle.ViewModel
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.R
@@ -49,6 +51,17 @@ class HomeViewModel @Inject constructor(
     private var currentUserId: Int? = null
 
     private var loadJob: Job? = null
+
+    /** Clasifica el ancho comunicado por la vista sin recargar datos ni alterar las interacciones. */
+    fun onWindowWidthChanged(width: Dp) {
+        val windowSize = AppWindowSize.fromWidth(width)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = if (windowSize == AppWindowSize.Large) 0.7f else 1f
+            )
+        }
+    }
 
     /** Recarga Para ti o reinicia la escucha de Siguiendo al volver a Home. */
     fun onResume() {

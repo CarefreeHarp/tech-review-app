@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.review
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ReviewShareState
 
 import com.example.devicersapp.ui.models.ProductContent
@@ -16,6 +17,8 @@ import com.example.devicersapp.ui.models.ReviewContent
  * @param replyTarget Comentario al que se está respondiendo, o null cuando se responde a la reseña.
  */
 data class ReviewState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val share: ReviewShareState = ReviewShareState(),
     val loading: Boolean = false,
     val error: Int? = null,

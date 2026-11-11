@@ -1,5 +1,9 @@
 package com.example.devicersapp.ui.screens.review
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.TextButton
 import com.example.devicersapp.ui.models.ProductContent
 import com.example.devicersapp.ui.models.ReviewContent
@@ -56,6 +60,12 @@ fun ReviewView(
     viewModel: ReviewViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     LaunchedEffect(reviewId, localReview) {
         if (localReview) viewModel.loadLocalReview(reviewId) else viewModel.loadReview(reviewId)
@@ -128,123 +138,135 @@ fun ReviewViewContent(
     // Referencia al campo de texto, no estado de pantalla: permite enfocarlo al elegir "Responder".
     val replyFocusRequester = remember { FocusRequester() }
 
-    state.error?.let { error ->
-        Column(modifier) {
-            Text(stringResource(error))
-            TextButton(onClick = onRetry) {
-                Text(stringResource(R.string.home_feed_retry))
+    // Centra el contenido dentro de los márgenes definidos por el estado de pantalla.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        state.error?.let { error ->
+            Column(contentModifier) {
+                Text(stringResource(error))
+                TextButton(onClick = onRetry) {
+                    Text(stringResource(R.string.home_feed_retry))
+                }
             }
+            return@Box
         }
-        return
-    }
-    if (state.loading) {
-        ReviewSkeleton(modifier)
-        return
-    }
-    val product = state.product ?: return
-    val review = state.review ?: return
-    Box(modifier = modifier.testTag("review_screen")) {
-        ReplyList(
-            onProfileClick = onAuthorClick,
-            replies = state.replies,
-            header = {
-                item {
-                    Spacer(modifier = Modifier.height(22.dp))
-                    Spacer(modifier = Modifier.height(8.dp))
+        if (state.loading) {
+            ReviewSkeleton(
+                modifier = contentModifier,
+                state = state
+            )
+            return@Box
+        }
+        val product = state.product ?: return@Box
+        val review = state.review ?: return@Box
+        Box(modifier = contentModifier.testTag("review_screen")) {
+            ReplyList(
+                onProfileClick = onAuthorClick,
+                replies = state.replies,
+                header = {
+                    item {
+                        Spacer(modifier = Modifier.height(22.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    ReviewProductSummary(
-                        product = product,
-                        onClick = if (state.isLocal) null else ({ onProductClick(product.id ?: product.nameResId) })
-                    )
+                        ReviewProductSummary(
+                            product = product,
+                            onClick = if (state.isLocal) null else ({ onProductClick(product.id ?: product.nameResId) })
+                        )
 
-                    Spacer(modifier = Modifier.height(22.dp))
+                        Spacer(modifier = Modifier.height(22.dp))
 
-                    ReviewDetail(
-                        review = review,
-                        actions = {
-                            if (state.canManage && !state.isLocal) {
-                                ReviewActionsMenu(
-                                    expanded = state.actionsMenuExpanded,
-                                    enabled = !state.deletionRequested,
-                                    onExpandedChange = onActionsMenuChange,
-                                    onEdit = { onEditClick(review.id) },
-                                    onDelete = onDeleteClick
-                                )
-                            }
-                        },
-                        onSendClick = if (state.isLocal) ({}) else onShareReview,
-                        onLikeClick = onLikeClick,
-                        isSaved = state.isBookmarked,
-                        onSaveClick = onSaveClick, //Nuevo
-                        onProfileClick = onAuthorClick
-                    )
+                        ReviewDetail(
+                            review = review,
+                            actions = {
+                                if (state.canManage && !state.isLocal) {
+                                    ReviewActionsMenu(
+                                        expanded = state.actionsMenuExpanded,
+                                        enabled = !state.deletionRequested,
+                                        onExpandedChange = onActionsMenuChange,
+                                        onEdit = { onEditClick(review.id) },
+                                        onDelete = onDeleteClick
+                                    )
+                                }
+                            },
+                            onSendClick = if (state.isLocal) ({}) else onShareReview,
+                            onLikeClick = onLikeClick,
+                            isSaved = state.isBookmarked,
+                            onSaveClick = onSaveClick, //Nuevo
+                            onProfileClick = onAuthorClick
+                        )
 
-                    state.commentLikeError?.let { error ->
-                        Text(
-                            stringResource(error),
-                            color = LocalDevicersColors.current.textSecondary
+                        state.commentLikeError?.let { error ->
+                            Text(
+                                stringResource(error),
+                                color = LocalDevicersColors.current.textSecondary
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        HorizontalDivider(
+                            modifier = Modifier.fillMaxWidth(),
+                            thickness = 1.dp,
+                            color = LocalDevicersColors.current.border
                         )
                     }
-                    Spacer(modifier = Modifier.height(24.dp))
+                },
+                onLikeClick = onCommentLikeClick,
+                pendingLikeIds = state.pendingCommentLikeIds,
+                expandedReplies = state.expandedReplies,
+                onViewAnswers = onViewAnswers,
+                onReplyClick = { commentId ->
+                    onReplyClick(commentId)
+                    // El campo recibe el foco para escribir la respuesta sin un toque adicional.
+                    replyFocusRequester.requestFocus()
+                },
+                replyEnabled = !state.replyInProgress,
+                modifier = Modifier
+                    .testTag("review_comments")
+                    .fillMaxSize()
+                    .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
+            )
 
-                    HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(),
-                        thickness = 1.dp,
-                        color = LocalDevicersColors.current.border
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+            ) {
+                // El aviso va junto al compositor para que se vea aunque el hilo esté desplazado.
+                state.replyError?.let { error ->
+                    Text(
+                        text = stringResource(error),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalDevicersColors.current.error,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(LocalDevicersColors.current.background)
+                            .padding(horizontal = 20.dp, vertical = 6.dp)
                     )
                 }
-            },
-            onLikeClick = onCommentLikeClick,
-            pendingLikeIds = state.pendingCommentLikeIds,
-            expandedReplies = state.expandedReplies,
-            onViewAnswers = onViewAnswers,
-            onReplyClick = { commentId ->
-                onReplyClick(commentId)
-                // El campo recibe el foco para escribir la respuesta sin un toque adicional.
-                replyFocusRequester.requestFocus()
-            },
-            replyEnabled = !state.replyInProgress,
-            modifier = Modifier
-                .testTag("review_comments")
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-        ) {
-            // El aviso va junto al compositor para que se vea aunque el hilo esté desplazado.
-            state.replyError?.let { error ->
-                Text(
-                    text = stringResource(error),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalDevicersColors.current.error,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(LocalDevicersColors.current.background)
-                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                state.replyTarget?.let { target ->
+                    ReplyTargetBanner(
+                        authorName = target.authorName,
+                        onCancel = onCancelReply,
+                        enabled = !state.replyInProgress
+                    )
+                }
+                // Sin un comentario elegido, la respuesta va dirigida al autor de la reseña.
+                val replyRecipient = state.replyTarget?.authorName ?: review.authorName.orEmpty()
+                ReplyComposer(
+                    placeholder = if (state.isLocal) null else stringResource(R.string.remote_review_reply_to, replyRecipient.asUserHandle()),
+                    value = state.replyText,
+                    onValueChange = onReplyTextChange,
+                    onSendClick = onSendReply,
+                    enabled = !state.replyInProgress,
+                    focusRequester = replyFocusRequester,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-            state.replyTarget?.let { target ->
-                ReplyTargetBanner(
-                    authorName = target.authorName,
-                    onCancel = onCancelReply,
-                    enabled = !state.replyInProgress
-                )
-            }
-            // Sin un comentario elegido, la respuesta va dirigida al autor de la reseña.
-            val replyRecipient = state.replyTarget?.authorName ?: review.authorName.orEmpty()
-            ReplyComposer(
-                placeholder = if (state.isLocal) null else stringResource(R.string.remote_review_reply_to, replyRecipient.asUserHandle()),
-                value = state.replyText,
-                onValueChange = onReplyTextChange,
-                onSendClick = onSendReply,
-                enabled = !state.replyInProgress,
-                focusRequester = replyFocusRequester,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }

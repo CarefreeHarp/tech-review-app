@@ -477,31 +477,36 @@ private fun ReviewStepTopBarPreview() {
 fun HomeTopBar(
     hasUnseenNotifications: Boolean,
     onNotificationsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentWidthFraction: Float = 1f
 ) {
     val colors = LocalDevicersColors.current
     Box(modifier.fillMaxWidth()) {
         AuthenticationTopBar()
-        IconButton(
-            onClick = onNotificationsClick,
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp)
-                .then(Modifier.size(48.dp))
+        Box(
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(contentWidthFraction)
         ) {
-            Box(Modifier.size(28.dp)) {
-                Icon(
-                    painterResource(R.drawable.notifications_icon),
-                    stringResource(R.string.chat_notifications),
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(26.dp)
-                )
-                if (hasUnseenNotifications) Image(
-                    painterResource(R.drawable.new_notification),
-                    contentDescription = null,
-                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primaryText),
-                    modifier = Modifier.align(Alignment.TopEnd).size(12.dp)
-                )
+            IconButton(
+                onClick = onNotificationsClick,
+                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = if (contentWidthFraction < 1f) 0.dp else 12.dp)
+                    .then(Modifier.size(48.dp))
+            ) {
+                Box(Modifier.size(28.dp)) {
+                    Icon(
+                        painterResource(R.drawable.notifications_icon),
+                        stringResource(R.string.chat_notifications),
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    if (hasUnseenNotifications) Image(
+                        painterResource(R.drawable.new_notification),
+                        contentDescription = null,
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primaryText),
+                        modifier = Modifier.align(Alignment.TopEnd).size(12.dp)
+                    )
+                }
             }
-        }
+    }
     }
 }
 

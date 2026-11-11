@@ -4,6 +4,8 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.FeedReviewContent
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.screens.home.HomeState
+import com.example.devicersapp.ui.theme.scaledForFeedHeader
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.FeedReviewActionCountText
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -45,10 +51,13 @@ import com.example.devicersapp.ui.utils.review.ReviewActionsRow
 
 /**
  * Muestra una reseña del feed editorial: miniatura del producto, autor, calificación y acciones.
+ *
+ * @param state Estado completo de Home; su categoría de ancho determina la presentación del encabezado.
  */
 @Composable
 fun FeedReviewItem(
     review: FeedReviewContent,
+    state: HomeState,
     onProductClick: () -> Unit = {},
     onViewMoreClick: () -> Unit = {},
     onLikeClick: () -> Unit = {},
@@ -59,12 +68,14 @@ fun FeedReviewItem(
     onProfileClick: (String) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
+    val compactHeader = state.windowSize == AppWindowSize.Compact
+    val headerScale = if (state.windowSize == AppWindowSize.Large) 1.5f else 1f
     val productImageModifier = Modifier
         .size(
-            width = 108.dp,
-            height = 132.dp
+            width = 108.dp * headerScale,
+            height = 132.dp * headerScale
         )
-        .clip(RoundedCornerShape(16.dp))
+        .clip(RoundedCornerShape(16.dp * headerScale))
         .clickable(onClick = onProductClick)
 
     val productImageResId = localImageResIdFor(review.productImage)
@@ -75,100 +86,128 @@ fun FeedReviewItem(
     ).toString()
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
-        ) {
-            if (productImageResId != null) {
-                Image(
-                    painter = painterResource(productImageResId),
-                    contentDescription = stringResource(R.string.review_product_image),
-                    modifier = productImageModifier,
-                    contentScale = ContentScale.Fit
-                )
-            } else {
-                AsyncImage(
-                    model = review.productImage,
-                    contentDescription = stringResource(R.string.review_product_image),
-                    placeholder = painterResource(R.drawable.logo_icono_claro),
-                    error = painterResource(R.drawable.logo_icono_claro),
-                    modifier = productImageModifier,
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ProfileAvatar(
-                        onProfileClick = onProfileClick,
-                        avatarResId = R.drawable.no_pfp_icon,
-                        userId = review.authorId,
-                        imageUrl = review.authorImage,
-                        modifier = Modifier.size(34.dp),
-                        isVerified = review.authorIsVerified
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = if (compactHeader) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 24.dp)
+                        // El centro se calcula sobre la imagen y los textos, sin reservar ancho vacío.
+                        .width(IntrinsicSize.Max)
+                },
+                verticalAlignment = Alignment.Top
+            ) {
+                if (productImageResId != null) {
+                    Image(
+                        painter = painterResource(productImageResId),
+                        contentDescription = stringResource(R.string.review_product_image),
+                        modifier = productImageModifier,
+                        contentScale = ContentScale.Fit
                     )
-                    Spacer(modifier = Modifier.width(9.dp))
+                } else {
+                    AsyncImage(
+                        model = review.productImage,
+                        contentDescription = stringResource(R.string.review_product_image),
+                        placeholder = painterResource(R.drawable.logo_icono_claro),
+                        error = painterResource(R.drawable.logo_icono_claro),
+                        modifier = productImageModifier,
+                        contentScale = ContentScale.Fit
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(16.dp * headerScale))
+
+                Column(
+                    modifier = if (compactHeader) {
+                        Modifier.weight(1f)
+                    } else {
+                        // Limita títulos largos sin forzar ese ancho cuando el contenido es más corto.
+                        Modifier.widthIn(max = 296.dp * headerScale)
+                    }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProfileAvatar(
+                            onProfileClick = onProfileClick,
+                            avatarResId = R.drawable.no_pfp_icon,
+                            userId = review.authorId,
+                            imageUrl = review.authorImage,
+                            modifier = Modifier.size(34.dp * headerScale),
+                            isVerified = review.authorIsVerified
+                        )
+                        Spacer(modifier = Modifier.width(9.dp * headerScale))
+                        Text(
+                            text = stringResource(
+                                R.string.home_feed_author_handle,
+                                (review.authorUsername).asUserHandle()
+                            ),
+                            modifier = (if (compactHeader) Modifier.weight(1f) else Modifier)
+                                .testTag("feed_review_author")
+                                .clickable { onProfileClick(review.authorId.toString()) },
+                            color = colors.textPrimary,
+                            style = MaterialTheme.typography.titleSmall.scaledForFeedHeader(headerScale),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (compactHeader) {
+                            Text(
+                                text = timeAgo,
+                                color = colors.textSecondary,
+                                style = MaterialTheme.typography.bodySmall.scaledForFeedHeader(headerScale)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp * headerScale))
+
                     Text(
                         text = stringResource(
-                            R.string.home_feed_author_handle,
-                            (review.authorUsername).asUserHandle()
+                            R.string.home_feed_product_metadata,
+                            review.productBrand,
+                            review.productCategory
                         ),
-                        modifier = Modifier.weight(1f).testTag("feed_review_author")
-                            .clickable { onProfileClick(review.authorId.toString()) },
+                        color = colors.textSecondary,
+                        style = MaterialTheme.typography.bodySmall.scaledForFeedHeader(headerScale)
+                    )
+
+                    Spacer(modifier = Modifier.height(3.dp * headerScale))
+
+                    Text(
+                        text = review.productName,
+                        modifier = Modifier.clickable(onClick = onProductClick),
                         color = colors.textPrimary,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium.scaledForFeedHeader(headerScale),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(
-                        text = timeAgo,
-                        color = colors.textSecondary,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+
+                    Spacer(modifier = Modifier.height(6.dp * headerScale))
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RatingStars(
+                            rating = review.rating,
+                            style = RatingStarsLargeText.scaledForFeedHeader(headerScale)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp * headerScale))
+                        Text(
+                            text = stringResource(
+                                R.string.home_feed_review_rating,
+                                review.rating
+                            ),
+                            color = colors.textPrimary,
+                            style = MaterialTheme.typography.titleSmall.scaledForFeedHeader(headerScale)
+                        )
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
+            }
+            if (!compactHeader) {
                 Text(
-                    text = stringResource(
-                        R.string.home_feed_product_metadata,
-                        review.productBrand,
-                        review.productCategory
-                    ),
+                    text = timeAgo,
+                    modifier = Modifier.align(Alignment.TopEnd),
                     color = colors.textSecondary,
                     style = MaterialTheme.typography.bodySmall
                 )
-
-                Spacer(modifier = Modifier.height(3.dp))
-
-                Text(
-                    text = review.productName,
-                    modifier = Modifier.clickable(onClick = onProductClick),
-                    color = colors.textPrimary,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RatingStars(
-                        rating = review.rating,
-                        style = RatingStarsLargeText
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(
-                            R.string.home_feed_review_rating,
-                            review.rating
-                        ),
-                        color = colors.textPrimary,
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                }
             }
         }
 
@@ -225,6 +264,7 @@ fun FeedReviewItem(
 fun FeedReviewItemPreview() {
     DevicersAppTheme {
         FeedReviewItem(
+            state = HomeState(),
             review = com.example.devicersapp.ui.models.FeedReviewContent(
                 reviewId = 1,
                 productId = 1,

@@ -7,6 +7,8 @@ import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
 
 import com.example.devicersapp.R
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,6 +37,29 @@ class ProductViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var summaryJob: Job? = null
 
+    /** Centra el detalle y su resumen de calificaciones sin recargar el producto. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        val contentWidthFraction = when (windowSize) {
+            AppWindowSize.Compact -> 1f
+            AppWindowSize.Intermediate -> 0.9f
+            AppWindowSize.Large -> 0.8f
+        }
+        val ratingScreenWidthFraction = when (windowSize) {
+            AppWindowSize.Compact -> 1f
+            AppWindowSize.Intermediate -> 0.6f
+            AppWindowSize.Large -> 0.4f
+        }
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = contentWidthFraction,
+                // El resumen está dentro del detalle: convierte su ancho de pantalla al ancho del padre.
+                ratingWidthFraction = ratingScreenWidthFraction / contentWidthFraction
+            )
+        }
+    }
+
     /** Renueva el detalle; una consulta fallida no se presenta como ausencia de reseñas. */
     fun loadProduct(productId: Int) {
         loadJob?.cancel()
@@ -42,6 +67,9 @@ class ProductViewModel @Inject constructor(
         summaryJob?.cancel()
         _uiState.update {
             ProductState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                ratingWidthFraction = it.ratingWidthFraction,
                 isSummaryAvailable = summaries.isAvailable,
                 isLoading = true
             )

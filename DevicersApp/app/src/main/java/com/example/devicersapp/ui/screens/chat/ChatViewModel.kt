@@ -1,12 +1,14 @@
 package com.example.devicersapp.ui.screens.chat
 
 import android.net.Uri
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.ChatRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.*
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.time.ZoneId
@@ -53,6 +55,17 @@ class ChatViewModel @Inject constructor(
     private var seenJob: Job? = null
     private var pendingSeenThrough: Instant? = null
 
+    /** Ajusta únicamente el ancho del cuerpo de mensajes sin reiniciar la conversación. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        state.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = if (windowSize == AppWindowSize.Large) 0.6f else 1f
+            )
+        }
+    }
+
     /** Reinicia las consultas al regresar, preservando el borrador de la misma conversación. */
     fun onResume(
         chatId: String?,
@@ -67,6 +80,8 @@ class ChatViewModel @Inject constructor(
         requestedParticipantId = participantId
         state.update {
             ChatState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
                 inputText = if (sameChat) previous.inputText else "",
                 selectedPhotoUri = if (sameChat) previous.selectedPhotoUri else null,
                 isSending = sameChat && previous.isSending

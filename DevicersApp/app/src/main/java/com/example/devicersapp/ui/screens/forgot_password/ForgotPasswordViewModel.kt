@@ -1,10 +1,12 @@
 package com.example.devicersapp.ui.screens.forgot_password
 
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.AuthRepository
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +27,21 @@ class ForgotPasswordViewModel @Inject constructor(
     init {
         // El acceso envía el correo que ya estaba escrito para que no haya que digitarlo otra vez.
         _uiState.update { it.copy(email = savedStateHandle.get<String>("email").orEmpty()) }
+    }
+
+    /** Ajusta los márgenes como en acceso, conservando el correo y cualquier envío en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
     }
 
     /** Actualiza el correo escrito y descarta el resultado del envío anterior. */

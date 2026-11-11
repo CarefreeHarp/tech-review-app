@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-10T22:56:39.582499259Z">
+        <DropdownSelection timestamp="2026-11-11T05:46:35.734562954Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=/home/legion-5080-monster/.android/avd/Pixel_10_Pro_Fold.avd" />

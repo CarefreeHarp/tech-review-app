@@ -5,6 +5,9 @@ import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -35,6 +38,26 @@ class OwnProfileViewModel @Inject constructor(
         val deleteReviewId = savedStateHandle.get<Int>("deleteReviewId")?.takeIf { it > 0 }
         if (deleteReviewId != null) deleteReviewAndLoadProfile(deleteReviewId) else loadProfile()
 
+    }
+
+    /** Ajusta el perfil sin recargar datos ni interrumpir operaciones del usuario. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = if (windowSize == AppWindowSize.Large) 0.7f else 1f,
+                reviewColumnCount = when (windowSize) {
+                    AppWindowSize.Compact -> 2
+                    AppWindowSize.Intermediate -> 3
+                    AppWindowSize.Large -> 4
+                },
+                // Descuenta los 20 dp del contenedor para obtener un margen total del 10 %.
+                editButtonHorizontalPadding = if (windowSize == AppWindowSize.Intermediate) {
+                    windowWidth * 0.1f - 20.dp
+                } else 0.dp
+            )
+        }
     }
 
     /** Refresca al volver del editor; la primera carga ya se inicia en init. */

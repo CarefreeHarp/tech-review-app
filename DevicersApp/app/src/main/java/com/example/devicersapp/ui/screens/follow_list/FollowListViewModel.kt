@@ -1,11 +1,13 @@
 package com.example.devicersapp.ui.screens.follow_list
 
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.ui.models.FollowListSection
 import com.example.devicersapp.ui.models.FollowListUser
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -22,6 +24,22 @@ class FollowListViewModel @Inject constructor(private val follows: FollowReposit
     val uiState = state.asStateFlow()
     private var loadJob: Job? = null
 
+    /** Ajusta márgenes y tarjetas sin volver a consultar ni cambiar la pestaña activa. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        state.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                },
+                cardScale = if (windowSize == AppWindowSize.Large) 1.5f else 1f
+            )
+        }
+    }
+
     /** Recibe el perfil y la pestaña inicial desde navegación y carga sus relaciones actuales. */
     fun loadProfile(
         profileId: Int,
@@ -29,6 +47,9 @@ class FollowListViewModel @Inject constructor(private val follows: FollowReposit
     ) {
         if (state.value.profileId != profileId) state.update {
             FollowListState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                cardScale = it.cardScale,
                 profileId = profileId,
                 section = initialSection
             )

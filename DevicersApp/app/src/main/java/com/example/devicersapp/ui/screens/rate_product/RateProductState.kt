@@ -1,10 +1,13 @@
 package com.example.devicersapp.ui.screens.rate_product
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.data.ai.ReviewText
 import com.example.devicersapp.ui.models.ProductContent
 
 /** Representa el producto calificado y el formulario completo de la reseña. */
 data class RateProductState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val product: ProductContent? = null,
     val rating: Int = 0,
     val title: String = "",

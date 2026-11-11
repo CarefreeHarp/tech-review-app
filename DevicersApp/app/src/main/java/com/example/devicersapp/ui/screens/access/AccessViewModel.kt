@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.access
 
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -21,6 +23,22 @@ class AccessViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(AccessState())
     val uiState: StateFlow<AccessState> = _uiState
+
+    /** Ajusta el ancho del contenido sin reiniciar credenciales, validaciones ni operaciones de acceso. */
+    fun onWindowWidthChanged(width: Dp) {
+        val windowSize = AppWindowSize.fromWidth(width)
+        val contentWidthFraction = when (windowSize) {
+            AppWindowSize.Compact -> 1f
+            AppWindowSize.Intermediate -> 0.8f
+            AppWindowSize.Large -> 0.6f
+        }
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = contentWidthFraction
+            )
+        }
+    }
 
     /** Actualiza el correo escrito por el usuario. */
     fun onEmailChange(email: String) {

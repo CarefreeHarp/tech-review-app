@@ -25,20 +25,29 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.product.ProductState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
 
 /**
  * Reserva el título, imagen, resumen de calificaciones y reseñas del producto.
+ * @param state Estado del detalle para reproducir sus anchos y los del resumen de calificaciones.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
-fun ProductSkeleton(modifier: Modifier = Modifier) {
+fun ProductSkeleton(
+    modifier: Modifier = Modifier,
+    state: ProductState = ProductState()
+) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
+            .semantics { contentDescription = description },
         contentPadding = PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -65,16 +74,22 @@ fun ProductSkeleton(modifier: Modifier = Modifier) {
             }
         }
         item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.TopCenter
             ) {
-                SkeletonBlock(Modifier.width(80.dp).height(80.dp))
-                Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(state.ratingWidthFraction),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(5) { SkeletonBlock(Modifier.fillMaxWidth().height(10.dp)) }
+                    SkeletonBlock(Modifier.width(80.dp).height(80.dp))
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        repeat(5) { SkeletonBlock(Modifier.fillMaxWidth().height(10.dp)) }
+                    }
                 }
             }
         }

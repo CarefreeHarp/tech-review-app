@@ -13,17 +13,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.edit_profile.EditProfileState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
 
 /** Reserva la foto, los tres campos y las acciones mientras se carga el perfil editable. */
 @Composable
-fun EditProfileSkeleton(modifier: Modifier = Modifier) {
+fun EditProfileSkeleton(
+    modifier: Modifier = Modifier,
+    state: EditProfileState = EditProfileState()
+) {
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
         modifier = modifier.fillMaxSize().semantics { contentDescription = description },
         contentPadding = PaddingValues(
-            horizontal = 20.dp,
+            horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp,
             vertical = 24.dp
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp)

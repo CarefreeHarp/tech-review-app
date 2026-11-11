@@ -1,5 +1,12 @@
 package com.example.devicersapp.ui.screens.profile
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +58,12 @@ fun ProfileView(
     onConversationRequested: (Int) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     LaunchedEffect(uiState.conversationParticipantId) {
         uiState.conversationParticipantId?.let { participantId ->
             viewModel.consumeConversationRequest()
@@ -90,88 +103,102 @@ fun ProfileViewContent(
     onFollowersClick: (String) -> Unit = {},
     onFollowingClick: (String) -> Unit = {}
 ) {
-    if (state.loading) {
-        ProfileSkeleton(modifier); return
-    }
-    state.error?.let { error ->
-        Column(modifier.padding(20.dp)) {
-            Text(
-                stringResource(error),
-                color = LocalDevicersColors.current.textPrimary
-            )
-            TextButton(onClick = onRetry) {
-                Text(
-                    stringResource(R.string.home_feed_retry),
-                    color = LocalDevicersColors.current.primaryText
-                )
-            }
-        }
-        return
-    }
-    val profile = state.profile ?: return
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.testTag("profile_screen").padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    // Centra el contenido dentro de los márgenes definidos por el estado de pantalla.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Spacer(modifier = Modifier.height(15.dp))
-                ProfileHeader(
-                    onProfileClick = onProfileClick,
-                    onFollowersClick = onFollowersClick,
-                    onFollowingClick = onFollowingClick,
-                    profile = profile,
-                    actionLabelResId = when {
-                        state.isFollowed -> R.string.activity_following
-                        state.followsYou -> R.string.profile_follow_back
-                        else -> R.string.profile_follow
-                    },
-                    actionEnabled = !state.followInProgress,
-                    actionIsSecondary = state.isFollowed,
-                    onActionClick = onFollowClick,
-                    additionalAction = {
-                        if (!state.isOwnProfile) ProfileMessageButton(
-                            enabled = true,
-                            onClick = onMessageClick
-                        )
-                    }
-                )
-            }
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        if (state.loading) {
+            ProfileSkeleton(
+                modifier = contentModifier,
+                state = state
+            )
+            return@Box
         }
-        state.followError?.let { error ->
-            item(span = { GridItemSpan(maxLineSpan) }) {
+        state.error?.let { error ->
+            Column(contentModifier.padding(20.dp)) {
                 Text(
                     stringResource(error),
-                    color = LocalDevicersColors.current.textSecondary
+                    color = LocalDevicersColors.current.textPrimary
+                )
+                TextButton(onClick = onRetry) {
+                    Text(
+                        stringResource(R.string.home_feed_retry),
+                        color = LocalDevicersColors.current.primaryText
+                    )
+                }
+            }
+            return@Box
+        }
+        val profile = state.profile ?: return@Box
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(state.reviewColumnCount),
+            modifier = contentModifier.testTag("profile_screen").padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    Spacer(modifier = Modifier.height(15.dp))
+                    ProfileHeader(
+                        onProfileClick = onProfileClick,
+                        onFollowersClick = onFollowersClick,
+                        onFollowingClick = onFollowingClick,
+                        profile = profile,
+                        actionLabelResId = when {
+                            state.isFollowed -> R.string.activity_following
+                            state.followsYou -> R.string.profile_follow_back
+                            else -> R.string.profile_follow
+                        },
+                        actionEnabled = !state.followInProgress,
+                        actionHorizontalPadding = state.actionHorizontalPadding,
+                        actionIsSecondary = state.isFollowed,
+                        onActionClick = onFollowClick,
+                        additionalAction = {
+                            if (!state.isOwnProfile) ProfileMessageButton(
+                                enabled = true,
+                                onClick = onMessageClick
+                            )
+                        }
+                    )
+                }
+            }
+            state.followError?.let { error ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        stringResource(error),
+                        color = LocalDevicersColors.current.textSecondary
+                    )
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SectionTab(
+                    labelResId = R.string.profile_reviews,
+                    isSelected = true,
+                    onClick = {},
+                    selectedColor = LocalDevicersColors.current.primaryText
                 )
             }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            SectionTab(
-                labelResId = R.string.profile_reviews,
-                isSelected = true,
-                onClick = {},
-                selectedColor = LocalDevicersColors.current.primaryText
-            )
-        }
-        if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                stringResource(R.string.public_profile_empty_reviews),
-                color = LocalDevicersColors.current.textSecondary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-        itemsIndexed(state.reviews) {
-            _,
-            review ->
-            ProfileProductCard(
-                review = review,
-                onClick = { onReviewClick(review.id) })
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(110.dp))
+            if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    stringResource(R.string.public_profile_empty_reviews),
+                    color = LocalDevicersColors.current.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            itemsIndexed(state.reviews) {
+                _,
+                review ->
+                ProfileProductCard(
+                    review = review,
+                    onClick = { onReviewClick(review.id) })
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Spacer(modifier = Modifier.height(110.dp))
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.edit_profile
 
 import android.net.Uri
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -8,6 +9,7 @@ import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.data.repository.AuthRepository
 import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.models.UserChanges
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,21 @@ class EditProfileViewModel @Inject constructor(
         loadProfile()
     }
 
+    /** Ajusta el ancho del formulario sin descartar los campos ni la foto seleccionada. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
+
     /** Precarga el formulario desde la fuente seleccionada y permite reintentar una carga fallida. */
     fun loadProfile() {
         _uiState.update {
@@ -42,6 +59,8 @@ class EditProfileViewModel @Inject constructor(
                 val profile = users.getAuthenticatedUser()
                 _uiState.update {
                     EditProfileState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
                         username = profile.username,
                         biography = profile.biography.orEmpty(),
                         email = profile.email,

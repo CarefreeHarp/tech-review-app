@@ -25,21 +25,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.review.ReviewState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
 
 /**
  * Anticipa el producto, autor, cuerpo de la reseña, respuestas y compositor.
+ * @param state Estado de pantalla para reproducir su distribución adaptativa.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
-fun ReviewSkeleton(modifier: Modifier = Modifier) {
+fun ReviewSkeleton(
+    modifier: Modifier = Modifier,
+    state: ReviewState = ReviewState()
+) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     Box(modifier = modifier.fillMaxSize().semantics { contentDescription = description }) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp),
             contentPadding = PaddingValues(
                 top = 30.dp,
                 bottom = 100.dp

@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.socialauth
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+
 /**
  * Estado de la pantalla social; la sesión real pertenece a Firebase Authentication.
  *
@@ -13,6 +15,8 @@ package com.example.devicersapp.ui.screens.socialauth
  * @property errorMessage Mensaje visible del último fallo; null indica que no hay un error que mostrar.
  */
 data class SocialAuthState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val authenticationStarted: Boolean = false,
     val isLoading: Boolean = true,
     val needsUsername: Boolean = false,

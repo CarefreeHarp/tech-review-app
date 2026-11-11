@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,11 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +31,7 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.search.LaunchDateField
@@ -42,6 +47,12 @@ fun RequestProductView(
     viewModel: RequestProductViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     RequestProductViewContent(
         state = uiState,
@@ -82,118 +93,126 @@ fun RequestProductViewContent(
 ) {
     val colors = LocalDevicersColors.current
 
-    // El contenido no es una colección repetida, así que basta con un contenedor desplazable.
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+    // Mantiene los mismos márgenes porcentuales que acceso y registro en ventanas amplias.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Text(
-            text = stringResource(R.string.request_product_subtitle).trim(),
-            modifier = Modifier.fillMaxWidth(),
-            color = colors.textSecondary,
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-        FilterLabel(
-            R.string.request_product_name,
-            color = colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(7.dp))
-        SearchBar(
-            placeholder = R.string.request_product_name_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = false,
-            text = state.productName,
-            onTextChange = onProductNameChange
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(
-            R.string.request_product_category,
-            color = colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(7.dp))
-        SearchBar(
-            placeholder = R.string.request_product_category_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = false,
-            text = state.category,
-            onTextChange = onCategoryChange
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(
-            R.string.request_product_brand,
-            color = colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(7.dp))
-        SearchBar(
-            placeholder = R.string.request_product_brand_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = false,
-            text = state.brand,
-            onTextChange = onBrandChange
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(
-            R.string.launch_date,
-            color = colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(7.dp))
-        LaunchDateField(
-            launchDate = state.releaseDate,
-            placeholder = R.string.launch_date_placeholder,
-            onLaunchDateChange = onReleaseDateChange
-        )
-        if (state.showReleaseDateError) {
-            Text(
-                text = stringResource(R.string.launch_date_invalid),
-                modifier = Modifier.padding(top = 4.dp),
-                color = colors.error,
-                style = SearchControlText
-            )
-        }
-
-
-        state.error?.let {
-            Text(
-                stringResource(it),
-                color = colors.error
-            )
-        }
-        if (state.submitted) Text(
-            stringResource(R.string.discovery_request_sent),
-            color = colors.textPrimary
-        )
-        Spacer(modifier = Modifier.height(26.dp))
-        Box(
+        // El contenido no es una colección repetida, así que basta con un contenedor desplazable.
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                // Una solicitud sin nombre o con una fecha imposible no se puede enviar.
-                .clickable(
-                    enabled = state.canSendRequest,
-                    onClick = onSendRequest
-                )
-                .height(52.dp)
-                .background(
-                    color = if (state.canSendRequest) colors.primary else colors.border,
-                    shape = RoundedCornerShape(12.dp)
-                ),
-            contentAlignment = Alignment.Center
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
         ) {
             Text(
-                text = stringResource(if (state.submitting) R.string.discovery_request_sending else R.string.request_product_send),
-                color = if (state.canSendRequest) colors.textOnPrimary else colors.textSecondary,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
+                text = stringResource(R.string.request_product_subtitle).trim(),
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.bodyMedium
             )
-        }
 
-        // Deja aire para que la barra flotante no tape el botón de envío.
-        Spacer(modifier = Modifier.height(120.dp))
+            Spacer(modifier = Modifier.height(22.dp))
+            FilterLabel(
+                R.string.request_product_name,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(7.dp))
+            SearchBar(
+                placeholder = R.string.request_product_name_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = false,
+                text = state.productName,
+                onTextChange = onProductNameChange
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+            FilterLabel(
+                R.string.request_product_category,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(7.dp))
+            SearchBar(
+                placeholder = R.string.request_product_category_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = false,
+                text = state.category,
+                onTextChange = onCategoryChange
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+            FilterLabel(
+                R.string.request_product_brand,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(7.dp))
+            SearchBar(
+                placeholder = R.string.request_product_brand_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = false,
+                text = state.brand,
+                onTextChange = onBrandChange
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+            FilterLabel(
+                R.string.launch_date,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(7.dp))
+            LaunchDateField(
+                launchDate = state.releaseDate,
+                placeholder = R.string.launch_date_placeholder,
+                onLaunchDateChange = onReleaseDateChange
+            )
+            if (state.showReleaseDateError) {
+                Text(
+                    text = stringResource(R.string.launch_date_invalid),
+                    modifier = Modifier.padding(top = 4.dp),
+                    color = colors.error,
+                    style = SearchControlText
+                )
+            }
+
+
+            state.error?.let {
+                Text(
+                    stringResource(it),
+                    color = colors.error
+                )
+            }
+            if (state.submitted) Text(
+                stringResource(R.string.discovery_request_sent),
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(26.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Una solicitud sin nombre o con una fecha imposible no se puede enviar.
+                    .clickable(
+                        enabled = state.canSendRequest,
+                        onClick = onSendRequest
+                    )
+                    .height(52.dp)
+                    .background(
+                        color = if (state.canSendRequest) colors.primary else colors.border,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(if (state.submitting) R.string.discovery_request_sending else R.string.request_product_send),
+                    color = if (state.canSendRequest) colors.textOnPrimary else colors.textSecondary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            // Deja aire para que la barra flotante no tape el botón de envío.
+            Spacer(modifier = Modifier.height(120.dp))
+        }
     }
 }
 

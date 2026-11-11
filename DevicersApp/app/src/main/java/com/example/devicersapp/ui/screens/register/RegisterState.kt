@@ -1,7 +1,11 @@
 package com.example.devicersapp.ui.screens.register
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+
 /** Representa el estado observable completo del formulario de registro. */
 data class RegisterState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val username: String = "",
     val email: String = "",
     val password: String = "",

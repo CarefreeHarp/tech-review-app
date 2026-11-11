@@ -1,9 +1,13 @@
 package com.example.devicersapp.ui.screens.activity
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ActivityGroupContent
 
 /** Representa el estado visible de la pantalla de actividad. */
 data class ActivityState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
+    val cardScale: Float = 1f,
     val currentProfile: com.example.devicersapp.ui.models.UserInfo? = null,
     val activityGroups: List<ActivityGroupContent> = emptyList(),
     val profileImages: Map<Int, String?> = emptyMap(),

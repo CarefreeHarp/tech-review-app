@@ -1,12 +1,19 @@
 package com.example.devicersapp.ui.screens.own_profile
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
 
 /** Representa el estado visible de la pantalla del perfil propio. */
 data class OwnProfileState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
+    val editButtonHorizontalPadding: Dp = 0.dp,
+    val reviewColumnCount: Int = 2,
     val userId: String? = null,
     val displayName: String = "",
     val email: String = "",

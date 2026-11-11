@@ -10,6 +10,8 @@ import com.example.devicersapp.data.location.LocationProvider
 import com.example.devicersapp.ui.models.ReviewDraft
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.R
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,20 +38,53 @@ class RateProductViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /** Ajusta el formulario sin reiniciar el borrador ni sus operaciones en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
+
     /** Carga el producto solicitado; un ID inválido conserva la respuesta de error de la pantalla. */
     fun loadProduct(productId: Int?) {
         if (_uiState.value.product?.id == productId) return
         loadJob?.cancel()
-        _uiState.update { RateProductState(loading = true) }
+        _uiState.update {
+            RateProductState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                loading = true
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 require(productId != null && productId > 0)
                 val product = products.getProductById(productId).getOrThrow().toProductContent()
-                _uiState.update { RateProductState(product = product) }
+                _uiState.update {
+                    RateProductState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        product = product
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { RateProductState(error = R.string.rate_product_load_error) }
+                _uiState.update {
+                    RateProductState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        error = R.string.rate_product_load_error
+                    )
+                }
             }
         }
     }

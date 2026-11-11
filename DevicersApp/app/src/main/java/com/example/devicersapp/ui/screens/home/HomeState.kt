@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.home
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ReviewShareState
 
 import androidx.annotation.StringRes
@@ -14,6 +15,8 @@ import com.example.devicersapp.ui.models.FeedReviewContent
  * @param isForYouSelected Indica si la pestaña Para ti está seleccionada.
  * @param allFeedReviews Reseñas consultadas para la pestaña activa, antes de aplicar cambios de presentación.
  * @param pendingLikeReviewIds Reseñas cuyo like se está guardando; ignoran toques repetidos hasta confirmarse.
+ * @param contentWidthFraction Fracción central disponible para las pestañas y el feed.
+ * @param windowSize Categoría de ancho que determina la presentación del encabezado de las reseñas.
  */
 data class HomeState(
     val hasUnseenNotifications: Boolean = false,
@@ -24,5 +27,7 @@ data class HomeState(
     @param:StringRes val errorMessageResId: Int? = null,
     val isForYouSelected: Boolean = true,
     val allFeedReviews: List<FeedReviewContent> = emptyList(),
-    val pendingLikeReviewIds: Set<Int> = emptySet()
+    val pendingLikeReviewIds: Set<Int> = emptySet(),
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f
 )

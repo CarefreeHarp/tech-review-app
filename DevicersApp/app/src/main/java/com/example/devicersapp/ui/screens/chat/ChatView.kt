@@ -12,6 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +44,12 @@ fun ChatView(
     participantId: Int? = null
 ) {
     val state = viewModel?.uiState?.collectAsState()?.value ?: ChatState(isLoading = false)
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel?.onWindowWidthChanged(windowWidth)
+    }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { viewModel?.onPhotoSelected(it) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -168,83 +176,91 @@ fun ChatViewContent(
             )
         }
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            state.error?.let { error ->
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(error),
-                        modifier = Modifier.weight(1f),
-                        color = colors.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    TextButton(onClick = if (error == R.string.chat_history_error) onLoadOlder else onRetry) {
+        // El encabezado y el compositor mantienen todo el ancho; solo se centra el cuerpo.
+        Box(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                Modifier.fillMaxHeight().fillMaxWidth(state.contentWidthFraction)
+            ) {
+                state.error?.let { error ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            stringResource(R.string.home_feed_retry),
-                            color = colors.primaryText
+                            stringResource(error),
+                            modifier = Modifier.weight(1f),
+                            color = colors.error,
+                            style = MaterialTheme.typography.bodySmall
                         )
-                    }
-                }
-            }
-            when {
-                state.isLoading -> ChatSkeleton(Modifier.weight(1f))
-
-                state.messages.isEmpty() -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(R.string.chat_empty_conversation),
-                        color = colors.textSecondary
-                    )
-                }
-
-                else -> LazyColumn(
-                    state = listState,
-                    reverseLayout = true,
-                    modifier = Modifier.weight(1f).testTag("chat_messages"),
-                    contentPadding = PaddingValues(
-                        horizontal = 16.dp,
-                        vertical = 12.dp
-                    )
-                ) {
-                    items(
-                        state.messages,
-                        key = { "message_${it.message.key}" }) { content ->
-                        Column {
-                            content.dayHeader?.let { ChatDayDivider(it) }
-                            ChatMessageBubble(
-                                content,
-                                {
-                                    onLike(
-                                        content.message.key,
-                                        true
-                                    )
-                                },
-                                {
-                                    onLike(
-                                        content.message.key,
-                                        false
-                                    )
-                                },
-                                onReview,
-                                likeEnabled = content.message.key !in state.pendingLikeKeys
+                        TextButton(onClick = if (error == R.string.chat_history_error) onLoadOlder else onRetry) {
+                            Text(
+                                stringResource(R.string.home_feed_retry),
+                                color = colors.primaryText
                             )
                         }
                     }
-                    if (state.hasOlderMessages || state.isLoadingOlder) item(key = "history") {
-                        Box(
-                            Modifier.fillMaxWidth().padding(12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (state.isLoadingOlder) CircularProgressIndicator(color = colors.primaryText)
-                            else TextButton(onClick = onLoadOlder) {
-                                Text(
-                                    stringResource(R.string.chat_older),
-                                    color = colors.primaryText
+                }
+                when {
+                    state.isLoading -> ChatSkeleton(Modifier.weight(1f))
+
+                    state.messages.isEmpty() -> Box(
+                        Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            stringResource(R.string.chat_empty_conversation),
+                            color = colors.textSecondary
+                        )
+                    }
+
+                    else -> LazyColumn(
+                        state = listState,
+                        reverseLayout = true,
+                        modifier = Modifier.weight(1f).testTag("chat_messages"),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 12.dp
+                        )
+                    ) {
+                        items(
+                            state.messages,
+                            key = { "message_${it.message.key}" }) { content ->
+                            Column {
+                                content.dayHeader?.let { ChatDayDivider(it) }
+                                ChatMessageBubble(
+                                    content,
+                                    {
+                                        onLike(
+                                            content.message.key,
+                                            true
+                                        )
+                                    },
+                                    {
+                                        onLike(
+                                            content.message.key,
+                                            false
+                                        )
+                                    },
+                                    onReview,
+                                    likeEnabled = content.message.key !in state.pendingLikeKeys
                                 )
+                            }
+                        }
+                        if (state.hasOlderMessages || state.isLoadingOlder) item(key = "history") {
+                            Box(
+                                Modifier.fillMaxWidth().padding(12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (state.isLoadingOlder) CircularProgressIndicator(color = colors.primaryText)
+                                else TextButton(onClick = onLoadOlder) {
+                                    Text(
+                                        stringResource(R.string.chat_older),
+                                        color = colors.primaryText
+                                    )
+                                }
                             }
                         }
                     }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -28,6 +32,7 @@ import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.screens.found_products.components.FoundProductCard
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 
 /**
@@ -44,6 +49,12 @@ fun FoundProductsView(
     viewModel: FoundProductsViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     LaunchedEffect(
         productName,
@@ -90,115 +101,123 @@ fun FoundProductsViewContent(
 ) {
     val colors = LocalDevicersColors.current
 
-    if (!state.isLoading && state.errorMessage != null) {
+    // La búsqueda y todas las tarjetas comparten el mismo ancho centrado.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        if (!state.isLoading && state.errorMessage != null) {
+
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(state.contentWidthFraction)
+                    .padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+
+                Text(
+                    text = "No se pudieron cargar los productos",
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(
+                    modifier = Modifier.height(8.dp)
+                )
+
+                Text(
+                    text = stringResource(state.errorMessage),
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(
+                    modifier = Modifier.height(20.dp)
+                )
+
+                Button(
+                    onClick = onRetry
+                ) {
+                    Text(
+                        text = "Reintentar"
+                    )
+                }
+            }
+
+            return@Box
+        }
 
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
         ) {
-
-            Text(
-                text = "No se pudieron cargar los productos",
-                color = colors.textPrimary,
-                style = MaterialTheme.typography.titleMedium
-            )
 
             Spacer(
                 modifier = Modifier.height(8.dp)
             )
 
-            Text(
-                text = stringResource(state.errorMessage),
-                color = colors.textSecondary,
-                style = MaterialTheme.typography.bodyMedium
+            SearchBar(
+                placeholder = R.string.search_product_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = true,
+                text = state.searchText,
+                onTextChange = onSearchTextChange
             )
 
             Spacer(
-                modifier = Modifier.height(20.dp)
+                modifier = Modifier.height(18.dp)
             )
 
-            Button(
-                onClick = onRetry
+            if (state.isLoading) {
+                FoundProductsSkeleton(modifier = Modifier.weight(1f))
+                return@Column
+            }
+
+            Text(
+                text = stringResource(
+                    R.string.found_products_count,
+                    state.results.size
+                ),
+                color = colors.textSecondary,
+                style = SearchControlText
+            )
+
+            Spacer(
+                modifier = Modifier.height(12.dp)
+            )
+
+            LazyColumn(
+                modifier = Modifier.weight(1f)
             ) {
-                Text(
-                    text = "Reintentar"
-                )
-            }
-        }
 
-        return
-    }
-
-    Column(
-        modifier = modifier.padding(
-            horizontal = 20.dp
-        )
-    ) {
-
-        Spacer(
-            modifier = Modifier.height(8.dp)
-        )
-
-        SearchBar(
-            placeholder = R.string.search_product_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = true,
-            text = state.searchText,
-            onTextChange = onSearchTextChange
-        )
-
-        Spacer(
-            modifier = Modifier.height(18.dp)
-        )
-
-        if (state.isLoading) {
-            FoundProductsSkeleton(modifier = Modifier.weight(1f))
-            return@Column
-        }
-
-        Text(
-            text = stringResource(
-                R.string.found_products_count,
-                state.results.size
-            ),
-            color = colors.textSecondary,
-            style = SearchControlText
-        )
-
-        Spacer(
-            modifier = Modifier.height(12.dp)
-        )
-
-        LazyColumn(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            items(
-                items = state.results,
-                key = { product ->
-                    product.id
-                }
-            ) { product ->
-
-                FoundProductCard(
-                    product = product,
-                    onClick = {
-                        onProductClick(product)
+                items(
+                    items = state.results,
+                    key = { product ->
+                        product.id
                     }
-                )
+                ) { product ->
 
-                Spacer(
-                    modifier = Modifier.height(14.dp)
-                )
-            }
+                    FoundProductCard(
+                        product = product,
+                        onClick = {
+                            onProductClick(product)
+                        }
+                    )
 
-            item {
-                Spacer(
-                    modifier = Modifier.height(110.dp)
-                )
+                    Spacer(
+                        modifier = Modifier.height(14.dp)
+                    )
+                }
+
+                item {
+                    Spacer(
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
             }
         }
     }

@@ -4,6 +4,9 @@ import com.example.devicersapp.ui.screens.own_profile.components.EmailVerificati
 import com.example.devicersapp.ui.screens.own_profile.components.OwnProfileSkeleton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.Text
@@ -22,12 +26,16 @@ import androidx.compose.material3.MaterialTheme
 import com.example.devicersapp.ui.utils.profile.ProfileLoadStatus
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.profile.ProfileHeader
 import com.example.devicersapp.ui.utils.profile.ProfileProductCard
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
@@ -49,6 +57,12 @@ fun OwnProfileView(
     onFollowingClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
 
     OwnProfileViewContent(
@@ -86,97 +100,114 @@ fun OwnProfileViewContent(
     onFollowersClick: (String) -> Unit = {},
     onFollowingClick: (String) -> Unit = {}
 ) {
-    if (state.loading) {
-        OwnProfileSkeleton(
-            onSavedClick = onSavedClick,
-            modifier = modifier
-        )
-        return
-    }
-    if (state.errorMessageResId != null) {
-        ProfileLoadStatus(
-            state.errorMessageResId,
-            onRetry,
-            modifier
-        )
-        return
-    }
-    val profile = state.profile ?: return
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    // El margen global de grandes no se suma de nuevo al botón de edición.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Spacer(modifier = Modifier.height(15.dp))
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        if (state.loading) {
+            OwnProfileSkeleton(
+                state = state,
+                onSavedClick = onSavedClick,
+                modifier = contentModifier
+            )
+            return@Box
+        }
+        if (state.errorMessageResId != null) {
+            ProfileLoadStatus(
+                state.errorMessageResId,
+                onRetry,
+                contentModifier
+            )
+            return@Box
+        }
+        val profile = state.profile ?: return@Box
+        LazyVerticalGrid(
+            // Las tarjetas se reparten el ancho disponible según la categoría de ventana.
+            columns = GridCells.Fixed(state.reviewColumnCount),
+            modifier = contentModifier.padding(
+                horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp
+            ),
+            horizontalArrangement = Arrangement.spacedBy(
+                14.dp,
+                Alignment.CenterHorizontally
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    Spacer(modifier = Modifier.height(15.dp))
 
-                ProfileHeader(
-                    onProfileClick = onProfileClick,
-                    onFollowersClick = onFollowersClick,
-                    onFollowingClick = onFollowingClick,
-                    profile = profile,
-                    actionLabelResId = R.string.profile_edit,
-                    displayName = state.displayName,
-                    email = state.email,
-                    profileImageUrl = state.profileImageUrl,
-                    onActionClick = onEditProfileClick,
-                    showDisplayName = false
+                    ProfileHeader(
+                        onProfileClick = onProfileClick,
+                        onFollowersClick = onFollowersClick,
+                        onFollowingClick = onFollowingClick,
+                        profile = profile,
+                        actionLabelResId = R.string.profile_edit,
+                        actionHorizontalPadding = state.editButtonHorizontalPadding,
+                        displayName = state.displayName,
+                        email = state.email,
+                        profileImageUrl = state.profileImageUrl,
+                        onActionClick = onEditProfileClick,
+                        showDisplayName = false
+                    )
+
+                    // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
+                    if (!state.isEmailVerified) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        EmailVerificationNotice(
+                            isSending = state.verificationEmailSending,
+                            message = state.verificationErrorMessage
+                                ?: state.verificationMessageResId?.let { stringResource(it) },
+                            isError = state.verificationErrorMessage != null,
+                            onResendClick = onResendVerificationClick,
+                            onCheckClick = onCheckVerificationClick
+                        )
+                    }
+                }
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SectionTabsRow(
+                    startLabelResId = R.string.profile_reviews,
+                    endLabelResId = R.string.profile_saved,
+
+                    // Esta pantalla siempre representa la sección de reseñas.
+                    // "Guardados" navega a otro destino.
+                    isStartSelected = true,
+
+                    onStartClick = {},
+                    onEndClick = onSavedClick,
+                    selectedColor = LocalDevicersColors.current.primaryText
                 )
+            }
 
-                // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
-                if (!state.isEmailVerified) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    EmailVerificationNotice(
-                        isSending = state.verificationEmailSending,
-                        message = state.verificationErrorMessage
-                            ?: state.verificationMessageResId?.let { stringResource(it) },
-                        isError = state.verificationErrorMessage != null,
-                        onResendClick = onResendVerificationClick,
-                        onCheckClick = onCheckVerificationClick
+            if (state.reviews.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        stringResource(R.string.own_profile_empty_reviews),
+                        color = LocalDevicersColors.current.textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
-        }
-
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            SectionTabsRow(
-                startLabelResId = R.string.profile_reviews,
-                endLabelResId = R.string.profile_saved,
-
-                // Esta pantalla siempre representa la sección de reseñas.
-                // "Guardados" navega a otro destino.
-                isStartSelected = true,
-
-                onStartClick = {},
-                onEndClick = onSavedClick,
-                selectedColor = LocalDevicersColors.current.primaryText
-            )
-        }
-
-        if (state.reviews.isEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(R.string.own_profile_empty_reviews),
-                    color = LocalDevicersColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium
+            itemsIndexed(state.reviews) {
+                _,
+                review ->
+                ProfileProductCard(
+                    review = review,
+                    onClick = {
+                        onReviewClick(review.id)
+                    }
                 )
             }
-        }
-        itemsIndexed(state.reviews) {
-            _,
-            review ->
-            ProfileProductCard(
-                review = review,
-                onClick = {
-                    onReviewClick(review.id)
-                }
-            )
-        }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Spacer(modifier = Modifier.height(110.dp))
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Spacer(modifier = Modifier.height(110.dp))
+            }
         }
     }
 }

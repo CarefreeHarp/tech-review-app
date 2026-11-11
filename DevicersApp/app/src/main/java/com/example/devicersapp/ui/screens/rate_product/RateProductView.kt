@@ -2,6 +2,8 @@ package com.example.devicersapp.ui.screens.rate_product
 
 import com.example.devicersapp.ui.screens.rate_product.components.RateProductSkeleton
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,9 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.review_form.RateableProductCard
 import com.example.devicersapp.ui.utils.review_form.RatingSelector
 import com.example.devicersapp.ui.utils.review_form.ReviewForm
@@ -47,6 +53,12 @@ fun RateProductView(
     viewModel: RateProductViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     val context = LocalContext.current
     // El switch solo se activa cuando Android concede ubicación precisa o aproximada.
     val locationPermissionLauncher = rememberLauncherForActivityResult(
@@ -135,102 +147,114 @@ fun RateProductViewContent(
     onUndoImproveClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
-    if (state.loading) {
-        RateProductSkeleton(modifier); return
-    }
-    if (state.product == null) {
-        Column(modifier = modifier.padding(20.dp)) {
-            state.error?.let {
-                Text(
-                    stringResource(it),
-                    color = LocalDevicersColors.current.error
-                )
-            }
-            TextButton(onClick = onChooseProduct) { Text(stringResource(R.string.rate_product_choose_product)) }
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.home_feed_retry)) }
-        }
-        return
-    }
-    // La calificación solo se puede mostrar cuando el ViewModel ya resolvió el producto.
-    val product = state.product
-    val listState = rememberLazyListState()
-
-    // Los errores generales se muestran al inicio del formulario. El rechazo por lenguaje
-    // ofensivo permanece abajo, encima del botón, sin desplazar la lista hacia el título.
-    LaunchedEffect(state.error) {
-        if (state.error != null && state.error != R.string.review_offensive_content_error) {
-            listState.animateScrollToItem(FORM_ITEM_INDEX)
-        }
-    }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        state = listState
+    // El mismo ancho centrado se aplica al formulario, la carga y los errores.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-
-        item {
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        item {
-            RateableProductCard(
-                product = product,
-                onChangeProduct = { if (!state.saving) onChangeProduct() }
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        // El guardado conserva el formulario visible; la silueta corresponde a la carga del producto.
+        if (state.loading) {
+            RateProductSkeleton(
+                modifier = contentModifier,
+                state = state
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
+            return@Box
         }
-
-        item {
-            RatingSelector(
-                rating = state.rating,
-                onRatingChange = onRatingChange,
-                enabled = !state.saving
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-        }
-
-        item {
-            ShareReviewLocation(
-                checked = state.shareLocation,
-                enabled = !state.saving,
-                onCheckedChange = onShareLocationChange
-            )
-            state.error?.takeUnless { it == R.string.review_offensive_content_error }?.let {
-                Text(
-                    stringResource(it),
-                    color = LocalDevicersColors.current.error
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-            ReviewForm(
-                title = state.title,
-                onTitleChange = onTitleChange,
-
-                experience = state.experience,
-                onExperienceChange = onExperienceChange,
-
-                advantage = state.advantage,
-                onAdvantageChange = onAdvantageChange,
-
-                disadvantage = state.disadvantage,
-                onDisadvantageChange = onDisadvantageChange,
-
-                onPublishClick = onPublishClick,
-                enabled = !state.saving && !state.improving,
-                onImproveClick = onImproveClick,
-                improving = state.improving,
-                onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
-                submissionErrorResId = state.error?.takeIf {
-                    it == R.string.review_offensive_content_error
+        if (state.product == null) {
+            Column(modifier = contentModifier.padding(20.dp)) {
+                state.error?.let {
+                    Text(
+                        stringResource(it),
+                        color = LocalDevicersColors.current.error
+                    )
                 }
-            )
+                TextButton(onClick = onChooseProduct) { Text(stringResource(R.string.rate_product_choose_product)) }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.home_feed_retry)) }
+            }
+            return@Box
+        }
+        // La calificación solo se puede mostrar cuando el ViewModel ya resolvió el producto.
+        val product = state.product
+        val listState = rememberLazyListState()
 
-            Spacer(modifier = Modifier.height(32.dp))
+        // Los errores generales se muestran al inicio del formulario. El rechazo por lenguaje
+        // ofensivo permanece abajo, encima del botón, sin desplazar la lista hacia el título.
+        LaunchedEffect(state.error) {
+            if (state.error != null && state.error != R.string.review_offensive_content_error) {
+                listState.animateScrollToItem(FORM_ITEM_INDEX)
+            }
+        }
+
+        LazyColumn(
+            modifier = contentModifier
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
+            state = listState
+        ) {
+
+            item {
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+
+            item {
+                RateableProductCard(
+                    product = product,
+                    onChangeProduct = { if (!state.saving) onChangeProduct() }
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            item {
+                RatingSelector(
+                    rating = state.rating,
+                    onRatingChange = onRatingChange,
+                    enabled = !state.saving
+                )
+
+                Spacer(modifier = Modifier.height(28.dp))
+            }
+
+            item {
+                ShareReviewLocation(
+                    checked = state.shareLocation,
+                    enabled = !state.saving,
+                    onCheckedChange = onShareLocationChange
+                )
+                state.error?.takeUnless { it == R.string.review_offensive_content_error }?.let {
+                    Text(
+                        stringResource(it),
+                        color = LocalDevicersColors.current.error
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                ReviewForm(
+                    title = state.title,
+                    onTitleChange = onTitleChange,
+
+                    experience = state.experience,
+                    onExperienceChange = onExperienceChange,
+
+                    advantage = state.advantage,
+                    onAdvantageChange = onAdvantageChange,
+
+                    disadvantage = state.disadvantage,
+                    onDisadvantageChange = onDisadvantageChange,
+
+                    onPublishClick = onPublishClick,
+                    enabled = !state.saving && !state.improving,
+                    onImproveClick = onImproveClick,
+                    improving = state.improving,
+                    onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
+                    submissionErrorResId = state.error?.takeIf {
+                        it == R.string.review_offensive_content_error
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(32.dp))
+            }
         }
     }
 }

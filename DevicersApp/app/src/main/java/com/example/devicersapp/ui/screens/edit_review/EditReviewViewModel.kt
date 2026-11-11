@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.edit_review
 
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -38,18 +40,45 @@ class EditReviewViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var ownerId: Int? = null
 
+    /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
+
     /** Comprueba el autor antes de exponer el formulario, también al abrir una ruta directa. */
     fun loadReview(reviewId: Int) {
         val current = _uiState.value
         if (current.saving || current.saved || (current.reviewId == reviewId && current.canEdit)) return
         loadJob?.cancel()
-        _uiState.update { EditReviewState(loading = true) }
+        _uiState.update {
+            EditReviewState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                loading = true
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 val userId = users.getAuthenticatedUser().id
                 val review = reviews.getReviewById(reviewId).getOrThrow()
                 if (review.userId != userId) {
-                    _uiState.update { EditReviewState(errorResId = R.string.edit_review_owner_error) }
+                    _uiState.update {
+                        EditReviewState(
+                            windowSize = it.windowSize,
+                            contentWidthFraction = it.contentWidthFraction,
+                            errorResId = R.string.edit_review_owner_error
+                        )
+                    }
                     return@launch
                 }
                 val product = products.getProductById(review.articleId).getOrThrow().toProductContent()
@@ -77,6 +106,8 @@ class EditReviewViewModel @Inject constructor(
                 ownerId = userId
                 _uiState.update {
                     EditReviewState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
                         reviewId = review.id,
                         product = product,
                         rating = review.rating,
@@ -90,7 +121,13 @@ class EditReviewViewModel @Inject constructor(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.update { EditReviewState(errorResId = R.string.edit_review_load_error) }
+                _uiState.update {
+                    EditReviewState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        errorResId = R.string.edit_review_load_error
+                    )
+                }
             }
         }
     }

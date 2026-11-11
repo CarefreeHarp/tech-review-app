@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.create_review
 
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.ui.models.ProductInfo
@@ -7,6 +8,7 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProductCategoryContent
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.CategoryRepository
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -39,6 +41,21 @@ class CreateReviewViewModel @Inject constructor(
 
     init {
         loadProducts()
+    }
+
+    /** Ajusta el ancho del catálogo sin recargar productos ni perder los filtros elegidos. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
     }
 
     /**

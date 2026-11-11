@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.activity.ActivityState
 import com.example.devicersapp.ui.models.ActivityType
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -46,9 +47,11 @@ fun ActivityAvatar(
     profileId: String? = userId?.toString(),
     onProfileClick: (String) -> Unit = {},
     imageUrl: String? = null,
+    state: ActivityState = ActivityState(),
     isVerified: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
+    val scale = state.cardScale
 
     val badgeColor = when (type) {
         ActivityType.LIKE -> colors.likeBadge
@@ -66,7 +69,7 @@ fun ActivityAvatar(
         ActivityType.FOLLOW -> R.string.activity_badge_follow
     }
 
-    Box(modifier = modifier.size(62.dp)) {
+    Box(modifier = modifier.size((62.dp * scale))) {
         ProfileAvatar(
             onProfileClick = onProfileClick,
             avatarResId = avatarResId,
@@ -74,7 +77,7 @@ fun ActivityAvatar(
             userId = userId,
             profileId = profileId,
             modifier = Modifier
-                .size(52.dp)
+                .size((52.dp * scale))
                 .align(Alignment.TopStart),
             isVerified = isVerified,
             // La esquina inferior ya la ocupa la insignia del tipo de evento.
@@ -82,7 +85,7 @@ fun ActivityAvatar(
         )
         Box(
             modifier = Modifier
-                .size(26.dp)
+                .size((26.dp * scale))
                 .align(Alignment.BottomEnd)
                 .background(
                     badgeColor,
@@ -90,18 +93,18 @@ fun ActivityAvatar(
                 )
                 // El anillo del color de la superficie separa la insignia del avatar.
                 .border(
-                    2.dp,
+                    (2.dp * scale),
                     ringColor ?: colors.surface,
                     CircleShape
                 )
-                .padding(5.dp),
+                .padding((5.dp * scale)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(badgeIconResId),
                 contentDescription = stringResource(badgeDescriptionResId),
                 tint = colors.textOnPrimary,
-                modifier = Modifier.size(13.dp)
+                modifier = Modifier.size((13.dp * scale))
             )
         }
     }

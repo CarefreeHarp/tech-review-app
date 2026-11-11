@@ -35,6 +35,8 @@ import com.example.devicersapp.ui.models.ActivityContent
 import com.example.devicersapp.ui.models.ActivityType
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.SearchControlText
+import com.example.devicersapp.ui.theme.scaledForActivityCard
+import com.example.devicersapp.ui.screens.activity.ActivityState
 
 private const val MINUTE_IN_MILLIS = 60_000L
 private const val HOUR_IN_MILLIS = 60 * MINUTE_IN_MILLIS
@@ -65,9 +67,11 @@ fun ActivityCard(
     actorName: String = "",
     productName: String? = null,
     followEnabled: Boolean = true,
+    state: ActivityState = ActivityState(),
     isActorVerified: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
+    val scale = state.cardScale
     // El tiempo se deriva al renderizar para evitar guardar textos como "Hace 5 m" en los datos.
     val elapsedTime = formatElapsedTime(
         LocalContext.current.resources,
@@ -78,21 +82,21 @@ fun ActivityCard(
     val containerModifier = if (isHighlighted) {
         Modifier
             .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(18.dp)
+                elevation = (4.dp * scale),
+                shape = RoundedCornerShape((18.dp * scale))
             )
             .background(
                 colors.surface,
-                RoundedCornerShape(18.dp)
+                RoundedCornerShape((18.dp * scale))
             )
             .padding(
-                horizontal = 16.dp,
-                vertical = 18.dp
+                horizontal = (16.dp * scale),
+                vertical = (18.dp * scale)
             )
     } else {
         Modifier.padding(
-            horizontal = 4.dp,
-            vertical = 10.dp
+            horizontal = (4.dp * scale),
+            vertical = (10.dp * scale)
         )
     }
 
@@ -110,26 +114,27 @@ fun ActivityCard(
             userId = activity.actorProfileId.toIntOrNull(),
             profileId = activity.actorProfileId,
             type = activity.type,
+            state = state,
             ringColor = if (isHighlighted) colors.surface else colors.background,
             isVerified = isActorVerified
         )
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width((16.dp * scale)))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 modifier = Modifier.clickable { onProfileClick(activity.actorProfileId) },
                 text = (actorName).asUserHandle(),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.scaledForActivityCard(scale),
                 color = colors.textPrimary
             )
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height((3.dp * scale)))
             Text(
                 text = stringResource(activity.actionResId),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.scaledForActivityCard(scale),
                 color = colors.textPrimary
             )
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height((5.dp * scale)))
             // El detalle y la antigüedad comparten una sola línea de metadata.
             Text(
                 text = productName?.takeIf { it.isNotBlank() }
@@ -144,17 +149,17 @@ fun ActivityCard(
                         R.string.activity_time_ago,
                         elapsedTime
                     ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.scaledForActivityCard(scale),
                 color = colors.textSecondary
             )
         }
 
         if (activity.showFollowAction) {
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width((12.dp * scale)))
             Button(
                 onClick = onFollow,
                 enabled = followEnabled,
-                modifier = Modifier.height(42.dp),
+                modifier = Modifier.height((42.dp * scale)),
                 shape = RoundedCornerShape(percent = 50),
                 colors = ButtonDefaults.buttonColors(
                     // Ya seguido, el botón invierte sus colores: acento sobre fondo crema.
@@ -162,16 +167,16 @@ fun ActivityCard(
                     contentColor = if (isFollowed) colors.primaryText else colors.textOnPrimary
                 ),
                 border = if (isFollowed) BorderStroke(
-                    1.dp,
+                    (1.dp * scale),
                     colors.primaryText
                 ) else null,
-                contentPadding = PaddingValues(horizontal = 20.dp)
+                contentPadding = PaddingValues(horizontal = (20.dp * scale))
             ) {
                 Text(
                     text = stringResource(
                         if (isFollowed) R.string.activity_following else R.string.activity_follow
                     ),
-                    style = SearchControlText,
+                    style = SearchControlText.scaledForActivityCard(scale),
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )

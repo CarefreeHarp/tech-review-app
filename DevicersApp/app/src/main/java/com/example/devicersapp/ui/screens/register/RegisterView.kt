@@ -1,6 +1,8 @@
 package com.example.devicersapp.ui.screens.register
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -21,6 +26,7 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.screens.register.components.RegisterValidationWarning
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.authentication.AuthenticationDividerText
 import com.example.devicersapp.ui.utils.authentication.AuthenticationField
 import com.example.devicersapp.ui.utils.authentication.AuthenticationFooter
@@ -40,6 +46,12 @@ fun RegisterView(
     onSocialClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     RegisterViewContent(
         state = uiState,
@@ -73,95 +85,103 @@ fun RegisterViewContent(
     onSignInClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    // Comparte los márgenes porcentuales de acceso sin añadir padding a esos porcentajes.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Spacer(modifier = Modifier.height(36.dp))
-        ScreenTitle(
-            R.string.create_account_title,
-            R.string.create_account_description
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-        AuthenticationField(
-            labelResId = R.string.username,
-            placeholderResId = R.string.username_placeholder,
-            value = state.username,
-            onValueChange = onUsernameChange,
-            textFieldModifier = Modifier.testTag("register_username")
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        AuthenticationField(
-            labelResId = R.string.email,
-            placeholderResId = R.string.email_placeholder,
-            value = state.email,
-            onValueChange = onEmailChange,
-            textFieldModifier = Modifier.testTag("register_email")
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        AuthenticationField(
-            labelResId = R.string.password,
-            placeholderResId = R.string.password_placeholder,
-            value = state.password,
-            onValueChange = onPasswordChange,
-            isPassword = true,
-            isPasswordVisible = state.isPasswordVisible,
-            onPasswordVisibilityChange = onPasswordVisibilityChange,
-            textFieldModifier = Modifier.testTag("register_password")
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        AuthenticationField(
-            labelResId = R.string.confirm_password,
-            placeholderResId = R.string.password_placeholder,
-            value = state.confirmationPassword,
-            onValueChange = onConfirmationPasswordChange,
-            isPassword = true,
-            isPasswordVisible = state.isPasswordVisible,
-            onPasswordVisibilityChange = onPasswordVisibilityChange,
-            textFieldModifier = Modifier.testTag("register_confirmation")
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (state.showValidationWarning &&
-            (!state.isUsernameValid || !state.isEmailValid || !state.isPasswordValid ||
-                !state.isConfirmationPasswordValid ||
-                state.registrationErrorMessage != null)
-        ) {
-            RegisterValidationWarning(
-                isUsernameValid = state.isUsernameValid,
-                isEmailValid = state.isEmailValid,
-                isPasswordValid = state.isPasswordValid,
-                isConfirmationPasswordValid = state.isConfirmationPasswordValid,
-                errorMessage = state.registrationErrorMessage
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        PrimaryButton(
-            textResId = R.string.create_account,
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .testTag("register_submit"),
-            onClick = onCreateAccount
-        )
-        Spacer(modifier = Modifier.height(26.dp))
-        AuthenticationDividerText()
-        Spacer(modifier = Modifier.height(18.dp))
-        SocialButtons(
-            onGoogleClick = { onSocialClick("google") },
-            onFacebookClick = { onSocialClick("facebook") },
-            onGithubClick = { onSocialClick("github") }
-        )
-        Spacer(modifier = Modifier.height(28.dp))
-        AuthenticationFooter(
-            textResId = R.string.already_have_account,
-            actionResId = R.string.sign_in,
-            onActionClick = onSignInClick
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 24.dp else 0.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(36.dp))
+            ScreenTitle(
+                R.string.create_account_title,
+                R.string.create_account_description
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            AuthenticationField(
+                labelResId = R.string.username,
+                placeholderResId = R.string.username_placeholder,
+                value = state.username,
+                onValueChange = onUsernameChange,
+                textFieldModifier = Modifier.testTag("register_username")
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            AuthenticationField(
+                labelResId = R.string.email,
+                placeholderResId = R.string.email_placeholder,
+                value = state.email,
+                onValueChange = onEmailChange,
+                textFieldModifier = Modifier.testTag("register_email")
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            AuthenticationField(
+                labelResId = R.string.password,
+                placeholderResId = R.string.password_placeholder,
+                value = state.password,
+                onValueChange = onPasswordChange,
+                isPassword = true,
+                isPasswordVisible = state.isPasswordVisible,
+                onPasswordVisibilityChange = onPasswordVisibilityChange,
+                textFieldModifier = Modifier.testTag("register_password")
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            AuthenticationField(
+                labelResId = R.string.confirm_password,
+                placeholderResId = R.string.password_placeholder,
+                value = state.confirmationPassword,
+                onValueChange = onConfirmationPasswordChange,
+                isPassword = true,
+                isPasswordVisible = state.isPasswordVisible,
+                onPasswordVisibilityChange = onPasswordVisibilityChange,
+                textFieldModifier = Modifier.testTag("register_confirmation")
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (state.showValidationWarning &&
+                (!state.isUsernameValid || !state.isEmailValid || !state.isPasswordValid ||
+                    !state.isConfirmationPasswordValid ||
+                    state.registrationErrorMessage != null)
+            ) {
+                RegisterValidationWarning(
+                    isUsernameValid = state.isUsernameValid,
+                    isEmailValid = state.isEmailValid,
+                    isPasswordValid = state.isPasswordValid,
+                    isConfirmationPasswordValid = state.isConfirmationPasswordValid,
+                    errorMessage = state.registrationErrorMessage
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            PrimaryButton(
+                textResId = R.string.create_account,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .testTag("register_submit"),
+                onClick = onCreateAccount
+            )
+            Spacer(modifier = Modifier.height(26.dp))
+            AuthenticationDividerText()
+            Spacer(modifier = Modifier.height(18.dp))
+            SocialButtons(
+                onGoogleClick = { onSocialClick("google") },
+                onFacebookClick = { onSocialClick("facebook") },
+                onGithubClick = { onSocialClick("github") }
+            )
+            Spacer(modifier = Modifier.height(28.dp))
+            AuthenticationFooter(
+                textResId = R.string.already_have_account,
+                actionResId = R.string.sign_in,
+                onActionClick = onSignInClick
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 }
 

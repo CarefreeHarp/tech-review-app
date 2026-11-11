@@ -1,9 +1,11 @@
 package com.example.devicersapp.ui.screens.profile_search_results
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.*
 import com.example.devicersapp.ui.models.*
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,21 @@ class ProfileSearchResultsViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
     private var profiles: List<ProfileSearchResultContent> = emptyList()
     private var searchFilters = SearchProfileState()
+    /** Ajusta los márgenes sin repetir la búsqueda ni alterar seguimientos pendientes. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.9f
+                    AppWindowSize.Large -> 0.7f
+                }
+            )
+        }
+    }
+
     /** Carga la identidad bajo demanda y conserva los resultados solo en el estado de esta pantalla. */
 
     fun loadResults(filters: SearchProfileState) {

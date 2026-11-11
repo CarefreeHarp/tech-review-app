@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,6 +36,7 @@ import com.example.devicersapp.ui.screens.product.components.ProductImageCard
 import com.example.devicersapp.ui.screens.product.components.RatingSummary
 import com.example.devicersapp.ui.screens.product.components.ReviewCard
 import com.example.devicersapp.ui.screens.product.components.ReviewSummaryCard
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
@@ -50,6 +54,12 @@ fun ProductView(
     onProfileClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId)
@@ -87,204 +97,222 @@ fun ProductViewContent(
 ) {
     val colors = LocalDevicersColors.current
 
-    if (state.isLoading) {
+    // El header de navegación está fuera de este contenedor; los márgenes afectan solo al detalle.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        if (state.isLoading) {
 
-        ProductSkeleton(modifier)
+            ProductSkeleton(
+                modifier = contentModifier,
+                state = state
+            )
 
-        return
-    }
+            return@Box
+        }
 
-    if (state.errorMessage != null || state.errorMessageResId != null) {
+        if (state.errorMessage != null || state.errorMessageResId != null) {
+
+            Column(
+                modifier = contentModifier
+                    .fillMaxSize()
+                    .padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+
+                Text(
+                    text = stringResource(R.string.remote_product_load_error),
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(
+                    modifier = Modifier.height(8.dp)
+                )
+
+                Text(
+                    text = state.errorMessageResId?.let { stringResource(it) } ?: state.errorMessage.orEmpty(),
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(
+                    modifier = Modifier.height(20.dp)
+                )
+
+                Button(
+                    onClick = onRetry
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_feed_retry)
+                    )
+                }
+            }
+
+            return@Box
+        }
+
+        val product = state.product ?: return@Box
 
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = contentModifier
+                .testTag("product_screen")
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
         ) {
 
             Text(
-                text = stringResource(R.string.remote_product_load_error),
+                text = product.name,
+                modifier = Modifier.testTag("product_name"),
                 color = colors.textPrimary,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.headlineSmall
             )
 
             Spacer(
-                modifier = Modifier.height(8.dp)
+                modifier = Modifier.height(2.dp)
             )
 
-            Text(
-                text = state.errorMessageResId?.let { stringResource(it) } ?: state.errorMessage.orEmpty(),
-                color = colors.textSecondary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
-
-            Button(
-                onClick = onRetry
-            ) {
+            if (!product.model.isNullOrBlank()) {
                 Text(
-                    text = stringResource(R.string.home_feed_retry)
+                    text = product.model,
+                    modifier = Modifier.testTag("product_model"),
+                    color = colors.textSecondary,
+                    style = CardMetadataText
                 )
             }
-        }
 
-        return
-    }
-
-    val product = state.product ?: return
-
-    Column(
-        modifier = modifier
-            .testTag("product_screen")
-            .padding(horizontal = 20.dp)
-    ) {
-
-        Text(
-            text = product.name,
-            modifier = Modifier.testTag("product_name"),
-            color = colors.textPrimary,
-            style = MaterialTheme.typography.headlineSmall
-        )
-
-        Spacer(
-            modifier = Modifier.height(2.dp)
-        )
-
-        if (!product.model.isNullOrBlank()) {
-            Text(
-                text = product.model,
-                modifier = Modifier.testTag("product_model"),
-                color = colors.textSecondary,
-                style = CardMetadataText
+            Spacer(
+                modifier = Modifier.height(4.dp)
             )
-        }
 
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth(),
+                thickness = 3.dp,
+                color = colors.border
+            )
 
-        HorizontalDivider(
-            modifier = Modifier.fillMaxWidth(),
-            thickness = 3.dp,
-            color = colors.border
-        )
+            LazyColumn(modifier = Modifier.testTag("product_reviews")) {
 
-        LazyColumn(modifier = Modifier.testTag("product_reviews")) {
-
-            item {
-
-                Spacer(
-                    modifier = Modifier.height(18.dp)
-                )
-
-                ProductImageCard(
-                    product = product
-                )
-
-                if (!product.description.isNullOrBlank()) {
+                item {
 
                     Spacer(
                         modifier = Modifier.height(18.dp)
                     )
 
-                    Text(
-                        text = product.description,
-                        modifier = Modifier.testTag("product_description"),
-                        color = colors.textSecondary,
-                        style = MaterialTheme.typography.bodyMedium
+                    ProductImageCard(
+                        product = product
                     )
-                }
 
-                Spacer(
-                    modifier = Modifier.height(24.dp)
-                )
+                    if (!product.description.isNullOrBlank()) {
 
-                RatingSummary(
-                    reviews = state.reviews
-                )
+                        Spacer(
+                            modifier = Modifier.height(18.dp)
+                        )
 
-                Spacer(
-                    modifier = Modifier.height(16.dp)
-                )
+                        Text(
+                            text = product.description,
+                            modifier = Modifier.testTag("product_description"),
+                            color = colors.textSecondary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
 
-                ReviewSummaryCard(
-                    state = state,
-                    onSummarizeClick = onSummarizeClick
-                )
-
-                Spacer(
-                    modifier = Modifier.height(24.dp)
-                )
-
-                Button(
-                    onClick = {
-                        onRateClick(product.id)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primary,
-                        contentColor = colors.textOnPrimary
+                    Spacer(
+                        modifier = Modifier.height(24.dp)
                     )
-                ) {
+
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        RatingSummary(
+                            reviews = state.reviews,
+                            modifier = Modifier.fillMaxWidth(state.ratingWidthFraction)
+                        )
+                    }
+
+                    Spacer(
+                        modifier = Modifier.height(16.dp)
+                    )
+
+                    ReviewSummaryCard(
+                        state = state,
+                        onSummarizeClick = onSummarizeClick
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(24.dp)
+                    )
+
+                    Button(
+                        onClick = {
+                            onRateClick(product.id)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.textOnPrimary
+                        )
+                    ) {
+
+                        Text(
+                            text = stringResource(
+                                R.string.product_rate
+                            ),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+
+                    Spacer(
+                        modifier = Modifier.height(28.dp)
+                    )
 
                     Text(
                         text = stringResource(
-                            R.string.product_rate
+                            R.string.product_top_reviews
                         ),
-                        style = MaterialTheme.typography.labelLarge
+                        color = colors.textPrimary,
+                        style = SearchHeadingText
+                    )
+
+                    Spacer(
+                        modifier = Modifier.height(14.dp)
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.height(28.dp)
-                )
-
-                Text(
-                    text = stringResource(
-                        R.string.product_top_reviews
-                    ),
-                    color = colors.textPrimary,
-                    style = SearchHeadingText
-                )
-
-                Spacer(
-                    modifier = Modifier.height(14.dp)
-                )
-            }
-
-            items(
-                items = state.reviews,
-                key = { review ->
-                    review.id
-                }
-            ) { review ->
-
-                ReviewCard(
-                    onProfileClick = onProfileClick,
-                    review = review,
-                    onViewMoreClick = {
-                        onViewMoreClick(review.id)
+                items(
+                    items = state.reviews,
+                    key = { review ->
+                        review.id
                     }
-                )
+                ) { review ->
 
-                Spacer(
-                    modifier = Modifier.height(14.dp)
-                )
-            }
+                    ReviewCard(
+                        onProfileClick = onProfileClick,
+                        review = review,
+                        onViewMoreClick = {
+                            onViewMoreClick(review.id)
+                        }
+                    )
 
-            item {
+                    Spacer(
+                        modifier = Modifier.height(14.dp)
+                    )
+                }
 
-                Spacer(
-                    modifier = Modifier.height(110.dp)
-                )
+                item {
+
+                    Spacer(
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
             }
         }
     }

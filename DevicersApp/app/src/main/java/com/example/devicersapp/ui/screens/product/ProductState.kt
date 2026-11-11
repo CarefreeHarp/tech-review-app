@@ -1,11 +1,15 @@
 package com.example.devicersapp.ui.screens.product
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.data.ai.ReviewSummary
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.models.ReviewInfo
 
 /** Representa el estado visible de la pantalla de detalle de producto. */
 data class ProductState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
+    val ratingWidthFraction: Float = 1f,
     // La disponibilidad solo indica que se configuró una clave, no que sea válida.
     val isSummaryAvailable: Boolean = false,
     val isSummaryLoading: Boolean = false,

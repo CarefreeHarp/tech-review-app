@@ -3,9 +3,12 @@ package com.example.devicersapp.ui.screens.chat
 import com.example.devicersapp.ui.models.ChatInfo
 import com.example.devicersapp.ui.models.ChatMessageContent
 import com.example.devicersapp.ui.models.UserSummary
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 
 /** Datos y operaciones observables de la conversación; el scroll es estado interno de presentación. */
 data class ChatState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val chat: ChatInfo? = null,
     val participant: UserSummary? = null,
     val currentUserId: Int? = null,

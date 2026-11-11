@@ -1,5 +1,13 @@
 package com.example.devicersapp.ui.screens.activity
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 import androidx.compose.foundation.background
@@ -40,6 +48,12 @@ fun ActivityView(
     viewModel: ActivityViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.loadActivity() }
 
     ActivityViewContent(
@@ -81,56 +95,69 @@ fun ActivityViewContent(
     onRetry: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
-    if (state.loading) {
-        ActivitySkeleton(modifier)
-        return
-    }
-    LazyColumn(
-        modifier = modifier.padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(bottom = 110.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+    // Centra el contenido dentro de los márgenes definidos por el estado de pantalla.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        item {
-            state.followError?.let {
-                Text(
-                    stringResource(it),
-                    color = colors.textSecondary
-                )
-            }
-            state.error?.let { error ->
-                Text(stringResource(error))
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
-            }
-            if (!state.loading && state.error == null && state.activityGroups.isEmpty()) {
-                Text(stringResource(R.string.discovery_activity_empty))
-            }
+        val contentModifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(state.contentWidthFraction)
+        if (state.loading) {
+            ActivitySkeleton(
+                modifier = contentModifier,
+                state = state
+            )
+            return@Box
         }
-        state.activityGroups.forEachIndexed {
-            groupIndex,
-            group ->
-            item(key = "${group.id}_header") {
-                ActivitySection(titleResId = group.titleResId)
+        LazyColumn(
+            modifier = contentModifier.padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
+            contentPadding = PaddingValues(bottom = 110.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            item {
+                state.followError?.let {
+                    Text(
+                        stringResource(it),
+                        color = colors.textSecondary
+                    )
+                }
+                state.error?.let { error ->
+                    Text(stringResource(error))
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
+                }
+                if (!state.loading && state.error == null && state.activityGroups.isEmpty()) {
+                    Text(stringResource(R.string.discovery_activity_empty))
+                }
             }
-            items(
-                items = group.notifications,
-                key = { activity -> activity.id }
-            ) { activity ->
-                // Cada actividad es un ítem independiente para que LazyColumn la componga bajo demanda.
-                ActivityCard(
-                    onProfileClick = onProfileClick,
-                    activity = activity,
-                    profileImageUrl = state.profileImages[activity.actorProfileId.toIntOrNull()],
-                    actorName = state.actorNames[activity.actorProfileId.toIntOrNull()].orEmpty(),
-                    isActorVerified = activity.actorProfileId.toIntOrNull() in state.verifiedActorIds,
-                    productName = state.productNames[activity.targetReviewId],
-                    isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
-                    followEnabled = !state.loading && state.currentProfile != null &&
-                        activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
-                        activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
-                    onFollow = { onFollow(activity.actorProfileId) },
-                    onClick = { onActivityClick(activity) },
-                    isHighlighted = groupIndex == 0
-                )
+            state.activityGroups.forEachIndexed {
+                groupIndex,
+                group ->
+                item(key = "${group.id}_header") {
+                    ActivitySection(titleResId = group.titleResId)
+                }
+                items(
+                    items = group.notifications,
+                    key = { activity -> activity.id }
+                ) { activity ->
+                    // Cada actividad es un ítem independiente para que LazyColumn la componga bajo demanda.
+                    ActivityCard(
+                        onProfileClick = onProfileClick,
+                        activity = activity,
+                        state = state,
+                        profileImageUrl = state.profileImages[activity.actorProfileId.toIntOrNull()],
+                        actorName = state.actorNames[activity.actorProfileId.toIntOrNull()].orEmpty(),
+                        isActorVerified = activity.actorProfileId.toIntOrNull() in state.verifiedActorIds,
+                        productName = state.productNames[activity.targetReviewId],
+                        isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
+                        followEnabled = !state.loading && state.currentProfile != null &&
+                            activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
+                            activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
+                        onFollow = { onFollow(activity.actorProfileId) },
+                        onClick = { onActivityClick(activity) },
+                        isHighlighted = groupIndex == 0
+                    )
+                }
             }
         }
     }

@@ -8,6 +8,8 @@ import com.example.devicersapp.ui.models.ProductSuggestion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.ui.utils.search.formatLaunchDate
@@ -28,6 +30,21 @@ class RequestProductViewModel @Inject constructor(
     val uiState: StateFlow<RequestProductState> = _uiState
 
     private var requestId = UUID.randomUUID().toString()
+
+    /** Ajusta los márgenes como en acceso sin descartar el borrador ni interrumpir el envío. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
 
     /** Confirma en la fuente seleccionada antes de comunicar éxito o ejecutar la navegación. */
     fun submit(onSuccess: () -> Unit = {}) {

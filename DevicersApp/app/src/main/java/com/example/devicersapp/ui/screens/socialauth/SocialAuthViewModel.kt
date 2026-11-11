@@ -5,6 +5,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -38,6 +40,21 @@ class SocialAuthViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(SocialAuthState())
     val uiState: StateFlow<SocialAuthState> = mutableState.asStateFlow()
+
+    /** Ajusta el ancho como en acceso sin reiniciar el proveedor ni perder el nombre escrito. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        mutableState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
 
     /** Evita relanzar el proveedor al recrear la vista mientras se conserva el ViewModel. */
     fun beginAuthentication(): Boolean {

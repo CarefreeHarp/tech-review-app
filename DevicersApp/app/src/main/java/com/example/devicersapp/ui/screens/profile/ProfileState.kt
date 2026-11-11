@@ -1,11 +1,18 @@
 package com.example.devicersapp.ui.screens.profile
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
 
 /** Representa los datos que necesita la vista de detalle de un perfil. */
 data class ProfileState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
+    val reviewColumnCount: Int = 2,
+    val actionHorizontalPadding: Dp = 0.dp,
     val conversationParticipantId: Int? = null,
     val profile: ProfileContent? = null,
     val reviews: List<ReviewContent> = emptyList(),

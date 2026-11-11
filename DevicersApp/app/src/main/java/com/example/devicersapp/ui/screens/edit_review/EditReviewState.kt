@@ -1,11 +1,14 @@
 package com.example.devicersapp.ui.screens.edit_review
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.annotation.StringRes
 import com.example.devicersapp.data.ai.ReviewText
 import com.example.devicersapp.ui.models.ProductContent
 
 /** Estado completo del formulario que modifica una reseña existente. */
 data class EditReviewState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val reviewId: Int? = null,
     val product: ProductContent? = null,
     val rating: Int = 0,

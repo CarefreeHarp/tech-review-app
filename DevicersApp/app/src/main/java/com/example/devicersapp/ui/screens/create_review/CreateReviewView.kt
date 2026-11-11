@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,11 +19,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -32,6 +36,7 @@ import com.example.devicersapp.ui.screens.create_review.components.ProductMissin
 import com.example.devicersapp.ui.screens.create_review.components.ProductReviewItem
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 
 /** Configura la pantalla para crear una reseña y observa su estado desde el ViewModel. */
@@ -43,6 +48,12 @@ fun CreateReviewView(
     viewModel: CreateReviewViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     CreateReviewViewContent(
         state = uiState,
@@ -67,7 +78,7 @@ fun CreateReviewView(
  * @param onCategoryChange Acción que solicita actualizar la categoría.
  * @param onProductClick Acción solicitada al elegir un producto.
  * @param onRequestProductClick Acción solicitada cuando el producto no existe.
- * @param modifier Modificador aplicado a la lista raíz.
+ * @param modifier Modificador aplicado al contenedor raíz de la pantalla.
  */
 @Composable
 fun CreateReviewViewContent(
@@ -81,141 +92,151 @@ fun CreateReviewViewContent(
 ) {
     val colors = LocalDevicersColors.current
 
-    if (!state.isLoading && state.errorMessage != null) {
-
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-
-            Text(
-                text = "No se pudieron cargar los productos",
-                color = colors.textPrimary,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
-
-            Text(
-                text = stringResource(state.errorMessage),
-                color = colors.textSecondary,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
-
-            Button(
-                onClick = onRetry
-            ) {
-                Text("Reintentar")
-            }
-        }
-
-        return
-    }
-
-    Column(
-        modifier = modifier.padding(horizontal = 20.dp)
+    // Los márgenes porcentuales abarcan búsqueda, filtros, catálogo y solicitud de producto.
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        if (!state.isLoading && state.errorMessage != null) {
 
-        SearchBar(
-            placeholder = R.string.create_review_search_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = true,
-            text = state.searchText,
-            onTextChange = onSearchTextChange
-        )
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(state.contentWidthFraction)
+                    .padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (state.isLoading) {
-            CreateReviewSkeleton(modifier = Modifier.weight(1f))
-            return@Column
-        }
-
-        CategoryChipRow(
-            categories = state.categories,
-            selectedCategoryId = state.selectedCategoryId,
-            onCategoryChange = onCategoryChange
-        )
-
-        Spacer(modifier = Modifier.height(11.dp))
-
-        Text(
-            text = stringResource(R.string.create_review_suggested),
-            color = colors.textPrimary,
-            style = SearchHeadingText
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        HorizontalDivider(
-            modifier = Modifier.fillMaxWidth(),
-            thickness = 3.dp,
-            color = colors.border
-        )
-
-        LazyColumn(
-            modifier = Modifier.weight(1f)
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            if (state.filteredProducts.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(
-                            R.string.create_review_empty_results
-                        ).trim(),
-                        modifier = Modifier.padding(vertical = 16.dp),
-                        color = colors.textSecondary,
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                itemsIndexed(
-                    items = state.filteredProducts,
-                    key = {
-                        _,
-                        product -> product.id }
-                ) {
-                    index,
-                    product ->
-
-                    ProductReviewItem(
-                        product = product,
-                        onRateClick = {
-                            onProductClick(product)
-                        }
-                    )
-
-                    if (index < state.filteredProducts.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(),
-                            thickness = 1.dp,
-                            color = colors.border
-                        )
-                    }
-                }
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(22.dp))
-
-                ProductMissingCard(
-                    onRequestClick = onRequestProductClick
+                Text(
+                    text = "No se pudieron cargar los productos",
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleMedium
                 )
 
-                Spacer(modifier = Modifier.height(120.dp))
+                Spacer(
+                    modifier = Modifier.height(8.dp)
+                )
+
+                Text(
+                    text = stringResource(state.errorMessage),
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                Spacer(
+                    modifier = Modifier.height(20.dp)
+                )
+
+                Button(
+                    onClick = onRetry
+                ) {
+                    Text("Reintentar")
+                }
+            }
+
+            return@Box
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SearchBar(
+                placeholder = R.string.create_review_search_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = true,
+                text = state.searchText,
+                onTextChange = onSearchTextChange
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (state.isLoading) {
+                CreateReviewSkeleton(modifier = Modifier.weight(1f))
+                return@Column
+            }
+
+            CategoryChipRow(
+                categories = state.categories,
+                selectedCategoryId = state.selectedCategoryId,
+                onCategoryChange = onCategoryChange
+            )
+
+            Spacer(modifier = Modifier.height(11.dp))
+
+            Text(
+                text = stringResource(R.string.create_review_suggested),
+                color = colors.textPrimary,
+                style = SearchHeadingText
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth(),
+                thickness = 3.dp,
+                color = colors.border
+            )
+
+            LazyColumn(
+                modifier = Modifier.weight(1f)
+            ) {
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                if (state.filteredProducts.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(
+                                R.string.create_review_empty_results
+                            ).trim(),
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            color = colors.textSecondary,
+                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                } else {
+                    itemsIndexed(
+                        items = state.filteredProducts,
+                        key = {
+                            _,
+                            product -> product.id }
+                    ) {
+                        index,
+                        product ->
+
+                        ProductReviewItem(
+                            product = product,
+                            onRateClick = {
+                                onProductClick(product)
+                            }
+                        )
+
+                        if (index < state.filteredProducts.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 1.dp,
+                                color = colors.border
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(22.dp))
+
+                    ProductMissingCard(
+                        onRequestClick = onRequestProductClick
+                    )
+
+                    Spacer(modifier = Modifier.height(120.dp))
+                }
             }
         }
     }

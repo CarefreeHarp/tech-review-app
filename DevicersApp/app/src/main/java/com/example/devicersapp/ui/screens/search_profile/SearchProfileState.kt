@@ -1,7 +1,11 @@
 package com.example.devicersapp.ui.screens.search_profile
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+
 /** Representa la consulta y los filtros activos de la búsqueda de perfiles. */
 data class SearchProfileState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val searchText: String = "",
     val username: String = "",
     val interests: String = "",

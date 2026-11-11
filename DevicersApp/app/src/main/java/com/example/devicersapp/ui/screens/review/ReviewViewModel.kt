@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.review
 
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -47,6 +49,21 @@ class ReviewViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var currentUserId: Int? = null
 
+    /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 1f
+                    AppWindowSize.Large -> 0.7f
+                }
+            )
+        }
+    }
+
     /** Verificación del usuario autenticado; se aplica a los comentarios que publica sin recargar el hilo. */
     private var currentUserIsVerified = false
 
@@ -54,7 +71,13 @@ class ReviewViewModel @Inject constructor(
     fun loadReview(reviewId: Int) {
         if (_uiState.value.deletionRequested) return
         loadJob?.cancel()
-        _uiState.update { ReviewState(loading = true) }
+        _uiState.update {
+            ReviewState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                loading = true
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 val currentUser = users.getAuthenticatedUser()
@@ -76,6 +99,8 @@ class ReviewViewModel @Inject constructor(
 
                 _uiState.update {
                     ReviewState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
                         product = review.article.toProductContent(),
                         review = content,
                         canManage = review.review.userId == currentId,
@@ -86,7 +111,13 @@ class ReviewViewModel @Inject constructor(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.update { ReviewState(error = R.string.review_load_error) }
+                _uiState.update {
+                    ReviewState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        error = R.string.review_load_error
+                    )
+                }
             }
         }
     }

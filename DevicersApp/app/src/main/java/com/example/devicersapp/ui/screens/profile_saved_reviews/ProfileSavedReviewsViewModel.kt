@@ -1,10 +1,12 @@
 package com.example.devicersapp.ui.screens.profile_saved_reviews
 
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.*
 import com.example.devicersapp.ui.models.*
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -27,6 +29,22 @@ class ProfileSavedReviewsViewModel @Inject constructor(
 
     init {
         loadSavedReviews()
+    }
+
+    /** Ajusta columnas y márgenes sin recargar los guardados ni alterar la selección. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = if (windowSize == AppWindowSize.Large) 0.7f else 1f,
+                reviewColumnCount = when (windowSize) {
+                    AppWindowSize.Compact -> 2
+                    AppWindowSize.Intermediate -> 3
+                    AppWindowSize.Large -> 4
+                }
+            )
+        }
     }
 
     /** Actualiza el perfil y los detalles de las reseñas guardadas desde la implementación seleccionada. */

@@ -34,7 +34,9 @@ fun ChatSkeleton(modifier: Modifier = Modifier) {
         items(6) { index ->
             Box(Modifier.fillMaxWidth()) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth(if (index % 3 == 0) 0.65f else 0.5f)
+                    // La burbuja real limita su anchura a 300 dp incluso en tablets.
+                    modifier = Modifier.widthIn(max = 300.dp)
+                        .fillMaxWidth(if (index % 3 == 0) 0.65f else 0.5f)
                         .align(if (index % 2 == 0) Alignment.CenterEnd else Alignment.CenterStart),
                     color = colors.surface,
                     shape = RoundedCornerShape(18.dp)

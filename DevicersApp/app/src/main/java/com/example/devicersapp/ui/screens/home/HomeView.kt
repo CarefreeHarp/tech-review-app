@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,10 +20,13 @@ import androidx.compose.material3.Text
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +38,7 @@ import com.example.devicersapp.ui.models.FeedReviewContent
 import com.example.devicersapp.ui.screens.home.components.FeedReviewItem
 import com.example.devicersapp.ui.screens.home.components.HomeFeedErrorMessage
 import com.example.devicersapp.ui.theme.DevicersAppTheme
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.screens.home.components.HomeTabs
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
@@ -58,6 +63,13 @@ fun HomeView(
     onMapClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // La vista mide la ventana; el ViewModel conserva la decisión de presentación en HomeState.
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
@@ -113,100 +125,113 @@ fun HomeViewContent(
 
     val colors = LocalDevicersColors.current
 
-    Column(
-        modifier = modifier.testTag("home_screen").padding(horizontal = 20.dp)
+    // En ventanas grandes los márgenes abarcan las pestañas y todas las reseñas del feed.
+    Box(
+        modifier = modifier.fillMaxSize().testTag("home_screen"),
+        contentAlignment = Alignment.TopCenter
     ) {
-        if (state.notificationCheckFailed) Text(
-            stringResource(R.string.chat_notification_error),
-            color = colors.textSecondary,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        HomeTabs(
-            isForYouSelected = state.isForYouSelected,
-            onForYouClick = onForYouClick,
-            onMapClick = onMapClick,
-            onFollowingClick = onFollowingClick
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
+        ) {
+            if (state.notificationCheckFailed) Text(
+                stringResource(R.string.chat_notification_error),
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            HomeTabs(
+                isForYouSelected = state.isForYouSelected,
+                onForYouClick = onForYouClick,
+                onMapClick = onMapClick,
+                onFollowingClick = onFollowingClick
+            )
 
-        Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-        HorizontalDivider(
-            modifier = Modifier.fillMaxWidth(),
-            thickness = 3.dp,
-            color = colors.border
-        )
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth(),
+                thickness = 3.dp,
+                color = colors.border
+            )
 
-        when {
-            state.isLoading -> HomeSkeleton(modifier = Modifier.weight(1f))
-
-            state.errorMessageResId != null -> {
-                HomeFeedErrorMessage(
-                    messageResId = state.errorMessageResId,
-                    onRetryClick = onRetryClick
+            when {
+                state.isLoading -> HomeSkeleton(
+                    modifier = Modifier.weight(1f),
+                    state = state
                 )
-            }
 
-            state.feedReviews.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.home_feed_empty),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    color = colors.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
+                state.errorMessageResId != null -> {
+                    HomeFeedErrorMessage(
+                        messageResId = state.errorMessageResId,
+                        onRetryClick = onRetryClick
+                    )
+                }
 
-            else -> {
-                LazyColumn {
-                    item {
-                        Spacer(modifier = Modifier.height(20.dp))
-                    }
+                state.feedReviews.isEmpty() -> {
+                    Text(
+                        text = stringResource(R.string.home_feed_empty),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        color = colors.textSecondary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
-                    itemsIndexed(
-                        items = state.feedReviews,
-                        key = { _, review -> review.reviewId }
-                    ) { index, review ->
-                        FeedReviewItem(
-                            onProfileClick = onProfileClick,
-                            review = review,
-                            onProductClick = {
-                                onProductClick(review.productId)
-                            },
-                            onViewMoreClick = {
-                                onReviewClick(review.reviewId)
-                            },
-                            onLikeClick = {
-                                onLikeClick(review.reviewId)
-                            },
-                            onCommentClick = {
-                                onCommentClick(review.reviewId)
-                            },
-                            onSendClick = {
-                                onSendClick(review)
-                            },
-                            onBookmarkClick = {
-                                onBookmarkClick(review.reviewId) // CONECTADO
-                            }
-                        )
-
-                        if (index < state.feedReviews.lastIndex) {
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth(),
-                                thickness = 1.dp,
-                                color = colors.border
-                            )
-
+                else -> {
+                    LazyColumn {
+                        item {
                             Spacer(modifier = Modifier.height(20.dp))
                         }
-                    }
 
-                    item {
-                        Spacer(modifier = Modifier.height(110.dp))
+                        itemsIndexed(
+                            items = state.feedReviews,
+                            key = { _, review -> review.reviewId }
+                        ) { index, review ->
+                            FeedReviewItem(
+                                onProfileClick = onProfileClick,
+                                review = review,
+                                state = state,
+                                onProductClick = {
+                                    onProductClick(review.productId)
+                                },
+                                onViewMoreClick = {
+                                    onReviewClick(review.reviewId)
+                                },
+                                onLikeClick = {
+                                    onLikeClick(review.reviewId)
+                                },
+                                onCommentClick = {
+                                    onCommentClick(review.reviewId)
+                                },
+                                onSendClick = {
+                                    onSendClick(review)
+                                },
+                                onBookmarkClick = {
+                                    onBookmarkClick(review.reviewId) // CONECTADO
+                                }
+                            )
+
+                            if (index < state.feedReviews.lastIndex) {
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                HorizontalDivider(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    thickness = 1.dp,
+                                    color = colors.border
+                                )
+
+                                Spacer(modifier = Modifier.height(20.dp))
+                            }
+                        }
+
+                        item {
+                            Spacer(modifier = Modifier.height(110.dp))
+                        }
                     }
                 }
             }

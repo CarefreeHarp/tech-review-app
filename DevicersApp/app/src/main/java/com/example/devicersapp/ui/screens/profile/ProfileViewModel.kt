@@ -1,6 +1,9 @@
 package com.example.devicersapp.ui.screens.profile
 
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -27,21 +30,68 @@ class ProfileViewModel @Inject constructor(
     val uiState = state.asStateFlow()
     private var loadJob: Job? = null
 
+    /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        state.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 1f
+                    AppWindowSize.Large -> 0.7f
+                },
+                reviewColumnCount = when (windowSize) {
+                    AppWindowSize.Compact -> 2
+                    AppWindowSize.Intermediate -> 3
+                    AppWindowSize.Large -> 4
+                },
+                actionHorizontalPadding = if (windowSize == AppWindowSize.Intermediate) {
+                    windowWidth * 0.1f - 20.dp
+                } else 0.dp
+            )
+        }
+    }
+
     /** Carga el ID solicitado sin sustituir perfiles inválidos por datos de muestra. */
     fun loadProfile(profileId: String?) {
         if (state.value.followInProgress) return
         loadJob?.cancel()
         val id = profileId?.toIntOrNull()
         if (id == null || id <= 0) {
-            state.update { ProfileState(error = R.string.profile_invalid_id) }
+            state.update {
+                ProfileState(
+                    windowSize = it.windowSize,
+                    contentWidthFraction = it.contentWidthFraction,
+                    reviewColumnCount = it.reviewColumnCount,
+                    actionHorizontalPadding = it.actionHorizontalPadding,
+                    error = R.string.profile_invalid_id
+                )
+            }
             return
         }
-        state.update { ProfileState(loading = true) }
+        state.update {
+            ProfileState(
+                windowSize = it.windowSize,
+                contentWidthFraction = it.contentWidthFraction,
+                reviewColumnCount = it.reviewColumnCount,
+                actionHorizontalPadding = it.actionHorizontalPadding,
+                loading = true
+            )
+        }
         loadJob = viewModelScope.launch {
             try {
                 val currentId = profiles.getAuthenticatedUser().id
                 if (id == currentId) {
-                    state.update { ProfileState(isOwnProfile = true) }
+                    state.update {
+                        ProfileState(
+                            windowSize = it.windowSize,
+                            contentWidthFraction = it.contentWidthFraction,
+                            reviewColumnCount = it.reviewColumnCount,
+                            actionHorizontalPadding = it.actionHorizontalPadding,
+                            isOwnProfile = true
+                        )
+                    }
                     return@launch
                 }
                 val content = profiles.getProfile(id)
@@ -49,6 +99,10 @@ class ProfileViewModel @Inject constructor(
                 val followsYou = currentId in follows.getFollowedUserIds(id)
                 state.update {
                     ProfileState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        reviewColumnCount = it.reviewColumnCount,
+                        actionHorizontalPadding = it.actionHorizontalPadding,
                         profile = content.user.toProfileContent(
                             content.reviews.size,
                             content.followerCount,
@@ -63,7 +117,15 @@ class ProfileViewModel @Inject constructor(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                state.update { ProfileState(error = R.string.public_profile_load_error) }
+                state.update {
+                    ProfileState(
+                        windowSize = it.windowSize,
+                        contentWidthFraction = it.contentWidthFraction,
+                        reviewColumnCount = it.reviewColumnCount,
+                        actionHorizontalPadding = it.actionHorizontalPadding,
+                        error = R.string.public_profile_load_error
+                    )
+                }
             }
         }
     }

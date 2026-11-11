@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.search_product
 
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.ui.utils.search.isValidLaunchDate
@@ -14,6 +16,21 @@ class SearchProductViewModel @Inject constructor() : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchProductState())
     val uiState: StateFlow<SearchProductState> = _uiState
+
+    /** Ajusta los márgenes sin perder la consulta ni los filtros activos. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.9f
+                    AppWindowSize.Large -> 0.6f
+                }
+            )
+        }
+    }
 
     /** Conserva el texto con el que se busca un producto. */
     fun onSearchTextChange(searchText: String) {
@@ -53,7 +70,11 @@ class SearchProductViewModel @Inject constructor() : ViewModel() {
     /** Restablece los filtros y conserva el texto de la búsqueda general. */
     fun onClearFilters() {
         _uiState.update { state ->
-            SearchProductState(searchText = state.searchText)
+            SearchProductState(
+                windowSize = state.windowSize,
+                contentWidthFraction = state.contentWidthFraction,
+                searchText = state.searchText
+            )
         }
     }
 

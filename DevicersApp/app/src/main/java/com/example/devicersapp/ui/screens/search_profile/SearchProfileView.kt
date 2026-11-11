@@ -1,6 +1,8 @@
 package com.example.devicersapp.ui.screens.search_profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,10 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -22,6 +28,7 @@ import com.example.devicersapp.ui.screens.search_profile.components.SearchProfil
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.ScreenTitleText
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.search.SearchEntityToggle
@@ -36,6 +43,12 @@ fun SearchProfileView(
     viewModel: SearchProfileViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
 
     SearchProfileViewContent(
         state = uiState,
@@ -89,60 +102,67 @@ fun SearchProfileViewContent(
     val colors = LocalDevicersColors.current
 
     // El contenido no es una colección repetida, así que basta con un contenedor desplazable.
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
+        ) {
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = stringResource(R.string.search_profile_title),
-            modifier = Modifier.fillMaxWidth(),
-            color = colors.textPrimary,
-            style = ScreenTitleText
-        )
+            Text(
+                text = stringResource(R.string.search_profile_title),
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.textPrimary,
+                style = ScreenTitleText
+            )
 
-        Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-        SearchBar(
-            placeholder = R.string.search_profile_placeholder,
-            backgroundColor = colors.surface,
-            showSearchIcon = true,
-            text = state.searchText,
-            onTextChange = onSearchTextChange
-        )
+            SearchBar(
+                placeholder = R.string.search_profile_placeholder,
+                backgroundColor = colors.surface,
+                showSearchIcon = true,
+                text = state.searchText,
+                onTextChange = onSearchTextChange
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
-        SearchEntityToggle(
-            isUsersSelected = true,
-            onUsersClick = onUsersClick,
-            onProductsClick = onProductsClick
-        )
+            Spacer(modifier = Modifier.height(16.dp))
+            SearchEntityToggle(
+                isUsersSelected = true,
+                onUsersClick = onUsersClick,
+                onProductsClick = onProductsClick
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        SearchProfileFilterPanel(
-            username = state.username,
-            onUsernameChange = onUsernameChange,
+            SearchProfileFilterPanel(
+                username = state.username,
+                onUsernameChange = onUsernameChange,
 
-            interests = state.interests,
-            onInterestsChange = onInterestsChange,
+                interests = state.interests,
+                onInterestsChange = onInterestsChange,
 
-            minimumReviews = state.minimumReviews,
-            onMinimumReviewsChange = onMinimumReviewsChange,
+                minimumReviews = state.minimumReviews,
+                onMinimumReviewsChange = onMinimumReviewsChange,
 
-            relationship = state.relationship,
-            onRelationshipChange = onRelationshipChange,
+                relationship = state.relationship,
+                onRelationshipChange = onRelationshipChange,
 
-            sortBy = state.sortBy,
-            onSortChange = onSortChange,
-            onClearFilters = onClearFilters,
-            onApplyFilters = onApplyFilters
-        )
+                sortBy = state.sortBy,
+                onSortChange = onSortChange,
+                onClearFilters = onClearFilters,
+                onApplyFilters = onApplyFilters
+            )
 
-        // Deja aire para que la barra flotante no tape el botón de aplicar.
-        Spacer(modifier = Modifier.height(120.dp))
+            // Deja aire para que la barra flotante no tape el botón de aplicar.
+            Spacer(modifier = Modifier.height(120.dp))
+        }
     }
 }
 

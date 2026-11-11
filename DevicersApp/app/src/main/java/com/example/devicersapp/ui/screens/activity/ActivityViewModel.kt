@@ -2,6 +2,8 @@ package com.example.devicersapp.ui.screens.activity
 
 import com.example.devicersapp.data.config.BackendConfig
 
+import androidx.compose.ui.unit.Dp
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -32,6 +34,22 @@ class ActivityViewModel @Inject constructor(
 ) : ViewModel() {
     private val state = MutableStateFlow(ActivityState())
     val uiState = state.asStateFlow()
+
+    /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        state.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.8f
+                    AppWindowSize.Large -> 0.6f
+                },
+                cardScale = if (windowSize == AppWindowSize.Large) 1.5f else 1f
+            )
+        }
+    }
 
     /** Consulta el perfil propio y sus notificaciones con los actores y artículos que muestran las tarjetas. */
     fun loadActivity() {

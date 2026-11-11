@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.create_review
 
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.models.ProductCategoryContent
 
@@ -7,6 +8,8 @@ import com.example.devicersapp.ui.models.ProductCategoryContent
  * Representa el estado visible de la pantalla para crear una reseña.
  */
 data class CreateReviewState(
+    val windowSize: AppWindowSize = AppWindowSize.Compact,
+    val contentWidthFraction: Float = 1f,
     val categories: List<ProductCategoryContent> = emptyList(),
     val products: List<ProductInfo> = emptyList(),
     val filteredProducts: List<ProductInfo> = emptyList(),

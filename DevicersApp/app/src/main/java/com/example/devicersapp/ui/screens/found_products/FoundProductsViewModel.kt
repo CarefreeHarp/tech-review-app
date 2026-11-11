@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.found_products
 
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.repository.ProductRepository
@@ -7,6 +8,7 @@ import com.example.devicersapp.data.repository.CategoryRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProductInfo
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -29,6 +31,21 @@ class FoundProductsViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
     private var products: List<ProductInfo> = emptyList()
     private var loadJob: Job? = null
+
+    /** Ajusta los márgenes de búsqueda y resultados sin recargar ni perder el texto escrito. */
+    fun onWindowWidthChanged(windowWidth: Dp) {
+        val windowSize = AppWindowSize.fromWidth(windowWidth)
+        _uiState.update {
+            it.copy(
+                windowSize = windowSize,
+                contentWidthFraction = when (windowSize) {
+                    AppWindowSize.Compact -> 1f
+                    AppWindowSize.Intermediate -> 0.9f
+                    AppWindowSize.Large -> 0.7f
+                }
+            )
+        }
+    }
 
     /**
      * Aplica los filtros de la búsqueda sobre el catálogo en vivo: los productos agregados a la base

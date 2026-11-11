@@ -6,6 +6,8 @@ import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +27,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.authentication.AuthenticationField
 import com.example.devicersapp.ui.utils.authentication.PrimaryButton
 import com.example.devicersapp.ui.utils.authentication.ScreenTitle
@@ -62,6 +68,12 @@ fun SocialAuthView(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp()
+    }
+    LaunchedEffect(windowWidth) {
+        viewModel.onWindowWidthChanged(windowWidth)
+    }
     val context = LocalContext.current
     val activity = context.findActivity()
     // Los callbacks del SDK deben usar la navegación más reciente sin volver a registrar el listener.
@@ -181,55 +193,61 @@ fun SocialAuthViewContent(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(LocalDevicersColors.current.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
+    // Comparte con acceso los márgenes del formulario y conserva el fondo de toda la ventana.
+    Box(
+        modifier = modifier.fillMaxSize().background(LocalDevicersColors.current.background),
+        contentAlignment = Alignment.TopCenter
     ) {
-        Spacer(modifier = Modifier.height(36.dp))
-        ScreenTitle(
-            titleResId = if (state.needsUsername) R.string.social_profile_title else R.string.sign_in_title,
-            descriptionResId = if (state.needsUsername) {
-                R.string.social_profile_description
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(state.contentWidthFraction)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 24.dp else 0.dp)
+        ) {
+            Spacer(modifier = Modifier.height(36.dp))
+            ScreenTitle(
+                titleResId = if (state.needsUsername) R.string.social_profile_title else R.string.sign_in_title,
+                descriptionResId = if (state.needsUsername) {
+                    R.string.social_profile_description
+                } else {
+                    R.string.sign_in_description
+                }
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            if (state.isLoading) {
+                CircularProgressIndicator(color = LocalDevicersColors.current.primary)
             } else {
-                R.string.sign_in_description
-            }
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-        if (state.isLoading) {
-            CircularProgressIndicator(color = LocalDevicersColors.current.primary)
-        } else {
-            if (state.needsUsername) {
-                AuthenticationField(
-                    labelResId = R.string.username,
-                    placeholderResId = R.string.username_placeholder,
-                    value = state.username,
-                    onValueChange = onUsernameChange
-                )
-                Spacer(modifier = Modifier.height(24.dp))
-                PrimaryButton(
-                    textResId = R.string.social_profile_continue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    onClick = onSubmit
-                )
-            }
-            state.errorMessage?.let { error ->
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = error,
-                    color = LocalDevicersColors.current.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            TextButton(onClick = onCancel) {
-                Text(
-                    text = stringResource(R.string.social_auth_cancel),
-                    color = LocalDevicersColors.current.primaryText
-                )
+                if (state.needsUsername) {
+                    AuthenticationField(
+                        labelResId = R.string.username,
+                        placeholderResId = R.string.username_placeholder,
+                        value = state.username,
+                        onValueChange = onUsernameChange
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    PrimaryButton(
+                        textResId = R.string.social_profile_continue,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        onClick = onSubmit
+                    )
+                }
+                state.errorMessage?.let { error ->
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = error,
+                        color = LocalDevicersColors.current.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                TextButton(onClick = onCancel) {
+                    Text(
+                        text = stringResource(R.string.social_auth_cancel),
+                        color = LocalDevicersColors.current.primaryText
+                    )
+                }
             }
         }
     }

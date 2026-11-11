@@ -24,20 +24,29 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.rate_product.RateProductState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
 
 /**
  * Reserva el producto, la calificación y los campos del formulario de reseña.
+ * @param state Estado de la pantalla para conservar sus márgenes adaptativos.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
-fun RateProductSkeleton(modifier: Modifier = Modifier) {
+fun RateProductSkeleton(
+    modifier: Modifier = Modifier,
+    state: RateProductState = RateProductState()
+) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp)
+            .semantics { contentDescription = description },
         contentPadding = PaddingValues(
             top = 20.dp,
             bottom = 32.dp

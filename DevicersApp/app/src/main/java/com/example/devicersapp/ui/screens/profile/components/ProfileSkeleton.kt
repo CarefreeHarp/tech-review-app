@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.profile.ProfileState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
@@ -33,15 +35,19 @@ import com.example.devicersapp.ui.utils.tabs.SectionTab
 
 /**
  * Anticipa la identidad y la cuadrícula del perfil mientras se consultan sus datos.
+ * @param state Estado de pantalla para reproducir su distribución adaptativa.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
-fun ProfileSkeleton(modifier: Modifier = Modifier) {
+fun ProfileSkeleton(
+    modifier: Modifier = Modifier,
+    state: ProfileState = ProfileState()
+) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
+        columns = GridCells.Fixed(state.reviewColumnCount),
+        modifier = modifier.fillMaxSize().padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp).semantics { contentDescription = description },
         contentPadding = PaddingValues(
             top = 16.dp,
             bottom = 110.dp
@@ -75,7 +81,7 @@ fun ProfileSkeleton(modifier: Modifier = Modifier) {
                     }
                 }
                 SkeletonBlock(
-                    Modifier.fillMaxWidth().height(48.dp),
+                    Modifier.padding(horizontal = state.actionHorizontalPadding).fillMaxWidth().height(48.dp),
                     RoundedCornerShape(12.dp)
                 )
                 SkeletonBlock(Modifier.fillMaxWidth().height(14.dp))
@@ -88,7 +94,7 @@ fun ProfileSkeleton(modifier: Modifier = Modifier) {
                 )
             }
         }
-        items(6) {
+        items(state.reviewColumnCount * 3) {
             Column(
                 modifier = Modifier.fillMaxWidth().background(
                     colors.surface,

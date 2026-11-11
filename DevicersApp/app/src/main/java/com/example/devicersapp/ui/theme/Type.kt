@@ -241,3 +241,25 @@ val TopBarActionText = TextStyle(
     fontSize = 23.76.sp,
     lineHeight = 28.08.sp
 )
+
+
+/**
+ * Amplía los estilos existentes del encabezado del feed sin crear una escala tipográfica independiente.
+ * Conserva la familia, el peso y el escalado de accesibilidad definido por el sistema.
+ */
+fun TextStyle.scaledForFeedHeader(scale: Float): TextStyle = copy(
+    fontSize = fontSize * scale,
+    lineHeight = lineHeight * scale
+)
+
+/** Amplía la tipografía de las tarjetas de seguidores conservando los estilos y la accesibilidad. */
+fun TextStyle.scaledForFollowListCard(scale: Float): TextStyle = copy(
+    fontSize = fontSize * scale,
+    lineHeight = lineHeight * scale
+)
+
+/** Amplía los estilos de las tarjetas de actividad manteniendo el escalado de accesibilidad. */
+fun TextStyle.scaledForActivityCard(scale: Float): TextStyle = copy(
+    fontSize = fontSize * scale,
+    lineHeight = lineHeight * scale
+)

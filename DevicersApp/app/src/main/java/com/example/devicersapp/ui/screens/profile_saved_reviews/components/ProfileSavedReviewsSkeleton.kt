@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.profile_saved_reviews.ProfileSavedReviewsState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
@@ -33,25 +35,30 @@ import com.example.devicersapp.ui.utils.tabs.SectionTabsRow
 
 /**
  * Anticipa la identidad y la cuadrícula del perfil mientras se consultan sus datos.
+ * @param state Estado de la pantalla que determina columnas y márgenes.
  * @param onReviewsClick Acción para regresar a las reseñas aun durante la carga.
  * @param modifier Modificador aplicado al contenedor de la estructura de carga.
  */
 @Composable
 fun ProfileSavedReviewsSkeleton(
     onReviewsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    state: ProfileSavedReviewsState = ProfileSavedReviewsState()
 ) {
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).semantics { contentDescription = description },
+        columns = GridCells.Fixed(state.reviewColumnCount),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
+            .semantics { contentDescription = description },
         contentPadding = PaddingValues(
             top = 16.dp,
             bottom = 110.dp
         ),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(
@@ -74,7 +81,7 @@ fun ProfileSavedReviewsSkeleton(
                 )
             }
         }
-        items(6) {
+        items(state.reviewColumnCount * 3) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SkeletonBlock(
                     Modifier.fillMaxWidth().aspectRatio(1f),

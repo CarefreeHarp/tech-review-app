@@ -20,37 +20,41 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.FollowListUser
+import com.example.devicersapp.ui.screens.follow_list.FollowListState
+import com.example.devicersapp.ui.theme.scaledForFollowListCard
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 
-/** Muestra la identidad pública y comunica el ID pulsado para abrir el perfil desde navegación. */
+/** Muestra la identidad pública con la escala del estado y comunica el perfil pulsado. */
 @Composable
 fun FollowListUserItem(
     user: FollowListUser,
     modifier: Modifier = Modifier,
+    state: FollowListState = FollowListState(),
     onProfileClick: (String) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
+    val scale = state.cardScale
     Row(
-        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
-            .clickable { onProfileClick(user.id.toString()) }.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp * scale)).background(colors.surface)
+            .clickable { onProfileClick(user.id.toString()) }.padding(16.dp * scale),
+        horizontalArrangement = Arrangement.spacedBy(14.dp * scale)
     ) {
         ProfileAvatar(
             avatarResId = R.drawable.no_pfp_icon,
             imageUrl = user.imageUrl,
             userId = user.id,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(48.dp * scale),
             isVerified = user.isVerified
         )
         Column(
             Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp * scale)
         ) {
             Text(
                 (user.username).asUserHandle(),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.scaledForFollowListCard(scale),
                 color = colors.textPrimary
             )
             if (user.biography.isNotBlank()) {
@@ -61,7 +65,7 @@ fun FollowListUserItem(
                             user.biography
                         )
                     } else user.biography,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.scaledForFollowListCard(scale),
                     color = colors.textSecondary
                 )
             }

@@ -270,6 +270,7 @@ fun AppNavigation(
     }
 
     DevicersScaffold(
+        homeContentWidthFraction = homeState?.contentWidthFraction ?: 1f,
         hasUnseenNotifications = homeState?.hasUnseenNotifications == true,
         onNotificationsClick = { navController.navigate(AppDestination.Activity.route) },
         onProfileClick = onProfileClick,

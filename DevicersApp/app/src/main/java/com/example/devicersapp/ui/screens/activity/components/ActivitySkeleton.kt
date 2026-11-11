@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.activity.ActivityState
+import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.utils.loading.SkeletonBlock
 import androidx.compose.material3.Surface
@@ -20,15 +22,19 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /** Reserva las secciones, avatares y descripciones de actividad mientras llega la consulta. */
 @Composable
-fun ActivitySkeleton(modifier: Modifier = Modifier) {
+fun ActivitySkeleton(
+    modifier: Modifier = Modifier,
+    state: ActivityState = ActivityState()
+) {
+    val scale = state.cardScale
     val description = stringResource(R.string.screen_loading)
     val colors = LocalDevicersColors.current
     LazyColumn(
         modifier = modifier.fillMaxSize().semantics { contentDescription = description },
         contentPadding = PaddingValues(
-            start = 20.dp,
+            start = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp,
             top = 20.dp,
-            end = 20.dp,
+            end = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp,
             bottom = 110.dp
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -37,24 +43,27 @@ fun ActivitySkeleton(modifier: Modifier = Modifier) {
         items(5) {
             Surface(
                 color = colors.surface,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape((18.dp * scale))
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(
+                        horizontal = 16.dp * scale,
+                        vertical = 18.dp * scale
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy((16.dp * scale))
                 ) {
                     SkeletonBlock(
-                        Modifier.size(48.dp),
+                        Modifier.size(62.dp * scale),
                         CircleShape
                     )
                     Column(
                         Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy((8.dp * scale))
                     ) {
-                        SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(16.dp))
-                        SkeletonBlock(Modifier.fillMaxWidth().height(14.dp))
-                        SkeletonBlock(Modifier.fillMaxWidth(0.5f).height(12.dp))
+                        SkeletonBlock(Modifier.fillMaxWidth(0.65f).height((16.dp * scale)))
+                        SkeletonBlock(Modifier.fillMaxWidth().height((14.dp * scale)))
+                        SkeletonBlock(Modifier.fillMaxWidth(0.5f).height((12.dp * scale)))
                     }
                 }
             }
