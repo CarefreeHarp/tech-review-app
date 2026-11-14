@@ -143,27 +143,34 @@
     <string name="search_filters">Filtros</string>
     <string name="clear_filters">Limpiar</string>
 
-    <string name="brand">Marca</string>
+    <string name="brand">marca</string>
     <string name="brand_placeholder">Escribe una marca</string>
 
-    <string name="product_name">Nombre del producto</string>
+    <string name="product_name">nombre del producto</string>
     <string name="product_name_placeholder">Ej. auriculares</string>
 
+    <string name="request_date_select">Seleccionar fecha</string>
+    <string name="request_date_confirm">Aceptar</string>
+    <string name="request_date_cancel">Cancelar</string>
+    <string name="request_date_clear">Quitar fecha</string>
+    <string name="release_date_exact">Exacta</string>
+    <string name="release_date_before">Antes de</string>
+    <string name="release_date_after">Después de</string>
     <string name="launch_date">Fecha de lanzamiento</string>
     <string name="launch_date_placeholder">DD / MM / AAAA</string>
     <string name="launch_date_invalid">Ingresa una fecha válida.</string>
 
-    <string name="category">CATEGORÍA</string>
+    <string name="category">categoría</string>
 
     <string name="all">Todos</string>
     <string name="cellphones">Celulares</string>
     <string name="audio">Audio</string>
     <string name="computers">Computadores</string>
 
-    <string name="minimum_rating">CALIFICACIÓN MÍNIMA</string>
+    <string name="minimum_rating">calificación mínima</string>
     <string name="minimum_rating_format">%1$.1f+</string>
 
-    <string name="sort_by">ORDENAR POR</string>
+    <string name="sort_by">ordenar por</string>
     <string name="most_recent">Más recientes</string>
     <string name="best_rated">Mejor valorados</string>
 
@@ -176,13 +183,16 @@
     <string name="search_profile_title">Buscar perfiles</string>
     <string name="search_profile_placeholder">Buscar usuarios</string>
 
-    <string name="search_profile_interests">Intereses</string>
+    <string name="search_profile_username_filter">nombre de usuario</string>
+    <string name="search_product_launch_date_filter">fecha de lanzamiento</string>
+    <string name="map_category_filter_label">categoría</string>
+    <string name="search_profile_interests">intereses</string>
     <string name="search_profile_interests_placeholder">Ej. audio, gaming</string>
 
-    <string name="search_profile_minimum_reviews">RESEÑAS MÍNIMAS</string>
+    <string name="search_profile_minimum_reviews">reseñas mínimas</string>
     <string name="search_profile_minimum_reviews_format">%1$.0f+</string>
 
-    <string name="search_profile_relationship">RELACIÓN</string>
+    <string name="search_profile_relationship">relación</string>
     <string name="search_profile_all_users">Todos</string>
     <string name="search_profile_following">Siguiendo</string>
 
@@ -253,6 +263,7 @@
         Ayúdanos a agregar un dispositivo al catálogo.
     </string>
 
+    <string name="request_product_name_required">Escribe el nombre del producto.</string>
     <string name="request_product_name">Nombre del producto</string>
     <string name="request_product_name_placeholder">Ej. WH-1000XM5</string>
 
@@ -853,6 +864,8 @@
     <string name="own_profile_load_error">No pudimos cargar tu perfil y tus reseñas. Intenta nuevamente.</string>
     <string name="profile_saved_load_error">No pudimos cargar tus reseñas guardadas. Intenta nuevamente.</string>
     <string name="own_profile_empty_reviews">Todavía no has publicado reseñas.</string>
+    <string name="own_profile_search_reviews">Busca una de tus reseñas por nombre</string>
+    <string name="own_profile_no_matching_reviews">No encontramos reseñas que coincidan con tu búsqueda.</string>
     <string name="profile_saved_empty_reviews">Todavía no tienes reseñas guardadas.</string>
     <string name="review_actions_menu">Opciones de la reseña</string>
     <string name="review_action_delete">Eliminar reseña</string>
@@ -863,6 +876,8 @@
     <string name="edit_review_save">Guardar cambios</string>
     <string name="edit_review_load_error">No pudimos cargar la reseña para editarla. Intenta nuevamente.</string>
     <string name="edit_review_owner_error">Solo puedes editar tus propias reseñas.</string>
+    <string name="review_rating_required">Selecciona una calificación.</string>
+    <string name="review_experience_required">Escribe tu experiencia.</string>
     <string name="edit_review_validation_error">Selecciona una calificación y escribe tu experiencia.</string>
     <string name="edit_review_save_error">No pudimos guardar los cambios. Tu borrador se conserva; intenta nuevamente.
     </string>
@@ -893,6 +908,8 @@
     <string name="catalog_timeout_error">El servidor está tardando demasiado en responder.</string>
     <string name="rate_product_load_error">No se pudo cargar el producto. Elige uno del catálogo actualizado.</string>
     <string name="rate_product_publish_error">No se pudo publicar. Tu borrador se conserva; intenta de nuevo.</string>
+    <string name="review_already_exists">Ya tienes una reseña de este producto. Si quieres, puedes editarla desde tu perfil.</string>
+    <string name="review_check_error">No se pudo comprobar si ya reseñaste este producto. Intenta nuevamente.</string>
     <string name="review_offensive_content_error">Tu reseña tiene lenguaje ofensivo. Edítala para poder publicarla.</string>
     <string name="review_improve_action">✨ Mejorar redacción con IA</string>
     <string name="review_improve_loading">Mejorando redacción…</string>
@@ -954,13 +971,13 @@
     <string name="map_compass">Orientar hacia el norte</string>
     <string name="map_filters">Filtros del mapa</string>
     <string name="map_filters_clear">Limpiar</string>
-    <string name="map_filter_recency">Publicadas hace máximo</string>
+    <string name="map_filter_recency">publicadas hace máximo</string>
     <string name="map_filter_recency_value">%1$d h</string>
-    <string name="map_filter_rating">Calificación</string>
+    <string name="map_filter_rating">calificación</string>
     <string name="map_filter_rating_value">%1$d a %2$d estrellas</string>
     <string name="map_filter_category">Categoría</string>
     <string name="map_filter_category_all">Todas</string>
-    <string name="map_filter_following">Solo personas que sigo</string>
+    <string name="map_filter_following">solo personas que sigo</string>
     <string name="map_filtered_empty">Ninguna reseña cumple los filtros.</string>
     <string name="map_review_preview_open">Ver reseña</string>
     <string name="map_review_preview_close">Cerrar</string>

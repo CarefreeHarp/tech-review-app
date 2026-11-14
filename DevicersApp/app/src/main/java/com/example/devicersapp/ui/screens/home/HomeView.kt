@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.lifecycle.Lifecycle
@@ -82,6 +84,7 @@ fun HomeView(
         onFollowingClick = viewModel::onFollowingClick,
         onMapClick = onMapClick,
         onRetryClick = viewModel::onRetryClick,
+        onLoadMoreReviews = viewModel::loadMoreReviews,
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
         onLikeClick = viewModel::onLikeClick,
@@ -107,6 +110,7 @@ fun HomeViewContent(
     onForYouClick: () -> Unit,
     onFollowingClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onLoadMoreReviews: () -> Unit = {},
     onProductClick: (Int) -> Unit,
     onReviewClick: (Int) -> Unit,
     onLikeClick: (Int) -> Unit,
@@ -226,6 +230,26 @@ fun HomeViewContent(
                                 )
 
                                 Spacer(modifier = Modifier.height(20.dp))
+                            }
+                        }
+
+                        if (state.hasMoreReviews || state.isLoadingMore || state.loadMoreError != null) {
+                            item(key = "more_reviews") {
+                                if (state.hasMoreReviews && !state.isLoadingMore && state.loadMoreError == null) {
+                                    LaunchedEffect(state.feedReviews.size) { onLoadMoreReviews() }
+                                }
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (state.isLoadingMore) {
+                                        CircularProgressIndicator(color = colors.primaryText)
+                                    } else if (state.loadMoreError != null) {
+                                        TextButton(onClick = onLoadMoreReviews) {
+                                            Text(stringResource(R.string.home_feed_retry))
+                                        }
+                                    }
+                                }
                             }
                         }
 

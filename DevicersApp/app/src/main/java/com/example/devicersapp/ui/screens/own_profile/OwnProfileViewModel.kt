@@ -4,6 +4,9 @@ import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
+import com.example.devicersapp.ui.models.ReviewContent
+import com.example.devicersapp.ui.models.ReviewCursor
+import com.example.devicersapp.ui.models.UserInfo
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -33,6 +36,11 @@ class OwnProfileViewModel @Inject constructor(
     val uiState: StateFlow<OwnProfileState> = _uiState
     private var loadJob: Job? = null
     private var hasResumed = false
+    private var pageJob: Job? = null
+    private var reviewCursor: ReviewCursor? = null
+    private var profileUser: UserInfo? = null
+    private var hasMoreSourceReviews = true
+    private var visibleReviewLimit = 10
 
     init {
         val deleteReviewId = savedStateHandle.get<Int>("deleteReviewId")?.takeIf { it > 0 }
@@ -71,6 +79,85 @@ class OwnProfileViewModel @Inject constructor(
         auth.signOut()
     }
 
+    /** Busca en todas las páginas, no solo en las reseñas ya visibles. */
+    fun onReviewSearchTextChanged(text: String) {
+        visibleReviewLimit = 10
+        _uiState.update { it.copy(reviewSearchText = text) }
+        if (!_uiState.value.loading) requestReviews()
+    }
+
+    /** Solicita diez coincidencias adicionales al llegar al final. */
+    fun loadMoreReviews() {
+        val current = _uiState.value
+        if (current.loading || current.loadingMore || !current.hasMoreReviews) return
+        visibleReviewLimit += 10
+        requestReviews()
+    }
+
+    /** Reintenta la página conservando las reseñas que ya se muestran. */
+    fun retryMoreReviews() {
+        requestReviews()
+    }
+
+    private fun requestReviews() {
+        pageJob?.cancel()
+        _uiState.update { it.copy(loadingMore = true, loadMoreError = null) }
+        pageJob = viewModelScope.launch {
+            try {
+                fillReviews()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        loadingMore = false,
+                        loadMoreError = R.string.own_profile_load_error
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun fillReviews() {
+        val user = profileUser ?: return
+        while (hasMoreSourceReviews &&
+            filterReviews(_uiState.value.reviews, _uiState.value.reviewSearchText).size < visibleReviewLimit
+        ) {
+            val page = reviews.getReviewPage(user.id, reviewCursor)
+            val contents = reviews.attachProfileProducts(
+                records = page.filter { it.isActive },
+                user = user
+            ).map { it.toReviewContent() }
+            if (page.isNotEmpty()) {
+                val last = page.last()
+                reviewCursor = ReviewCursor(last.createdAt, last.id)
+            }
+            hasMoreSourceReviews = page.size == 10
+            _uiState.update { it.copy(reviews = it.reviews + contents) }
+        }
+        _uiState.update {
+            val matches = filterReviews(it.reviews, it.reviewSearchText)
+            it.copy(
+                filteredReviews = matches.take(visibleReviewLimit),
+                hasMoreReviews = matches.size > visibleReviewLimit || hasMoreSourceReviews,
+                loadingMore = false,
+                loadMoreError = null
+            )
+        }
+    }
+
+    private fun filterReviews(
+        reviews: List<ReviewContent>,
+        searchText: String
+    ): List<ReviewContent> {
+        val query = searchText.trim()
+        if (query.isEmpty()) return reviews
+        return reviews.filter { review ->
+            review.productName?.contains(query, ignoreCase = true) == true ||
+                review.title?.contains(query, ignoreCase = true) == true
+        }
+    }
+
     /** Refresca las reseñas creadas, la biografía y los conteos del usuario de la sesión actual. */
     fun loadProfile() {
         if (_uiState.value.deleting) return
@@ -82,6 +169,7 @@ class OwnProfileViewModel @Inject constructor(
             return
         }
         loadJob?.cancel()
+        pageJob?.cancel()
         startLoading()
         loadJob = viewModelScope.launch {
             try {
@@ -113,6 +201,7 @@ class OwnProfileViewModel @Inject constructor(
             return
         }
         loadJob?.cancel()
+        pageJob?.cancel()
         savedStateHandle["pendingDeleteReviewId"] = reviewId
         startLoading(deleting = true)
         loadJob = viewModelScope.launch {
@@ -147,7 +236,11 @@ class OwnProfileViewModel @Inject constructor(
                 deleting = deleting,
                 errorMessageResId = null,
                 profile = null,
-                reviews = emptyList()
+                reviews = emptyList(),
+                filteredReviews = emptyList(),
+                loadingMore = false,
+                hasMoreReviews = false,
+                loadMoreError = null
             )
         }
     }
@@ -184,27 +277,31 @@ class OwnProfileViewModel @Inject constructor(
         } catch (exception: Exception) {
             storedUser
         }
-        val data = users.getProfile(user.id)
-        val profile = data.user.toProfileContent(
-            data.reviews.size,
-            data.followerCount,
-            data.followingCount
+        profileUser = user
+        reviewCursor = null
+        hasMoreSourceReviews = true
+        visibleReviewLimit = 10
+        val reviewCount = reviews.countActiveReviewsByUser(user.id)
+        val profile = user.toProfileContent(
+            reviewCount,
+            user.followersCount,
+            user.followsCount
         )
-        val contents = data.reviews.map { it.toReviewContent() }
-        val userId = user.id
         _uiState.update {
             it.copy(
-                userId = userId.toString(),
+                userId = user.id.toString(),
                 displayName = user.username,
                 email = user.email,
                 profileImageUrl = user.profileImageUrl,
                 profile = profile,
-                reviews = contents,
-                loading = false,
+                reviews = emptyList(),
+                filteredReviews = emptyList(),
                 deleting = false,
-                isEmailVerified = data.user.isEmailVerified
+                isEmailVerified = user.isEmailVerified
             )
         }
+        fillReviews()
+        _uiState.update { it.copy(loading = false) }
     }
 
 }

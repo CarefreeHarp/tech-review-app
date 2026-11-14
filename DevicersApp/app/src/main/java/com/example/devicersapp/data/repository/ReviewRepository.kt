@@ -18,6 +18,40 @@ class ReviewRepository(
     private val likes: ReviewLikeRemoteDataSource
 ) {
     suspend fun getReviews(): Result<List<ReviewInfo>> = repositoryResult { source.getReviews() }
+
+    /** Consulta una página sin descargar las demás reseñas. */
+    suspend fun getReviewPage(userId: Int?, cursor: ReviewCursor?): List<ReviewInfo> =
+        source.getReviewPage(userId, cursor)
+
+    /** Consulta una página combinada de autores seguidos. */
+    suspend fun getReviewsPageByUsers(userIds: Set<Int>, cursor: ReviewCursor?): List<ReviewInfo> =
+        source.getReviewsPageByUsers(userIds, cursor)
+
+    /** Construye tarjetas solo para las reseñas de una página. */
+    suspend fun getFeedPage(records: List<ReviewInfo>, currentUserId: Int): List<FeedReviewContent> =
+        buildFeedReviews(records, currentUserId, true)
+
+    /** Observa la primera página de autores seguidos para detectar publicaciones nuevas. */
+    fun listenRecentReviews(userIds: Set<Int>): Flow<List<ReviewInfo>> = source.listenRecentReviews(userIds)
+
+    /** Cuenta todas las reseñas activas para el encabezado del perfil. */
+    suspend fun countActiveReviewsByUser(userId: Int): Int = source.countActiveReviewsByUser(userId)
+
+    /** Resuelve únicamente los productos de la página que va a mostrarse. */
+    suspend fun attachProfileProducts(
+        records: List<ReviewInfo>,
+        user: UserInfo
+    ): List<ReviewInfo> = coroutineScope {
+        val articles = records.map { it.articleId }.distinct().associateWith { id ->
+            async { products.getProductById(id).getOrThrow() }
+        }
+        records.map { review ->
+            review.copy(
+                article = articles.getValue(review.articleId).await(),
+                user = user
+            )
+        }
+    }
     /** Obtiene las reseñas publicadas en las últimas 24 horas que pueden aparecer en el mapa. */
     // Calculamos hace 24 horas a partir del momento de la consulta y enviamos esa fecha al
     // DataSource. Aunque la limpieza de ubicaciones antiguas todavía no haya ocurrido,
@@ -32,7 +66,21 @@ class ReviewRepository(
     suspend fun getReviewsByProduct(productId: Int): Result<List<ReviewInfo>> =
         repositoryResult { source.getReviewsByProduct(productId) }
 
-    suspend fun createReview(draft: ReviewDraft): Result<ReviewInfo> = repositoryResult { source.createReview(draft) }
+    /** Comprueba en la fuente configurada todas las reseñas existentes de la persona. */
+    suspend fun hasUserReviewForProduct(
+        userId: Int,
+        productId: Int
+    ): Result<Boolean> = repositoryResult {
+        source.getReviewsByUser(userId).any { it.articleId == productId }
+    }
+
+    /** Vuelve a consultar antes de publicar para detectar cambios desde la selección del producto. */
+    suspend fun createReview(draft: ReviewDraft): Result<ReviewInfo> = repositoryResult {
+        if (source.getReviewsByUser(draft.userId).any { it.articleId == draft.articleId }) {
+            throw ReviewAlreadyExistsException()
+        }
+        source.createReview(draft)
+    }
     suspend fun updateReview(
         reviewId: Int,
         changes: ReviewChanges
@@ -135,7 +183,11 @@ class ReviewRepository(
         val reviews = records.filter { it.isActive }
         if (reviews.isEmpty()) return emptyList()
         return coroutineScope {
-            val articles = async { products.getProducts().getOrThrow().associateBy { it.id } }
+            val articles = async {
+                reviews.map { it.articleId }.distinct().associateWith { id ->
+                    async { products.getProductById(id).getOrThrow() }
+                }.mapValues { (_, product) -> product.await() }.filterValues { it.isActive }
+            }
             val authors = async { users.getByIds(reviews.map { it.userId }.toSet()) }
             val liked = async {
                 currentUserId?.let { userId ->
@@ -149,15 +201,14 @@ class ReviewRepository(
             val profiles = authors.await()
             val likedIds = liked.await()
             // En Siguiendo, el promedio incluye también reseñas de autores que no se siguen.
-            val ratingRecords = if (!filteredByAuthor) {
-                reviews
+            val averageRatings = if (!filteredByAuthor) {
+                reviews.groupBy { it.articleId }
+                    .mapValues { (_, productReviews) -> productReviews.map { it.rating }.average().toFloat() }
             } else {
                 reviews.map { it.articleId }.toSet()
-                    .flatMap { source.getReviewsByProduct(it) }
-                    .filter { it.isActive }
+                    .associateWith { id -> async { source.getAverageRatingByProduct(id) } }
+                    .mapValues { (_, average) -> (average.await() ?: 0.0).toFloat() }
             }
-            val averageRatings = ratingRecords.groupBy { it.articleId }
-                .mapValues { (_, productReviews) -> productReviews.map { it.rating }.average().toFloat() }
             reviews.mapNotNull { review ->
                 val article = catalog[review.articleId] ?: return@mapNotNull null
                 val author = profiles[review.userId] ?: return@mapNotNull null

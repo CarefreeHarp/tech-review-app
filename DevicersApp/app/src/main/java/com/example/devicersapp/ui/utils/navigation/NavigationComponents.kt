@@ -305,7 +305,8 @@ fun SearchBar(
     modifier: Modifier = Modifier,
     text: String,
     onTextChange: (String) -> Unit,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    isError: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     val resolvedBackgroundColor = backgroundColor ?: colors.background
@@ -322,7 +323,7 @@ fun SearchBar(
             )
             .border(
                 width = 1.dp,
-                color = colors.border,
+                color = if (isError) colors.error else colors.border,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 14.dp),

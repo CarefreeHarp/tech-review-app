@@ -14,7 +14,7 @@ data class SearchProfileState(
     val sortBy: String = DEFAULT_SORT_BY
 ) {
     companion object {
-        const val DEFAULT_MINIMUM_REVIEWS = 20f
+        const val DEFAULT_MINIMUM_REVIEWS = 0f
         const val DEFAULT_RELATIONSHIP = "all"
         const val DEFAULT_SORT_BY = "alphabetical"
     }

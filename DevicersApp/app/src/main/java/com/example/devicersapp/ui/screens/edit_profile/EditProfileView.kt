@@ -29,6 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.form.errorShake
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfileSkeleton
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfileField
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfilePhoto
@@ -126,7 +128,8 @@ fun EditProfileViewContent(
                 EditProfileField(
                     R.string.username,
                     state.username,
-                    onUsernameChange
+                    onUsernameChange,
+                    isError = state.errorMessageResId == R.string.edit_profile_username_required
                 )
             }
             item {
@@ -147,15 +150,11 @@ fun EditProfileViewContent(
             }
             item {
                 state.errorMessageResId?.let {
-                    Text(
-                        stringResource(it),
-                        color = colors.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    FormError(messages = listOf(stringResource(it)))
                 }
                 Button(
                     onClick = onSave,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().errorShake(state.errorMessageResId != null),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.primary,

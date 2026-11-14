@@ -49,7 +49,11 @@ class RequestProductViewModel @Inject constructor(
     /** Confirma en la fuente seleccionada antes de comunicar éxito o ejecutar la navegación. */
     fun submit(onSuccess: () -> Unit = {}) {
         val state = _uiState.value
-        if (!state.canSendRequest || state.submitting || state.submitted) return
+        if (state.submitting || state.submitted) return
+        if (!state.canSendRequest) {
+            _uiState.update { it.copy(showValidationErrors = true) }
+            return
+        }
         _uiState.update {
             it.copy(
                 submitting = true,
@@ -122,11 +126,22 @@ class RequestProductViewModel @Inject constructor(
         _uiState.update { it.copy(brand = brand).withValidation() }
     }
 
+    /** Abre el calendario conservando el borrador de la solicitud. */
+    fun openReleaseDatePicker() {
+        _uiState.update { it.copy(showReleaseDatePicker = true) }
+    }
+
+    /** Cierra el calendario sin alterar la fecha seleccionada. */
+    fun closeReleaseDatePicker() {
+        _uiState.update { it.copy(showReleaseDatePicker = false) }
+    }
+
     /** Aplica el formato de la fecha y vuelve a calcular sus validaciones. */
     fun onReleaseDateChange(releaseDate: String) {
         if (!beginEdit()) return
         _uiState.update { state ->
             state.withValidation(releaseDate = formatLaunchDate(releaseDate))
+                .copy(showReleaseDatePicker = false)
         }
     }
 

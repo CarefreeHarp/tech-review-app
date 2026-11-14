@@ -2,6 +2,8 @@ package com.example.devicersapp.ui.screens.rate_product
 
 import com.example.devicersapp.ui.screens.rate_product.components.RateProductSkeleton
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
@@ -180,14 +182,6 @@ fun RateProductViewContent(
         val product = state.product
         val listState = rememberLazyListState()
 
-        // Los errores generales se muestran al inicio del formulario. El rechazo por lenguaje
-        // ofensivo permanece abajo, encima del botón, sin desplazar la lista hacia el título.
-        LaunchedEffect(state.error) {
-            if (state.error != null && state.error != R.string.review_offensive_content_error) {
-                listState.animateScrollToItem(FORM_ITEM_INDEX)
-            }
-        }
-
         LazyColumn(
             modifier = contentModifier
                 .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
@@ -211,6 +205,13 @@ fun RateProductViewContent(
                 RatingSelector(
                     rating = state.rating,
                     onRatingChange = onRatingChange,
+                    modifier = if (state.error == R.string.edit_review_validation_error && state.rating !in 1..5) {
+                        Modifier.border(
+                            width = 1.dp,
+                            color = LocalDevicersColors.current.error,
+                            shape = RoundedCornerShape(12.dp)
+                        ).padding(8.dp)
+                    } else Modifier,
                     enabled = !state.saving
                 )
 
@@ -223,13 +224,6 @@ fun RateProductViewContent(
                     enabled = !state.saving,
                     onCheckedChange = onShareLocationChange
                 )
-                state.error?.takeUnless { it == R.string.review_offensive_content_error }?.let {
-                    Text(
-                        stringResource(it),
-                        color = LocalDevicersColors.current.error
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
                 ReviewForm(
                     title = state.title,
                     onTitleChange = onTitleChange,
@@ -248,9 +242,10 @@ fun RateProductViewContent(
                     onImproveClick = onImproveClick,
                     improving = state.improving,
                     onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
-                    submissionErrorResId = state.error?.takeIf {
-                        it == R.string.review_offensive_content_error
-                    }
+                    useSharedSubmissionError = true,
+                    submissionErrorResId = state.error,
+                    validationRatingMissing = state.error == R.string.edit_review_validation_error && state.rating !in 1..5,
+                    validationExperienceMissing = state.error == R.string.edit_review_validation_error && state.experience.isBlank()
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))

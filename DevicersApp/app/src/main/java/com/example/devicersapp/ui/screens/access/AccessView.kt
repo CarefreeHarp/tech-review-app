@@ -25,7 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
-import com.example.devicersapp.ui.screens.access.components.AccessAuthenticationError
+import com.example.devicersapp.ui.utils.form.errorShake
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.screens.access.components.ForgotPasswordLink
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -112,7 +113,8 @@ fun AccessViewContent(
                 placeholderResId = R.string.email_placeholder,
                 value = state.email,
                 onValueChange = onEmailChange,
-                textFieldModifier = Modifier.testTag("access_email_field")
+                textFieldModifier = Modifier.testTag("access_email_field"),
+                isError = state.signInErrorMessageResId != null && state.email.isBlank()
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -125,7 +127,8 @@ fun AccessViewContent(
                 isPassword = true,
                 isPasswordVisible = state.isPasswordVisible,
                 onPasswordVisibilityChange = onPasswordVisibilityChange,
-                textFieldModifier = Modifier.testTag("access_password_field")
+                textFieldModifier = Modifier.testTag("access_password_field"),
+                isError = state.signInErrorMessageResId != null && state.password.isBlank()
             )
 
             ForgotPasswordLink(
@@ -139,8 +142,16 @@ fun AccessViewContent(
                 ?: state.signInErrorMessage
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(18.dp))
-                AccessAuthenticationError(
-                    errorMessage = errorMessage
+                FormError(
+                    messages = if (state.signInErrorMessageResId == R.string.auth_error_required_fields) {
+                        listOf(
+                            stringResource(R.string.auth_error_email_required),
+                            stringResource(R.string.auth_error_password_required)
+                        )
+                    } else {
+                        listOf(errorMessage)
+                    },
+                    modifier = Modifier.testTag("access_error")
                 )
             }
 
@@ -151,7 +162,8 @@ fun AccessViewContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .testTag("access_sign_in"),
+                    .testTag("access_sign_in")
+                    .errorShake(errorMessage != null),
                 onClick = onSignInClick
             )
 

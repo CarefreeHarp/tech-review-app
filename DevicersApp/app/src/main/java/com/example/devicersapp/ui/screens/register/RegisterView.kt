@@ -17,13 +17,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
-import com.example.devicersapp.ui.screens.register.components.RegisterValidationWarning
+import com.example.devicersapp.ui.utils.form.errorShake
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
@@ -109,7 +111,8 @@ fun RegisterViewContent(
                 placeholderResId = R.string.username_placeholder,
                 value = state.username,
                 onValueChange = onUsernameChange,
-                textFieldModifier = Modifier.testTag("register_username")
+                textFieldModifier = Modifier.testTag("register_username"),
+                isError = state.showValidationWarning && !state.isUsernameValid
             )
             Spacer(modifier = Modifier.height(18.dp))
             AuthenticationField(
@@ -117,7 +120,8 @@ fun RegisterViewContent(
                 placeholderResId = R.string.email_placeholder,
                 value = state.email,
                 onValueChange = onEmailChange,
-                textFieldModifier = Modifier.testTag("register_email")
+                textFieldModifier = Modifier.testTag("register_email"),
+                isError = state.showValidationWarning && !state.isEmailValid
             )
             Spacer(modifier = Modifier.height(18.dp))
             AuthenticationField(
@@ -128,7 +132,8 @@ fun RegisterViewContent(
                 isPassword = true,
                 isPasswordVisible = state.isPasswordVisible,
                 onPasswordVisibilityChange = onPasswordVisibilityChange,
-                textFieldModifier = Modifier.testTag("register_password")
+                textFieldModifier = Modifier.testTag("register_password"),
+                isError = state.showValidationWarning && !state.isPasswordValid
             )
             Spacer(modifier = Modifier.height(18.dp))
             AuthenticationField(
@@ -139,7 +144,8 @@ fun RegisterViewContent(
                 isPassword = true,
                 isPasswordVisible = state.isPasswordVisible,
                 onPasswordVisibilityChange = onPasswordVisibilityChange,
-                textFieldModifier = Modifier.testTag("register_confirmation")
+                textFieldModifier = Modifier.testTag("register_confirmation"),
+                isError = state.showValidationWarning && !state.isConfirmationPasswordValid
             )
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -148,13 +154,14 @@ fun RegisterViewContent(
                     !state.isConfirmationPasswordValid ||
                     state.registrationErrorMessage != null)
             ) {
-                RegisterValidationWarning(
-                    isUsernameValid = state.isUsernameValid,
-                    isEmailValid = state.isEmailValid,
-                    isPasswordValid = state.isPasswordValid,
-                    isConfirmationPasswordValid = state.isConfirmationPasswordValid,
-                    errorMessage = state.registrationErrorMessage
-                )
+                val errors = buildList {
+                    if (!state.isUsernameValid) add(stringResource(R.string.edit_profile_username_required))
+                    if (!state.isEmailValid) add(stringResource(R.string.register_validation_email))
+                    if (!state.isPasswordValid) add(stringResource(R.string.register_validation_password))
+                    if (!state.isConfirmationPasswordValid) add(stringResource(R.string.register_validation_confirmation))
+                    state.registrationErrorMessage?.let { add(it) }
+                }
+                FormError(messages = errors)
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
@@ -163,7 +170,8 @@ fun RegisterViewContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .testTag("register_submit"),
+                    .testTag("register_submit")
+                    .errorShake(state.showValidationWarning && (!state.isUsernameValid || !state.isEmailValid || !state.isPasswordValid || !state.isConfirmationPasswordValid || state.registrationErrorMessage != null)),
                 onClick = onCreateAccount
             )
             Spacer(modifier = Modifier.height(26.dp))

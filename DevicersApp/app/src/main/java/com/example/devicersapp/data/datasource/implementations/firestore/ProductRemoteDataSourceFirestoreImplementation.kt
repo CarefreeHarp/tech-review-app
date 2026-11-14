@@ -20,6 +20,33 @@ class ProductRemoteDataSourceFirestoreImplementation @Inject constructor(
     override suspend fun getProducts(): List<ProductInfo> =
         articles.get(Source.SERVER).await().documents.map { it.toProductFirestoreDto().toProductInfo() }
 
+    override suspend fun getProductsPage(beforeId: Int?): List<ProductInfo> {
+        var query: Query = articles.orderBy(
+            "id",
+            Query.Direction.DESCENDING
+        )
+        if (beforeId != null) query = query.startAfter(beforeId)
+        return query.limit(10).get(Source.SERVER).await().documents.map {
+            it.toProductFirestoreDto().toProductInfo()
+        }
+    }
+
+    override fun listenRecentProducts(): Flow<List<ProductInfo>> = callbackFlow {
+        val listener = articles.orderBy(
+            "id",
+            Query.Direction.DESCENDING
+        ).limit(10).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+            if (error != null) {
+                close(error)
+            } else if (snapshot != null && !snapshot.metadata.isFromCache) {
+                runCatching {
+                    snapshot.documents.map { it.toProductFirestoreDto().toProductInfo() }
+                }.onSuccess { trySend(it) }.onFailure { close(it) }
+            }
+        }
+        awaitClose { listener.remove() }
+    }
+
     /**
      * Convierte el listener de la colección de artículos en un Flow: emite el catálogo al suscribirse
      * y otra vez cada vez que Firestore detecta un artículo agregado, modificado o eliminado.

@@ -70,7 +70,18 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             val result = reviews.getRecentMapReviews()
             if (result.isSuccess) {
-                val recentReviews = result.getOrThrow()
+                // La categoría del artículo es la fuente de verdad; las reseñas pueden no copiarla.
+                val productsById = products.getProducts(includeInactive = true)
+                    .getOrNull()
+                    .orEmpty()
+                    .associateBy { it.id }
+                val recentReviews = result.getOrThrow().map { mapReview ->
+                    val product = productsById[mapReview.review.articleId]
+                    // Sin producto disponible no se utiliza una categoría copiada en la reseña.
+                    mapReview.copy(
+                        review = mapReview.review.copy(article = product)
+                    )
+                }
                 _state.update {
                     it.copy(
                         reviews = recentReviews,

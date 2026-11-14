@@ -22,8 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.devicersapp.ui.utils.search.LaunchDateField
+import com.example.devicersapp.ui.utils.search.ReleaseDatePicker
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.search.ReleaseDateComparison
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.theme.SearchHeadingText
@@ -38,8 +39,13 @@ import com.example.devicersapp.ui.utils.navigation.SearchBar
  * @param onBrandChange Acción que solicita actualizar la marca.
  * @param productName Nombre de producto escrito para filtrar.
  * @param onProductNameChange Acción que solicita actualizar el nombre de producto.
- * @param launchDate Fecha de lanzamiento escrita para filtrar.
+ * @param launchDate Fecha de lanzamiento seleccionada para filtrar.
  * @param onLaunchDateChange Acción que solicita actualizar la fecha de lanzamiento.
+ * @param releaseDateComparison Comparación activa para la fecha seleccionada.
+ * @param onReleaseDateComparisonChange Acción que cambia la comparación de la fecha.
+ * @param showLaunchDatePicker Indica si el calendario está abierto.
+ * @param onOpenLaunchDatePicker Acción que abre el calendario.
+ * @param onCloseLaunchDatePicker Acción que cierra el calendario.
  * @param isLaunchDateValid Indica si la fecha escrita permite aplicar los filtros.
  * @param showLaunchDateError Indica si debe mostrarse el aviso de fecha inexistente.
  * @param selectedCategory Identificador de categoría activa.
@@ -62,6 +68,11 @@ fun SearchProductFilterPanel(
 
     launchDate: String,
     onLaunchDateChange: (String) -> Unit,
+    releaseDateComparison: ReleaseDateComparison,
+    onReleaseDateComparisonChange: (ReleaseDateComparison) -> Unit,
+    showLaunchDatePicker: Boolean,
+    onOpenLaunchDatePicker: () -> Unit,
+    onCloseLaunchDatePicker: () -> Unit,
 
     isLaunchDateValid: Boolean,
     showLaunchDateError: Boolean,
@@ -137,13 +148,36 @@ fun SearchProductFilterPanel(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-        FilterLabel(R.string.launch_date)
+        FilterLabel(R.string.search_product_launch_date_filter)
         Spacer(modifier = Modifier.height(7.dp))
-        LaunchDateField(
+        ReleaseDatePicker(
             launchDate = launchDate,
-            placeholder = R.string.launch_date_placeholder,
-            onLaunchDateChange = onLaunchDateChange
+            showPicker = showLaunchDatePicker,
+            onOpen = onOpenLaunchDatePicker,
+            onDismiss = onCloseLaunchDatePicker,
+            onDateChange = onLaunchDateChange
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                R.string.release_date_exact,
+                selected = releaseDateComparison == ReleaseDateComparison.EXACT,
+                onClick = { onReleaseDateComparisonChange(ReleaseDateComparison.EXACT) }
+            )
+            FilterChip(
+                R.string.release_date_before,
+                selected = releaseDateComparison == ReleaseDateComparison.BEFORE,
+                onClick = { onReleaseDateComparisonChange(ReleaseDateComparison.BEFORE) }
+            )
+            FilterChip(
+                R.string.release_date_after,
+                selected = releaseDateComparison == ReleaseDateComparison.AFTER,
+                onClick = { onReleaseDateComparisonChange(ReleaseDateComparison.AFTER) }
+            )
+        }
         if (showLaunchDateError) {
             Text(
                 text = stringResource(R.string.launch_date_invalid),
@@ -272,6 +306,11 @@ fun SearchProductFilterPanelPreview() {
 
             launchDate = "",
             onLaunchDateChange = {},
+            releaseDateComparison = ReleaseDateComparison.EXACT,
+            onReleaseDateComparisonChange = {},
+            showLaunchDatePicker = false,
+            onOpenLaunchDatePicker = {},
+            onCloseLaunchDatePicker = {},
 
             isLaunchDateValid = true,
             showLaunchDateError = false,
@@ -279,7 +318,7 @@ fun SearchProductFilterPanelPreview() {
             selectedCategory = "all",
             onCategorySelected = {},
 
-            minimumRating = 4f,
+            minimumRating = 0f,
             onRatingChange = {},
 
             sortBy = "recent",

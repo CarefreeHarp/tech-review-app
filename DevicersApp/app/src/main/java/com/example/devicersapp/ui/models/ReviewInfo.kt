@@ -23,3 +23,9 @@ data class ReviewInfo(
     val isLiked: Boolean = false,
     val location: ReviewLocation? = null,
 )
+
+/** Posición estable de una reseña en el orden cronológico descendente. */
+data class ReviewCursor(
+    val createdAt: String,
+    val id: Int
+)

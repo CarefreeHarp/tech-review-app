@@ -28,13 +28,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.form.errorShake
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
-import com.example.devicersapp.ui.utils.search.LaunchDateField
+import com.example.devicersapp.ui.utils.search.ReleaseDatePicker
 import com.example.devicersapp.ui.utils.search.FilterLabel
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 
@@ -60,6 +62,8 @@ fun RequestProductView(
         onCategoryChange = viewModel::onCategoryChange,
         onBrandChange = viewModel::onBrandChange,
         onReleaseDateChange = viewModel::onReleaseDateChange,
+        onOpenReleaseDatePicker = viewModel::openReleaseDatePicker,
+        onCloseReleaseDatePicker = viewModel::closeReleaseDatePicker,
         onUploadPhoto = onUploadPhoto,
         onSendRequest = { viewModel.submit(onSendRequest) },
         modifier = modifier
@@ -87,6 +91,8 @@ fun RequestProductViewContent(
     onCategoryChange: (String) -> Unit,
     onBrandChange: (String) -> Unit,
     onReleaseDateChange: (String) -> Unit,
+    onOpenReleaseDatePicker: () -> Unit,
+    onCloseReleaseDatePicker: () -> Unit,
     onUploadPhoto: () -> Unit,
     onSendRequest: () -> Unit,
     modifier: Modifier = Modifier
@@ -124,7 +130,8 @@ fun RequestProductViewContent(
                 backgroundColor = colors.surface,
                 showSearchIcon = false,
                 text = state.productName,
-                onTextChange = onProductNameChange
+                onTextChange = onProductNameChange,
+                isError = state.showValidationErrors && state.productName.isBlank()
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -161,26 +168,22 @@ fun RequestProductViewContent(
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(7.dp))
-            LaunchDateField(
+            ReleaseDatePicker(
                 launchDate = state.releaseDate,
-                placeholder = R.string.launch_date_placeholder,
-                onLaunchDateChange = onReleaseDateChange
+                showPicker = state.showReleaseDatePicker,
+                onOpen = onOpenReleaseDatePicker,
+                onDismiss = onCloseReleaseDatePicker,
+                onDateChange = onReleaseDateChange,
+                isError = state.showValidationErrors && !state.isReleaseDateValid
             )
-            if (state.showReleaseDateError) {
-                Text(
-                    text = stringResource(R.string.launch_date_invalid),
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = colors.error,
-                    style = SearchControlText
-                )
+            val errors = buildList {
+                if (state.showValidationErrors && state.productName.isBlank()) add(stringResource(R.string.request_product_name_required))
+                if (state.showValidationErrors && !state.isReleaseDateValid) add(stringResource(R.string.launch_date_invalid))
+                state.error?.let { add(stringResource(it)) }
             }
-
-
-            state.error?.let {
-                Text(
-                    stringResource(it),
-                    color = colors.error
-                )
+            if (errors.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(18.dp))
+                FormError(messages = errors)
             }
             if (state.submitted) Text(
                 stringResource(R.string.discovery_request_sent),
@@ -190,21 +193,22 @@ fun RequestProductViewContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .errorShake(errors.isNotEmpty())
                     // Una solicitud sin nombre o con una fecha imposible no se puede enviar.
                     .clickable(
-                        enabled = state.canSendRequest,
+                        enabled = !state.submitting && !state.submitted,
                         onClick = onSendRequest
                     )
                     .height(52.dp)
                     .background(
-                        color = if (state.canSendRequest) colors.primary else colors.border,
+                        color = if (!state.submitting && !state.submitted) colors.primary else colors.border,
                         shape = RoundedCornerShape(12.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(if (state.submitting) R.string.discovery_request_sending else R.string.request_product_send),
-                    color = if (state.canSendRequest) colors.textOnPrimary else colors.textSecondary,
+                    color = if (!state.submitting && !state.submitted) colors.textOnPrimary else colors.textSecondary,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -235,6 +239,8 @@ fun RequestProductViewPreview() {
                 onCategoryChange = {},
                 onBrandChange = {},
                 onReleaseDateChange = {},
+                onOpenReleaseDatePicker = {},
+                onCloseReleaseDatePicker = {},
                 onUploadPhoto = {},
                 onSendRequest = {},
                 modifier = Modifier
@@ -265,6 +271,8 @@ fun RequestProductViewDarkPreview() {
                 onCategoryChange = {},
                 onBrandChange = {},
                 onReleaseDateChange = {},
+                onOpenReleaseDatePicker = {},
+                onCloseReleaseDatePicker = {},
                 onUploadPhoto = {},
                 onSendRequest = {},
                 modifier = Modifier

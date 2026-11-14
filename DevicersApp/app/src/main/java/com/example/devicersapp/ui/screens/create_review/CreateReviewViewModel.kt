@@ -8,13 +8,15 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProductCategoryContent
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.CategoryRepository
+import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.net.ConnectException
@@ -27,7 +29,9 @@ import javax.inject.Inject
 @HiltViewModel
 class CreateReviewViewModel @Inject constructor(
     private val productRepository: ProductRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val reviewRepository: ReviewRepository,
+    private val users: UserRepository
 ) : ViewModel() {
 
     private val _uiState =
@@ -38,9 +42,30 @@ class CreateReviewViewModel @Inject constructor(
 
     /** Recolección activa del catálogo en vivo; se reemplaza al reintentar la carga. */
     private var productsJob: Job? = null
+    private var productCursor: Int? = null
+    private var hasMoreSourceProducts = true
+    private var visibleProductLimit = 10
 
     init {
         loadProducts()
+        observeRecentProducts()
+    }
+
+    /** Vigila la primera página sin mantener una escucha del catálogo completo. */
+    private fun observeRecentProducts() {
+        viewModelScope.launch {
+            var previous: List<ProductInfo>? = null
+            try {
+                productRepository.listenRecentProducts().collect { recent ->
+                    if (previous != null && previous != recent) loadProducts()
+                    previous = recent
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // La lectura paginada mantiene su propio manejo de errores y reintento.
+            }
+        }
     }
 
     /** Ajusta el ancho del catálogo sin recargar productos ni perder los filtros elegidos. */
@@ -58,23 +83,71 @@ class CreateReviewViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Carga las categorías y escucha el catálogo en vivo: cada producto agregado a la base de datos
-     * aparece en el listado sin recargar la pantalla.
-     */
-    fun loadProducts() {
-        productsJob?.cancel()
-
-        _uiState.update { currentState ->
-            currentState.copy(
-                isLoading = true,
-                errorMessage = null
+    /** Consulta la fuente activa antes de abrir el formulario del producto seleccionado. */
+    fun onProductSelected(
+        product: ProductInfo,
+        onAllowed: (ProductInfo) -> Unit
+    ) {
+        if (_uiState.value.checkingProductId != null) return
+        _uiState.update {
+            it.copy(
+                checkingProductId = product.id,
+                reviewCheckErrorProductId = null,
+                reviewCheckErrorResId = null
             )
         }
+        viewModelScope.launch {
+            try {
+                val uid = Utils.getCurrentUserId()
+                check(uid.isNotBlank())
+                val userId = users.getAuthenticatedUser().id
+                val exists = reviewRepository.hasUserReviewForProduct(
+                    userId = userId,
+                    productId = product.id
+                ).getOrThrow()
+                check(Utils.getCurrentUserId() == uid)
+                _uiState.update {
+                    it.copy(
+                        checkingProductId = null,
+                        reviewCheckErrorProductId = product.id.takeIf { exists },
+                        reviewCheckErrorResId = R.string.review_already_exists.takeIf { exists }
+                    )
+                }
+                if (!exists) onAllowed(product)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        checkingProductId = null,
+                        reviewCheckErrorProductId = product.id,
+                        reviewCheckErrorResId = R.string.review_check_error
+                    )
+                }
+            }
+        }
+    }
 
+    /** Carga las categorías y la primera página del catálogo. */
+    fun loadProducts() {
+        productsJob?.cancel()
+        productCursor = null
+        hasMoreSourceProducts = true
+        visibleProductLimit = 10
+        _uiState.update {
+            it.copy(
+                products = emptyList(),
+                filteredProducts = emptyList(),
+                isLoading = true,
+                isLoadingMore = false,
+                hasMoreProducts = false,
+                errorMessage = null,
+                loadMoreError = null
+            )
+        }
         productsJob = viewModelScope.launch {
-            val categories = try {
-                categoryRepository.getCategories().map {
+            try {
+                val categories = categoryRepository.getCategories().map {
                     ProductCategoryContent(
                         id = it.id.toString(),
                         labelResId = R.string.all,
@@ -82,98 +155,102 @@ class CreateReviewViewModel @Inject constructor(
                         parentCategoryId = it.parentCategoryId?.toString()
                     )
                 }
+                _uiState.update {
+                    it.copy(
+                        categories = listOf(
+                            ProductCategoryContent(
+                                "all",
+                                R.string.all
+                            )
+                        ) + categories
+                    )
+                }
+                fillVisiblePage()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                showLoadError(error)
-                return@launch
-            }
-
-            _uiState.update { currentState ->
-                currentState.copy(
-                    categories = listOf(
-                        ProductCategoryContent(
-                            "all",
-                            R.string.all
-                        )
-                    ) + categories
-                )
-            }
-
-            productRepository.getProductsLive()
-                // Un fallo del catálogo detiene la escucha y conserva el mensaje de error en el estado.
-                .catch { error -> showLoadError(error) }
-                .collect { products ->
-                    _uiState.update { currentState ->
-                        val loadedState = currentState.copy(
-                            products = products,
-                            isLoading = false,
-                            errorMessage = null
-                        )
-
-                        // Conserva la búsqueda y la categoría elegidas cuando llegan productos nuevos.
-                        loadedState.copy(
-                            filteredProducts = filterProducts(loadedState)
-                        )
-                    }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = errorMessageFor(error)
+                    )
                 }
+            }
         }
     }
 
-    /**
-     * Traduce el error de carga del catálogo al mensaje visible.
-     */
-    private fun showLoadError(error: Throwable) {
-        val message = when (error) {
-            is ConnectException -> R.string.catalog_connection_error
-            is SocketTimeoutException -> R.string.catalog_timeout_error
-            else -> R.string.catalog_load_error
-        }
+    /** Solicita diez coincidencias adicionales cuando se alcanza el final de la lista. */
+    fun loadMoreProducts() {
+        if (_uiState.value.isLoading || _uiState.value.isLoadingMore || !_uiState.value.hasMoreProducts) return
+        visibleProductLimit += 10
+        requestFilteredPage()
+    }
 
-        _uiState.update { currentState ->
-            currentState.copy(
+    /** Reintenta una página sin descartar los productos que ya se muestran. */
+    fun retryMoreProducts() {
+        requestFilteredPage()
+    }
+
+    private fun requestFilteredPage() {
+        productsJob?.cancel()
+        _uiState.update { it.copy(isLoadingMore = true, loadMoreError = null) }
+        productsJob = viewModelScope.launch {
+            try {
+                fillVisiblePage()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingMore = false,
+                        isLoading = false,
+                        loadMoreError = errorMessageFor(error)
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun fillVisiblePage() {
+        // La búsqueda examina páginas sucesivas: una coincidencia no queda oculta por estar más adelante.
+        while (hasMoreSourceProducts && filterProducts(_uiState.value).size < visibleProductLimit) {
+            val page = productRepository.getProductsPage(productCursor)
+            if (page.isNotEmpty()) productCursor = page.last().id
+            hasMoreSourceProducts = page.size == 10
+            _uiState.update { current ->
+                current.copy(products = current.products + page.filter { it.isActive })
+            }
+        }
+        _uiState.update { current ->
+            val matches = filterProducts(current)
+            current.copy(
+                filteredProducts = matches.take(visibleProductLimit),
                 isLoading = false,
-                errorMessage = message
+                isLoadingMore = false,
+                hasMoreProducts = matches.size > visibleProductLimit || hasMoreSourceProducts,
+                loadMoreError = null
             )
         }
     }
 
-    /**
-     * Actualiza el texto de búsqueda.
-     */
+    private fun errorMessageFor(error: Throwable): Int = when (error) {
+        is ConnectException -> R.string.catalog_connection_error
+        is SocketTimeoutException -> R.string.catalog_timeout_error
+        else -> R.string.catalog_load_error
+    }
+
+    /** Actualiza la búsqueda y sigue consultando hasta encontrar coincidencias suficientes. */
     fun onSearchTextChange(searchText: String) {
-
-        _uiState.update { currentState ->
-
-            val newState =
-                currentState.copy(
-                    searchText = searchText
-                )
-
-            newState.copy(
-                filteredProducts =
-                    filterProducts(newState)
-            )
-        }
+        visibleProductLimit = 10
+        _uiState.update { it.copy(searchText = searchText) }
+        if (!_uiState.value.isLoading) requestFilteredPage()
     }
 
-    /**
-     * Actualiza la categoría seleccionada.
-     */
+    /** Cambia la categoría sin limitar la búsqueda a los productos ya descargados. */
     fun onCategoryChange(categoryId: String) {
-
-        _uiState.update { currentState ->
-
-            val newState =
-                currentState.copy(
-                    selectedCategoryId = categoryId
-                )
-
-            newState.copy(
-                filteredProducts =
-                    filterProducts(newState)
-            )
-        }
+        visibleProductLimit = 10
+        _uiState.update { it.copy(selectedCategoryId = categoryId) }
+        if (!_uiState.value.isLoading) requestFilteredPage()
     }
 
     /** Aplica la categoría seleccionada, sus descendientes y la consulta de texto al mismo catálogo. */

@@ -43,7 +43,8 @@ fun LaunchDateField(
     launchDate: String,
     @StringRes placeholder: Int,
     onLaunchDateChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     var fieldValue by remember(launchDate) {
@@ -75,7 +76,7 @@ fun LaunchDateField(
             )
             .border(
                 width = 1.dp,
-                color = colors.border,
+                color = if (isError) colors.error else colors.border,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 14.dp),

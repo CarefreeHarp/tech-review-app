@@ -4,6 +4,8 @@ import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
@@ -110,14 +112,6 @@ fun EditReviewViewContent(
         }
         val listState = rememberLazyListState()
 
-        // Los errores generales se muestran al inicio del formulario. El rechazo por lenguaje
-        // ofensivo permanece abajo, encima del botón, sin desplazar la lista hacia el título.
-        LaunchedEffect(state.errorResId) {
-            if (state.errorResId != null && state.errorResId != R.string.review_offensive_content_error) {
-                listState.animateScrollToItem(FORM_ITEM_INDEX)
-            }
-        }
-
         LazyColumn(
             modifier = contentModifier.padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
             state = listState
@@ -139,18 +133,18 @@ fun EditReviewViewContent(
                 RatingSelector(
                     rating = state.rating,
                     onRatingChange = onRatingChange,
+                    modifier = if (state.errorResId == R.string.edit_review_validation_error && state.rating !in 1..5) {
+                        Modifier.border(
+                            width = 1.dp,
+                            color = LocalDevicersColors.current.error,
+                            shape = RoundedCornerShape(12.dp)
+                        ).padding(8.dp)
+                    } else Modifier,
                     enabled = !state.saving && !state.saved
                 )
                 Spacer(Modifier.height(28.dp))
             }
             item {
-                state.errorResId?.takeUnless { it == R.string.review_offensive_content_error }?.let {
-                    Text(
-                        stringResource(it),
-                        color = colors.error
-                    )
-                    Spacer(Modifier.height(12.dp))
-                }
                 ReviewForm(
                     title = state.title,
                     onTitleChange = onTitleChange,
@@ -167,9 +161,9 @@ fun EditReviewViewContent(
                     onImproveClick = onImproveClick,
                     improving = state.improving,
                     onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
-                    submissionErrorResId = state.errorResId?.takeIf {
-                        it == R.string.review_offensive_content_error
-                    }
+                    submissionErrorResId = state.errorResId,
+                    validationRatingMissing = state.errorResId == R.string.edit_review_validation_error && state.rating !in 1..5,
+                    validationExperienceMissing = state.errorResId == R.string.edit_review_validation_error && state.experience.isBlank()
                 )
                 Spacer(Modifier.height(32.dp))
             }
@@ -177,8 +171,6 @@ fun EditReviewViewContent(
     }
 }
 
-/** Posición del bloque de la reseña en la lista: encabezado y producto, calificación y formulario. */
-private const val FORM_ITEM_INDEX = 2
 
 /** Muestra el formulario de edición con datos precargados para revisar su presentación. */
 @Preview(

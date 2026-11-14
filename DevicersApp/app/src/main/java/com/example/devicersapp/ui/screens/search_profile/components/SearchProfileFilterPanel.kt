@@ -105,7 +105,7 @@ fun SearchProfileFilterPanel(
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-        FilterLabel(R.string.username)
+        FilterLabel(R.string.search_profile_username_filter)
         Spacer(modifier = Modifier.height(7.dp))
         SearchBar(
             placeholder = R.string.username_placeholder,
@@ -231,7 +231,7 @@ fun SearchProfileFilterPanelPreview() {
             interests = "",
             onInterestsChange = {},
 
-            minimumReviews = 20f,
+            minimumReviews = 0f,
             onMinimumReviewsChange = {},
 
             relationship = "all",

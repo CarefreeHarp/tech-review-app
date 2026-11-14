@@ -5,6 +5,7 @@ import com.example.devicersapp.data.ai.ReviewSummaryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.utils.Utils
 
 import com.example.devicersapp.R
 import androidx.compose.ui.unit.Dp
@@ -100,6 +101,49 @@ class ProductViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         errorMessageResId = R.string.remote_product_load_error
+                    )
+                }
+            }
+        }
+    }
+
+    /** Comprueba en la fuente activa si la persona ya reseñó el artículo antes de navegar. */
+    fun onRateProduct(onAllowed: (Int) -> Unit) {
+        val current = _uiState.value
+        val productId = current.product?.id ?: return
+        if (current.isCheckingReview) return
+        _uiState.update {
+            it.copy(
+                isCheckingReview = true,
+                reviewCheckErrorResId = null
+            )
+        }
+        viewModelScope.launch {
+            try {
+                val uid = Utils.getCurrentUserId()
+                check(uid.isNotBlank())
+                val userId = users.getAuthenticatedUser().id
+                val exists = reviewRepository.hasUserReviewForProduct(
+                    userId = userId,
+                    productId = productId
+                ).getOrThrow()
+                check(Utils.getCurrentUserId() == uid)
+                if (_uiState.value.product?.id != productId) return@launch
+                _uiState.update {
+                    it.copy(
+                        isCheckingReview = false,
+                        reviewCheckErrorResId = R.string.review_already_exists.takeIf { exists }
+                    )
+                }
+                if (!exists) onAllowed(productId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (_uiState.value.product?.id != productId) return@launch
+                _uiState.update {
+                    it.copy(
+                        isCheckingReview = false,
+                        reviewCheckErrorResId = R.string.review_check_error
                     )
                 }
             }

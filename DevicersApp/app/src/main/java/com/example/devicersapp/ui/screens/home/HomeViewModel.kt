@@ -22,10 +22,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.FeedReviewContent
+import com.example.devicersapp.ui.models.ReviewCursor
+import com.example.devicersapp.ui.models.ReviewInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -51,6 +52,12 @@ class HomeViewModel @Inject constructor(
     private var currentUserId: Int? = null
 
     private var loadJob: Job? = null
+    private var pageJob: Job? = null
+    private var recentJob: Job? = null
+    private var reviewCursor: ReviewCursor? = null
+    private var hasMoreSourceReviews = true
+    private var followedAuthorIds: Set<Int>? = null
+    private var savedReviewIds: Set<Int> = emptySet()
 
     /** Clasifica el ancho comunicado por la vista sin recargar datos ni alterar las interacciones. */
     fun onWindowWidthChanged(width: Dp) {
@@ -91,79 +98,128 @@ class HomeViewModel @Inject constructor(
     /** Retira la escucha cuando Home deja de ser visible. */
     fun onStop() {
         loadJob?.cancel()
+        pageJob?.cancel()
+        recentJob?.cancel()
     }
 
-    /** Consulta Para ti una vez; Siguiendo permanece escuchando las reseñas de los autores seguidos. */
+    /** Reinicia el cursor al entrar al feed o cambiar de pestaña. */
     private fun loadFeed() {
         loadJob?.cancel()
-        val forYou = _uiState.value.isForYouSelected
-        _uiState.update { currentState ->
-            currentState.copy(
+        pageJob?.cancel()
+        recentJob?.cancel()
+        reviewCursor = null
+        hasMoreSourceReviews = true
+        _uiState.update {
+            it.copy(
                 isLoading = true,
-                errorMessageResId = null
+                isLoadingMore = false,
+                hasMoreReviews = false,
+                loadMoreError = null,
+                errorMessageResId = null,
+                feedReviews = emptyList(),
+                allFeedReviews = emptyList()
             )
         }
-
         loadJob = viewModelScope.launch {
             try {
                 val userId = users.getAuthenticatedUser().id
                 currentUserId = userId
-
-                // 1. Obtenemos los IDs de reseñas que el usuario tiene guardadas en Firestore
-                val savedReviewIds = try {
+                savedReviewIds = try {
                     reviewBookmarks.getReviewBookmarks(userId).map { it.reviewId }.toSet()
-                } catch (e: Exception) {
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
                     emptySet()
                 }
-
-                val feedUpdates = if (forYou) {
-                    flowOf(articleReviews.getFeedReviews(userId).getOrThrow())
-                } else {
-                    val authors = follows.getFollowedUserIds(userId)
-                    articleReviews.listenFeedReviews(
-                        userId,
-                        authors
-                    )
-                }
-
-                feedUpdates.collect { feed ->
-                    _uiState.update { current ->
-                        // Preservar likes pendientes que aún se estén enviando
-                        val pending = current.allFeedReviews
-                            .filter { it.reviewId in current.pendingLikeReviewIds }
-                            .associateBy { it.reviewId }
-
-                        // 2. Mapeamos cada reseña asignando isBookmarked según Firestore
-                        val visible = feed.map { review ->
-                            val withBookmark = review.copy(
-                                isBookmarked = review.reviewId in savedReviewIds
-                            )
-                            pending[withBookmark.reviewId]?.let {
-                                withBookmark.copy(
-                                    isLiked = it.isLiked,
-                                    likes = it.likes
-                                )
-                            } ?: withBookmark
-                        }
-
-                        current.copy(
-                            allFeedReviews = visible,
-                            feedReviews = visible,
-                            isLoading = false,
-                            errorMessageResId = null
-                        )
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+                followedAuthorIds = if (_uiState.value.isForYouSelected) null else follows.getFollowedUserIds(userId)
+                if (followedAuthorIds?.isEmpty() == true) hasMoreSourceReviews = false
+                fetchMoreReviews(userId)
+                _uiState.update { it.copy(isLoading = false) }
+                followedAuthorIds?.let(::observeRecentReviews)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessageResId = if (e is IOException) R.string.home_feed_error_connection else R.string.home_feed_error_server
+                        errorMessageResId = if (error is IOException) R.string.home_feed_error_connection else R.string.home_feed_error_server
                     )
                 }
             }
+        }
+    }
+
+    private fun observeRecentReviews(authorIds: Set<Int>) {
+        recentJob = viewModelScope.launch {
+            var previous: List<ReviewInfo>? = null
+            try {
+                articleReviews.listenRecentReviews(authorIds).collect { recent ->
+                    if (previous != null && previous != recent) loadFeed()
+                    previous = recent
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // La carga por páginas mantiene sus propios mensajes y reintentos.
+            }
+        }
+    }
+
+    /** Solicita las siguientes diez reseñas sin ocultar las que ya están visibles. */
+    fun loadMoreReviews() {
+        val userId = currentUserId ?: return
+        val current = _uiState.value
+        if (current.isLoading || current.isLoadingMore || !current.hasMoreReviews) return
+        _uiState.update { it.copy(isLoadingMore = true, loadMoreError = null) }
+        pageJob = viewModelScope.launch {
+            try {
+                fetchMoreReviews(userId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingMore = false,
+                        loadMoreError = R.string.home_feed_error_server
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun fetchMoreReviews(userId: Int) {
+        val records = mutableListOf<ReviewInfo>()
+        var cursor = reviewCursor
+        var hasMore = hasMoreSourceReviews
+        while (hasMore && records.size < 10) {
+            val page = followedAuthorIds?.let { articleReviews.getReviewsPageByUsers(it, cursor) }
+                ?: articleReviews.getReviewPage(null, cursor)
+            hasMore = page.size == 10
+            for ((index, review) in page.withIndex()) {
+                cursor = ReviewCursor(review.createdAt, review.id)
+                if (review.isActive && (followedAuthorIds == null || review.userId in followedAuthorIds.orEmpty())) {
+                    records += review
+                }
+                if (records.size == 10) {
+                    hasMore = hasMore || index < page.lastIndex
+                    break
+                }
+            }
+        }
+        val feed = articleReviews.getFeedPage(records, userId).map {
+            it.copy(isBookmarked = it.reviewId in savedReviewIds)
+        }
+        reviewCursor = cursor
+        hasMoreSourceReviews = hasMore
+        _uiState.update {
+            val combined = it.allFeedReviews + feed
+            it.copy(
+                allFeedReviews = combined,
+                feedReviews = combined,
+                hasMoreReviews = hasMore,
+                isLoadingMore = false,
+                loadMoreError = null
+            )
         }
     }
 

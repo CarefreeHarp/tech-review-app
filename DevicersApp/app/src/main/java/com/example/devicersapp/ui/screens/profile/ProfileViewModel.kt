@@ -8,6 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.ui.models.ReviewCursor
+import com.example.devicersapp.ui.models.ReviewInfo
+import com.example.devicersapp.ui.models.UserInfo
 import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
@@ -29,6 +32,10 @@ class ProfileViewModel @Inject constructor(
     private val state = MutableStateFlow(ProfileState())
     val uiState = state.asStateFlow()
     private var loadJob: Job? = null
+    private var pageJob: Job? = null
+    private var reviewCursor: ReviewCursor? = null
+    private var profileUser: UserInfo? = null
+    private var hasMoreSourceReviews = true
 
     /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
     fun onWindowWidthChanged(windowWidth: Dp) {
@@ -57,6 +64,10 @@ class ProfileViewModel @Inject constructor(
     fun loadProfile(profileId: String?) {
         if (state.value.followInProgress) return
         loadJob?.cancel()
+        pageJob?.cancel()
+        reviewCursor = null
+        profileUser = null
+        hasMoreSourceReviews = true
         val id = profileId?.toIntOrNull()
         if (id == null || id <= 0) {
             state.update {
@@ -94,26 +105,25 @@ class ProfileViewModel @Inject constructor(
                     }
                     return@launch
                 }
-                val content = profiles.getProfile(id)
-                // Consulta los seguidos del perfil visitado para reconocer el seguimiento de vuelta.
+                val user = profiles.getById(id)
+                profileUser = user
+                val reviewCount = profiles.countProfileReviews(id)
+                val followedIds = follows.getFollowedUserIds(currentId)
                 val followsYou = currentId in follows.getFollowedUserIds(id)
                 state.update {
-                    ProfileState(
-                        windowSize = it.windowSize,
-                        contentWidthFraction = it.contentWidthFraction,
-                        reviewColumnCount = it.reviewColumnCount,
-                        actionHorizontalPadding = it.actionHorizontalPadding,
-                        profile = content.user.toProfileContent(
-                            content.reviews.size,
-                            content.followerCount,
-                            content.followingCount
+                    it.copy(
+                        profile = user.toProfileContent(
+                            reviewCount,
+                            user.followersCount,
+                            user.followsCount
                         ),
-                        reviews = content.reviews.map { it.toReviewContent() },
-                        isFollowed = content.isFollowed,
+                        isFollowed = id in followedIds,
                         followsYou = followsYou,
                         isOwnProfile = false
                     )
                 }
+                fetchMoreReviews()
+                state.update { it.copy(loading = false) }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -127,6 +137,56 @@ class ProfileViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    /** Consulta otra página al llegar al final de la cuadrícula. */
+    fun loadMoreReviews() {
+        if (state.value.loading || state.value.loadingMore || !hasMoreSourceReviews) return
+        state.update { it.copy(loadingMore = true, loadMoreError = null) }
+        pageJob = viewModelScope.launch {
+            try {
+                fetchMoreReviews()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                state.update {
+                    it.copy(
+                        loadingMore = false,
+                        loadMoreError = R.string.public_profile_load_error
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun fetchMoreReviews() {
+        val user = profileUser ?: return
+        val collected = mutableListOf<ReviewInfo>()
+        var cursor = reviewCursor
+        var hasMore = hasMoreSourceReviews
+        while (hasMore && collected.size < 10) {
+            val page = profiles.getProfileReviewPage(user.id, cursor)
+            hasMore = page.size == 10
+            for ((index, review) in page.withIndex()) {
+                cursor = ReviewCursor(review.createdAt, review.id)
+                if (review.isActive) collected += review
+                if (collected.size == 10) {
+                    hasMore = hasMore || index < page.lastIndex
+                    break
+                }
+            }
+        }
+        val contents = profiles.attachProfileReviewProducts(collected, user).map { it.toReviewContent() }
+        reviewCursor = cursor
+        hasMoreSourceReviews = hasMore
+        state.update {
+            it.copy(
+                reviews = it.reviews + contents,
+                loadingMore = false,
+                loadMoreError = null,
+                hasMoreReviews = hasMoreSourceReviews
+            )
         }
     }
 

@@ -40,6 +40,8 @@ import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
+import com.example.devicersapp.ui.utils.form.FormError
+import com.example.devicersapp.ui.utils.form.errorShake
 
 /**
  * Configura el detalle del producto y observa su estado desde el ViewModel.
@@ -68,7 +70,7 @@ fun ProductView(
     ProductViewContent(
         onProfileClick = onProfileClick,
         state = uiState,
-        onRateClick = onRateClick,
+        onRateClick = { viewModel.onRateProduct(onRateClick) },
         onViewMoreClick = onViewMoreClick,
         onRetry = {
             viewModel.loadProduct(productId)
@@ -248,13 +250,20 @@ fun ProductViewContent(
                         modifier = Modifier.height(24.dp)
                     )
 
+                    state.reviewCheckErrorResId?.let { message ->
+                        FormError(messages = listOf(stringResource(message)))
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     Button(
                         onClick = {
                             onRateClick(product.id)
                         },
+                        enabled = !state.isCheckingReview,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(52.dp)
+                            .errorShake(state.reviewCheckErrorResId != null),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.primary,

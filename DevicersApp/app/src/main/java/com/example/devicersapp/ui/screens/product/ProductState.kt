@@ -18,6 +18,8 @@ data class ProductState(
     val product: ProductInfo? = null,
     val reviews: List<ReviewInfo> = emptyList(),
     val isLoading: Boolean = false,
+    val isCheckingReview: Boolean = false,
+    @param:androidx.annotation.StringRes val reviewCheckErrorResId: Int? = null,
     val errorMessage: String? = null,
     @param:androidx.annotation.StringRes val errorMessageResId: Int? = null
 )

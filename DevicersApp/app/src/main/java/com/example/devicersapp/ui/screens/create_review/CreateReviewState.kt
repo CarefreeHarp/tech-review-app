@@ -16,5 +16,11 @@ data class CreateReviewState(
     val searchText: String = "",
     val selectedCategoryId: String = "all",
     val isLoading: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val hasMoreProducts: Boolean = false,
+    @param:androidx.annotation.StringRes val loadMoreError: Int? = null,
+    val checkingProductId: Int? = null,
+    val reviewCheckErrorProductId: Int? = null,
+    @param:androidx.annotation.StringRes val reviewCheckErrorResId: Int? = null,
     @param:androidx.annotation.StringRes val errorMessage: Int? = null
 )

@@ -109,19 +109,21 @@ private fun resolveCategoryIcon(
     categoryName: String?
 ): ImageVector {
     val name = categoryName?.lowercase() ?: ""
-    return when {
-        // ID 2: Celulares
-        categoryId == 2 || name.contains("celular") || name.contains("teléfono") || name.contains("phone") || name.contains("móvil") -> Icons.Default.PhoneAndroid
-        // ID 3: Auriculares
-        categoryId == 3 || name.contains("auricular") || name.contains("audífono") || name.contains("headphone") -> Icons.Default.Headphones
-        // ID 1: Audio general
-        categoryId == 1 || name.contains("audio") || name.contains("parlante") || name.contains("altavoz") -> Icons.Default.Speaker
-        // ID 4: Computadores
-        categoryId == 4 || name.contains("computador") || name.contains("laptop") || name.contains("portátil") || name.contains("pc") -> Icons.Default.Laptop
-        // ID 5: Videojuegos
-        categoryId == 5 || name.contains("videojuego") || name.contains("consola") || name.contains("juego") || name.contains("gaming") -> Icons.Default.VideogameAsset
-        // Fallback genérico si no coincide ninguna
-        else -> Icons.Default.Devices
+    // Los IDs conocidos tienen prioridad incluso si el nombre de categoría es contradictorio.
+    return when (categoryId) {
+        1 -> Icons.Default.Speaker
+        2 -> Icons.Default.PhoneAndroid
+        3 -> Icons.Default.Headphones
+        4 -> Icons.Default.Laptop
+        5 -> Icons.Default.VideogameAsset
+        else -> when {
+            name.contains("celular") || name.contains("teléfono") || name.contains("phone") || name.contains("móvil") -> Icons.Default.PhoneAndroid
+            name.contains("auricular") || name.contains("audífono") || name.contains("headphone") -> Icons.Default.Headphones
+            name.contains("audio") || name.contains("parlante") || name.contains("altavoz") -> Icons.Default.Speaker
+            name.contains("computador") || name.contains("laptop") || name.contains("portátil") || name.contains("pc") -> Icons.Default.Laptop
+            name.contains("videojuego") || name.contains("consola") || name.contains("juego") || name.contains("gaming") -> Icons.Default.VideogameAsset
+            else -> Icons.Default.Devices
+        }
     }
 }
 

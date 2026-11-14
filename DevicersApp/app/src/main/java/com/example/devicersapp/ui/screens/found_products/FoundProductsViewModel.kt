@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import com.example.devicersapp.ui.utils.search.ReleaseDateComparison
 import javax.inject.Inject
 
 /** Mantiene los resultados de búsqueda filtrados sobre el catálogo en vivo. */
@@ -52,7 +55,10 @@ class FoundProductsViewModel @Inject constructor(
      * de datos aparecen en los resultados sin repetir la búsqueda.
      */
     fun loadProducts(
+        searchText: String,
         productName: String,
+        launchDate: String,
+        dateComparison: String,
         category: String,
         minimumRating: Float,
         sortBy: String
@@ -62,7 +68,7 @@ class FoundProductsViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isLoading = true,
-                searchText = productName,
+                searchText = searchText,
                 results = emptyList(),
                 errorMessage = null
             )
@@ -104,7 +110,16 @@ class FoundProductsViewModel @Inject constructor(
                             roots,
                             parents
                         ) &&
-                            activeAverageRating(product) >= minimumRating
+                            activeAverageRating(product) >= minimumRating &&
+                            matchesProductText(
+                                product = product,
+                                text = productName
+                            ) &&
+                            matchesReleaseDate(
+                                releaseDate = product.releaseDate,
+                                selectedDate = launchDate,
+                                comparison = dateComparison
+                            )
                     }
                     products = sortProducts(
                         filteredProducts,
@@ -143,19 +158,48 @@ class FoundProductsViewModel @Inject constructor(
 
     /** Filtra por nombre, modelo o descripción sin modificar el texto escrito en pantalla. */
     private fun filterProducts(text: String): List<ProductInfo> {
+        return products.filter { product -> matchesProductText(product, text) }
+    }
+
+    /** Busca cada criterio de texto en los mismos atributos visibles del producto. */
+    private fun matchesProductText(
+        product: ProductInfo,
+        text: String
+    ): Boolean {
         val query = text.trim()
-        return products.filter { product ->
-            query.isEmpty() || listOfNotNull(
-                product.name,
-                product.model,
-                product.description
+        return query.isEmpty() || listOfNotNull(
+            product.name,
+            product.model,
+            product.description
+        ).any { it.contains(query, ignoreCase = true) }
+    }
+
+    /** Compara días completos; antes y después excluyen la fecha seleccionada. */
+    private fun matchesReleaseDate(
+        releaseDate: String?,
+        selectedDate: String,
+        comparison: String
+    ): Boolean {
+        if (selectedDate.isBlank()) return true
+        val expected = runCatching {
+            LocalDate.parse(
+                selectedDate,
+                DateTimeFormatter.ofPattern("dd / MM / uuuu")
             )
-                .any {
-                    it.contains(
-                        query,
-                        ignoreCase = true
+        }.getOrNull() ?: return false
+        val actual = releaseDate?.let { value ->
+            runCatching { LocalDate.parse(value) }.getOrNull()
+                ?: runCatching {
+                    LocalDate.parse(
+                        value,
+                        DateTimeFormatter.ofPattern("dd / MM / uuuu")
                     )
-                }
+                }.getOrNull()
+        } ?: return false
+        return when (comparison) {
+            ReleaseDateComparison.BEFORE.name -> actual.isBefore(expected)
+            ReleaseDateComparison.AFTER.name -> actual.isAfter(expected)
+            else -> actual == expected
         }
     }
 

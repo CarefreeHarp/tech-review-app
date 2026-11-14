@@ -28,8 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.form.errorShake
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
+import com.example.devicersapp.ui.utils.form.FormError
 
 /**
  * Muestra el formulario de una calificación y comunica cada cambio a su propietario.
@@ -50,6 +52,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * @param improving Indica que la mejora está en curso.
  * @param onUndoImproveClick Devuelve el texto anterior a la mejora; si es nulo, no se ofrece.
  * @param submissionErrorResId Aviso que se muestra inmediatamente encima del botón de envío.
+ * @param useSharedSubmissionError Indica si el aviso usa el estilo compartido de errores.
  * @param modifier Modificador aplicado al formulario.
  */
 @Composable
@@ -70,6 +73,9 @@ fun ReviewForm(
     improving: Boolean = false,
     onUndoImproveClick: (() -> Unit)? = null,
     @StringRes submissionErrorResId: Int? = null,
+    useSharedSubmissionError: Boolean = false,
+    validationRatingMissing: Boolean = false,
+    validationExperienceMissing: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -106,6 +112,7 @@ fun ReviewForm(
         ReviewInputField(
             value = experience,
             enabled = enabled,
+            isError = validationExperienceMissing,
             onValueChange = onExperienceChange,
             placeholder = stringResource(R.string.rate_product_experience_placeholder),
             singleLine = false,
@@ -174,24 +181,18 @@ fun ReviewForm(
 
         // El rechazo de moderación permanece junto a la acción que la persona acaba de pulsar.
         submissionErrorResId?.let { messageResId ->
-            Text(
-                text = stringResource(messageResId),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        color = colors.primarySoft,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = colors.primary,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .padding(16.dp),
-                color = colors.primary,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            val messages = if (messageResId == R.string.edit_review_validation_error) {
+                buildList {
+                    if (validationRatingMissing) add(stringResource(R.string.review_rating_required))
+                    if (validationExperienceMissing) add(stringResource(R.string.review_experience_required))
+                }
+            } else {
+                listOf(stringResource(messageResId))
+            }
+            if (messages.isNotEmpty()) {
+                FormError(messages = messages)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
 
         Button(
@@ -199,7 +200,8 @@ fun ReviewForm(
             enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .height(52.dp)
+                .errorShake(submissionErrorResId != null),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = colors.primary,

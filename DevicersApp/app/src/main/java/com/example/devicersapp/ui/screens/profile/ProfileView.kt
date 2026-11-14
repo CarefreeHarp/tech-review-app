@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -84,6 +85,7 @@ fun ProfileView(
         onFollowClick = viewModel::onFollowClick,
         onMessageClick = viewModel::onMessageClick,
         onReviewClick = onReviewClick,
+        onLoadMoreReviews = viewModel::loadMoreReviews,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -97,6 +99,7 @@ fun ProfileViewContent(
     onFollowClick: () -> Unit,
     onMessageClick: () -> Unit = {},
     onReviewClick: (Int) -> Unit,
+    onLoadMoreReviews: () -> Unit = {},
     onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
@@ -195,6 +198,25 @@ fun ProfileViewContent(
                 ProfileProductCard(
                     review = review,
                     onClick = { onReviewClick(review.id) })
+            }
+            if (state.hasMoreReviews || state.loadingMore || state.loadMoreError != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    if (state.hasMoreReviews && !state.loadingMore && state.loadMoreError == null) {
+                        LaunchedEffect(state.reviews.size) { onLoadMoreReviews() }
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (state.loadingMore) {
+                            CircularProgressIndicator(color = LocalDevicersColors.current.primaryText)
+                        } else if (state.loadMoreError != null) {
+                            TextButton(onClick = onLoadMoreReviews) {
+                                Text(stringResource(R.string.home_feed_retry))
+                            }
+                        }
+                    }
+                }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Spacer(modifier = Modifier.height(110.dp))

@@ -40,7 +40,8 @@ fun ReviewInputField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     enabled: Boolean = true,
-    maxLength: Int? = null
+    maxLength: Int? = null,
+    isError: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
 
@@ -55,6 +56,7 @@ fun ReviewInputField(
             OutlinedTextField(
                 value = value,
                 enabled = enabled,
+                isError = isError,
                 onValueChange = { newValue ->
 
                     if (maxLength == null || newValue.length <= maxLength) {
@@ -78,7 +80,8 @@ fun ReviewInputField(
                     unfocusedContainerColor = colors.surface,
                     focusedTextColor = colors.textPrimary,
                     unfocusedTextColor = colors.textPrimary,
-                    cursorColor = colors.primary
+                    cursorColor = colors.primary,
+                    errorBorderColor = colors.error
                 ),
                 modifier = Modifier.fillMaxWidth()
             )

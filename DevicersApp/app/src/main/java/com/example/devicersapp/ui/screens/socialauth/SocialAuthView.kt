@@ -36,6 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.form.errorShake
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
@@ -223,24 +225,27 @@ fun SocialAuthViewContent(
                         labelResId = R.string.username,
                         placeholderResId = R.string.username_placeholder,
                         value = state.username,
-                        onValueChange = onUsernameChange
+                        onValueChange = onUsernameChange,
+                        isError = state.errorMessage != null && state.username.isBlank()
                     )
                     Spacer(modifier = Modifier.height(24.dp))
+                    state.errorMessage?.let { error ->
+                        FormError(messages = listOf(error))
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                     PrimaryButton(
                         textResId = R.string.social_profile_continue,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp),
+                            .height(52.dp)
+                            .errorShake(state.errorMessage != null),
                         onClick = onSubmit
                     )
                 }
-                state.errorMessage?.let { error ->
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = error,
-                        color = LocalDevicersColors.current.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                if (!state.needsUsername) {
+                    state.errorMessage?.let { error ->
+                        FormError(messages = listOf(error))
+                    }
                 }
                 TextButton(onClick = onCancel) {
                     Text(

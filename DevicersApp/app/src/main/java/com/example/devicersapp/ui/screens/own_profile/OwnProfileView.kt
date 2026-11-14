@@ -22,6 +22,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.example.devicersapp.ui.utils.profile.ProfileLoadStatus
 import androidx.compose.runtime.collectAsState
@@ -41,6 +43,7 @@ import com.example.devicersapp.ui.utils.profile.ProfileProductCard
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.tabs.SectionTabsRow
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.utils.navigation.SearchBar
 
 /**
  * Configura el perfil propio y observa su estado desde el ViewModel.
@@ -77,6 +80,9 @@ fun OwnProfileView(
         onSavedClick = onSavedReviewsClick,
         onEditProfileClick = onEditProfileClick,
         onReviewClick = onReviewClick,
+        onReviewSearchTextChange = viewModel::onReviewSearchTextChanged,
+        onLoadMoreReviews = viewModel::loadMoreReviews,
+        onRetryMoreReviews = viewModel::retryMoreReviews,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -91,6 +97,9 @@ fun OwnProfileViewContent(
     state: OwnProfileState,
     onSavedClick: () -> Unit,
     onReviewClick: (Int) -> Unit,
+    onReviewSearchTextChange: (String) -> Unit = {},
+    onLoadMoreReviews: () -> Unit = {},
+    onRetryMoreReviews: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onRetry: () -> Unit = {},
     onResendVerificationClick: () -> Unit = {},
@@ -185,16 +194,28 @@ fun OwnProfileViewContent(
                 )
             }
 
-            if (state.reviews.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SearchBar(
+                    placeholder = R.string.own_profile_search_reviews,
+                    text = state.reviewSearchText,
+                    onTextChange = onReviewSearchTextChange,
+                    showSearchIcon = true
+                )
+            }
+
+            if (state.filteredReviews.isEmpty() && !state.loadingMore) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        stringResource(R.string.own_profile_empty_reviews),
+                        stringResource(
+                            if (state.reviews.isEmpty()) R.string.own_profile_empty_reviews
+                            else R.string.own_profile_no_matching_reviews
+                        ),
                         color = LocalDevicersColors.current.textSecondary,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
-            itemsIndexed(state.reviews) {
+            itemsIndexed(state.filteredReviews) {
                 _,
                 review ->
                 ProfileProductCard(
@@ -203,6 +224,26 @@ fun OwnProfileViewContent(
                         onReviewClick(review.id)
                     }
                 )
+            }
+
+            if (state.hasMoreReviews || state.loadingMore || state.loadMoreError != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    if (state.hasMoreReviews && !state.loadingMore && state.loadMoreError == null) {
+                        LaunchedEffect(state.filteredReviews.size) { onLoadMoreReviews() }
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (state.loadingMore) {
+                            CircularProgressIndicator(color = LocalDevicersColors.current.primaryText)
+                        } else if (state.loadMoreError != null) {
+                            TextButton(onClick = onRetryMoreReviews) {
+                                Text(stringResource(R.string.home_feed_retry))
+                            }
+                        }
+                    }
+                }
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {

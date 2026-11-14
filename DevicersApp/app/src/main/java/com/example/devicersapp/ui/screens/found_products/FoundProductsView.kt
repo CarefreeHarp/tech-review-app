@@ -40,7 +40,10 @@ import com.example.devicersapp.ui.utils.navigation.SearchBar
  */
 @Composable
 fun FoundProductsView(
+    searchText: String,
     productName: String,
+    launchDate: String,
+    dateComparison: String,
     category: String,
     minimumRating: Float,
     sortBy: String,
@@ -57,16 +60,22 @@ fun FoundProductsView(
     }
 
     LaunchedEffect(
+        searchText,
+        launchDate,
+        dateComparison,
         productName,
         category,
         minimumRating,
         sortBy
     ) {
         viewModel.loadProducts(
-            productName,
-            category,
-            minimumRating,
-            sortBy
+            searchText = searchText,
+            productName = productName,
+            launchDate = launchDate,
+            dateComparison = dateComparison,
+            category = category,
+            minimumRating = minimumRating,
+            sortBy = sortBy
         )
     }
 
@@ -76,10 +85,13 @@ fun FoundProductsView(
         onProductClick = onProductClick,
         onRetry = {
             viewModel.loadProducts(
-                productName,
-                category,
-                minimumRating,
-                sortBy
+                searchText = searchText,
+                productName = productName,
+                launchDate = launchDate,
+                dateComparison = dateComparison,
+                category = category,
+                minimumRating = minimumRating,
+                sortBy = sortBy
             )
         },
         modifier = modifier

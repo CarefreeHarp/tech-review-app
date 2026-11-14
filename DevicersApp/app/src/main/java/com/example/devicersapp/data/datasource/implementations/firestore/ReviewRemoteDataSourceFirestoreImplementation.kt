@@ -6,6 +6,7 @@ import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
 import com.example.devicersapp.data.dto.RequestDTO.firestore.*
 import com.google.firebase.firestore.*
+import com.google.firebase.Timestamp
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,65 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
     private val reviews get() = firestore.collection("reviews")
     override suspend fun getReviews(): List<ReviewInfo> =
         reviews.get(Source.SERVER).await().documents.map { it.toReviewFirestoreDto().toReviewInfo() }
+
+    override suspend fun getReviewPage(userId: Int?, cursor: ReviewCursor?): List<ReviewInfo> {
+        var query: Query = if (userId == null) reviews else reviews.whereEqualTo("user_id", userId)
+        query = query.orderBy(
+            "created_at",
+            Query.Direction.DESCENDING
+        ).orderBy(
+            "id",
+            Query.Direction.DESCENDING
+        )
+        if (cursor != null) {
+            val instant = Instant.parse(cursor.createdAt)
+            query = query.startAfter(
+                Timestamp(instant.epochSecond, instant.nano),
+                cursor.id
+            )
+        }
+        return query.limit(10).get(Source.SERVER).await().documents.map {
+            it.toReviewFirestoreDto().toReviewInfo()
+        }
+    }
+
+    override suspend fun countActiveReviewsByUser(userId: Int): Int = reviews.whereEqualTo(
+        "user_id",
+        userId
+    ).whereEqualTo(
+        "is_active",
+        true
+    ).count().get(AggregateSource.SERVER).await().count.toInt()
+
+    override suspend fun getAverageRatingByProduct(productId: Int): Double? {
+        val average = AggregateField.average("rating")
+        return reviews.whereEqualTo(
+            "article_id",
+            productId
+        ).whereEqualTo(
+            "is_active",
+            true
+        ).aggregate(average).get(AggregateSource.SERVER).await().get(average)
+    }
+
+    override suspend fun getReviewsPageByUsers(userIds: Set<Int>, cursor: ReviewCursor?): List<ReviewInfo> =
+        userIds.sorted().chunked(30).flatMap { ids ->
+            var query: Query = reviews.whereIn("user_id", ids).orderBy(
+                "created_at",
+                Query.Direction.DESCENDING
+            ).orderBy(
+                "id",
+                Query.Direction.DESCENDING
+            )
+            if (cursor != null) {
+                val instant = Instant.parse(cursor.createdAt)
+                query = query.startAfter(Timestamp(instant.epochSecond, instant.nano), cursor.id)
+            }
+            query.limit(10).get(Source.SERVER).await().documents.map {
+                it.toReviewFirestoreDto().toReviewInfo()
+            }
+        }.sortedWith(compareByDescending<ReviewInfo> { Instant.parse(it.createdAt) }.thenByDescending { it.id })
+            .take(10)
 
     /**
      * Pide a Firestore las reseñas creadas desde la fecha que recibe del repositorio.
@@ -61,6 +121,24 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
             ).listenReviewQuery()
         }
         return combine(queries) { batches -> batches.flatMap { it }.distinctBy { it.id } }
+    }
+
+    override fun listenRecentReviews(userIds: Set<Int>): Flow<List<ReviewInfo>> {
+        if (userIds.isEmpty()) return flowOf(emptyList())
+        val queries = userIds.sorted().chunked(30).map { ids ->
+            reviews.whereIn("user_id", ids).orderBy(
+                "created_at",
+                Query.Direction.DESCENDING
+            ).orderBy(
+                "id",
+                Query.Direction.DESCENDING
+            ).limit(10).listenReviewQuery()
+        }
+        return combine(queries) { batches ->
+            batches.flatMap { it }.distinctBy { it.id }
+                .sortedWith(compareByDescending<ReviewInfo> { it.createdAt }.thenByDescending { it.id })
+                .take(10)
+        }.distinctUntilChanged()
     }
 
     /** Libera el listener al cancelar el feed y propaga errores de consulta o decodificación. */
@@ -118,28 +196,42 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
     override suspend fun createReview(draft: ReviewDraft): ReviewInfo {
         require(draft.userId > 0 && draft.articleId > 0 && draft.rating in 1..5 && draft.body.isNotBlank())
         val sequence = firestore.collection("counters").document("next_id")
-        val id = firestore.runTransaction { transaction ->
-            check(transaction.get(firestore.collection("users").document(draft.userId.toString())).exists())
-            check(transaction.get(firestore.collection("articles").document(draft.articleId.toString())).exists())
-            var next = transaction.get(sequence).integer("next_review_id")
-            check(next > 0)
-            while (transaction.get(reviews.document(next.toString())).exists()) {
-                check(next < Int.MAX_VALUE) { "Se agotaron los IDs de reseña." }
-                next++
+        repeat(10) {
+            // La secuencia permite detectar otra publicación entre la consulta y la transacción.
+            val expectedNext = sequence.get(Source.SERVER).await().integer("next_review_id")
+            check(expectedNext > 0)
+            val existing = reviews.whereEqualTo(
+                "user_id",
+                draft.userId
+            ).get(Source.SERVER).await().documents.any { document ->
+                document.getLong("article_id") == draft.articleId.toLong()
             }
-            transaction.set(
-                reviews.document(next.toString()),
-                draft.toCreateReviewFirestoreDto().fields(next)
-            )
-            // merge conserva la secuencia de usuarios en este mismo documento.
-            transaction.set(
-                sequence,
-                mapOf("next_review_id" to next.toLong() + 1),
-                SetOptions.merge()
-            )
-            next
-        }.await()
-        return getReviewById(id)
+            if (existing) throw ReviewAlreadyExistsException()
+
+            val id = firestore.runTransaction { transaction ->
+                check(transaction.get(firestore.collection("users").document(draft.userId.toString())).exists())
+                check(transaction.get(firestore.collection("articles").document(draft.articleId.toString())).exists())
+                var next = transaction.get(sequence).integer("next_review_id")
+                // Si hubo otra escritura, se repite la consulta antes de intentar publicar.
+                if (next != expectedNext) return@runTransaction -1
+                while (transaction.get(reviews.document(next.toString())).exists()) {
+                    check(next < Int.MAX_VALUE) { "Se agotaron los IDs de reseña." }
+                    next++
+                }
+                transaction.set(
+                    reviews.document(next.toString()),
+                    draft.toCreateReviewFirestoreDto().fields(next)
+                )
+                transaction.set(
+                    sequence,
+                    mapOf("next_review_id" to next.toLong() + 1),
+                    SetOptions.merge()
+                )
+                next
+            }.await()
+            if (id > 0) return getReviewById(id)
+        }
+        error("No se pudo reservar la reseña después de varios intentos.")
     }
 
     override suspend fun updateReview(

@@ -154,7 +154,8 @@ fun AuthenticationField(
     isPasswordVisible: Boolean = false,
     onPasswordVisibilityChange: () -> Unit = {},
     modifier: Modifier = Modifier,
-    textFieldModifier: Modifier = Modifier
+    textFieldModifier: Modifier = Modifier,
+    isError: Boolean = false
 ) {
     // Mantiene el punto personalizado para ocultar cada carácter de la contraseña.
     val passwordMask = stringResource(R.string.password_mask_character).first()
@@ -197,6 +198,7 @@ fun AuthenticationField(
             } else {
                 null
             },
+            isError = isError,
             singleLine = true,
             visualTransformation = if (isPassword && !isPasswordVisible) {
                 PasswordVisualTransformation(mask = passwordMask)
@@ -211,7 +213,8 @@ fun AuthenticationField(
                 unfocusedContainerColor = LocalDevicersColors.current.surface,
                 focusedBorderColor = LocalDevicersColors.current.primary,
                 unfocusedBorderColor = LocalDevicersColors.current.border,
-                cursorColor = LocalDevicersColors.current.primary
+                cursorColor = LocalDevicersColors.current.primary,
+                errorBorderColor = LocalDevicersColors.current.error
             )
         )
     }

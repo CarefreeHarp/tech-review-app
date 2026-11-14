@@ -31,6 +31,15 @@ class UserRepository(
     suspend fun getUsers(excludeUserId: Int? = null): List<UserInfo> = source.getUsers(excludeUserId)
     suspend fun getById(userId: Int): UserInfo = source.getById(userId)
     suspend fun getByIds(userIds: Set<Int>): Map<Int, UserInfo> = source.getByIds(userIds)
+
+    /** Proporciona el conteo y las páginas de reseñas del perfil solicitado. */
+    suspend fun countProfileReviews(userId: Int): Int = reviews.countActiveReviewsByUser(userId)
+
+    suspend fun getProfileReviewPage(userId: Int, cursor: ReviewCursor?): List<ReviewInfo> =
+        reviews.getReviewPage(userId, cursor)
+
+    suspend fun attachProfileReviewProducts(records: List<ReviewInfo>, user: UserInfo): List<ReviewInfo> =
+        reviews.attachProfileProducts(records, user)
     suspend fun getSummaries(userIds: Set<Int>): List<UserSummary> =
         source.getByIds(userIds).values.filter { it.isActive }.map { it.toUserSummary() }
 

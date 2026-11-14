@@ -7,6 +7,8 @@ import com.example.devicersapp.data.ai.ReviewText
 import com.example.devicersapp.data.ai.ReviewWritingRepository
 import com.example.devicersapp.data.repository.*
 import com.example.devicersapp.data.location.LocationProvider
+import com.example.devicersapp.data.datasource.ReviewAlreadyExistsException
+import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.models.ReviewDraft
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.R
@@ -123,6 +125,8 @@ class RateProductViewModel @Inject constructor(
                 } else {
                     null
                 }
+                val uid = Utils.getCurrentUserId()
+                check(uid.isNotBlank())
                 val userId = users.getAuthenticatedUser().id
                 val body = buildString {
                     append(draft.experience.trim())
@@ -139,6 +143,7 @@ class RateProductViewModel @Inject constructor(
                     }
                     return@launch
                 }
+                check(Utils.getCurrentUserId() == uid)
                 reviews.createReview(
                     ReviewDraft(
                         userId = userId,
@@ -158,6 +163,13 @@ class RateProductViewModel @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: ReviewAlreadyExistsException) {
+                _uiState.update {
+                    it.copy(
+                        saving = false,
+                        error = R.string.review_already_exists
+                    )
+                }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(

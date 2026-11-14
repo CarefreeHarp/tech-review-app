@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.screens.search_product
 
 import androidx.compose.ui.unit.Dp
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.search.ReleaseDateComparison
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.ui.utils.search.isValidLaunchDate
@@ -47,9 +48,24 @@ class SearchProductViewModel @Inject constructor() : ViewModel() {
         _uiState.update { it.copy(productName = productName) }
     }
 
+    /** Abre el calendario sin alterar la búsqueda ni los filtros. */
+    fun openLaunchDatePicker() {
+        _uiState.update { it.copy(showLaunchDatePicker = true) }
+    }
+
+    /** Cierra el calendario sin modificar la fecha seleccionada. */
+    fun closeLaunchDatePicker() {
+        _uiState.update { it.copy(showLaunchDatePicker = false) }
+    }
+
     /** Conserva la fecha de lanzamiento y vuelve a calcular sus validaciones. */
     fun onLaunchDateChange(launchDate: String) {
-        _uiState.update { state -> state.withValidation(launchDate = launchDate) }
+        _uiState.update { state -> state.withValidation(launchDate = launchDate).copy(showLaunchDatePicker = false) }
+    }
+
+    /** Selecciona cómo se compara la fecha de lanzamiento. */
+    fun onReleaseDateComparisonChange(comparison: ReleaseDateComparison) {
+        _uiState.update { it.copy(releaseDateComparison = comparison) }
     }
 
     /** Cambia la categoría activa de la búsqueda. */

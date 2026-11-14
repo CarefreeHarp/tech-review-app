@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,9 +60,16 @@ fun CreateReviewView(
         state = uiState,
         onSearchTextChange = viewModel::onSearchTextChange,
         onCategoryChange = viewModel::onCategoryChange,
-        onProductClick = onProductClick,
+        onProductClick = { product ->
+            viewModel.onProductSelected(
+                product = product,
+                onAllowed = onProductClick
+            )
+        },
         onRequestProductClick = onRequestProductClick,
         onRetry = viewModel::loadProducts,
+        onLoadMore = viewModel::loadMoreProducts,
+        onRetryMore = viewModel::retryMoreProducts,
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -88,6 +96,8 @@ fun CreateReviewViewContent(
     onProductClick: (ProductInfo) -> Unit,
     onRequestProductClick: () -> Unit,
     onRetry: () -> Unit,
+    onLoadMore: () -> Unit = {},
+    onRetryMore: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -190,7 +200,7 @@ fun CreateReviewViewContent(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                if (state.filteredProducts.isEmpty()) {
+                if (state.filteredProducts.isEmpty() && !state.isLoadingMore) {
                     item {
                         Text(
                             text = stringResource(
@@ -213,6 +223,10 @@ fun CreateReviewViewContent(
 
                         ProductReviewItem(
                             product = product,
+                            enabled = state.checkingProductId == null,
+                            errorResId = state.reviewCheckErrorResId.takeIf {
+                                state.reviewCheckErrorProductId == product.id
+                            },
                             onRateClick = {
                                 onProductClick(product)
                             }
@@ -224,6 +238,26 @@ fun CreateReviewViewContent(
                                 thickness = 1.dp,
                                 color = colors.border
                             )
+                        }
+                    }
+                }
+
+                if (state.hasMoreProducts || state.isLoadingMore || state.loadMoreError != null) {
+                    item(key = "more_products") {
+                        if (state.hasMoreProducts && !state.isLoadingMore && state.loadMoreError == null) {
+                            LaunchedEffect(state.filteredProducts.size) { onLoadMore() }
+                        }
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (state.isLoadingMore) {
+                                CircularProgressIndicator(color = colors.primaryText)
+                            } else if (state.loadMoreError != null) {
+                                TextButton(onClick = onRetryMore) {
+                                    Text(text = stringResource(R.string.home_feed_retry))
+                                }
+                            }
                         }
                     }
                 }

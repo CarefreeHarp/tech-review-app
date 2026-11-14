@@ -28,7 +28,8 @@ fun EditProfileField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
-    multiline: Boolean = false
+    multiline: Boolean = false,
+    isError: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -42,6 +43,7 @@ fun EditProfileField(
             value = value,
             onValueChange = onValueChange,
             readOnly = readOnly,
+            isError = isError,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             textStyle = MaterialTheme.typography.bodyMedium,
@@ -54,7 +56,8 @@ fun EditProfileField(
                 unfocusedContainerColor = colors.surface,
                 focusedBorderColor = colors.primary,
                 unfocusedBorderColor = colors.border,
-                cursorColor = colors.primary
+                cursorColor = colors.primary,
+                errorBorderColor = colors.error
             )
         )
     }

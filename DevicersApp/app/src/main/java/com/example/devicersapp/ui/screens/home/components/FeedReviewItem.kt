@@ -184,21 +184,10 @@ fun FeedReviewItem(
 
                     Spacer(modifier = Modifier.height(6.dp * headerScale))
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RatingStars(
-                            rating = review.rating,
-                            style = RatingStarsLargeText.scaledForFeedHeader(headerScale)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp * headerScale))
-                        Text(
-                            text = stringResource(
-                                R.string.home_feed_review_rating,
-                                review.rating
-                            ),
-                            color = colors.textPrimary,
-                            style = MaterialTheme.typography.titleSmall.scaledForFeedHeader(headerScale)
-                        )
-                    }
+                    RatingStars(
+                        rating = review.rating,
+                        style = RatingStarsLargeText.scaledForFeedHeader(headerScale)
+                    )
                 }
             }
             if (!compactHeader) {

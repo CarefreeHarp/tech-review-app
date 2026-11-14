@@ -132,7 +132,7 @@ fun MapFilterPanel(
         // Categoría: varias a la vez; sin ninguna seleccionada se muestran todas.
         if (categoryOptions.isNotEmpty()) {
             Spacer(modifier = Modifier.height(14.dp))
-            FilterLabel(R.string.map_filter_category)
+            FilterLabel(R.string.map_category_filter_label)
             Spacer(modifier = Modifier.height(7.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

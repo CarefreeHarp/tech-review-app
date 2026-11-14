@@ -25,7 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.utils.form.errorShake
 import com.example.devicersapp.ui.screens.forgot_password.components.ForgotPasswordMessage
+import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.theme.AuthenticationSupportText
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -106,16 +108,17 @@ fun ForgotPasswordViewContent(
                 placeholderResId = R.string.email_placeholder,
                 value = state.email,
                 onValueChange = onEmailChange,
-                textFieldModifier = Modifier.testTag("forgot_password_email_field")
+                textFieldModifier = Modifier.testTag("forgot_password_email_field"),
+                isError = state.errorMessageResId != null
             )
 
             // Solo se muestra un mensaje a la vez: el error tiene prioridad sobre la confirmación.
             val errorMessage = state.errorMessageResId?.let { stringResource(it) } ?: state.errorMessage
             if (errorMessage != null) {
                 Spacer(modifier = Modifier.height(18.dp))
-                ForgotPasswordMessage(
-                    message = errorMessage,
-                    isError = true
+                FormError(
+                    messages = listOf(errorMessage),
+                    modifier = Modifier.testTag("forgot_password_error")
                 )
             } else if (state.isEmailSent) {
                 Spacer(modifier = Modifier.height(18.dp))
@@ -132,7 +135,8 @@ fun ForgotPasswordViewContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-                    .testTag("forgot_password_send"),
+                    .testTag("forgot_password_send")
+                    .errorShake(errorMessage != null),
                 onClick = onSendClick
             )
 

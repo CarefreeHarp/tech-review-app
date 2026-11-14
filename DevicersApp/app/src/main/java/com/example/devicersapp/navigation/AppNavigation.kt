@@ -125,16 +125,22 @@ sealed class AppDestination(val route: String) {
     data object FoundProducts : AppDestination("found-products") {
 
         fun createRoute(
+            searchText: String,
             productName: String,
             category: String,
             minimumRating: Float,
-            sortBy: String
+            sortBy: String,
+            launchDate: String,
+            dateComparison: String
         ): String {
             return "found-products" +
-                "?productName=$productName" +
-                "&category=$category" +
+                "?searchText=${Uri.encode(searchText)}" +
+                "&productName=${Uri.encode(productName)}" +
+                "&category=${Uri.encode(category)}" +
                 "&minimumRating=$minimumRating" +
-                "&sortBy=$sortBy"
+                "&sortBy=${Uri.encode(sortBy)}" +
+                "&launchDate=${Uri.encode(launchDate)}" +
+                "&dateComparison=${Uri.encode(dateComparison)}"
         }
     }
 
@@ -458,10 +464,13 @@ fun AppNavigation(
 
                         navController.navigate(
                             AppDestination.FoundProducts.createRoute(
+                                searchText = filters.searchText,
                                 productName = filters.productName,
                                 category = filters.selectedCategory,
                                 minimumRating = filters.minimumRating,
-                                sortBy = filters.sortBy
+                                sortBy = filters.sortBy,
+                                launchDate = filters.launchDate,
+                                dateComparison = filters.releaseDateComparison.name
                             )
                         )
                     },
@@ -646,13 +655,27 @@ fun AppNavigation(
             }
             composable(
                 route = "${AppDestination.FoundProducts.route}" +
-                    "?productName={productName}" +
+                    "?searchText={searchText}" +
+                    "&productName={productName}" +
                     "&category={category}" +
                     "&minimumRating={minimumRating}" +
-                    "&sortBy={sortBy}",
+                    "&sortBy={sortBy}" +
+                    "&launchDate={launchDate}" +
+                    "&dateComparison={dateComparison}",
 
                 arguments = listOf(
-
+                    navArgument("searchText") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("launchDate") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("dateComparison") {
+                        type = NavType.StringType
+                        defaultValue = "EXACT"
+                    },
                     navArgument("productName") {
                         type = NavType.StringType
                         defaultValue = ""
@@ -692,6 +715,9 @@ fun AppNavigation(
 
                 FoundProductsView(
                     viewModel = foundProductsViewModel,
+                    searchText = backStackEntry.arguments?.getString("searchText").orEmpty(),
+                    launchDate = backStackEntry.arguments?.getString("launchDate").orEmpty(),
+                    dateComparison = backStackEntry.arguments?.getString("dateComparison") ?: "EXACT",
                     productName = productName,
                     category = category,
                     minimumRating = minimumRating,

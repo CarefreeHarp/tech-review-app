@@ -29,6 +29,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.ScreenTitleText
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.search.ReleaseDateComparison
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.search.SearchEntityToggle
@@ -56,6 +57,9 @@ fun SearchProductView(
         onBrandChange = viewModel::onBrandChange,
         onProductNameChange = viewModel::onProductNameChange,
         onLaunchDateChange = viewModel::onLaunchDateChange,
+        onReleaseDateComparisonChange = viewModel::onReleaseDateComparisonChange,
+        onOpenLaunchDatePicker = viewModel::openLaunchDatePicker,
+        onCloseLaunchDatePicker = viewModel::closeLaunchDatePicker,
         onCategorySelected = viewModel::onCategorySelected,
         onRatingChange = viewModel::onRatingChange,
         onSortChange = viewModel::onSortChange,
@@ -79,6 +83,9 @@ fun SearchProductView(
  * @param onBrandChange Acción que solicita actualizar la marca.
  * @param onProductNameChange Acción que solicita actualizar el nombre del producto.
  * @param onLaunchDateChange Acción que solicita actualizar la fecha de lanzamiento.
+ * @param onReleaseDateComparisonChange Acción que cambia la comparación de la fecha.
+ * @param onOpenLaunchDatePicker Acción que abre el calendario.
+ * @param onCloseLaunchDatePicker Acción que cierra el calendario.
  * @param onCategorySelected Acción que solicita cambiar la categoría.
  * @param onRatingChange Acción que solicita cambiar la calificación mínima.
  * @param onSortChange Acción que solicita cambiar el orden.
@@ -95,6 +102,9 @@ fun SearchProductViewContent(
     onBrandChange: (String) -> Unit,
     onProductNameChange: (String) -> Unit,
     onLaunchDateChange: (String) -> Unit,
+    onReleaseDateComparisonChange: (ReleaseDateComparison) -> Unit,
+    onOpenLaunchDatePicker: () -> Unit,
+    onCloseLaunchDatePicker: () -> Unit,
     onCategorySelected: (String) -> Unit,
     onRatingChange: (Float) -> Unit,
     onSortChange: (String) -> Unit,
@@ -153,6 +163,11 @@ fun SearchProductViewContent(
 
                 launchDate = state.launchDate,
                 onLaunchDateChange = onLaunchDateChange,
+                releaseDateComparison = state.releaseDateComparison,
+                onReleaseDateComparisonChange = onReleaseDateComparisonChange,
+                showLaunchDatePicker = state.showLaunchDatePicker,
+                onOpenLaunchDatePicker = onOpenLaunchDatePicker,
+                onCloseLaunchDatePicker = onCloseLaunchDatePicker,
 
                 isLaunchDateValid = state.isLaunchDateValid,
                 showLaunchDateError = state.showLaunchDateError,
@@ -197,6 +212,9 @@ fun SearchProductViewPreview() {
                 onBrandChange = {},
                 onProductNameChange = {},
                 onLaunchDateChange = {},
+                onReleaseDateComparisonChange = {},
+                onOpenLaunchDatePicker = {},
+                onCloseLaunchDatePicker = {},
                 onCategorySelected = {},
                 onRatingChange = {},
                 onSortChange = {},
@@ -231,6 +249,9 @@ fun SearchProductViewDarkPreview() {
                 onBrandChange = {},
                 onProductNameChange = {},
                 onLaunchDateChange = {},
+                onReleaseDateComparisonChange = {},
+                onOpenLaunchDatePicker = {},
+                onCloseLaunchDatePicker = {},
                 onCategorySelected = {},
                 onRatingChange = {},
                 onSortChange = {},
