@@ -104,6 +104,8 @@ class ReviewViewModel @Inject constructor(
                         product = review.article.toProductContent(),
                         review = content,
                         canManage = review.review.userId == currentId,
+                        // El autor conserva su propio flujo; el administrador solo modera reseñas ajenas.
+                        canModerate = currentUser.isAdmin && review.review.userId != currentId,
                         replies = content.comments,
                         isBookmarked = isSaved
                     )
@@ -254,7 +256,38 @@ class ReviewViewModel @Inject constructor(
     }
 
     fun setActionsMenuExpanded(expanded: Boolean) {
-        _uiState.update { it.copy(actionsMenuExpanded = expanded && it.canManage && !it.deletionRequested) }
+        _uiState.update {
+            it.copy(actionsMenuExpanded = expanded && (it.canManage || it.canModerate) && !it.deletionRequested)
+        }
+    }
+
+    /**
+     * Elimina lógicamente una reseña ajena; solo está disponible para administradores. A diferencia del autor,
+     * que borra desde su perfil, el administrador elimina en el sitio y luego sale del detalle.
+     */
+    fun deleteAsAdmin(onDeleted: () -> Unit) {
+        val current = _uiState.value
+        val review = current.review ?: return
+        if (!current.canModerate || current.isLocal || current.deletionRequested) return
+        _uiState.update {
+            it.copy(
+                deletionRequested = true,
+                actionsMenuExpanded = false,
+                moderationError = null
+            )
+        }
+        viewModelScope.launch {
+            if (articleReviews.deleteReview(review.id).isSuccess) {
+                onDeleted()
+            } else {
+                _uiState.update {
+                    it.copy(
+                        deletionRequested = false,
+                        moderationError = R.string.review_delete_error
+                    )
+                }
+            }
+        }
     }
 
     fun requestDeletion(): Int? {

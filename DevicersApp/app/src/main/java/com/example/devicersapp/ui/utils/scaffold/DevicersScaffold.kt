@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
  * @param onEditProfileClick Edición habilitada por navegación solo para el perfil de sesión.
  * @param onSavedReviewsClick Abre los guardados desde la barra lateral del perfil propio.
  * @param onUserPreferencesClick Abre la pantalla independiente de preferencias.
+ * @param onAdminPanelClick Abre el panel de administración; navegación solo lo entrega a administradores.
  * @param content Contenido principal de la pantalla.
  * @param topBarUserId Identificador del usuario mostrado en la barra de perfil.
  */
@@ -73,6 +74,7 @@ fun DevicersScaffold(
     onEditProfileClick: (() -> Unit)? = null,
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
+    onAdminPanelClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
     homeContentWidthFraction: Float = 1f,
     hasUnseenNotifications: Boolean = false,
@@ -121,6 +123,9 @@ fun DevicersScaffold(
                         },
                         onUserPreferencesClick = onUserPreferencesClick?.let { preferences ->
                             { closeProfileDrawerAndRun(preferences) }
+                        },
+                        onAdminPanelClick = onAdminPanelClick?.let { adminPanel ->
+                            { closeProfileDrawerAndRun(adminPanel) }
                         }
                     )
                 }
@@ -222,6 +227,21 @@ fun DevicersScaffold(
 
                                 TopBarStyle.EditReview -> TitleTopBar(
                                     R.string.edit_review_title,
+                                    onTopBarBackClick
+                                )
+
+                                TopBarStyle.AdminPanel -> TitleTopBar(
+                                    R.string.admin_panel_title,
+                                    onTopBarBackClick
+                                )
+
+                                TopBarStyle.AdminProducts -> TitleTopBar(
+                                    R.string.admin_products_title,
+                                    onTopBarBackClick
+                                )
+
+                                TopBarStyle.ProductForm -> TitleTopBar(
+                                    R.string.product_form_title,
                                     onTopBarBackClick
                                 )
 

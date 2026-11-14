@@ -57,3 +57,27 @@ fun isValidLaunchDate(formattedDate: String): Boolean {
  * @return `true` cuando febrero tiene veintinueve días.
  */
 private fun isLeapYear(year: Int): Boolean = year % 400 == 0 || year % 4 == 0 && year % 100 != 0
+
+/**
+ * Convierte la fecha del campo al formato AAAA-MM-DD con el que se guardan los artículos.
+ *
+ * @param formattedDate Fecha con el formato DD / MM / AAAA.
+ * @return La fecha en formato ISO, o `null` si no es una fecha completa y válida.
+ */
+fun launchDateToIso(formattedDate: String): String? {
+    if (!isValidLaunchDate(formattedDate)) return null
+    val digits = formattedDate.filter(Char::isDigit)
+    return "${digits.substring(4, 8)}-${digits.substring(2, 4)}-${digits.substring(0, 2)}"
+}
+
+/**
+ * Convierte una fecha AAAA-MM-DD de un artículo al formato DD / MM / AAAA del campo de fecha.
+ *
+ * @param isoDate Fecha guardada en el artículo, o `null` si no tiene.
+ * @return La fecha formateada, o una cadena vacía si no hay una fecha completa.
+ */
+fun isoToLaunchDate(isoDate: String?): String {
+    val digits = isoDate.orEmpty().filter(Char::isDigit).take(8)
+    if (digits.length < 8) return ""
+    return formatLaunchDate(digits.substring(6, 8) + digits.substring(4, 6) + digits.substring(0, 4))
+}

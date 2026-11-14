@@ -16,5 +16,8 @@ enum class TopBarStyle {
     Activity,
     EditReview,
     EditProfile,
-    FollowList
+    FollowList,
+    AdminPanel,
+    AdminProducts,
+    ProductForm
 }

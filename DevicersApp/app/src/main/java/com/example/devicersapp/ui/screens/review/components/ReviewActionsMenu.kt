@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.review.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -15,7 +16,12 @@ import com.example.devicersapp.R
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
-/** Renderiza las acciones de la reseña propia; el ViewModel controla apertura y operaciones. */
+/**
+ * Renderiza las acciones de una reseña; el ViewModel controla apertura y operaciones.
+ *
+ * @param showEdit Indica si se ofrece editar; el administrador solo puede eliminar reseñas ajenas.
+ * @param deleteLabelResId Texto de la acción de eliminar, que distingue la eliminación hecha como administrador.
+ */
 @Composable
 fun ReviewActionsMenu(
     expanded: Boolean,
@@ -23,7 +29,9 @@ fun ReviewActionsMenu(
     onExpandedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showEdit: Boolean = true,
+    @StringRes deleteLabelResId: Int = R.string.review_action_delete
 ) {
     val colors = LocalDevicersColors.current
     Box(modifier = modifier) {
@@ -45,23 +53,25 @@ fun ReviewActionsMenu(
             DropdownMenuItem(
                 text = {
                     Text(
-                        stringResource(R.string.review_action_delete),
+                        stringResource(deleteLabelResId),
                         color = colors.textPrimary
                     )
                 },
                 enabled = enabled,
                 onClick = onDelete
             )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(R.string.review_action_edit),
-                        color = colors.textPrimary
-                    )
-                },
-                enabled = enabled,
-                onClick = onEdit
-            )
+            if (showEdit) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(R.string.review_action_edit),
+                            color = colors.textPrimary
+                        )
+                    },
+                    enabled = enabled,
+                    onClick = onEdit
+                )
+            }
         }
     }
 }
@@ -77,5 +87,22 @@ fun ReviewActionsMenuPreview() {
             onExpandedChange = {},
             onEdit = {},
             onDelete = {})
+    }
+}
+
+/** Muestra el menú abierto como lo ve un administrador: solo la eliminación, con su etiqueta propia. */
+@Preview(showBackground = true)
+@Composable
+fun ReviewActionsMenuAdminPreview() {
+    DevicersAppTheme {
+        ReviewActionsMenu(
+            expanded = true,
+            enabled = true,
+            onExpandedChange = {},
+            onEdit = {},
+            onDelete = {},
+            showEdit = false,
+            deleteLabelResId = R.string.review_action_delete_admin
+        )
     }
 }

@@ -23,4 +23,22 @@ class ProductRepository(private val source: ProductRemoteDataSource) {
         repositoryResult { source.getProductById(productId) }
 
     suspend fun getStores(productId: Int): List<ArticleStoreInfo> = source.getStores(productId)
+
+    /** Crea un producto; approvedRequestId marca como aprobada, en la misma operación, la solicitud que lo originó. */
+    suspend fun createProduct(
+        draft: ProductDraft,
+        approvedRequestId: String? = null
+    ): Result<ProductInfo> = repositoryResult { source.createProduct(draft, approvedRequestId) }
+
+    /** Reemplaza los campos editables de un producto existente. */
+    suspend fun updateProduct(
+        productId: Int,
+        draft: ProductDraft
+    ): Result<ProductInfo> = repositoryResult { source.updateProduct(productId, draft) }
+
+    /** Desactiva o reactiva un producto sin borrar sus reseñas. */
+    suspend fun setProductActive(
+        productId: Int,
+        isActive: Boolean
+    ): Result<Unit> = repositoryResult { source.setProductActive(productId, isActive) }
 }

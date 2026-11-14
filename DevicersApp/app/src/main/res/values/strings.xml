@@ -266,6 +266,8 @@
     <string name="request_product_upload">Sube una foto del producto</string>
     <string name="request_product_upload_hint">JPG o PNG · opcional</string>
     <string name="request_product_add_photo">Agregar foto</string>
+    <string name="product_photo_change">Cambiar foto</string>
+    <string name="product_photo_remove">Quitar foto</string>
 
     <string name="request_product_send">Enviar solicitud</string>
 
@@ -856,6 +858,7 @@
     <string name="profile_saved_empty_reviews">Todavía no tienes reseñas guardadas.</string>
     <string name="review_actions_menu">Opciones de la reseña</string>
     <string name="review_action_delete">Eliminar reseña</string>
+    <string name="review_action_delete_admin">Eliminar como administrador</string>
     <string name="review_action_edit">Editar reseña</string>
     <string name="review_delete_error">No pudimos eliminar la reseña. Intenta nuevamente.</string>
     <string name="edit_review_title">Editar reseña</string>
@@ -878,6 +881,7 @@
     <string name="public_profile_load_error">No pudimos cargar este perfil. Intenta nuevamente.</string>
     <string name="public_profile_empty_reviews">Este usuario todavía no ha publicado reseñas.</string>
     <string name="profile_options">Opciones del perfil</string>
+    <string name="profile_admin_panel">Panel de administración</string>
     <string name="follow_list_title">Seguimientos</string>
     <string name="follow_list_load_error">No pudimos cargar la lista. Intenta nuevamente.</string>
     <string name="follow_list_empty">No hay usuarios para mostrar en esta sección.</string>
@@ -969,4 +973,44 @@
     <string name="map_review_preview_hours">Hace %1$d h</string>
     <string name="map_cluster_marker">Grupo de reseñas de Devicers</string>
     <string name="map_cluster_count_overflow">99+</string>
+
+    <!-- ========================= -->
+    <!-- ADMINISTRACIÓN -->
+    <!-- ========================= -->
+
+    <string name="admin_panel_title">Panel de administración</string>
+    <string name="admin_not_authorized">Esta sección solo está disponible para administradores.</string>
+    <string name="admin_panel_add_product">Agregar producto</string>
+    <string name="admin_panel_manage_products">Gestionar productos</string>
+    <string name="admin_requests_heading">Solicitudes pendientes</string>
+    <string name="admin_requests_empty">No hay solicitudes pendientes.</string>
+    <string name="admin_requests_load_error">No pudimos cargar las solicitudes. Intenta nuevamente.</string>
+    <string name="admin_request_approve">Aprobar</string>
+    <string name="admin_request_reject">Rechazar</string>
+    <string name="admin_request_reject_error">No pudimos rechazar la solicitud. Intenta nuevamente.</string>
+    <string name="admin_request_details">%1$s · %2$s</string>
+    <string name="admin_request_no_brand">Sin marca</string>
+    <string name="admin_request_no_category">Sin categoría</string>
+
+    <string name="admin_products_title">Gestionar productos</string>
+    <string name="admin_products_search_placeholder">Buscar por nombre o marca</string>
+    <string name="admin_products_empty">No hay productos para mostrar.</string>
+    <string name="admin_products_load_error">No pudimos cargar los productos. Intenta nuevamente.</string>
+    <string name="admin_product_edit">Editar</string>
+    <string name="admin_product_deactivate">Desactivar</string>
+    <string name="admin_product_reactivate">Reactivar</string>
+    <string name="admin_product_active">Activo</string>
+    <string name="admin_product_inactive">Inactivo</string>
+    <string name="admin_product_status_error">No pudimos cambiar el estado del producto. Intenta nuevamente.</string>
+
+    <string name="product_form_title">Datos del producto</string>
+    <string name="product_form_model">Modelo</string>
+    <string name="product_form_model_placeholder">Ej. XM5</string>
+    <string name="product_form_description">Descripción</string>
+    <string name="product_form_description_placeholder">Describe brevemente el producto</string>
+    <string name="product_form_category_suggested">Categoría sugerida por el usuario: %1$s</string>
+    <string name="product_form_save">Guardar producto</string>
+    <string name="product_form_saving">Guardando…</string>
+    <string name="product_form_load_error">No pudimos cargar los datos del producto. Intenta nuevamente.</string>
+    <string name="product_form_save_error">No pudimos guardar el producto. Intenta nuevamente.</string>
 </resources>

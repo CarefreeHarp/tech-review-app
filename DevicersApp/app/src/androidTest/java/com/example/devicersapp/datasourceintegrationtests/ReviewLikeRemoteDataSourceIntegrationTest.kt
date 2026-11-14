@@ -18,6 +18,8 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
     private val auth = Firebase.auth
     private lateinit var likeDataSource: ReviewLikeRemoteDataSourceFirestoreImplementation
     private val sequenceRef = db.collection("counters").document("next_id")
+    // Contenido del contador antes de setUp; tearDown lo restaura para no dejar sin IDs a otras pruebas.
+    private var originalCounters: Map<String, Any>? = null
 
     /** Configura el destino local, prepara la sesión y carga los datos previos a cada prueba. */
     @Before
@@ -42,6 +44,9 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
         if (auth.currentUser == null) {
             auth.signInAnonymously().await()
         }
+
+        // Guarda el contador antes de usarlo: el registro de usuarios y otras pruebas lo necesitan.
+        originalCounters = sequenceRef.get().await().data
 
         likeDataSource = ReviewLikeRemoteDataSourceFirestoreImplementation(db)
 
@@ -189,7 +194,8 @@ class ReviewLikeRemoteDataSourceIntegrationTest {
             notif.reference.delete().await()
         }
 
-        // Se elimina el contador completo, sin restaurar su contenido previo.
-        sequenceRef.delete().await()
+        // Deja el contador como estaba antes de setUp, o lo elimina si no existía.
+        val original = originalCounters
+        if (original == null) sequenceRef.delete().await() else sequenceRef.set(original).await()
     }
 }

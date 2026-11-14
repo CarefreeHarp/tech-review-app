@@ -105,18 +105,18 @@ class ExistingUserFollowsAuthorE2ETest {
         authRepository.signOut().getOrThrow()
 
         // Cliente secundario: crear la cuenta aquí no inicia sesión en la app que se prueba.
-        val setupApp = FirebaseApp.initializeApp(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            FirebaseApp.getInstance().options,
-            "e2e-follow-setup"
-        )
+        // Se reutiliza si ya existe en el proceso, porque tearDown no lo elimina.
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val setupApp = FirebaseApp.getApps(targetContext).firstOrNull { it.name == "e2e-follow-setup" }
+            ?: FirebaseApp.initializeApp(targetContext, FirebaseApp.getInstance().options, "e2e-follow-setup")
         setupAuth = FirebaseAuth.getInstance(setupApp)
         setupAuth.useEmulator("10.0.2.2", 9099)
         val testAccount = setupAuth.createUserWithEmailAndPassword(testUserEmail, password).await()
         accountCreated = true
 
         val db = FirebaseFirestore.getInstance(setupApp)
-        db.useEmulator("10.0.2.2", 8080)
+        // Una instancia reutilizada ya apunta al emulador y no admite configurarse otra vez.
+        if (db.firestoreSettings.host != "10.0.2.2:8080") db.useEmulator("10.0.2.2", 8080)
         assertThat(db.firestoreSettings.host).isEqualTo("10.0.2.2:8080")
         // Seguir a alguien crea una notificación y avanza este contador; tearDown lo restaura.
         val counters = db.collection("counters").document("next_id")
@@ -286,9 +286,10 @@ class ExistingUserFollowsAuthorE2ETest {
             }
             checkNotNull(account.user).delete().await()
         } finally {
-            // Elimina el cliente secundario y cierra la sesión de la app para el siguiente test.
+            // Cierra la sesión del cliente secundario y de la app para el siguiente test. El cliente no se
+            // elimina: borrar una app que usó el emulador de Auth hace fallar los useEmulator posteriores
+            // del mismo proceso con "FirebaseApp was deleted".
             setupAuth.signOut()
-            setupAuth.app.delete()
             authRepository.signOut().getOrThrow()
         }
     }

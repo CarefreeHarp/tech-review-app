@@ -29,4 +29,26 @@ class ProductRemoteDataSourceRetrofitImplementation @Inject constructor(
         service.getProductById(productId).toProductInfo().copy(reviews = emptyList())
 
     override suspend fun getStores(productId: Int): List<ArticleStoreInfo> = getProductById(productId).stores
+
+    /** Express todavía no expone endpoints para escribir artículos, así que la administración requiere Firestore. */
+    override suspend fun createProduct(
+        draft: ProductDraft,
+        approvedRequestId: String?
+    ): ProductInfo = throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    /** Express todavía no expone endpoints para escribir artículos. */
+    override suspend fun updateProduct(
+        productId: Int,
+        draft: ProductDraft
+    ): ProductInfo = throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    /** Express todavía no expone endpoints para escribir artículos. */
+    override suspend fun setProductActive(
+        productId: Int,
+        isActive: Boolean
+    ): Unit = throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    private companion object {
+        const val ADMIN_UNAVAILABLE = "La administración de productos solo está disponible con Firestore."
+    }
 }

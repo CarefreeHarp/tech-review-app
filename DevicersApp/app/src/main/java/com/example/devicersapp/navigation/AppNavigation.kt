@@ -1,5 +1,11 @@
 package com.example.devicersapp.navigation
 
+import com.example.devicersapp.ui.screens.admin_panel.AdminPanelView
+import com.example.devicersapp.ui.screens.admin_panel.AdminPanelViewModel
+import com.example.devicersapp.ui.screens.admin_products.AdminProductsView
+import com.example.devicersapp.ui.screens.admin_products.AdminProductsViewModel
+import com.example.devicersapp.ui.screens.product_form.ProductFormView
+import com.example.devicersapp.ui.screens.product_form.ProductFormViewModel
 import com.example.devicersapp.ui.screens.chat.ChatView
 import com.example.devicersapp.ui.screens.chat.ChatViewModel
 import com.example.devicersapp.ui.screens.chats.ChatsView
@@ -178,6 +184,19 @@ sealed class AppDestination(val route: String) {
     }
 
     data object ProfileSavedReviews : AppDestination("profile-saved-reviews")
+
+    // Destinos de administración; navegación solo los ofrece a usuarios con is_admin.
+    data object AdminPanel : AppDestination("admin-panel")
+    data object AdminProducts : AppDestination("admin-products")
+    data object ProductForm : AppDestination("product-form") {
+        val routeWithArguments = "$route?productId={productId}&requestId={requestId}"
+
+        /** productId > 0 edita un producto; requestId precarga una solicitud; sin ninguno crea un producto vacío. */
+        fun createRoute(
+            productId: Int = 0,
+            requestId: String? = null
+        ) = "$route?productId=$productId" + (requestId?.let { "&requestId=$it" } ?: "")
+    }
 }
 
 /**
@@ -318,6 +337,13 @@ fun AppNavigation(
             backStackEntry?.destination?.route == AppDestination.OwnProfile.routeWithDeletionArgument
         ) {
             { navController.navigate(AppDestination.UserPreferences.route) }
+        } else null,
+        // El acceso solo existe en el perfil propio y cuando el documento del usuario lo marca como administrador.
+        onAdminPanelClick = if (
+            backStackEntry?.destination?.route == AppDestination.OwnProfile.routeWithDeletionArgument &&
+            ownProfileState?.isAdmin == true
+        ) {
+            { navController.navigate(AppDestination.AdminPanel.route) }
         } else null,
         onSignOutClick = {
             ownProfileViewModel?.signOut()
@@ -759,6 +785,53 @@ fun AppNavigation(
                 )
             }
 
+            // ==================== ADMINISTRACIÓN ====================
+            composable(route = AppDestination.AdminPanel.route) {
+                val adminPanelViewModel: AdminPanelViewModel = hiltViewModel()
+
+                AdminPanelView(
+                    viewModel = adminPanelViewModel,
+                    onAddProductClick = { navController.navigate(AppDestination.ProductForm.createRoute()) },
+                    onManageProductsClick = { navController.navigate(AppDestination.AdminProducts.route) },
+                    onApproveRequest = { requestId ->
+                        navController.navigate(AppDestination.ProductForm.createRoute(requestId = requestId))
+                    }
+                )
+            }
+            composable(route = AppDestination.AdminProducts.route) {
+                val adminProductsViewModel: AdminProductsViewModel = hiltViewModel()
+
+                AdminProductsView(
+                    viewModel = adminProductsViewModel,
+                    onEditProduct = { productId ->
+                        navController.navigate(AppDestination.ProductForm.createRoute(productId = productId))
+                    }
+                )
+            }
+            composable(
+                route = AppDestination.ProductForm.routeWithArguments,
+                arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    },
+                    navArgument("requestId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { entry ->
+                val productFormViewModel: ProductFormViewModel = hiltViewModel()
+
+                ProductFormView(
+                    productId = entry.arguments?.getInt("productId") ?: 0,
+                    requestId = entry.arguments?.getString("requestId"),
+                    viewModel = productFormViewModel,
+                    onSaved = { navController.popBackStack() }
+                )
+            }
+
             // ==================== RUTAS CON PARÁMETROS ====================
             composable(
                 route = "${AppDestination.Product.route}/{productId}",
@@ -867,6 +940,8 @@ fun AppNavigation(
                                 popUpTo("${AppDestination.Review.route}/{reviewId}") { inclusive = true }
                             }
                         },
+                        // El administrador elimina en el sitio y regresa a la pantalla desde la que abrió la reseña.
+                        onReviewRemoved = { navController.popBackStack() },
                         onAuthorClick = onProfileClick,
                         onProductClick = { id -> navController.navigate(AppDestination.Product.createRoute(id)) }
                     )

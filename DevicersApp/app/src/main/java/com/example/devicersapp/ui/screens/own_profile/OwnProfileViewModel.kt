@@ -202,7 +202,8 @@ class OwnProfileViewModel @Inject constructor(
                 reviews = contents,
                 loading = false,
                 deleting = false,
-                isEmailVerified = data.user.isEmailVerified
+                isEmailVerified = data.user.isEmailVerified,
+                isAdmin = data.user.isAdmin
             )
         }
     }

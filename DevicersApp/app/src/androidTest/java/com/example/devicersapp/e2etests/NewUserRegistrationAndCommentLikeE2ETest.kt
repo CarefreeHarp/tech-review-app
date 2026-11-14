@@ -122,11 +122,14 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // Usuario 1: autor de la publicación y del comentario, con perfil 1000.
         // Usa un cliente secundario local: crear al autor no inicia sesión en la interfaz que se prueba.
         // Comparte el proyecto y sus datos, pero mantiene una sesión de Auth independiente de la app.
-        val authorApp = FirebaseApp.initializeApp(
-            InstrumentationRegistry.getInstrumentation().targetContext,
-            FirebaseApp.getInstance().options,
-            "e2e-author"
-        )
+        // Se reutiliza si ya existe en el proceso, porque tearDown no lo elimina.
+        val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val authorApp = FirebaseApp.getApps(targetContext).firstOrNull { it.name == "e2e-author" }
+            ?: FirebaseApp.initializeApp(
+                targetContext,
+                FirebaseApp.getInstance().options,
+                "e2e-author"
+            )
         authorAuth = FirebaseAuth.getInstance(authorApp)
         authorAuth.useEmulator(
             "10.0.2.2",
@@ -141,10 +144,13 @@ class NewUserRegistrationAndCommentLikeE2ETest {
         // Este Firestore usa la sesión del cliente secundario para cumplir las reglas locales.
         // Se comprueba también su host, porque es una instancia distinta de Firebase.firestore.
         val db = FirebaseFirestore.getInstance(authorApp)
-        db.useEmulator(
-            "10.0.2.2",
-            8080
-        )
+        // Una instancia reutilizada ya apunta al emulador y no admite configurarse otra vez.
+        if (db.firestoreSettings.host != "10.0.2.2:8080") {
+            db.useEmulator(
+                "10.0.2.2",
+                8080
+            )
+        }
         assertThat(db.firestoreSettings.host).isEqualTo("10.0.2.2:8080")
         // Definir referencias todavía no crea documentos: todas las escrituras se harán en la transacción.
         val author = db.collection("users").document(testDataId.toString())
@@ -438,10 +444,11 @@ class NewUserRegistrationAndCommentLikeE2ETest {
             }
             checkNotNull(authorAccount.user).delete().await()
         } finally {
-            // Se ejecuta incluso si falla la limpieza. Elimina el cliente secundario y cierra la sesión de
-            // la app para no dejar al siguiente test autenticado con una cuenta que acaba de eliminarse.
+            // Se ejecuta incluso si falla la limpieza. Cierra la sesión del cliente secundario y de la app para
+            // no dejar al siguiente test autenticado con una cuenta que acaba de eliminarse. El cliente no se
+            // elimina: borrar una app que usó el emulador de Auth hace fallar los useEmulator posteriores
+            // del mismo proceso con "FirebaseApp was deleted".
             authorAuth.signOut()
-            authorAuth.app.delete()
             authRepository.signOut().getOrThrow()
         }
     }

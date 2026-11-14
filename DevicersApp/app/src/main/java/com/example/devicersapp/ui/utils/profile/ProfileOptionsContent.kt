@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -31,6 +33,9 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 /**
  * Presenta las opciones laterales del perfil; navegación controla qué acciones están disponibles.
  * Las acciones de edición y guardados solo se ofrecen para el perfil propio.
+ *
+ * @param onAdminPanelClick Abre el panel de administración; navegación solo la entrega cuando el
+ * perfil propio pertenece a un administrador, y si es `null` la opción no se dibuja.
  */
 @Composable
 fun ProfileOptionsContent(
@@ -38,7 +43,8 @@ fun ProfileOptionsContent(
     modifier: Modifier = Modifier,
     onEditProfileClick: (() -> Unit)? = null,
     onSavedReviewsClick: (() -> Unit)? = null,
-    onUserPreferencesClick: (() -> Unit)? = null
+    onUserPreferencesClick: (() -> Unit)? = null,
+    onAdminPanelClick: (() -> Unit)? = null
 ) {
     val colors = LocalDevicersColors.current
     ModalDrawerSheet(
@@ -127,6 +133,30 @@ fun ProfileOptionsContent(
                     }
                 }
             }
+            onAdminPanelClick?.let { adminPanel ->
+                TextButton(
+                    onClick = adminPanel,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // El escudo de Material identifica la administración mejor que los iconos propios disponibles.
+                        Icon(
+                            imageVector = Icons.Outlined.AdminPanelSettings,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            stringResource(R.string.profile_admin_panel),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(color = colors.border)
             Spacer(Modifier.height(12.dp))
@@ -155,7 +185,7 @@ fun ProfileOptionsContent(
     }
 }
 
-/** Previsualiza los accesos y el cierre de sesión del menú lateral propio. */
+/** Previsualiza los accesos y el cierre de sesión del menú lateral propio de un administrador. */
 @Preview(showBackground = true)
 @Composable
 fun ProfileOptionsContentPreview() {
@@ -164,6 +194,7 @@ fun ProfileOptionsContentPreview() {
             onSignOutClick = {},
             onEditProfileClick = {},
             onSavedReviewsClick = {},
-            onUserPreferencesClick = {})
+            onUserPreferencesClick = {},
+            onAdminPanelClick = {})
     }
 }

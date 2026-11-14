@@ -42,4 +42,40 @@ class ProductRequestRemoteDataSourceFirestoreImplementation @Inject constructor(
             if (!snapshot.exists()) throw NoSuchElementException("No existe ${snapshot.reference.path}")
         }.toProductRequestFirestoreDto().toProductRequestInfo(requestId)
     }
+
+    /** Filtra por un solo campo, así que no necesita un índice compuesto; el repositorio las ordena. */
+    override suspend fun getPendingRequests(): List<ProductRequestInfo> =
+        requests.whereEqualTo(
+            "status",
+            ProductRequestStatus.PENDING
+        ).get(Source.SERVER).await().documents
+            .map { it.toProductRequestFirestoreDto().toProductRequestInfo(it.id) }
+
+    override suspend fun getRequestById(requestId: String): ProductRequestInfo {
+        require(requestId.isNotBlank() && '/' !in requestId)
+        return requests.document(requestId).get(Source.SERVER).await().also { snapshot ->
+            if (!snapshot.exists()) throw NoSuchElementException("No existe ${snapshot.reference.path}")
+        }.toProductRequestFirestoreDto().toProductRequestInfo(requestId)
+    }
+
+    /** La transacción impide resolver dos veces una solicitud, por ejemplo desde dos dispositivos a la vez. */
+    override suspend fun updateStatus(
+        requestId: String,
+        status: String
+    ) {
+        require(requestId.isNotBlank() && '/' !in requestId)
+        require(status == ProductRequestStatus.APPROVED || status == ProductRequestStatus.REJECTED)
+        val reference = requests.document(requestId)
+        firestore.runTransaction { transaction ->
+            val snapshot = transaction.get(reference)
+            check(snapshot.exists() && snapshot.getString("status") == ProductRequestStatus.PENDING) {
+                "La solicitud ya fue resuelta."
+            }
+            transaction.update(
+                reference,
+                "status",
+                status
+            )
+        }.await()
+    }
 }

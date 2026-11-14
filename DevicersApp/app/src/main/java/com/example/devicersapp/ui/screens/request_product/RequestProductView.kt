@@ -1,5 +1,8 @@
 package com.example.devicersapp.ui.screens.request_product
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,12 +40,16 @@ import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.search.LaunchDateField
 import com.example.devicersapp.ui.utils.search.FilterLabel
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.utils.product.ProductPhotoUploader
 
-/** Renderiza la solicitud de producto y conecta sus eventos con el estado del ViewModel. */
+/**
+ * Renderiza la solicitud de producto y conecta sus eventos con el estado del ViewModel.
+ *
+ * También registra el selector de fotos del sistema, porque necesita el ciclo de vida de la pantalla.
+ */
 @Composable
 fun RequestProductView(
     onSendRequest: () -> Unit = {},
-    onUploadPhoto: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RequestProductViewModel
 ) {
@@ -53,6 +60,10 @@ fun RequestProductView(
     LaunchedEffect(windowWidth) {
         viewModel.onWindowWidthChanged(windowWidth)
     }
+    // El selector de fotos del sistema no requiere permisos de almacenamiento y devuelve null si se cancela.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { photo ->
+        viewModel.onPhotoSelected(photo)
+    }
 
     RequestProductViewContent(
         state = uiState,
@@ -60,7 +71,10 @@ fun RequestProductView(
         onCategoryChange = viewModel::onCategoryChange,
         onBrandChange = viewModel::onBrandChange,
         onReleaseDateChange = viewModel::onReleaseDateChange,
-        onUploadPhoto = onUploadPhoto,
+        onUploadPhoto = {
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
+        onRemovePhoto = viewModel::onPhotoRemoved,
         onSendRequest = { viewModel.submit(onSendRequest) },
         modifier = modifier
             .fillMaxSize()
@@ -76,7 +90,8 @@ fun RequestProductView(
  * @param onCategoryChange Acción que solicita actualizar la categoría.
  * @param onBrandChange Acción que solicita actualizar la marca.
  * @param onReleaseDateChange Acción que solicita actualizar la fecha de lanzamiento.
- * @param onUploadPhoto Acción solicitada al adjuntar una fotografía.
+ * @param onUploadPhoto Acción solicitada al elegir o cambiar la fotografía.
+ * @param onRemovePhoto Acción solicitada al quitar la fotografía elegida.
  * @param onSendRequest Acción solicitada al enviar la solicitud.
  * @param modifier Modificador aplicado al contenido.
  */
@@ -88,6 +103,7 @@ fun RequestProductViewContent(
     onBrandChange: (String) -> Unit,
     onReleaseDateChange: (String) -> Unit,
     onUploadPhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
     onSendRequest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -175,6 +191,19 @@ fun RequestProductViewContent(
                 )
             }
 
+            Spacer(modifier = Modifier.height(18.dp))
+            FilterLabel(
+                R.string.request_product_photo,
+                color = colors.textPrimary
+            )
+            Spacer(modifier = Modifier.height(7.dp))
+            // La foto no se puede cambiar mientras se sube junto con la solicitud.
+            ProductPhotoUploader(
+                imageModel = state.selectedPhoto,
+                onUploadClick = onUploadPhoto,
+                onRemoveClick = onRemovePhoto,
+                enabled = !state.submitting
+            )
 
             state.error?.let {
                 Text(
@@ -236,6 +265,7 @@ fun RequestProductViewPreview() {
                 onBrandChange = {},
                 onReleaseDateChange = {},
                 onUploadPhoto = {},
+                onRemovePhoto = {},
                 onSendRequest = {},
                 modifier = Modifier
                     .padding(top = innerPadding.calculateTopPadding())
@@ -266,6 +296,7 @@ fun RequestProductViewDarkPreview() {
                 onBrandChange = {},
                 onReleaseDateChange = {},
                 onUploadPhoto = {},
+                onRemovePhoto = {},
                 onSendRequest = {},
                 modifier = Modifier
                     .padding(top = innerPadding.calculateTopPadding())

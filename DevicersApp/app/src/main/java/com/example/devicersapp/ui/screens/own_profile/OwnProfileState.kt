@@ -26,5 +26,7 @@ data class OwnProfileState(
     val isEmailVerified: Boolean = false,
     val verificationEmailSending: Boolean = false,
     @param:StringRes val verificationMessageResId: Int? = null,
-    val verificationErrorMessage: String? = null
+    val verificationErrorMessage: String? = null,
+    // Muestra el acceso al panel de administración en las opciones del perfil.
+    val isAdmin: Boolean = false
 )

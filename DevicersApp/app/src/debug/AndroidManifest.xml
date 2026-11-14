@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Permite consultar el backend local por HTTP durante el desarrollo. -->
-    <application android:usesCleartextTraffic="true"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Permite consultar el backend local y los emuladores de Firebase por HTTP durante el desarrollo.
+        tools:replace sustituye la configuración que aporta la librería de MapTiler, que bloquearía 10.0.2.2.
+    -->
+    <application
+        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/debug_network_security_config"
+        tools:replace="android:networkSecurityConfig" />
 </manifest>
