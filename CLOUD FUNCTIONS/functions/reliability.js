@@ -13,6 +13,7 @@
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const VERIFIED_BONUS_POINTS = 10;
 
 /** Valores que se usan si config/reliability no existe o le falta algún campo. */
 const DEFAULT_CONFIG = Object.freeze({
@@ -85,11 +86,12 @@ function weightedScore(recency, seniority, approval, config) {
  * @param {Array<{likes:number, dislikes:number, createdAtMs:(number|null)}>} input.reviews Reseñas activas.
  * @param {number|null} input.accountCreatedAtMs Fecha de creación de la cuenta.
  * @param {number} input.nowMs Momento del cálculo.
+ * @param {boolean} input.isVerified Indica si el correo del autor está verificado.
  * @param {object} config Resultado de readConfig.
  * @returns {{score:number, level:string, recency:number, seniority:number, approval:number}}
  *   recency, seniority y approval van de 0 a 100, igual que score.
  */
-function computeUserReliability({ reviews, accountCreatedAtMs, nowMs }, config) {
+function computeUserReliability({ reviews, accountCreatedAtMs, nowMs, isVerified }, config) {
     const lastReviewMs = reviews.reduce(
         (latest, review) => review.createdAtMs != null && review.createdAtMs > latest
             ? review.createdAtMs
@@ -110,7 +112,11 @@ function computeUserReliability({ reviews, accountCreatedAtMs, nowMs }, config) 
     const dislikes = reviews.reduce((sum, review) => sum + Math.max(0, review.dislikes || 0), 0);
     const approval = approvalOf(likes, dislikes, config);
 
-    const score = weightedScore(recency, seniority, approval, config);
+    const score = Math.min(
+        100,
+        weightedScore(recency, seniority, approval, config) +
+            (isVerified === true ? VERIFIED_BONUS_POINTS : 0)
+    );
     return {
         score,
         level: levelFor(score, config),
@@ -127,15 +133,20 @@ function computeUserReliability({ reviews, accountCreatedAtMs, nowMs }, config) 
  * @param {{likes:number, dislikes:number}} review Votos de la reseña.
  * @param {{recency:number, seniority:number}} author Resultado de computeUserReliability.
  * @param {object} config Resultado de readConfig.
+ * @param {boolean} isVerified Indica si el correo del autor está verificado.
  * @returns {{score:number, level:string}}
  */
-function computeReviewReliability(review, author, config) {
+function computeReviewReliability(review, author, config, isVerified = false) {
     const approval = approvalOf(
         Math.max(0, review.likes || 0),
         Math.max(0, review.dislikes || 0),
         config
     );
-    const score = weightedScore(author.recency / 100, author.seniority / 100, approval, config);
+    const score = Math.min(
+        100,
+        weightedScore(author.recency / 100, author.seniority / 100, approval, config) +
+            (isVerified === true ? VERIFIED_BONUS_POINTS : 0)
+    );
     return { score, level: levelFor(score, config) };
 }
 

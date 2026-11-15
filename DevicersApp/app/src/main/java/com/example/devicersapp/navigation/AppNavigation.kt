@@ -519,6 +519,7 @@ fun AppNavigation(
                     viewModel = chatViewModel,
                     onBack = { navController.popBackStack() },
                     onReview = { navController.navigate(AppDestination.Review.createRoute(it)) },
+                    onProfileClick = onProfileClick,
                     // La navegación ya aplica este espacio: el header no debe sumarlo otra vez.
                     modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
                 )
@@ -534,6 +535,7 @@ fun AppNavigation(
                     viewModel = chatViewModel,
                     onBack = { navController.popBackStack() },
                     onReview = { navController.navigate(AppDestination.Review.createRoute(it)) },
+                    onProfileClick = onProfileClick,
                     modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
                 )
             }

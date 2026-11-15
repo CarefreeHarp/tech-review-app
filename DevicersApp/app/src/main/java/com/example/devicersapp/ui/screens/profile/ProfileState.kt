@@ -27,5 +27,6 @@ data class ProfileState(
     val isOwnProfile: Boolean = false,
     val followInProgress: Boolean = false,
     @param:StringRes val followError: Int? = null,
+    val reliabilityExpanded: Boolean = false,
     val reliability: UserReliabilityInfo? = null
 )

@@ -809,7 +809,8 @@ async function recalculateUserReliability(userId, config) {
     const result = computeUserReliability({
         reviews: votes,
         accountCreatedAtMs: timestampMs(user.get("created_at")),
-        nowMs: Date.now()
+        nowMs: Date.now(),
+        isVerified: user.get("email_verified") === true
     }, config);
 
     const userChanged = user.get("reliability_score") !== result.score ||
@@ -831,7 +832,12 @@ async function recalculateUserReliability(userId, config) {
     // Las reseñas anteriores también cambian cuando cambian la recencia o la antigüedad del autor.
     const changedReviews = [];
     reviews.docs.forEach((review, index) => {
-        const reviewResult = computeReviewReliability(votes[index], result, config);
+        const reviewResult = computeReviewReliability(
+            votes[index],
+            result,
+            config,
+            user.get("email_verified") === true
+        );
         if (review.get("reliability_score") !== reviewResult.score ||
             review.get("reliability_level") !== reviewResult.level) {
             changedReviews.push({ review, reviewResult });
@@ -896,6 +902,23 @@ exports.recalculateReliabilityOnReviewChange = onDocumentWritten(
         for (const userId of userIds) {
             await recalculateUserReliability(userId, config);
         }
+    }
+);
+
+/** Recalcula el perfil y sus reseñas cuando cambia la verificación del correo. */
+exports.recalculateReliabilityOnVerificationChange = onDocumentWritten(
+    "users/{userId}",
+    async (event) => {
+        const before = event.data.before;
+        const after = event.data.after;
+        if (!after.exists || (before.exists &&
+            (before.get("email_verified") === true) === (after.get("email_verified") === true))) {
+            return;
+        }
+        const userId = Number(event.params.userId);
+        if (!Number.isInteger(userId) || userId <= 0) return;
+        const config = await loadReliabilityConfig();
+        await recalculateUserReliability(userId, config);
     }
 );
 

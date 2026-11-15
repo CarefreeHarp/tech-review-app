@@ -123,6 +123,18 @@ fun ReviewDetail(
                     color = colors.textPrimary
                 )
             }
+            reliability?.let { info ->
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.review_reliability,
+                        info.score,
+                        stringResource(info.level.labelResId())
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.primaryText
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -156,18 +168,7 @@ fun ReviewDetail(
             onDislikeClick = onDislikeClick
         )
 
-        reliability?.let { info ->
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = stringResource(
-                    R.string.review_reliability,
-                    info.score,
-                    stringResource(info.level.labelResId())
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary
-            )
-        }
+
     }
 }
 

@@ -36,7 +36,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
  * Muestra el avatar, el nombre de usuario, las métricas, la acción principal y la biografía.
  *
  * El orden sigue al diseño editorial: primero la identidad, luego las métricas centradas,
- * después la acción y por último la biografía, separada del botón.
+ * después la biografía y por último la acción principal.
  *
  * @param profile Datos visibles del perfil, incluido el recurso de su avatar.
  * @param actionLabelResId Texto de la acción principal, que cambia según de quién sea el perfil.
@@ -133,6 +133,16 @@ fun ProfileHeader(
             }
         }
 
+        if (showBiography) {
+            Spacer(modifier = Modifier.height(if (showStats) 18.dp else 22.dp))
+            Text(
+                text = profile.biography ?: stringResource(profile.biographyResId),
+                modifier = Modifier.fillMaxWidth().testTag("profile_biography"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary
+            )
+        }
+
         if (showAction) {
             Spacer(modifier = Modifier.height(22.dp))
 
@@ -159,15 +169,7 @@ fun ProfileHeader(
 
         additionalAction()
 
-        if (showBiography) {
-            Spacer(modifier = Modifier.height(if (showAction) 18.dp else 22.dp))
-            Text(
-                text = profile.biography ?: stringResource(profile.biographyResId),
-                modifier = Modifier.fillMaxWidth().testTag("profile_biography"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary
-            )
-        }
+
     }
 }
 

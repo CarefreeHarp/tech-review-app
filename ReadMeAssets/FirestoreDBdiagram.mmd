@@ -24,32 +24,34 @@ config:
     .legend .schema-attributes { font-size: 14px; }
 ---
 flowchart TB
-    LEGEND["<div class='schema-label'><div class='schema-title'>Leyenda</div><div class='schema-attributes'><span style='color:#15803d'>Verde continuo: subcolección</span><br/>Punteado: referencia por ID<br/>integer: entero; string: texto<br/>boolean: lógico; timestamp: fecha/hora<br/>opcional: puede faltar o ser null</div></div>"]
-    USERS["<div class='schema-label'><div class='schema-title'>users / {userId}</div><div class='schema-attributes'>att: id (integer)<br/>att: firebase_uid (string, opcional)<br/>att: email (string)<br/>att: username (string)<br/>att: biography (string, opcional)<br/>att: profile_image_url (string, opcional)<br/>att: notifications_last_viewed_at (timestamp, opcional)<br/>att: followers_count (integer)<br/>att: follows_count (integer)<br/>att: review_bookmarks_count (integer)<br/>att: email_verified (boolean, opcional)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
-    ARTICLES["<div class='schema-label'><div class='schema-title'>articles / {articleId}</div><div class='schema-attributes'>att: id (integer)<br/>att: category_id (integer)<br/>att: category_name (string)<br/>att: brand_name (string)<br/>att: name (string)<br/>att: model (string, opcional)<br/>att: description (string, opcional)<br/>att: image_url (string, opcional)<br/>att: release_date (string, opcional)<br/>att: specifications (string, opcional)<br/>att: stores_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
-    REVIEWS["<div class='schema-label'><div class='schema-title'>reviews / {reviewId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: article_id (integer)<br/>att: rating (integer)<br/>att: title (string, opcional)<br/>att: body (string)<br/>att: location (GeoPoint, opcional)<br/>att: likes_count (integer)<br/>att: comments_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
-    CATEGORIES["<div class='schema-label'><div class='schema-title'>categories / {categoryId}</div><div class='schema-attributes'>att: id (integer)<br/>att: parent_category_id (integer, opcional)<br/>att: name (string)<br/>att: description (string, opcional)</div></div>"]
-    STORES["<div class='schema-label'><div class='schema-title'>stores / {storeId}</div><div class='schema-attributes'>att: id (integer)<br/>att: name (string)<br/>att: website_url (string, opcional)</div></div>"]
-    ARTICLE_STORES["<div class='schema-label'><div class='schema-title'>subcoll: stores / {storeId}</div><div class='schema-attributes'>att: store_id (integer)<br/>att: name (string, opcional)<br/>att: website_url (string, opcional)<br/>att: product_url (string, opcional)</div></div>"]
+    LEGEND["<div class='schema-label'><div class='schema-title'>Legend</div><div class='schema-attributes'><span style='color:#15803d'>Solid green: subcollection</span><br/>Dotted: ID reference</div></div>"]
+    USERS["<div class='schema-label'><div class='schema-title'>users / {userId}</div><div class='schema-attributes'>att: id (integer)<br/>att: firebase_uid (string, optional)<br/>att: email (string)<br/>att: username (string)<br/>att: biography (string, optional)<br/>att: profile_image_url (string, optional)<br/>att: notifications_last_viewed_at (timestamp, optional)<br/>att: fcm_token (string, optional)<br/>att: note_text (string, optional)<br/>att: note_created_at (timestamp, optional)<br/>att: reliability_score (integer, optional)<br/>att: reliability_level (string, optional)<br/>att: reliability_recency (integer, optional)<br/>att: reliability_seniority (integer, optional)<br/>att: reliability_approval (integer, optional)<br/>att: reliability_updated_at (timestamp, optional)<br/>att: followers_count (integer)<br/>att: follows_count (integer)<br/>att: review_bookmarks_count (integer)<br/>att: email_verified (boolean, optional)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
+    ARTICLES["<div class='schema-label'><div class='schema-title'>articles / {articleId}</div><div class='schema-attributes'>att: id (integer)<br/>att: category_id (integer)<br/>att: category_name (string)<br/>att: brand_name (string)<br/>att: name (string)<br/>att: model (string, optional)<br/>att: description (string, optional)<br/>att: image_url (string, optional)<br/>att: release_date (string, optional)<br/>att: specifications (string, optional)<br/>att: stores_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
+    REVIEWS["<div class='schema-label'><div class='schema-title'>reviews / {reviewId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: article_id (integer)<br/>att: rating (integer)<br/>att: title (string, optional)<br/>att: body (string)<br/>att: location (GeoPoint, optional)<br/>att: category_id (integer, optional)<br/>att: category_name (string, optional)<br/>att: likes_count (integer)<br/>att: dislikes_count (integer, optional)<br/>att: reliability_score (integer, optional)<br/>att: reliability_level (string, optional)<br/>att: comments_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
+    CATEGORIES["<div class='schema-label'><div class='schema-title'>categories / {categoryId}</div><div class='schema-attributes'>att: id (integer)<br/>att: parent_category_id (integer, optional)<br/>att: name (string)<br/>att: description (string, optional)</div></div>"]
+    STORES["<div class='schema-label'><div class='schema-title'>stores / {storeId}</div><div class='schema-attributes'>att: id (integer)<br/>att: name (string)<br/>att: website_url (string, optional)</div></div>"]
+    ARTICLE_STORES["<div class='schema-label'><div class='schema-title'>subcoll: stores / {storeId}</div><div class='schema-attributes'>att: store_id (integer)<br/>att: name (string, optional)<br/>att: website_url (string, optional)<br/>att: product_url (string, optional)</div></div>"]
     FOLLOWERS["<div class='schema-label'><div class='schema-title'>subcoll: followers / {followerId}</div><div class='schema-attributes'>att: follower_id (integer)<br/>att: created_at (timestamp)</div></div>"]
-    FOLLOWS["<div class='schema-label'><div class='schema-title'>subcoll: follows / {followedId}</div><div class='schema-attributes'>att: followed_id (integer)<br/>att: created_at (timestamp)</div></div>"]
-    BOOKMARKS["<div class='schema-label'><div class='schema-title'>subcoll: review_bookmarks / {reviewId}</div><div class='schema-attributes'>att: review_id (integer)<br/>att: created_at (timestamp)</div></div>"]
-    NOTIFICATIONS["<div class='schema-label'><div class='schema-title'>notifications / {notificationId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: actor_user_id (integer)<br/>att: type (string)<br/>att: review_id (integer, opcional)<br/>att: comment_id (integer, opcional)<br/>att: is_read (boolean)<br/>att: created_at (timestamp)</div></div>"]
-    PRODUCT_REQUESTS["<div class='schema-label'><div class='schema-title'>product_requests / {requestId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: product_name (string)<br/>att: image_url (string, opcional)<br/>att: category (string, opcional)<br/>att: brand (string, opcional)<br/>att: release_date (string, opcional)<br/>att: status (string)<br/>att: createdAt (timestamp)</div></div>"]
-    COUNTERS["<div class='schema-label'><div class='schema-title'>counters / next_id</div><div class='schema-attributes'>att: next_user_id (integer)<br/>att: next_review_id (integer)<br/>att: next_comment_id (integer)<br/>att: next_notification_id (integer)</div></div>"]
+    FOLLOWS["<div class='schema-label'><div class='schema-title'>subcoll: follows / {followedId}</div><div class='schema-attributes'>att: followed_id (integer)<br/>att: notification_id (integer, optional)<br/>att: created_at (timestamp)</div></div>"]
+    BOOKMARKS["<div class='schema-label'><div class='schema-title'>subcoll: review_bookmarks / {reviewId}</div><div class='schema-attributes'>att: id (integer, optional)<br/>att: review_id (integer)<br/>att: created_at (timestamp)</div></div>"]
+    PREFERENCES["<div class='schema-label'><div class='schema-title'>subcoll: preferences / visibility</div><div class='schema-attributes'>att: is_private_account (boolean)<br/>att: hide_like_counts (boolean)</div></div>"]
+    NOTIFICATIONS["<div class='schema-label'><div class='schema-title'>notifications / {notificationId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: actor_user_id (integer)<br/>att: type (string)<br/>att: review_id (integer, optional)<br/>att: comment_id (integer, optional)<br/>att: is_read (boolean)<br/>att: created_at (timestamp)</div></div>"]
+    PRODUCT_REQUESTS["<div class='schema-label'><div class='schema-title'>product_requests / {requestId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: product_name (string)<br/>att: image_url (string, optional)<br/>att: category (string, optional)<br/>att: brand (string, optional)<br/>att: release_date (string, optional)<br/>att: status (string)<br/>att: createdAt (timestamp)</div></div>"]
+    COUNTERS["<div class='schema-label'><div class='schema-title'>counters / next_id</div><div class='schema-attributes'>att: next_user_id (integer)<br/>att: next_article_id (integer, optional)<br/>att: next_review_id (integer)<br/>att: next_comment_id (integer)<br/>att: next_notification_id (integer)</div></div>"]
+    REVIEW_DISLIKES["<div class='schema-label'><div class='schema-title'>subcoll: dislikes / {userId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: created_at (timestamp)</div></div>"]
     REVIEW_LIKES["<div class='schema-label'><div class='schema-title'>subcoll: likes / {userId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: created_at (timestamp)</div></div>"]
-    COMMENTS["<div class='schema-label'><div class='schema-title'>subcoll: comments / {commentId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: user_username (string, opcional)<br/>att: user_profile_image_url (string, opcional)<br/>att: parent_comment_id (integer, opcional)<br/>att: body (string)<br/>att: likes_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
-    COMMENT_LIKES["<div class='schema-label'><div class='schema-title'>subcoll: likes / {userId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: created_at (timestamp)</div></div>"]
+    COMMENTS["<div class='schema-label'><div class='schema-title'>subcoll: comments / {commentId}</div><div class='schema-attributes'>att: id (integer)<br/>att: user_id (integer)<br/>att: user_username (string, optional)<br/>att: user_profile_image_url (string, optional)<br/>att: parent_comment_id (integer, optional)<br/>att: body (string)<br/>att: likes_count (integer)<br/>att: is_active (boolean)<br/>att: created_at (timestamp)<br/>att: updated_at (timestamp)</div></div>"]
+    COMMENT_LIKES["<div class='schema-label'><div class='schema-title'>subcoll: likes / {userId}</div><div class='schema-attributes'>att: user_id (integer)<br/>att: notification_id (integer, optional)<br/>att: created_at (timestamp)</div></div>"]
 
-    %% Propuesta de chat privado: el primer participante es quien inicia la conversación.
+    %% Chat privado: el primer participante es quien inicia la conversación.
     %% El ID conserva ese orden; ambos participantes responden dentro del mismo chat.
     %% El chat se crea junto con su primer mensaje; abrir el perfil o el editor no escribe documentos.
-    CHATS["<div class='schema-label'><div class='schema-title'>chats / {first_user_id}_{second_user_id}</div><div class='schema-attributes'>att: id (string)<br/>att: first_user_id (integer)<br/>att: second_user_id (integer)<br/>att: next_message_id_a (integer)<br/>att: next_message_id_b (integer)<br/>att: last_message_at (timestamp, opcional)<br/>att: last_message_sender_id (integer, opcional)<br/>att: messages_last_seen_at_a (timestamp, opcional)<br/>att: messages_last_seen_at_b (timestamp, opcional)</div></div>"]
+    CHATS["<div class='schema-label'><div class='schema-title'>chats / {first_user_id}_{second_user_id}</div><div class='schema-attributes'>att: id (string)<br/>att: first_user_id (integer)<br/>att: second_user_id (integer)<br/>att: next_message_id_a (integer)<br/>att: next_message_id_b (integer)<br/>att: last_message_at (timestamp, optional)<br/>att: last_message_sender_id (integer, optional)<br/>att: messages_last_seen_at_a (timestamp, optional)<br/>att: messages_last_seen_at_b (timestamp, optional)</div></div>"]
     %% Cada subcolección contiene documentos de mensajes, no subcolecciones por mensaje.
     %% Los IDs son consecutivos por remitente; message_id permite ordenarlos numéricamente.
-    %% Los campos de contenido son opcionales y dependen de type; la foto se referencia en Storage.
-    MESSAGES_A["<div class='schema-label'><div class='schema-title'>subcoll: {first_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (integer)<br/>att: type (string: text | image | review)<br/>att: text (string, opcional)<br/>att: image_storage_path (string, opcional)<br/>att: review_id (integer, opcional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
-    MESSAGES_B["<div class='schema-label'><div class='schema-title'>subcoll: {second_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (integer)<br/>att: type (string: text | image | review)<br/>att: text (string, opcional)<br/>att: image_storage_path (string, opcional)<br/>att: review_id (integer, opcional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
+    %% Los campos de contenido son optionales y dependen de type; la foto se referencia en Storage.
+    MESSAGES_A["<div class='schema-label'><div class='schema-title'>subcoll: {first_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (integer)<br/>att: type (string: text | image | review)<br/>att: text (string, optional)<br/>att: image_storage_path (string, optional)<br/>att: review_id (integer, optional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
+    MESSAGES_B["<div class='schema-label'><div class='schema-title'>subcoll: {second_user_id} / {messageId}</div><div class='schema-attributes'>att: message_id (integer)<br/>att: type (string: text | image | review)<br/>att: text (string, optional)<br/>att: image_storage_path (string, optional)<br/>att: review_id (integer, optional)<br/>att: sent_at (timestamp)<br/>att: is_liked (boolean)</div></div>"]
 
     %% A corresponde a first_user_id y B a second_user_id. Los contadores viven en CHATS.
     %% El mensaje, su contador y el resumen del chat se escriben en una sola transacción.
@@ -68,8 +70,10 @@ flowchart TB
     USERS --> FOLLOWERS
     USERS --> FOLLOWS
     USERS --> BOOKMARKS
+    USERS --> PREFERENCES
     ARTICLES --> ARTICLE_STORES
     REVIEWS --> REVIEW_LIKES
+    REVIEWS --> REVIEW_DISLIKES
     REVIEWS --> COMMENTS
     COMMENTS --> COMMENT_LIKES
     CHATS --> MESSAGES_A
@@ -79,10 +83,14 @@ flowchart TB
     ARTICLE_STORES -. store_id .-> STORES
     REVIEWS -. user_id .-> USERS
     REVIEWS -. article_id .-> ARTICLES
+    REVIEWS -. category_id .-> CATEGORIES
+    REVIEW_DISLIKES -. user_id .-> USERS
     NOTIFICATIONS -. "user_id / actor_user_id" .-> USERS
     NOTIFICATIONS -. review_id .-> REVIEWS
     NOTIFICATIONS -. comment_id .-> COMMENTS
     PRODUCT_REQUESTS -. user_id .-> USERS
+    FOLLOWS -. notification_id .-> NOTIFICATIONS
+    COMMENT_LIKES -. notification_id .-> NOTIFICATIONS
     CHATS -. "first_user_id / second_user_id" .-> USERS
     MESSAGES_A -. "review_id (type = review)" .-> REVIEWS
     MESSAGES_B -. "review_id (type = review)" .-> REVIEWS
@@ -90,9 +98,9 @@ flowchart TB
     classDef collection fill:#ffffff,stroke:#203e64,color:#263d5d,stroke-width:2px;
     classDef subcoll fill:#edf8f5,stroke:#117a73,color:#17453f,stroke-width:2px;
     class USERS,ARTICLES,REVIEWS,CATEGORIES,STORES,NOTIFICATIONS,PRODUCT_REQUESTS,COUNTERS,CHATS collection;
-    class FOLLOWERS,FOLLOWS,BOOKMARKS,ARTICLE_STORES,REVIEW_LIKES,COMMENTS,COMMENT_LIKES,MESSAGES_A,MESSAGES_B subcoll;
+    class FOLLOWERS,FOLLOWS,BOOKMARKS,PREFERENCES,ARTICLE_STORES,REVIEW_LIKES,REVIEW_DISLIKES,COMMENTS,COMMENT_LIKES,MESSAGES_A,MESSAGES_B subcoll;
 
     classDef legend fill:#ffffff,stroke:#b8c8db,color:#263d5d,stroke-width:1px;
     class LEGEND legend;
 
-    linkStyle 0,1,2,3,4,5,6,7,8 stroke:#15803d,stroke-width:2.4px;
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#15803d,stroke-width:2.4px;

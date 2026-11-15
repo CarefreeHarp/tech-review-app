@@ -88,6 +88,7 @@ fun HomeView(
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
         onLikeClick = viewModel::onLikeClick,
+        onDislikeClick = viewModel::onDislikeClick,
         onBookmarkClick = viewModel::onBookmarkClick, // CONEXIÓN AL VIEWMODEL
         onCommentClick = onCommentClick,
         onSendClick = { viewModel.openReviewShare(it.reviewId) },
@@ -114,6 +115,7 @@ fun HomeViewContent(
     onProductClick: (Int) -> Unit,
     onReviewClick: (Int) -> Unit,
     onLikeClick: (Int) -> Unit,
+    onDislikeClick: (Int) -> Unit = {},
     onBookmarkClick: (Int) -> Unit, // NUEVO PARÁMETRO
     onCommentClick: (Int) -> Unit,
     onSendClick: (FeedReviewContent) -> Unit,
@@ -208,6 +210,9 @@ fun HomeViewContent(
                                 },
                                 onLikeClick = {
                                     onLikeClick(review.reviewId)
+                                },
+                                onDislikeClick = {
+                                    onDislikeClick(review.reviewId)
                                 },
                                 onCommentClick = {
                                     onCommentClick(review.reviewId)

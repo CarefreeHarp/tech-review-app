@@ -50,6 +50,11 @@ class OwnProfileViewModel @Inject constructor(
     }
 
     /** Ajusta el perfil sin recargar datos ni interrumpir operaciones del usuario. */
+    /** Alterna el detalle de los parámetros de confiabilidad. */
+    fun onReliabilityToggle() {
+        _uiState.update { it.copy(reliabilityExpanded = !it.reliabilityExpanded) }
+    }
+
     fun onWindowWidthChanged(windowWidth: Dp) {
         val windowSize = AppWindowSize.fromWidth(windowWidth)
         _uiState.update {

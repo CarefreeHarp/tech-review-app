@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.utils.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,11 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -30,36 +36,60 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * Medidor de confiabilidad de un usuario: puntaje general y los tres parámetros que lo forman.
  *
  * @param reliability Confiabilidad calculada por las Cloud Functions; nula si aún no existe.
+ * @param isVerified Indica si el correo aporta una bonificación al puntaje.
  * @param modifier Modificador aplicado a la tarjeta.
+ * @param expanded Indica si se muestran los parámetros.
+ * @param onToggle Alterna la visibilidad de los parámetros.
  */
 @Composable
 fun ReliabilityMeter(
     reliability: UserReliabilityInfo?,
-    modifier: Modifier = Modifier
+    isVerified: Boolean = false,
+    modifier: Modifier = Modifier,
+    expanded: Boolean = false,
+    onToggle: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     Surface(
         modifier = modifier.fillMaxWidth().testTag("reliability_meter"),
         shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceSecondary
+        color = colors.surface
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.reliability_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.textPrimary
                 )
-                if (reliability != null) Text(
-                    text = stringResource(R.string.reliability_score, reliability.score) +
-                        " · " + stringResource(reliability.level.labelResId()),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.primaryText
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (reliability != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.reliability_score_level,
+                                reliability.score,
+                                stringResource(reliability.level.labelResId())
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.primaryText
+                        )
+                    }
+                    Icon(
+                        imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                        contentDescription = stringResource(
+                            if (expanded) R.string.reliability_collapse else R.string.reliability_expand
+                        ),
+                        tint = colors.textSecondary
+                    )
+                }
             }
+            if (!expanded) return@Column
             if (reliability == null) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -75,6 +105,14 @@ fun ReliabilityMeter(
             ReliabilityParameter(R.string.reliability_recency, reliability.recency)
             ReliabilityParameter(R.string.reliability_seniority, reliability.seniority)
             ReliabilityParameter(R.string.reliability_approval, reliability.approval)
+            if (isVerified) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = stringResource(R.string.reliability_verified_bonus),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.primaryText
+                )
+            }
         }
     }
 }

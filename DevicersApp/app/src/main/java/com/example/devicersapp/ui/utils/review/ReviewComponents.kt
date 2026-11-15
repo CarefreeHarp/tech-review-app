@@ -59,7 +59,7 @@ fun ReviewActionsRow(
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
     onSaveClick: () -> Unit = {},
-    // Dislikes del adicional 13: solo se muestran si la pantalla pasa su cantidad (el detalle).
+    // La acción aparece cuando la pantalla dispone del estado de dislikes.
     dislikes: Int? = null,
     isDisliked: Boolean = false,
     onDislikeClick: () -> Unit = {}

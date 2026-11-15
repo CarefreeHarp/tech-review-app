@@ -61,6 +61,7 @@ fun FeedReviewItem(
     onProductClick: () -> Unit = {},
     onViewMoreClick: () -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onDislikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {}, // Recibe la acción de guardar
@@ -236,6 +237,9 @@ fun FeedReviewItem(
             likes = review.likes,
             comments = review.comments,
             isLiked = review.isLiked,
+            dislikes = state.dislikeStatuses[review.reviewId]?.dislikes,
+            isDisliked = state.dislikeStatuses[review.reviewId]?.isDisliked == true,
+            onDislikeClick = onDislikeClick,
             isSaved = review.isBookmarked, // <- Pasamos el estado de guardado
             iconSize = 24.7.dp,
             countTextStyle = FeedReviewActionCountText,

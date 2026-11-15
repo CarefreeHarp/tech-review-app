@@ -74,10 +74,9 @@ fun OwnProfileView(
         onFollowersClick = onFollowersClick,
         onFollowingClick = onFollowingClick,
         state = uiState,
+        onReliabilityToggle = viewModel::onReliabilityToggle,
         onRetry = viewModel::loadProfile,
         onResendVerificationClick = viewModel::onResendVerificationEmail,
-        // Recargar el perfil vuelve a consultar en Firebase si el correo ya se verificó.
-        onCheckVerificationClick = viewModel::loadProfile,
         onSavedClick = onSavedReviewsClick,
         onEditProfileClick = onEditProfileClick,
         onReviewClick = onReviewClick,
@@ -96,6 +95,7 @@ fun OwnProfileView(
 @Composable
 fun OwnProfileViewContent(
     state: OwnProfileState,
+    onReliabilityToggle: () -> Unit = {},
     onSavedClick: () -> Unit,
     onReviewClick: (Int) -> Unit,
     onReviewSearchTextChange: (String) -> Unit = {},
@@ -104,7 +104,6 @@ fun OwnProfileViewContent(
     onEditProfileClick: () -> Unit = {},
     onRetry: () -> Unit = {},
     onResendVerificationClick: () -> Unit = {},
-    onCheckVerificationClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onFollowersClick: (String) -> Unit = {},
@@ -165,18 +164,24 @@ fun OwnProfileViewContent(
                         showDisplayName = false
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    ReliabilityMeter(reliability = state.reliability)
+                    ReliabilityMeter(
+                        reliability = state.reliability,
+                        modifier = Modifier.padding(horizontal = state.editButtonHorizontalPadding),
+                        isVerified = profile.isVerified,
+                        expanded = state.reliabilityExpanded,
+                        onToggle = onReliabilityToggle
+                    )
 
                     // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
                     if (!state.isEmailVerified) {
                         Spacer(modifier = Modifier.height(16.dp))
                         EmailVerificationNotice(
                             isSending = state.verificationEmailSending,
+                            modifier = Modifier.padding(horizontal = state.editButtonHorizontalPadding),
                             message = state.verificationErrorMessage
                                 ?: state.verificationMessageResId?.let { stringResource(it) },
                             isError = state.verificationErrorMessage != null,
-                            onResendClick = onResendVerificationClick,
-                            onCheckClick = onCheckVerificationClick
+                            onResendClick = onResendVerificationClick
                         )
                     }
                 }

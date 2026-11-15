@@ -10,6 +10,7 @@ import com.example.devicersapp.ui.models.ChatMessageDraft
 import com.example.devicersapp.ui.models.ChatMessageType
 import com.example.devicersapp.ui.models.ReviewShareState
 
+import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.FollowRepository
@@ -22,6 +23,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.FeedReviewContent
+import com.example.devicersapp.ui.models.ReviewDislikeStatus
 import com.example.devicersapp.ui.models.ReviewCursor
 import com.example.devicersapp.ui.models.ReviewInfo
 import kotlinx.coroutines.CancellationException
@@ -39,6 +41,7 @@ class HomeViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
+    private val reviewDislikes: ReviewDislikeRepository,
     private val reviewBookmarks: ReviewBookmarkRepository, // <- AQUÍ SE DECLARA
     private val notifications: NotificationRepository,
     private val chats: ChatRepository,
@@ -117,7 +120,8 @@ class HomeViewModel @Inject constructor(
                 loadMoreError = null,
                 errorMessageResId = null,
                 feedReviews = emptyList(),
-                allFeedReviews = emptyList()
+                allFeedReviews = emptyList(),
+                dislikeStatuses = emptyMap()
             )
         }
         loadJob = viewModelScope.launch {
@@ -221,6 +225,20 @@ class HomeViewModel @Inject constructor(
                 loadMoreError = null
             )
         }
+        // Cada consulta es independiente: un fallo no impide mostrar el resto del feed.
+        feed.forEach { review ->
+            viewModelScope.launch {
+                reviewDislikes.getDislikeStatus(review.reviewId, userId).onSuccess { status ->
+                    _uiState.update { current ->
+                        if (current.allFeedReviews.none { it.reviewId == review.reviewId } ||
+                            review.reviewId in current.pendingLikeReviewIds
+                        ) current else current.copy(
+                            dislikeStatuses = current.dislikeStatuses + (review.reviewId to status)
+                        )
+                    }
+                }
+            }
+        }
     }
 
     /** Vuelve a solicitar el feed después de un error de carga. */
@@ -235,7 +253,7 @@ class HomeViewModel @Inject constructor(
     fun onLikeClick(reviewId: Int) {
         val userId = currentUserId ?: return
         val current = _uiState.value
-        if (reviewId in current.pendingLikeReviewIds) return
+        if (reviewId in current.pendingLikeReviewIds || reviewId !in current.dislikeStatuses) return
         val original = current.allFeedReviews.firstOrNull { it.reviewId == reviewId } ?: return
 
         updateLike(
@@ -245,6 +263,15 @@ class HomeViewModel @Inject constructor(
             isPending = true
         )
         viewModelScope.launch {
+            val dislike = current.dislikeStatuses[reviewId]
+            if (!original.isLiked && dislike?.isDisliked == true) {
+                val result = reviewDislikes.sendReviewDislike(reviewId, userId)
+                if (result.isFailure) {
+                    updateLike(reviewId, original.isLiked, original.likes, isPending = false)
+                    return@launch
+                }
+                updateDislike(reviewId, result.getOrThrow())
+            }
             reviewLikes.sendReviewLike(
                 reviewId,
                 userId
@@ -265,6 +292,38 @@ class HomeViewModel @Inject constructor(
                         isPending = false
                     )
                 }
+        }
+    }
+
+    /** Da o quita el dislike y retira primero un like existente. */
+    fun onDislikeClick(reviewId: Int) {
+        val userId = currentUserId ?: return
+        val current = _uiState.value
+        if (reviewId in current.pendingLikeReviewIds) return
+        val review = current.allFeedReviews.firstOrNull { it.reviewId == reviewId } ?: return
+        val original = current.dislikeStatuses[reviewId] ?: return
+        _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds + reviewId) }
+        viewModelScope.launch {
+            if (!original.isDisliked && review.isLiked) {
+                val result = reviewLikes.sendReviewLike(reviewId, userId)
+                if (result.isFailure) {
+                    _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds - reviewId) }
+                    return@launch
+                }
+                val like = result.getOrThrow()
+                updateLike(reviewId, like.isLiked, like.likes, isPending = true)
+            }
+            reviewDislikes.sendReviewDislike(reviewId, userId).onSuccess { status ->
+                updateDislike(reviewId, status)
+            }
+            _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds - reviewId) }
+        }
+    }
+
+    /** Guarda el resultado confirmado sin alterar las demás reseñas. */
+    private fun updateDislike(reviewId: Int, status: ReviewDislikeStatus) {
+        _uiState.update { current ->
+            current.copy(dislikeStatuses = current.dislikeStatuses + (reviewId to status))
         }
     }
 

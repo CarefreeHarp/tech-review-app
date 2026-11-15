@@ -33,5 +33,6 @@ data class OwnProfileState(
     val verificationEmailSending: Boolean = false,
     @param:StringRes val verificationMessageResId: Int? = null,
     val verificationErrorMessage: String? = null,
+    val reliabilityExpanded: Boolean = false,
     val reliability: UserReliabilityInfo? = null
 )

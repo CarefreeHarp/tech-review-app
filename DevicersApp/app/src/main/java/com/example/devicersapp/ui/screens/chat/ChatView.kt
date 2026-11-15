@@ -3,6 +3,7 @@ package com.example.devicersapp.ui.screens.chat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,7 +42,8 @@ fun ChatView(
     onBack: () -> Unit,
     onReview: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    participantId: Int? = null
+    participantId: Int? = null,
+    onProfileClick: (String) -> Unit = {}
 ) {
     val state = viewModel?.uiState?.collectAsState()?.value ?: ChatState(isLoading = false)
     val windowWidth = with(LocalDensity.current) {
@@ -78,7 +80,8 @@ fun ChatView(
         { viewModel?.loadOlderMessages() },
         { viewModel?.onMessagesVisible(it) },
         { viewModel?.retry() },
-        modifier
+        modifier,
+        onProfileClick = onProfileClick
     )
 }
 
@@ -102,7 +105,8 @@ fun ChatViewContent(
     onLoadOlder: () -> Unit,
     onVisible: (Set<String>) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onProfileClick: (String) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     val listState = rememberLazyListState()
@@ -156,7 +160,10 @@ fun ChatViewContent(
                         isVerified = state.participant?.isEmailVerified == true
                     )
                     Text(
-                        state.participant?.username?.asUserHandle() ?: stringResource(R.string.chat_title),
+                        text = state.participant?.username?.asUserHandle() ?: stringResource(R.string.chat_title),
+                        modifier = state.participant?.let { participant ->
+                            Modifier.clickable { onProfileClick(participant.id.toString()) }
+                        } ?: Modifier,
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary
                     )

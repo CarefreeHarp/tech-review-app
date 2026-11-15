@@ -3,6 +3,8 @@ package com.example.devicersapp.viewmodelintegrationtests
 import com.example.devicersapp.data.repository.ChatRepository
 import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.data.repository.NotificationRepository
+import com.example.devicersapp.data.repository.ReviewBookmarkRepository
+import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
@@ -30,6 +32,8 @@ class HomeViewModelIntegrationTest {
     @Inject lateinit var reviewRepository: ReviewRepository
     @Inject lateinit var userRepository: UserRepository
     @Inject lateinit var reviewLikeRepository: ReviewLikeRepository
+    @Inject lateinit var reviewDislikeRepository: ReviewDislikeRepository
+    @Inject lateinit var reviewBookmarkRepository: ReviewBookmarkRepository
     @Inject lateinit var notificationRepository: NotificationRepository
     @Inject lateinit var chatRepository: ChatRepository
     @Inject lateinit var followRepository: FollowRepository
@@ -42,8 +46,14 @@ class HomeViewModelIntegrationTest {
         hiltRule.inject()
         scenario.create()
         viewModel = HomeViewModel(
-            reviewRepository, userRepository, reviewLikeRepository,
-            notificationRepository, chatRepository, followRepository
+            articleReviews = reviewRepository,
+            users = userRepository,
+            reviewLikes = reviewLikeRepository,
+            reviewDislikes = reviewDislikeRepository,
+            reviewBookmarks = reviewBookmarkRepository,
+            notifications = notificationRepository,
+            chats = chatRepository,
+            follows = followRepository
         )
     }
 

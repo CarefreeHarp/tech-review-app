@@ -5,6 +5,7 @@ import com.example.devicersapp.ui.models.ReviewShareState
 
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.FeedReviewContent
+import com.example.devicersapp.ui.models.ReviewDislikeStatus
 
 /**
  * Representa el estado visible de la pantalla principal.
@@ -31,6 +32,7 @@ data class HomeState(
     val isForYouSelected: Boolean = true,
     val allFeedReviews: List<FeedReviewContent> = emptyList(),
     val pendingLikeReviewIds: Set<Int> = emptySet(),
+    val dislikeStatuses: Map<Int, ReviewDislikeStatus> = emptyMap(),
     val windowSize: AppWindowSize = AppWindowSize.Compact,
     val contentWidthFraction: Float = 1f
 )

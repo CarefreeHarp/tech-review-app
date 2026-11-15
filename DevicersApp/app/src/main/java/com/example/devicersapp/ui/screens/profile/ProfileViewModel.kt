@@ -40,6 +40,11 @@ class ProfileViewModel @Inject constructor(
     private var hasMoreSourceReviews = true
 
     /** Actualiza la distribución sin recargar datos ni descartar interacciones en curso. */
+    /** Alterna el detalle de los parámetros de confiabilidad. */
+    fun onReliabilityToggle() {
+        state.update { it.copy(reliabilityExpanded = !it.reliabilityExpanded) }
+    }
+
     fun onWindowWidthChanged(windowWidth: Dp) {
         val windowSize = AppWindowSize.fromWidth(windowWidth)
         state.update {

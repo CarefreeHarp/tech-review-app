@@ -23,14 +23,12 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /**
- * Avisa en el perfil propio que el correo aún no está verificado y ofrece reenviar el enlace
- * o comprobar de nuevo si ya se verificó.
+ * Avisa en el perfil propio que el correo aún no está verificado y ofrece reenviar el enlace.
  *
  * @param isSending Indica si el correo se está enviando; cambia el texto de la acción de reenvío.
  * @param message Confirmación del envío o error ya resuelto, o null si no hay resultado que mostrar.
  * @param isError Indica si [message] es un error para mostrarlo con el color correspondiente.
  * @param onResendClick Solicita reenviar el correo de verificación.
- * @param onCheckClick Vuelve a consultar si el usuario ya pulsó el enlace.
  * @param modifier Modificador aplicado a la tarjeta del aviso.
  */
 @Composable
@@ -39,7 +37,6 @@ fun EmailVerificationNotice(
     message: String?,
     isError: Boolean,
     onResendClick: () -> Unit,
-    onCheckClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -94,13 +91,6 @@ fun EmailVerificationNotice(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = onCheckClick) {
-                Text(
-                    text = stringResource(R.string.email_verification_check),
-                    color = colors.textSecondary,
-                    fontWeight = FontWeight.Medium
-                )
-            }
             TextButton(
                 onClick = onResendClick,
                 modifier = Modifier.testTag("email_verification_resend")
@@ -126,8 +116,7 @@ fun EmailVerificationNoticePreview() {
             isSending = false,
             message = stringResource(R.string.email_verification_sent),
             isError = false,
-            onResendClick = {},
-            onCheckClick = {}
+            onResendClick = {}
         )
     }
 }

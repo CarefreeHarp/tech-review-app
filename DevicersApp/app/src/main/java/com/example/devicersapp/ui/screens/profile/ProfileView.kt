@@ -82,6 +82,7 @@ fun ProfileView(
         onFollowersClick = onFollowersClick,
         onFollowingClick = onFollowingClick,
         state = uiState,
+        onReliabilityToggle = viewModel::onReliabilityToggle,
         onRetry = { viewModel.loadProfile(profileId) },
         onFollowClick = viewModel::onFollowClick,
         onMessageClick = viewModel::onMessageClick,
@@ -97,6 +98,7 @@ fun ProfileView(
 @Composable
 fun ProfileViewContent(
     state: ProfileState,
+    onReliabilityToggle: () -> Unit = {},
     onFollowClick: () -> Unit,
     onMessageClick: () -> Unit = {},
     onReviewClick: (Int) -> Unit,
@@ -169,7 +171,12 @@ fun ProfileViewContent(
                         }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    ReliabilityMeter(reliability = state.reliability)
+                    ReliabilityMeter(
+                        reliability = state.reliability,
+                        isVerified = profile.isVerified,
+                        expanded = state.reliabilityExpanded,
+                        onToggle = onReliabilityToggle
+                    )
                 }
             }
             state.followError?.let { error ->

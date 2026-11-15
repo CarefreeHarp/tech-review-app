@@ -94,11 +94,10 @@
     <string name="verified_badge_description">Correo verificado</string>
     <string name="email_verification_pending_title">Verifica tu correo</string>
     <string name="email_verification_pending_description">
-        Te enviamos un enlace a tu correo. Cuando lo abras, tu perfil mostrará la palomita de verificado.
+        Te enviamos un enlace a tu correo. Cuando lo abras, tu perfil mostrará la palomita de verificado. Verifícate para tener más confiabilidad en tus reseñas.
     </string>
     <string name="email_verification_resend">Reenviar correo</string>
     <string name="email_verification_sending">Enviando…</string>
-    <string name="email_verification_check">Ya lo verifiqué</string>
     <string name="email_verification_sent">
         Te enviamos un nuevo correo de verificación. Revisa también la carpeta de spam.
     </string>
@@ -969,6 +968,10 @@
     <string name="review_action_dislike">Dar no me gusta</string>
     <string name="review_action_undislike">Quitar no me gusta</string>
     <string name="review_dislike_error">No se pudo guardar el no me gusta.</string>
+    <string name="reliability_score_level">%1$d%% - %2$s</string>
+    <string name="reliability_expand">Mostrar detalles de confiabilidad</string>
+    <string name="reliability_collapse">Ocultar detalles de confiabilidad</string>
+    <string name="reliability_verified_bonus">Correo verificado: +10 puntos</string>
     <string name="reliability_title">Confiabilidad</string>
     <string name="reliability_score">%1$d%%</string>
     <string name="reliability_level_high">Alta</string>
@@ -978,7 +981,7 @@
     <string name="reliability_seniority">Antigüedad</string>
     <string name="reliability_approval">Aprobación</string>
     <string name="reliability_pending">Aún no hay datos suficientes para calcular su confiabilidad.</string>
-    <string name="review_reliability">Confiabilidad de la reseña: %1$d%% · %2$s</string>
+    <string name="review_reliability">Confiabilidad: %1$d%% - %2$s</string>
     <string name="review_reply_error">No pudimos publicar tu comentario. Tu texto se conserva; intenta nuevamente.</string>
     <string name="review_replying_to">Respondiendo a %1$s</string>
     <string name="review_reply_cancel">Cancelar</string>
