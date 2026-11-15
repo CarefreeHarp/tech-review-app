@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.own_profile
 
+import com.example.devicersapp.ui.utils.profile.ReliabilityMeter
 import com.example.devicersapp.ui.screens.own_profile.components.EmailVerificationNotice
 import com.example.devicersapp.ui.screens.own_profile.components.OwnProfileSkeleton
 import androidx.compose.foundation.background
@@ -163,6 +164,8 @@ fun OwnProfileViewContent(
                         onActionClick = onEditProfileClick,
                         showDisplayName = false
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    ReliabilityMeter(reliability = state.reliability)
 
                     // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
                     if (!state.isEmailVerified) {

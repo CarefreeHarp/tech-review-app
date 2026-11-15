@@ -17,7 +17,9 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.chat.ChatListSkeleton
 import com.example.devicersapp.ui.utils.chat.ChatListItem
+import com.example.devicersapp.ui.screens.chats.components.ChatNotesRow
 import com.example.devicersapp.ui.screens.chats.components.ChatsEmptyContent
+import com.example.devicersapp.ui.screens.chats.components.NoteEditorDialog
 
 /** Observa la lista y libera sus listeners; un ViewModel nulo permite previsualizar la raíz sin servicios. */
 @Composable
@@ -28,14 +30,22 @@ fun ChatsView(
     modifier: Modifier = Modifier
 ) {
     val state = viewModel?.uiState?.collectAsState()?.value ?: ChatsState(isLoading = false)
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel?.onResume() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel?.onResume()
+        viewModel?.loadNotes()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel?.onStop() }
     ChatsViewContent(
         state,
         onChatClick,
         onFindUsers,
         { viewModel?.onResume() },
-        modifier
+        modifier,
+        onOwnNoteClick = { viewModel?.openNoteEditor() },
+        onNoteDraftChange = { viewModel?.onNoteDraftChange(it) },
+        onPublishNote = { viewModel?.saveNote() },
+        onDeleteNote = { viewModel?.deleteNote() },
+        onDismissNoteEditor = { viewModel?.dismissNoteEditor() }
     )
 }
 
@@ -46,9 +56,26 @@ fun ChatsViewContent(
     onChatClick: (String) -> Unit,
     onFindUsers: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOwnNoteClick: () -> Unit = {},
+    onNoteDraftChange: (String) -> Unit = {},
+    onPublishNote: () -> Unit = {},
+    onDeleteNote: () -> Unit = {},
+    onDismissNoteEditor: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
+    if (state.noteEditorOpen) {
+        NoteEditorDialog(
+            draft = state.noteDraft,
+            hasNote = state.ownNote != null,
+            saving = state.noteSaving,
+            errorResId = state.noteError,
+            onDraftChange = onNoteDraftChange,
+            onPublish = onPublishNote,
+            onDelete = onDeleteNote,
+            onDismiss = onDismissNoteEditor
+        )
+    }
     Column(
         modifier.fillMaxSize().testTag("chats_screen").padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -59,6 +86,15 @@ fun ChatsViewContent(
             color = colors.textPrimary,
             modifier = Modifier.padding(top = 20.dp)
         )
+        // Las notas de amigos mutuos van sobre la lista, también cuando aún no hay chats.
+        if (!state.isLoading) {
+            ChatNotesRow(
+                ownNote = state.ownNote,
+                ownProfileImageUrl = state.ownProfileImageUrl,
+                friendNotes = state.friendNotes,
+                onOwnNoteClick = onOwnNoteClick
+            )
+        }
         when {
             state.isLoading -> ChatListSkeleton(
                 modifier = Modifier.weight(1f),

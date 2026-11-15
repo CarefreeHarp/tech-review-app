@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
+import com.example.devicersapp.ui.models.UserReliabilityInfo
 
 /** Representa los datos que necesita la vista de detalle de un perfil. */
 data class ProfileState(
@@ -25,5 +26,6 @@ data class ProfileState(
     val followsYou: Boolean = false,
     val isOwnProfile: Boolean = false,
     val followInProgress: Boolean = false,
-    @param:StringRes val followError: Int? = null
+    @param:StringRes val followError: Int? = null,
+    val reliability: UserReliabilityInfo? = null
 )

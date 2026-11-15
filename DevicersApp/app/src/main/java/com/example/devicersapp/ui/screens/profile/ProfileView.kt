@@ -42,6 +42,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.profile.ProfileHeader
 import com.example.devicersapp.ui.utils.profile.ProfileProductCard
+import com.example.devicersapp.ui.utils.profile.ReliabilityMeter
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.tabs.SectionTab
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
@@ -167,6 +168,8 @@ fun ProfileViewContent(
                             )
                         }
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    ReliabilityMeter(reliability = state.reliability)
                 }
             }
             state.followError?.let { error ->

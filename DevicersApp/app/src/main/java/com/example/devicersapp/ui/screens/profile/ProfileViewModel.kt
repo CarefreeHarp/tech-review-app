@@ -12,6 +12,7 @@ import com.example.devicersapp.ui.models.ReviewCursor
 import com.example.devicersapp.ui.models.ReviewInfo
 import com.example.devicersapp.ui.models.UserInfo
 import com.example.devicersapp.data.repository.FollowRepository
+import com.example.devicersapp.data.repository.ReliabilityRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,7 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profiles: UserRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val reliability: ReliabilityRepository
 ) : ViewModel() {
     private val state = MutableStateFlow(ProfileState())
     val uiState = state.asStateFlow()
@@ -110,6 +112,8 @@ class ProfileViewModel @Inject constructor(
                 val reviewCount = profiles.countProfileReviews(id)
                 val followedIds = follows.getFollowedUserIds(currentId)
                 val followsYou = currentId in follows.getFollowedUserIds(id)
+                // Si la confiabilidad falla o aún no se calcula, el perfil se muestra igual.
+                val userReliability = reliability.getUserReliability(id).getOrNull()
                 state.update {
                     it.copy(
                         profile = user.toProfileContent(
@@ -119,7 +123,8 @@ class ProfileViewModel @Inject constructor(
                         ),
                         isFollowed = id in followedIds,
                         followsYou = followsYou,
-                        isOwnProfile = false
+                        isOwnProfile = false,
+                        reliability = userReliability
                     )
                 }
                 fetchMoreReviews()

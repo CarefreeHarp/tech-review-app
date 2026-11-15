@@ -64,6 +64,7 @@ fun ActivityView(
         onActivityClick = { activity ->
             when (activity.type) {
                 ActivityType.LIKE,
+                ActivityType.DISLIKE,
                 ActivityType.COMMENT ->
                     onReviewClick(requireNotNull(activity.targetReviewId))
 

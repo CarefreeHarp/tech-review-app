@@ -725,6 +725,7 @@
     <string name="activity_author_lina">@prueba1</string>
 
     <string name="activity_action_liked_review">Le gustó tu reseña</string>
+    <string name="activity_action_disliked_review">No le gustó tu reseña</string>
     <string name="activity_action_replied_comment">Respondió a tu comentario</string>
     <string name="activity_action_followed">Comenzó a seguirte</string>
 
@@ -955,6 +956,29 @@
     <string name="chat_photo_error">No se pudo cargar la foto.</string>
     <string name="chat_back">Volver</string>
     <string name="chat_content_error">No se pudo cargar este contenido.</string>
+    <string name="note_own_label">Tu nota</string>
+    <string name="note_add">+ Nota</string>
+    <string name="note_editor_title">Tu nota</string>
+    <string name="note_editor_hint">¿Qué estás pensando?</string>
+    <string name="note_editor_counter">%1$d/%2$d</string>
+    <string name="note_editor_visibility">Solo la ven tus amigos mutuos durante 24 horas.</string>
+    <string name="note_publish">Publicar</string>
+    <string name="note_delete">Borrar</string>
+    <string name="note_cancel">Cancelar</string>
+    <string name="note_save_error">No se pudo guardar la nota. Inténtalo nuevamente.</string>
+    <string name="review_action_dislike">Dar no me gusta</string>
+    <string name="review_action_undislike">Quitar no me gusta</string>
+    <string name="review_dislike_error">No se pudo guardar el no me gusta.</string>
+    <string name="reliability_title">Confiabilidad</string>
+    <string name="reliability_score">%1$d%%</string>
+    <string name="reliability_level_high">Alta</string>
+    <string name="reliability_level_medium">Media</string>
+    <string name="reliability_level_low">Baja</string>
+    <string name="reliability_recency">Reseña reciente</string>
+    <string name="reliability_seniority">Antigüedad</string>
+    <string name="reliability_approval">Aprobación</string>
+    <string name="reliability_pending">Aún no hay datos suficientes para calcular su confiabilidad.</string>
+    <string name="review_reliability">Confiabilidad de la reseña: %1$d%% · %2$s</string>
     <string name="review_reply_error">No pudimos publicar tu comentario. Tu texto se conserva; intenta nuevamente.</string>
     <string name="review_replying_to">Respondiendo a %1$s</string>
     <string name="review_reply_cancel">Cancelar</string>

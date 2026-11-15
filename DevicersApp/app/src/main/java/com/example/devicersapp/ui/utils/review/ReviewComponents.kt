@@ -42,6 +42,9 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
  * @param onCommentClick Acción solicitada al comentar la reseña.
  * @param onSendClick Acción solicitada al compartir la reseña.
  * @param onSaveClick Acción solicitada al guardar la reseña.
+ * @param dislikes Cantidad de dislikes; si es nula, el botón de dislike no se muestra.
+ * @param isDisliked Indica si el usuario autenticado ya dio dislike.
+ * @param onDislikeClick Acción solicitada al dar o quitar el dislike de la reseña.
  */
 @Composable
 fun ReviewActionsRow(
@@ -55,7 +58,11 @@ fun ReviewActionsRow(
     onLikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
-    onSaveClick: () -> Unit = {}
+    onSaveClick: () -> Unit = {},
+    // Dislikes del adicional 13: solo se muestran si la pantalla pasa su cantidad (el detalle).
+    dislikes: Int? = null,
+    isDisliked: Boolean = false,
+    onDislikeClick: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     Row(
@@ -71,6 +78,18 @@ fun ReviewActionsRow(
             tint = if (isLiked) colors.likeBadge else colors.textSecondary,
             onClick = onLikeClick
         )
+        if (dislikes != null) {
+            Spacer(modifier = Modifier.width(22.dp))
+            ReviewAction(
+                iconResId = R.drawable.dislike_icon,
+                contentDescriptionResId = if (isDisliked) R.string.review_action_undislike else R.string.review_action_dislike,
+                count = dislikes,
+                iconSize = iconSize,
+                countTextStyle = countTextStyle,
+                tint = if (isDisliked) colors.primaryText else colors.textSecondary,
+                onClick = onDislikeClick
+            )
+        }
         Spacer(modifier = Modifier.width(22.dp))
         ReviewAction(
             iconResId = R.drawable.comment_icon,

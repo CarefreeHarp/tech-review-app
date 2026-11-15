@@ -55,16 +55,19 @@ fun ActivityAvatar(
 
     val badgeColor = when (type) {
         ActivityType.LIKE -> colors.likeBadge
+        ActivityType.DISLIKE -> colors.likeBadge
         ActivityType.COMMENT -> colors.commentBadge
         ActivityType.FOLLOW -> colors.followBadge
     }
     val badgeIconResId = when (type) {
         ActivityType.LIKE -> R.drawable.like_icon
+        ActivityType.DISLIKE -> R.drawable.dislike_icon
         ActivityType.COMMENT -> R.drawable.comment_icon
         ActivityType.FOLLOW -> R.drawable.profile_icon
     }
     val badgeDescriptionResId = when (type) {
         ActivityType.LIKE -> R.string.activity_badge_like
+        ActivityType.DISLIKE -> R.string.activity_badge_like
         ActivityType.COMMENT -> R.string.activity_badge_comment
         ActivityType.FOLLOW -> R.string.activity_badge_follow
     }

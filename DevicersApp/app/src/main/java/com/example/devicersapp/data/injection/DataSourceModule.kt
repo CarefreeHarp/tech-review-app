@@ -19,6 +19,23 @@ object DataSourceModule {
     @Singleton
     fun provideChat(source: ChatRemoteDataSourceFirestoreImplementation): ChatRemoteDataSource = source
 
+    /** Las notas de usuarios viven en Firestore, en el mismo documento del usuario, como los chats. */
+    @Provides
+    @Singleton
+    fun provideNote(source: NoteRemoteDataSourceFirestoreImplementation): NoteRemoteDataSource = source
+
+    /** Los dislikes y la confiabilidad solo existen en Firestore, igual que los chats y las notas. */
+    @Provides
+    @Singleton
+    fun provideReviewDislike(
+        source: ReviewDislikeRemoteDataSourceFirestoreImplementation
+    ): ReviewDislikeRemoteDataSource = source
+
+    @Provides
+    @Singleton
+    fun provideReliability(source: ReliabilityRemoteDataSourceFirestoreImplementation): ReliabilityRemoteDataSource =
+        source
+
     @Provides
     @Singleton
     fun provideUser(

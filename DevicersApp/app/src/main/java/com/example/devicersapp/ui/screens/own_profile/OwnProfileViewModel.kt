@@ -31,6 +31,7 @@ class OwnProfileViewModel @Inject constructor(
     private val reviews: ReviewRepository,
     private val auth: com.example.devicersapp.data.repository.AuthRepository,
     private val savedStateHandle: SavedStateHandle,
+    private val reliability: com.example.devicersapp.data.repository.ReliabilityRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(OwnProfileState())
     val uiState: StateFlow<OwnProfileState> = _uiState
@@ -282,6 +283,8 @@ class OwnProfileViewModel @Inject constructor(
         hasMoreSourceReviews = true
         visibleReviewLimit = 10
         val reviewCount = reviews.countActiveReviewsByUser(user.id)
+        // Si la confiabilidad falla o aún no se calcula, el perfil se muestra igual.
+        val userReliability = reliability.getUserReliability(user.id).getOrNull()
         val profile = user.toProfileContent(
             reviewCount,
             user.followersCount,
@@ -297,7 +300,8 @@ class OwnProfileViewModel @Inject constructor(
                 reviews = emptyList(),
                 filteredReviews = emptyList(),
                 deleting = false,
-                isEmailVerified = user.isEmailVerified
+                isEmailVerified = user.isEmailVerified,
+                reliability = userReliability
             )
         }
         fillReviews()

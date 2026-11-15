@@ -15,6 +15,7 @@ data class NotificationInfo(
 /** Valores persistidos en el campo `type` de una notificación. */
 object NotificationTypes {
     const val REVIEW_LIKE = "review_like"
+    const val REVIEW_DISLIKE = "review_dislike"
     const val COMMENT_LIKE = "comment_like"
     const val COMMENT = "comment"
     const val FOLLOW = "follow"

@@ -7,6 +7,7 @@ import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
+import com.example.devicersapp.ui.models.UserReliabilityInfo
 
 /** Representa el estado visible de la pantalla del perfil propio. */
 data class OwnProfileState(
@@ -31,5 +32,6 @@ data class OwnProfileState(
     val isEmailVerified: Boolean = false,
     val verificationEmailSending: Boolean = false,
     @param:StringRes val verificationMessageResId: Int? = null,
-    val verificationErrorMessage: String? = null
+    val verificationErrorMessage: String? = null,
+    val reliability: UserReliabilityInfo? = null
 )

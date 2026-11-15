@@ -148,6 +148,7 @@ class ActivityViewModel @Inject constructor(
         val type = when (notification.type) {
             NotificationTypes.FOLLOW -> ActivityType.FOLLOW
             NotificationTypes.REVIEW_LIKE, NotificationTypes.COMMENT_LIKE -> ActivityType.LIKE
+            NotificationTypes.REVIEW_DISLIKE -> ActivityType.DISLIKE
             NotificationTypes.COMMENT -> ActivityType.COMMENT
             else -> return null
         }
@@ -155,6 +156,7 @@ class ActivityViewModel @Inject constructor(
         val action = when (notification.type) {
             NotificationTypes.FOLLOW -> R.string.activity_action_followed
             NotificationTypes.REVIEW_LIKE -> R.string.activity_action_liked_review
+            NotificationTypes.REVIEW_DISLIKE -> R.string.activity_action_disliked_review
             NotificationTypes.COMMENT_LIKE -> R.string.discovery_activity_liked_comment
             else -> R.string.discovery_activity_commented
         }

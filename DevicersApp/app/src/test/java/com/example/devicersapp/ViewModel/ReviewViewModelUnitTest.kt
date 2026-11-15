@@ -2,6 +2,8 @@ package com.example.devicersapp.ui.screens.review
 
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.CommentLikeRepository
+import com.example.devicersapp.data.repository.ReliabilityRepository
+import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
@@ -48,7 +50,13 @@ class ReviewViewModelUnitTest {
             reviewLikes,
             mockk(),
             commentLikes,
-            mockk()
+            mockk(),
+            mockk<ReviewDislikeRepository> {
+                coEvery { getDislikeStatus(any(), any()) } returns Result.failure(Exception())
+            },
+            mockk<ReliabilityRepository> {
+                coEvery { getReviewReliability(any()) } returns Result.failure(Exception())
+            }
         )
     }
 

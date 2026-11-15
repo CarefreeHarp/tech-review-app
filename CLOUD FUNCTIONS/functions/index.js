@@ -6,6 +6,11 @@ const {
 const logger = require("firebase-functions/logger");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
+const {
+    readConfig,
+    computeUserReliability,
+    computeReviewReliability
+} = require("./reliability");
 
 admin.initializeApp();
 
@@ -148,6 +153,94 @@ exports.sendReviewLikeNotification = onDocumentCreated(
         } catch (error) {
             logger.error(
                 "Error al enviar la notificación de like",
+                error
+            );
+        }
+    }
+);
+
+/**
+ * Envía una notificación push al autor de una reseña cuando otro usuario le da dislike.
+ *
+ * Funciona igual que sendReviewLikeNotification: la app crea reviews/{reviewId}/dislikes/{userId},
+ * el contador y el registro en notifications en una transacción, y esta función solo entrega el
+ * aviso al dispositivo del autor mediante Firebase Cloud Messaging.
+ */
+exports.sendReviewDislikeNotification = onDocumentCreated(
+    "reviews/{reviewId}/dislikes/{userId}",
+    async (event) => {
+
+        // 1. Obtiene los IDs desde la ruta del documento que activó la función.
+        const reviewId = event.params.reviewId;
+        const dislikerId = event.params.userId;
+
+        // 2. Consulta la reseña para conocer a su autor, que es quien recibe la notificación.
+        const reviewDoc = await firestore.collection("reviews").doc(reviewId).get();
+        if (!reviewDoc.exists) {
+            logger.warn(
+                "La reseña del dislike ya no existe",
+                {
+                    reviewId,
+                    dislikerId
+                }
+            );
+            return;
+        }
+        const review = reviewDoc.data();
+        const authorId = String(review.user_id);
+
+        // 3. Igual que la app, no se notifica al autor por los dislikes que da a sus propias reseñas.
+        if (authorId === dislikerId) {
+            return;
+        }
+
+        // 4. Consulta al autor (destinatario), a quien dio el dislike y el artículo reseñado.
+        const [authorDoc, dislikerDoc, articleDoc] = await Promise.all([
+            firestore.collection("users").doc(authorId).get(),
+            firestore.collection("users").doc(dislikerId).get(),
+            firestore.collection("articles").doc(String(review.article_id)).get(),
+        ]);
+        const fcmToken = authorDoc.get("fcm_token");
+
+        // 5. Sin token, el autor no tiene un dispositivo con sesión iniciada al que avisar.
+        if (!fcmToken) {
+            logger.info(
+                "El autor no tiene un token FCM registrado",
+                {
+                    authorId,
+                    reviewId
+                }
+            );
+            return;
+        }
+
+        // 6. Construye el mensaje con el nombre real de quien dio dislike y el artículo reseñado.
+        const actorDisplayName = notificationActorName(dislikerDoc.get("username"));
+        const articleName = articleDoc.get("name");
+        const message = {
+            token: fcmToken,
+            notification: {
+                title: "Nuevo no me gusta",
+                body: articleName ?
+                    `${actorDisplayName} le dio no me gusta a tu reseña de ${articleName}` :
+                    `${actorDisplayName} le dio no me gusta a tu reseña`,
+            },
+        };
+
+        try {
+            // 7. Usa el SDK de Admin de Firebase para entregar la notificación al dispositivo del autor.
+            await admin.messaging().send(message);
+            logger.log(
+                "Notificación de dislike enviada",
+                {
+                    reviewId,
+                    dislikerId,
+                    authorId
+                }
+            );
+        } catch (error) {
+            logger.error(
+                "Error al enviar la notificación de dislike",
                 error
             );
         }
@@ -459,6 +552,13 @@ exports.countReviewLikes = onDocumentWritten(
         "likes_count"
     )
 );
+exports.countReviewDislikes = onDocumentWritten(
+    "reviews/{reviewId}/dislikes/{userId}",
+    (event) => recountSubcollection(
+        event,
+        "dislikes_count"
+    )
+);
 exports.countReviewComments = onDocumentWritten(
     "reviews/{reviewId}/comments/{commentId}",
     (event) => recountSubcollection(
@@ -616,4 +716,203 @@ exports.syncCategoryNameInArticles = onDocumentUpdated(
             }
         );
     }
+);
+
+/**
+ * Borra las notas de usuarios que ya cumplieron 24 horas (adicional 5).
+ *
+ * La nota vive en los campos note_text y note_created_at de users/{userId}. La aplicación ya oculta
+ * las notas vencidas al mostrarlas; esta función solo limpia los datos una vez por hora para que no
+ * queden notas viejas guardadas.
+ */
+exports.removeExpiredUserNotes = onSchedule(
+    {
+        schedule: "0 * * * *",
+        timeZone: "America/Bogota"
+    },
+    async () => {
+        const cutoff = admin.firestore.Timestamp.fromMillis(
+            Date.now() - 24 * 60 * 60 * 1000
+        );
+        // Solo los usuarios con note_created_at aparecen en la consulta; al borrar el campo dejan
+        // de aparecer en la siguiente vuelta, igual que en removeExpiredReviewLocations.
+        const query = firestore.collection("users")
+            .where(
+                "note_created_at",
+                "<=",
+                cutoff
+            )
+            .limit(400);
+        let removed = 0;
+        while (true) {
+            const snapshot = await query.get();
+            if (snapshot.empty) break;
+            const batch = firestore.batch();
+            snapshot.docs.forEach((document) => {
+                batch.update(
+                    document.ref,
+                    {
+                        note_text: admin.firestore.FieldValue.delete(),
+                        note_created_at: admin.firestore.FieldValue.delete()
+                    }
+                );
+            });
+            await batch.commit();
+            removed += snapshot.size;
+        }
+        logger.log(
+            "Notas vencidas eliminadas",
+            { removed }
+        );
+    }
+);
+
+/**
+ * Confiabilidad de usuarios y reseñas (adicional 13).
+ *
+ * Las fórmulas están en reliability.js. Aquí se leen los datos, se calcula y se guardan los campos
+ * reliability_* en users/{userId} y en cada reseña activa del usuario. Los pesos y umbrales se
+ * pueden cambiar en config/reliability; si el documento no existe se usan los valores por defecto.
+ */
+async function loadReliabilityConfig() {
+    const config = await firestore.collection("config").doc("reliability").get();
+    return readConfig(config.exists ? config.data() : undefined);
+}
+
+function timestampMs(value) {
+    return value && typeof value.toMillis === "function" ? value.toMillis() : null;
+}
+
+/**
+ * Recalcula la confiabilidad de un usuario y de sus reseñas activas. Solo escribe lo que cambió,
+ * así las escrituras de esta función no vuelven a disparar recálculos.
+ *
+ * @param {number} userId ID numérico del usuario.
+ * @param {object} config Resultado de readConfig.
+ */
+async function recalculateUserReliability(userId, config) {
+    const userRef = firestore.collection("users").doc(String(userId));
+    const [user, reviews] = await Promise.all([
+        userRef.get(),
+        firestore.collection("reviews")
+            .where("user_id", "==", userId)
+            .where("is_active", "==", true)
+            .get()
+    ]);
+    if (!user.exists) return;
+
+    const votes = reviews.docs.map((review) => ({
+        likes: review.get("likes_count") || 0,
+        dislikes: review.get("dislikes_count") || 0,
+        createdAtMs: timestampMs(review.get("created_at"))
+    }));
+    const result = computeUserReliability({
+        reviews: votes,
+        accountCreatedAtMs: timestampMs(user.get("created_at")),
+        nowMs: Date.now()
+    }, config);
+
+    const userChanged = user.get("reliability_score") !== result.score ||
+        user.get("reliability_level") !== result.level ||
+        user.get("reliability_recency") !== result.recency ||
+        user.get("reliability_seniority") !== result.seniority ||
+        user.get("reliability_approval") !== result.approval;
+    if (userChanged) {
+        await userRef.update({
+            reliability_score: result.score,
+            reliability_level: result.level,
+            reliability_recency: result.recency,
+            reliability_seniority: result.seniority,
+            reliability_approval: result.approval,
+            reliability_updated_at: admin.firestore.FieldValue.serverTimestamp()
+        });
+    }
+
+    // Las reseñas anteriores también cambian cuando cambian la recencia o la antigüedad del autor.
+    const changedReviews = [];
+    reviews.docs.forEach((review, index) => {
+        const reviewResult = computeReviewReliability(votes[index], result, config);
+        if (review.get("reliability_score") !== reviewResult.score ||
+            review.get("reliability_level") !== reviewResult.level) {
+            changedReviews.push({ review, reviewResult });
+        }
+    });
+    for (let start = 0; start < changedReviews.length; start += BATCH_LIMIT) {
+        const batch = firestore.batch();
+        changedReviews.slice(start, start + BATCH_LIMIT).forEach(({ review, reviewResult }) => {
+            batch.update(review.ref, {
+                reliability_score: reviewResult.score,
+                reliability_level: reviewResult.level
+            });
+        });
+        await batch.commit();
+    }
+    return { userChanged, reviewsChanged: changedReviews.length };
+}
+
+/** Recalcula todos los usuarios, uno por uno, con la misma configuración. */
+async function recalculateAllReliability(reason) {
+    const config = await loadReliabilityConfig();
+    const users = await firestore.collection("users").select().get();
+    let usersChanged = 0;
+    let reviewsChanged = 0;
+    for (const user of users.docs) {
+        const userId = Number(user.id);
+        if (!Number.isInteger(userId) || userId <= 0) continue;
+        const result = await recalculateUserReliability(userId, config);
+        if (result?.userChanged) usersChanged++;
+        reviewsChanged += result?.reviewsChanged || 0;
+    }
+    logger.log(
+        "Confiabilidad recalculada",
+        { reason, users: users.size, usersChanged, reviewsChanged }
+    );
+}
+
+/**
+ * Recalcula al autor cuando una reseña se crea, se retira o cambian sus likes o dislikes.
+ *
+ * likes_count y dislikes_count los actualiza la app y los corrigen countReviewLikes y
+ * countReviewDislikes, así que basta con escuchar la reseña. Los campos reliability_* que escribe
+ * esta función no están en la comparación, por eso no se dispara en bucle.
+ */
+exports.recalculateReliabilityOnReviewChange = onDocumentWritten(
+    "reviews/{reviewId}",
+    async (event) => {
+        const before = event.data.before;
+        const after = event.data.after;
+        const fields = ["user_id", "is_active", "likes_count", "dislikes_count"];
+        if (before.exists && after.exists &&
+            fields.every((field) => before.get(field) === after.get(field))) {
+            return;
+        }
+        const userIds = new Set(
+            [before, after]
+                .filter((document) => document.exists)
+                .map((document) => document.get("user_id"))
+                .filter((userId) => Number.isInteger(userId) && userId > 0)
+        );
+        const config = await loadReliabilityConfig();
+        for (const userId of userIds) {
+            await recalculateUserReliability(userId, config);
+        }
+    }
+);
+
+/** Cuando se cambian los pesos o umbrales en config/reliability, se recalcula a todos. */
+exports.recalculateReliabilityOnConfigChange = onDocumentWritten(
+    "config/reliability",
+    () => recalculateAllReliability("config")
+);
+
+/**
+ * La recencia y la antigüedad cambian solas con el paso de los días, así que se recalcula a todos
+ * una vez al día, a las 3 a. m. de Bogotá.
+ */
+exports.recalculateReliabilityDaily = onSchedule(
+    {
+        schedule: "0 3 * * *",
+        timeZone: "America/Bogota"
+    },
+    () => recalculateAllReliability("daily")
 );

@@ -28,6 +28,8 @@ import com.example.devicersapp.ui.theme.ReviewContentText
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 import com.example.devicersapp.ui.utils.rating.RatingStars
 import com.example.devicersapp.ui.utils.review.ReviewActionsRow
+import com.example.devicersapp.ui.models.ReviewReliabilityInfo
+import com.example.devicersapp.ui.models.labelResId
 
 /**
  * Muestra el cuerpo de una reseña: su autor, su calificación, su texto y sus interacciones.
@@ -39,6 +41,10 @@ import com.example.devicersapp.ui.utils.review.ReviewActionsRow
  * @param onSendClick Acción solicitada al compartir la reseña.
  * @param isSaved Indica si la reseña ya está guardada en favoritos.
  * @param onSaveClick Acción solicitada al guardar o quitar de guardados.
+ * @param dislikes Cantidad de dislikes; si es nula, no se muestra el botón de dislike.
+ * @param isDisliked Indica si el usuario ya dio dislike.
+ * @param onDislikeClick Acción solicitada al dar o quitar el dislike.
+ * @param reliability Confiabilidad de la reseña; nula si aún no se ha calculado.
  * @param actions Acciones del autor alineadas al extremo derecho de su misma fila.
  */
 @Composable
@@ -50,6 +56,10 @@ fun ReviewDetail(
     onSendClick: () -> Unit = {},
     isSaved: Boolean = false, // <- RECIBE EL ESTADO DE GUARDADO
     onSaveClick: () -> Unit = {}, // <- RECIBE EL CLICK
+    dislikes: Int? = null,
+    isDisliked: Boolean = false,
+    onDislikeClick: () -> Unit = {},
+    reliability: ReviewReliabilityInfo? = null,
     actions: @Composable () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
@@ -140,8 +150,24 @@ fun ReviewDetail(
             isSaved = isSaved, // <- CONECTADO AL ROW
             onLikeClick = onLikeClick,
             onSendClick = onSendClick,
-            onSaveClick = onSaveClick // <- CONECTADO AL ROW
+            onSaveClick = onSaveClick, // <- CONECTADO AL ROW
+            dislikes = dislikes,
+            isDisliked = isDisliked,
+            onDislikeClick = onDislikeClick
         )
+
+        reliability?.let { info ->
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = stringResource(
+                    R.string.review_reliability,
+                    info.score,
+                    stringResource(info.level.labelResId())
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary
+            )
+        }
     }
 }
 

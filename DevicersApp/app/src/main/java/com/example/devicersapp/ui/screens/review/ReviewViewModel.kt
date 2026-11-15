@@ -8,7 +8,9 @@ import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.ChatRepository
 import com.example.devicersapp.data.repository.CommentLikeRepository
 import com.example.devicersapp.data.repository.CommentRepository
+import com.example.devicersapp.data.repository.ReliabilityRepository
 import com.example.devicersapp.data.repository.ReviewBookmarkRepository
+import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.data.repository.UserRepository
@@ -40,7 +42,9 @@ class ReviewViewModel @Inject constructor(
     private val reviewLikes: ReviewLikeRepository,
     private val reviewBookmarks: ReviewBookmarkRepository,
     private val commentLikes: CommentLikeRepository,
-    private val comments: CommentRepository
+    private val comments: CommentRepository,
+    private val reviewDislikes: ReviewDislikeRepository,
+    private val reliability: ReliabilityRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReviewState())
@@ -108,6 +112,7 @@ class ReviewViewModel @Inject constructor(
                         isBookmarked = isSaved
                     )
                 }
+                loadDislikesAndReliability(reviewId, currentId)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -118,6 +123,73 @@ class ReviewViewModel @Inject constructor(
                         error = R.string.review_load_error
                     )
                 }
+            }
+        }
+    }
+
+    /**
+     * Carga el dislike del usuario y la confiabilidad de la reseña (adicional 13). Va aparte de la
+     * carga principal: si falla, la reseña se sigue mostrando sin esos datos.
+     */
+    private fun loadDislikesAndReliability(reviewId: Int, userId: Int) {
+        viewModelScope.launch {
+            reviewDislikes.getDislikeStatus(reviewId, userId).onSuccess { status ->
+                _uiState.update { state ->
+                    if (state.review?.id != reviewId) state
+                    else state.copy(isDisliked = status.isDisliked, dislikes = status.dislikes)
+                }
+            }
+            reliability.getReviewReliability(reviewId).onSuccess { info ->
+                _uiState.update { state ->
+                    if (state.review?.id != reviewId) state else state.copy(reliability = info)
+                }
+            }
+        }
+    }
+
+    /**
+     * Da o quita el dislike de la reseña con confirmación remota. Like y dislike se excluyen:
+     * si la reseña tenía like, primero se quita con el mismo flujo del botón de like.
+     */
+    fun onDislikeClick() {
+        val current = _uiState.value
+        val review = current.review ?: return
+        val userId = currentUserId ?: return
+        if (current.dislikeInProgress || current.likeInProgress) return
+        val wasDisliked = current.isDisliked
+        _uiState.update {
+            it.copy(
+                isDisliked = !wasDisliked,
+                dislikes = (current.dislikes + if (wasDisliked) -1 else 1).coerceAtLeast(0),
+                dislikeInProgress = true
+            )
+        }
+        viewModelScope.launch {
+            if (!wasDisliked && review.isLiked) {
+                reviewLikes.sendReviewLike(review.id, userId).onSuccess { status ->
+                    _uiState.update { state ->
+                        state.copy(review = state.review?.copy(isLiked = status.isLiked, likes = status.likes))
+                    }
+                }
+            }
+            val result = reviewDislikes.sendReviewDislike(review.id, userId)
+            _uiState.update { state ->
+                result.fold(
+                    onSuccess = { status ->
+                        state.copy(
+                            isDisliked = status.isDisliked,
+                            dislikes = status.dislikes,
+                            dislikeInProgress = false
+                        )
+                    },
+                    onFailure = {
+                        state.copy(
+                            isDisliked = wasDisliked,
+                            dislikes = current.dislikes,
+                            dislikeInProgress = false
+                        )
+                    }
+                )
             }
         }
     }
@@ -152,7 +224,7 @@ class ReviewViewModel @Inject constructor(
         val current = _uiState.value
         val original = current.review ?: return
         val userId = currentUserId ?: return
-        if (current.likeInProgress) return
+        if (current.likeInProgress || current.dislikeInProgress) return
 
         _uiState.update {
             it.copy(
@@ -164,6 +236,12 @@ class ReviewViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
+            // Like y dislike se excluyen: al dar like se quita primero el dislike.
+            if (!original.isLiked && _uiState.value.isDisliked) {
+                reviewDislikes.sendReviewDislike(original.id, userId).onSuccess { status ->
+                    _uiState.update { it.copy(isDisliked = status.isDisliked, dislikes = status.dislikes) }
+                }
+            }
             val result = reviewLikes.sendReviewLike(
                 original.id,
                 userId

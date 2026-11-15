@@ -26,14 +26,14 @@ data class ActivityContent(
 ) {
     init {
         when (type) {
-            ActivityType.LIKE, ActivityType.COMMENT -> require(targetReviewId != null)
+            ActivityType.LIKE, ActivityType.DISLIKE, ActivityType.COMMENT -> require(targetReviewId != null)
             ActivityType.FOLLOW -> require(targetProfileId != null)
         }
     }
 }
 
 /** Distingue el tipo de evento de actividad para elegir su insignia y su color. */
-enum class ActivityType { LIKE, COMMENT, FOLLOW }
+enum class ActivityType { LIKE, DISLIKE, COMMENT, FOLLOW }
 
 /** Representa un grupo temporal de eventos de actividad dentro de la interfaz. */
 data class ActivityGroupContent(

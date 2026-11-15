@@ -7,6 +7,7 @@ import com.example.devicersapp.ui.models.ProductContent
 import com.example.devicersapp.ui.models.ReplyContent
 import com.example.devicersapp.ui.models.ReplyTarget
 import com.example.devicersapp.ui.models.ReviewContent
+import com.example.devicersapp.ui.models.ReviewReliabilityInfo
 
 /**
  * Representa el estado visible del detalle de una reseña.
@@ -15,6 +16,10 @@ import com.example.devicersapp.ui.models.ReviewContent
  * @param replyInProgress Indica que el comentario escrito se está publicando; bloquea el compositor.
  * @param replyError Mensaje que se muestra cuando no se pudo publicar el comentario.
  * @param replyTarget Comentario al que se está respondiendo, o null cuando se responde a la reseña.
+ * @param isDisliked Indica si el usuario dio dislike a la reseña.
+ * @param dislikes Cantidad de dislikes de la reseña.
+ * @param dislikeInProgress Indica que el dislike se está guardando; ignora toques repetidos.
+ * @param reliability Confiabilidad de la reseña; nula si aún no se ha calculado.
  */
 data class ReviewState(
     val windowSize: AppWindowSize = AppWindowSize.Compact,
@@ -37,5 +42,9 @@ data class ReviewState(
     val commentLikeError: Int? = null,
     val replyInProgress: Boolean = false,
     val replyError: Int? = null,
-    val replyTarget: ReplyTarget? = null
+    val replyTarget: ReplyTarget? = null,
+    val isDisliked: Boolean = false,
+    val dislikes: Int = 0,
+    val dislikeInProgress: Boolean = false,
+    val reliability: ReviewReliabilityInfo? = null
 )

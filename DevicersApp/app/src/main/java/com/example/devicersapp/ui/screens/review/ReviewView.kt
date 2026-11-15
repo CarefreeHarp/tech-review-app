@@ -86,6 +86,7 @@ fun ReviewView(
         onActionsMenuChange = viewModel::setActionsMenuExpanded,
         onShareReview = { viewModel.openReviewShare(reviewId) },
         onLikeClick = viewModel::onLikeClick,
+        onDislikeClick = viewModel::onDislikeClick,
         onSaveClick = viewModel::onBookmarkClick, // <- 3. AQUÍ SE CONECTA AL VIEWMODEL
         onCommentLikeClick = viewModel::onCommentLikeClick,
         onAuthorClick = onAuthorClick,
@@ -105,6 +106,7 @@ fun ReviewView(
  * Ensambla el producto, la reseña, las respuestas y el compositor.
  *
  * @param onLikeClick Acción solicitada al dar o quitar el like de la reseña.
+ * @param onDislikeClick Acción solicitada al dar o quitar el dislike de la reseña.
  * @param onReplyClick Acción solicitada al elegir "Responder" en un comentario; recibe su ID.
  * @param onCancelReply Acción solicitada para dejar de responder al comentario elegido.
  */
@@ -118,6 +120,7 @@ fun ReviewViewContent(
     onActionsMenuChange: (Boolean) -> Unit = {},
     onShareReview: () -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onDislikeClick: () -> Unit = {},
     onCommentLikeClick: (Int) -> Unit = {},
     onAuthorClick: (String) -> Unit = {},
     onReplyTextChange: (String) -> Unit,
@@ -195,6 +198,11 @@ fun ReviewViewContent(
                             },
                             onSendClick = if (state.isLocal) ({}) else onShareReview,
                             onLikeClick = onLikeClick,
+                            // Las reseñas locales de ejemplo no tienen dislikes ni confiabilidad.
+                            dislikes = if (state.isLocal) null else state.dislikes,
+                            isDisliked = state.isDisliked,
+                            onDislikeClick = onDislikeClick,
+                            reliability = state.reliability,
                             isSaved = state.isBookmarked,
                             onSaveClick = onSaveClick, //Nuevo
                             onProfileClick = onAuthorClick

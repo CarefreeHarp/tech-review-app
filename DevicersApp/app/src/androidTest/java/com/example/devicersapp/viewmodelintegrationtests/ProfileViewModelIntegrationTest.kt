@@ -2,6 +2,7 @@ package com.example.devicersapp.viewmodelintegrationtests
 
 import com.example.devicersapp.R
 import com.example.devicersapp.data.repository.FollowRepository
+import com.example.devicersapp.data.repository.ReliabilityRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.screens.profile.ProfileViewModel
 import com.google.common.truth.Truth.assertThat
@@ -26,6 +27,7 @@ class ProfileViewModelIntegrationTest {
 
     @Inject lateinit var userRepository: UserRepository
     @Inject lateinit var followRepository: FollowRepository
+    @Inject lateinit var reliabilityRepository: ReliabilityRepository
 
     private val scenario = ViewModelTestScenario()
     private lateinit var viewModel: ProfileViewModel
@@ -34,7 +36,7 @@ class ProfileViewModelIntegrationTest {
     fun setUp() = runBlocking {
         hiltRule.inject()
         scenario.create()
-        viewModel = ProfileViewModel(userRepository, followRepository)
+        viewModel = ProfileViewModel(userRepository, followRepository, reliabilityRepository)
     }
 
     @Test
