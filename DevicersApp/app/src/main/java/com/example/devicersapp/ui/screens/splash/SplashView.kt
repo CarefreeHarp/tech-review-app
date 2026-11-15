@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.splash
 
+import com.example.devicersapp.ui.screens.splash.components.SplashHolidayGreeting
 import com.example.devicersapp.ui.screens.splash.components.SplashLoading
 
 import androidx.compose.runtime.Composable
@@ -34,13 +35,23 @@ fun SplashView(
     )
 }
 
-/** Centra el indicador de carga mientras se determina el estado de autenticación. */
+/**
+ * Centra el indicador de carga mientras se determina el estado de autenticación;
+ * en una festividad, también muestra su saludo.
+ */
 @Composable
 fun SplashViewContent(
     state: SplashState,
     modifier: Modifier = Modifier
 ) {
-    SplashLoading(modifier)
+    if (state.holiday != null) {
+        SplashHolidayGreeting(
+            holiday = state.holiday,
+            modifier = modifier
+        )
+    } else {
+        SplashLoading(modifier)
+    }
 }
 
 /** Muestra una vista previa de la pantalla de bienvenida. */

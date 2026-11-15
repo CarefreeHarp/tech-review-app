@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- El enlace trae un código de un solo uso: no se envía a otros sitios ni se indexa la página. -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Devicers · Cuenta</title>
+  <style>
+    /* Tipografía de la app (Plus Jakarta Sans), copiada de res/font. */
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; font-display: swap;
+      src: url("../assets/fonts/plus_jakarta_sans_regular.ttf") format("truetype"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; font-display: swap;
+      src: url("../assets/fonts/plus_jakarta_sans_medium.ttf") format("truetype"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap;
+      src: url("../assets/fonts/plus_jakarta_sans_bold.ttf") format("truetype"); }
+
+    /* Paleta de Devicers: mismos valores que LightDevicersColors en Color.kt. */
+    :root {
+      color-scheme: light;
+      --primary: #770002;
+      --primary-text: #770002;
+      --focus: #770002;
+      --background: #F6EEE8;
+      --surface: #EDDECC;
+      --surface-secondary: #E6DDD2;
+      --text-primary: #211D1B;
+      --text-secondary: #6F6661;
+      --text-on-primary: #F6EEE8;
+      --border: #D5CAC0;
+      --error: #B3261E;
+    }
+    /* Modo oscuro: mismos valores que DarkDevicersColors en Color.kt. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --primary-text: #D98E91;
+        --focus: #D98E91;
+        --background: #1C1817;
+        --surface: #32241C;
+        --surface-secondary: #271B15;
+        --text-primary: #F6EEE8;
+        --text-secondary: #BCAFA9;
+        --border: #423B37;
+        --error: #FFB4AB;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--background);
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 8px;
+    }
+    header img { height: 36px; width: auto; }
+    main {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+    [hidden] { display: none !important; }
+
+    /* Escala tipográfica equivalente a AuthenticationTitleText y AuthenticationDescriptionText. */
+    h1 { margin: 0; font-size: 25px; line-height: 30px; font-weight: 700; }
+    /* El título recibe el foco al cambiar de vista solo para anunciarlo; no necesita contorno. */
+    h1:focus { outline: none; }
+    .description {
+      margin: 10px 0 0;
+      font-size: 16px;
+      line-height: 23px;
+      color: var(--text-secondary);
+    }
+    .description strong { color: var(--text-primary); font-weight: 500; word-break: break-all; }
+
+    /* Ícono circular de resultado; el burgundy confirma y el color de error avisa. */
+    .status-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      background: var(--primary);
+      color: var(--text-on-primary);
+    }
+    .status-icon.is-error { background: var(--surface-secondary); color: var(--error); border: 1.5px solid var(--error); }
+    .status-icon svg { width: 28px; height: 28px; }
+
+    /* Indicador de carga mientras Firebase valida el código del enlace. */
+    .spinner {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary-text);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
+
+    /* Campos equivalentes a AuthenticationField: superficie crema, borde suave y radio de 12 dp. */
+    form { margin-top: 32px; }
+    .field + .field { margin-top: 18px; }
+    label { display: block; margin-bottom: 5px; font-size: 14px; line-height: 19px; font-weight: 500; }
+    .input-wrap { position: relative; }
+    input {
+      width: 100%;
+      height: 56px;
+      padding: 0 84px 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 16px;
+    }
+    input:focus { outline: none; border: 2px solid var(--focus); padding-left: 15px; }
+    .toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: none;
+      padding: 8px;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .toggle:focus-visible { outline: 2px solid var(--focus); border-radius: 8px; }
+    .hint { margin: 12px 0 0; font-size: 14px; line-height: 19px; color: var(--text-secondary); }
+    /* Si la regla no se cumple, la misma pista se resalta en vez de repetirla en otro recuadro. */
+    .hint.is-error { color: var(--error); font-weight: 500; }
+
+    /* Recuadro de error equivalente a AccessAuthenticationError. */
+    .message {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--error);
+      background: var(--surface-secondary);
+      color: var(--error);
+      font-size: 14px;
+      line-height: 19px;
+    }
+
+    /* Botón principal equivalente a PrimaryButton. */
+    .button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 52px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--text-on-primary);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .button:disabled { opacity: 0.7; cursor: progress; }
+    .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .note {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 19px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <!-- El logo cambia con el tema, como AuthenticationHeader en la app. -->
+    <picture>
+      <source srcset="../assets/logo_oscuro.png" media="(prefers-color-scheme: dark)">
+      <img src="../assets/logo_claro.png" alt="Devicers" width="167" height="36">
+    </picture>
+  </header>
+
+  <main>
+    <!-- Validando el enlace. -->
+    <section id="view-loading" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Un momento…</h1>
+      <p class="description">Estamos revisando tu enlace.</p>
+    </section>
+
+    <!-- Formulario de contraseña nueva. -->
+    <section id="view-reset" hidden>
+      <h1>Crea una contraseña nueva</h1>
+      <p class="description">Para la cuenta <strong id="reset-email"></strong></p>
+      <form id="reset-form" novalidate>
+        <div class="field">
+          <label for="password">Contraseña nueva</label>
+          <div class="input-wrap">
+            <input id="password" type="password" autocomplete="new-password" required>
+            <button class="toggle" type="button" data-target="password" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirmation">Repite tu contraseña</label>
+          <div class="input-wrap">
+            <input id="confirmation" type="password" autocomplete="new-password" required>
+            <button class="toggle" type="button" data-target="confirmation" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="hint" id="reset-hint">Debe tener al menos 6 caracteres y 3 números.</p>
+        <div id="reset-error" class="message" role="alert" hidden></div>
+        <button id="reset-submit" class="button" type="submit">Guardar contraseña</button>
+      </form>
+    </section>
+
+    <!-- Resultado exitoso de cualquier acción. -->
+    <section id="view-success" hidden>
+      <div class="status-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <h1 id="success-title"></h1>
+      <p class="description" id="success-description"></p>
+      <p class="note">Ya puedes cerrar esta página y volver a Devicers.</p>
+    </section>
+
+    <!-- Enlace vencido, usado o inválido, o cualquier otro fallo. -->
+    <section id="view-error" hidden>
+      <div class="status-icon is-error" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.75 4h2.5v10.5h-2.5zm0 13h2.5v2.75h-2.5z"/></svg>
+      </div>
+      <h1>No pudimos completar la acción</h1>
+      <p class="description" id="error-description"></p>
+      <p class="note">Puedes pedir un enlace nuevo desde la app: en «¿Olvidaste tu contraseña?» o en el aviso de verificación de tu perfil.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import {
+      getAuth,
+      applyActionCode,
+      checkActionCode,
+      verifyPasswordResetCode,
+      confirmPasswordReset
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    // Configuración de la app web registrada en el proyecto devicers-d04dd.
+    // Es pública por diseño: identifica el proyecto, no da acceso a datos (Configuración → Tus apps → Devicers Web).
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNpWaTsK7J3IUvbbw8N70FvRZduMAQFMQ",
+      authDomain: "devicers-d04dd.firebaseapp.com",
+      projectId: "devicers-d04dd"
+    };
+
+    // Misma regla que el registro de la app: 6 caracteres como mínimo y al menos 3 números.
+    const PASSWORD_REGEX = /^(?=(?:.*\d){3,}).{6,}$/;
+
+    const ERROR_MESSAGES = {
+      "auth/expired-action-code": "El enlace expiró. Pide uno nuevo desde la app.",
+      "auth/invalid-action-code": "El enlace no es válido o ya se usó. Pide uno nuevo desde la app.",
+      "auth/user-disabled": "Esta cuenta está deshabilitada.",
+      "auth/user-not-found": "La cuenta asociada a este enlace ya no existe.",
+      "auth/weak-password": "La contraseña es demasiado débil. Prueba con una más larga.",
+      "auth/network-request-failed": "No hay conexión. Revisa tu red e inténtalo nuevamente.",
+      "auth/too-many-requests": "Se realizaron demasiados intentos. Espera un momento antes de volver a intentarlo.",
+      "missing-config": "Esta página todavía no está configurada. Avísale al equipo de Devicers.",
+      "missing-code": "El enlace está incompleto. Ábrelo de nuevo desde el correo."
+    };
+    const DEFAULT_ERROR = "Ocurrió un error inesperado. Inténtalo nuevamente.";
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+    const oobCode = params.get("oobCode");
+    // Vista previa local para revisar el diseño sin un enlace real: ?preview=verifyEmail, resetPassword, error…
+    const preview = params.get("preview");
+
+    const $ = (id) => document.getElementById(id);
+
+    /** Muestra solo la sección indicada y mueve el foco a su título para los lectores de pantalla. */
+    function show(viewId) {
+      for (const view of document.querySelectorAll("main > section")) {
+        view.hidden = view.id !== viewId;
+      }
+      const title = $(viewId).querySelector("h1");
+      title.setAttribute("tabindex", "-1");
+      title.focus({ preventScroll: true });
+    }
+
+    /** Muestra el resultado exitoso con textos asignados como texto plano, nunca como HTML. */
+    function showSuccess(title, description) {
+      $("success-title").textContent = title;
+      $("success-description").textContent = description;
+      show("view-success");
+    }
+
+    function messageFor(error) {
+      return ERROR_MESSAGES[error?.code] ?? DEFAULT_ERROR;
+    }
+
+    function showError(error) {
+      $("error-description").textContent = messageFor(error);
+      show("view-error");
+    }
+
+    // Alterna la visibilidad de cada campo de contraseña, como el ícono del ojo en la app.
+    for (const toggle of document.querySelectorAll(".toggle")) {
+      toggle.addEventListener("click", () => {
+        const input = $(toggle.dataset.target);
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Ocultar" : "Mostrar";
+        toggle.setAttribute("aria-pressed", String(visible));
+      });
+    }
+
+    /**
+     * Prepara el formulario de contraseña nueva. La acción recibida guarda la contraseña;
+     * en la vista previa no se llama a Firebase.
+     */
+    function showResetForm(email, savePassword) {
+      $("reset-email").textContent = email;
+      show("view-reset");
+
+      $("reset-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = $("password").value;
+        const confirmation = $("confirmation").value;
+        const errorBox = $("reset-error");
+        const submit = $("reset-submit");
+
+        const meetsRule = PASSWORD_REGEX.test(password);
+        $("reset-hint").classList.toggle("is-error", !meetsRule);
+        const mismatch = meetsRule && password !== confirmation;
+        errorBox.hidden = !mismatch;
+        errorBox.textContent = mismatch ? "Las contraseñas deben coincidir." : "";
+        if (!meetsRule || mismatch) {
+          $(meetsRule ? "confirmation" : "password").focus();
+          return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = "Guardando…";
+        try {
+          await savePassword(password);
+          showSuccess(
+            "Contraseña actualizada",
+            "Ya puedes iniciar sesión en Devicers con tu contraseña nueva."
+          );
+        } catch (error) {
+          // Si el enlace venció mientras se escribía, el error se muestra en el mismo formulario.
+          errorBox.textContent = messageFor(error);
+          errorBox.hidden = false;
+          submit.disabled = false;
+          submit.textContent = "Guardar contraseña";
+        }
+      });
+    }
+
+    /** Vistas de ejemplo para revisar el diseño localmente sin consumir códigos reales. */
+    function runPreview(view) {
+      const examples = {
+        loading: () => show("view-loading"),
+        resetPassword: () => showResetForm("usuario@correo.com", async () => {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+        }),
+        verifyEmail: () => showSuccess(
+          "¡Correo verificado!",
+          "Tu cuenta ya está verificada. Abre tu perfil en Devicers para ver la palomita junto a tu foto."
+        ),
+        recoverEmail: () => showSuccess(
+          "Recuperamos tu correo",
+          "Tu cuenta vuelve a usar usuario@correo.com. Si no pediste el cambio, restablece tu contraseña."
+        ),
+        error: () => showError({ code: "auth/expired-action-code" })
+      };
+      (examples[view] ?? examples.error)();
+    }
+
+    /** Atiende el modo que Firebase indica en el enlace; la URL de acción es la misma para todos. */
+    async function handleAction() {
+      if (preview) return runPreview(preview);
+      if (!oobCode) return showError({ code: "missing-code" });
+      if (firebaseConfig.apiKey.startsWith("COMPLETAR")) return showError({ code: "missing-config" });
+
+      const auth = getAuth(initializeApp(firebaseConfig));
+      auth.languageCode = "es";
+
+      try {
+        switch (mode) {
+          case "resetPassword": {
+            // Primero se valida el código; la contraseña se guarda al enviar el formulario.
+            const email = await verifyPasswordResetCode(auth, oobCode);
+            showResetForm(email, (password) => confirmPasswordReset(auth, oobCode, password));
+            break;
+          }
+          case "verifyEmail": {
+            await applyActionCode(auth, oobCode);
+            showSuccess(
+              "¡Correo verificado!",
+              "Tu cuenta ya está verificada. Abre tu perfil en Devicers para ver la palomita junto a tu foto."
+            );
+            break;
+          }
+          case "recoverEmail": {
+            // Revierte un cambio de correo no autorizado y devuelve la dirección anterior.
+            const info = await checkActionCode(auth, oobCode);
+            await applyActionCode(auth, oobCode);
+            showSuccess(
+              "Recuperamos tu correo",
+              `Tu cuenta vuelve a usar ${info.data.email}. Si no pediste el cambio, restablece tu contraseña.`
+            );
+            break;
+          }
+          case "verifyAndChangeEmail": {
+            const info = await checkActionCode(auth, oobCode);
+            await applyActionCode(auth, oobCode);
+            showSuccess("Correo actualizado", `Tu cuenta ahora usa ${info.data.email}.`);
+            break;
+          }
+          default:
+            showError({ code: "auth/invalid-action-code" });
+        }
+      } catch (error) {
+        showError(error);
+      }
+    }
+
+    handleAction();
+  </script>
+</body>
+</html>

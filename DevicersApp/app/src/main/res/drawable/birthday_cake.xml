@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Torta de cumpleaños del saludo; es una ilustración con sus propios colores, por eso no se tiñe en Compose. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Plato -->
+    <path
+        android:fillColor="#FFB0BEC5"
+        android:pathData="M6,41h36a2,2 0,0 1,2 2a2,2 0,0 1,-2 2h-36a2,2 0,0 1,-2 -2a2,2 0,0 1,2 -2z" />
+    <!-- Piso inferior y su franja de crema -->
+    <path
+        android:fillColor="#FFD7A86E"
+        android:pathData="M9,28h30v13h-30z" />
+    <path
+        android:fillColor="#FFFFF3E0"
+        android:pathData="M9,35h30v2h-30z" />
+    <!-- Piso superior -->
+    <path
+        android:fillColor="#FFD7A86E"
+        android:pathData="M15,18h18v8h-18z" />
+    <!-- Glaseado del piso inferior, con gotas -->
+    <path
+        android:fillColor="#FFF48FB1"
+        android:pathData="M8,27a2,2 0,0 1,2 -2h28a2,2 0,0 1,2 2v3q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0z" />
+    <!-- Glaseado del piso superior -->
+    <path
+        android:fillColor="#FFF48FB1"
+        android:pathData="M14,19a2,2 0,0 1,2 -2h16a2,2 0,0 1,2 2v2q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0q-2,3 -4,0z" />
+    <!-- Grageas -->
+    <path
+        android:fillColor="#FF42A5F5"
+        android:pathData="M13,39a1,1 0,1 0,2 0a1,1 0,1 0,-2 0z" />
+    <path
+        android:fillColor="#FFFFCA28"
+        android:pathData="M19,32a1,1 0,1 0,2 0a1,1 0,1 0,-2 0z" />
+    <path
+        android:fillColor="#FF66BB6A"
+        android:pathData="M26,39a1,1 0,1 0,2 0a1,1 0,1 0,-2 0z" />
+    <path
+        android:fillColor="#FFAB47BC"
+        android:pathData="M32,32a1,1 0,1 0,2 0a1,1 0,1 0,-2 0z" />
+    <!-- Velas -->
+    <path
+        android:fillColor="#FF64B5F6"
+        android:pathData="M17.5,10h3v7h-3z" />
+    <path
+        android:fillColor="#FFFFD54F"
+        android:pathData="M22.5,9h3v8h-3z" />
+    <path
+        android:fillColor="#FF81C784"
+        android:pathData="M27.5,10h3v7h-3z" />
+    <!-- Llamas -->
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M19,4c1.5,1.6 2,2.6 2,3.4a2,2 0,0 1,-4 0c0,-0.8 0.5,-1.8 2,-3.4z" />
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M24,3c1.5,1.6 2,2.6 2,3.4a2,2 0,0 1,-4 0c0,-0.8 0.5,-1.8 2,-3.4z" />
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M29,4c1.5,1.6 2,2.6 2,3.4a2,2 0,0 1,-4 0c0,-0.8 0.5,-1.8 2,-3.4z" />
+</vector>

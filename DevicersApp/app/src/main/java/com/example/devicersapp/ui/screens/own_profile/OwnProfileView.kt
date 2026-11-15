@@ -168,12 +168,13 @@ fun OwnProfileViewContent(
                         reliability = state.reliability,
                         modifier = Modifier.padding(horizontal = state.editButtonHorizontalPadding),
                         isVerified = profile.isVerified,
+                        isAdmin = profile.isAdmin,
                         expanded = state.reliabilityExpanded,
                         onToggle = onReliabilityToggle
                     )
 
                     // Solo las cuentas de correo y contraseña sin verificar ven el aviso; las sociales llegan verificadas.
-                    if (!state.isEmailVerified) {
+                    if (!state.isEmailVerified && !state.isAdmin) {
                         Spacer(modifier = Modifier.height(16.dp))
                         EmailVerificationNotice(
                             isSending = state.verificationEmailSending,

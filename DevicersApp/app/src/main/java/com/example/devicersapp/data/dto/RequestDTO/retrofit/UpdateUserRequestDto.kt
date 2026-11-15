@@ -2,7 +2,11 @@ package com.example.devicersapp.data.dto.RequestDTO.retrofit
 
 import com.example.devicersapp.ui.models.UserChanges
 
-/** Campos editables; Gson omite null para conservar el valor existente. */
+/**
+ * Campos editables; Gson omite null para conservar el valor existente.
+ *
+ * La fecha de nacimiento no se envía: solo existe en Firestore y Express rechaza los campos que no conoce.
+ */
 data class UpdateUserRequestDto(
     val username: String?,
     val biography: String?,

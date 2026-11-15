@@ -19,7 +19,9 @@ data class UserFirestoreDto(
     val followers_count: Int = 0,
     val follows_count: Int = 0,
     val review_bookmarks_count: Int = 0,
-    val email_verified: Boolean = false
+    val email_verified: Boolean = false,
+    val is_admin: Boolean = false,
+    val birth_date: String? = null
 )
 
 /** Decodifica el documento sin consultas implícitas a otras colecciones. */
@@ -43,7 +45,12 @@ internal fun Map<String, Any?>.toUserFirestoreDto(): UserFirestoreDto = UserFire
     follows_count = optionalInteger("follows_count") ?: 0,
     review_bookmarks_count = optionalInteger("review_bookmarks_count") ?: 0,
     // Los perfiles creados antes de la verificación no tienen el campo y se tratan como no verificados.
-    email_verified = if (get("email_verified") == null) false else flag("email_verified")
+    email_verified = if (get("email_verified") == null) false else flag("email_verified"),
+    // Solo los administradores tienen el campo; el resto de los perfiles se tratan como usuarios normales.
+    is_admin = if (get("is_admin") == null) false else flag("is_admin"),
+    // Se lee con tolerancia: si alguien la guarda en la consola con otro tipo (por ejemplo, timestamp),
+    // se ignora en lugar de romper todas las consultas de usuarios.
+    birth_date = get("birth_date") as? String
 )
 
 /** Traduce el transporte al modelo común conservando campos y referencias. */
@@ -61,7 +68,9 @@ fun UserFirestoreDto.toUserInfo(): UserInfo = UserInfo(
     followersCount = followers_count,
     followsCount = follows_count,
     reviewBookmarksCount = review_bookmarks_count,
-    isEmailVerified = email_verified
+    isEmailVerified = email_verified,
+    isAdmin = is_admin,
+    birthDate = birth_date
 )
 
 /** Proyecta el mismo documento a una identidad pública sin otro DTO redundante. */
@@ -70,5 +79,6 @@ fun UserFirestoreDto.toUserSummary() = UserSummary(
     username,
     biography,
     profile_image_url,
-    email_verified
+    email_verified || is_admin,
+    isBirthdayToday(birth_date)
 )

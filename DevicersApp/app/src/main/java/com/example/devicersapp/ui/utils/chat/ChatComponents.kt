@@ -57,7 +57,8 @@ fun ChatListItem(
                 avatarResId = R.drawable.no_pfp_icon,
                 imageUrl = chat.participant.profileImageUrl,
                 modifier = Modifier.size(52.dp),
-                isVerified = chat.participant.isEmailVerified
+                isVerified = chat.participant.isEmailVerified,
+                isBirthday = chat.participant.isBirthdayToday
             )
             Column(
                 Modifier.weight(1f),
@@ -120,7 +121,8 @@ fun SharedReviewCard(
                     avatarResId = R.drawable.no_pfp_icon,
                     imageUrl = review.author.profileImageUrl,
                     modifier = Modifier.size(28.dp),
-                    isVerified = review.author.isEmailVerified
+                    isVerified = review.author.isEmailVerified,
+                    isBirthday = review.author.isBirthdayToday
                 )
                 Text(
                     review.author.username.asUserHandle(),

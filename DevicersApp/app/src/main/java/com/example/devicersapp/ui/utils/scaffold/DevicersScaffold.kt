@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.Holiday
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.navigation.BottomNavigationBar
@@ -45,6 +46,8 @@ import kotlinx.coroutines.launch
  * @param topBarUserHandle Alias dinámico de la cuenta autenticada que sustituye el recurso cuando existe.
  * @param topBarProfileImageUrl URL de la foto del usuario autenticado para encabezados que la muestran.
  * @param topBarProfileVerified Indica si el usuario autenticado verificó su correo, para su foto del encabezado.
+ * @param topBarProfileBirthday Indica si hoy es el cumpleaños del usuario autenticado, para su foto del encabezado.
+ * @param topBarHoliday Festividad cuyo adorno decora el logo del encabezado del Home, o `null`.
  * @param modifier Modificador aplicado al contenedor principal.
  * @param onNavigationItemClick Acción solicitada al seleccionar un elemento de navegación.
  * @param onTopBarBackClick Acción solicitada por una barra superior con regreso interactivo.
@@ -52,6 +55,7 @@ import kotlinx.coroutines.launch
  * @param onEditProfileClick Edición habilitada por navegación solo para el perfil de sesión.
  * @param onSavedReviewsClick Abre los guardados desde la barra lateral del perfil propio.
  * @param onUserPreferencesClick Abre la pantalla independiente de preferencias.
+ * @param onAdminPanelClick Abre el panel de administración; navegación solo lo entrega a administradores.
  * @param content Contenido principal de la pantalla.
  * @param topBarUserId Identificador del usuario mostrado en la barra de perfil.
  */
@@ -65,6 +69,8 @@ fun DevicersScaffold(
     topBarUserHandle: String? = null,
     topBarProfileImageUrl: String? = null,
     topBarProfileVerified: Boolean = false,
+    topBarProfileBirthday: Boolean = false,
+    topBarHoliday: Holiday? = null,
     topBarUserId: String? = null,
     modifier: Modifier = Modifier,
     onNavigationItemClick: (String) -> Unit = {},
@@ -73,6 +79,7 @@ fun DevicersScaffold(
     onEditProfileClick: (() -> Unit)? = null,
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
+    onAdminPanelClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
     homeContentWidthFraction: Float = 1f,
     hasUnseenNotifications: Boolean = false,
@@ -121,6 +128,9 @@ fun DevicersScaffold(
                         },
                         onUserPreferencesClick = onUserPreferencesClick?.let { preferences ->
                             { closeProfileDrawerAndRun(preferences) }
+                        },
+                        onAdminPanelClick = onAdminPanelClick?.let { adminPanel ->
+                            { closeProfileDrawerAndRun(adminPanel) }
                         }
                     )
                 }
@@ -160,7 +170,8 @@ fun DevicersScaffold(
                                 TopBarStyle.Home -> HomeTopBar(
                                     hasUnseenNotifications,
                                     onNotificationsClick,
-                                    contentWidthFraction = homeContentWidthFraction
+                                    contentWidthFraction = homeContentWidthFraction,
+                                    holiday = topBarHoliday
                                 )
 
                                 TopBarStyle.Profile -> ProfileTopBar(
@@ -225,11 +236,27 @@ fun DevicersScaffold(
                                     onTopBarBackClick
                                 )
 
+                                TopBarStyle.AdminPanel -> TitleTopBar(
+                                    R.string.admin_panel_title,
+                                    onTopBarBackClick
+                                )
+
+                                TopBarStyle.AdminProducts -> TitleTopBar(
+                                    R.string.admin_products_title,
+                                    onTopBarBackClick
+                                )
+
+                                TopBarStyle.ProductForm -> TitleTopBar(
+                                    R.string.product_form_title,
+                                    onTopBarBackClick
+                                )
+
                                 TopBarStyle.Activity -> ActivityTopBar(
                                     onProfileClick = onProfileClick,
                                     profileImageUrl = topBarProfileImageUrl,
                                     profileId = topBarUserId,
-                                    isProfileVerified = topBarProfileVerified
+                                    isProfileVerified = topBarProfileVerified,
+                                    isProfileBirthday = topBarProfileBirthday
                                 )
 
                                 null -> Unit

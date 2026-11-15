@@ -91,7 +91,7 @@ function weightedScore(recency, seniority, approval, config) {
  * @returns {{score:number, level:string, recency:number, seniority:number, approval:number}}
  *   recency, seniority y approval van de 0 a 100, igual que score.
  */
-function computeUserReliability({ reviews, accountCreatedAtMs, nowMs, isVerified }, config) {
+function computeUserReliability({ reviews, accountCreatedAtMs, nowMs, isVerified, isAdmin }, config) {
     const lastReviewMs = reviews.reduce(
         (latest, review) => review.createdAtMs != null && review.createdAtMs > latest
             ? review.createdAtMs
@@ -112,7 +112,7 @@ function computeUserReliability({ reviews, accountCreatedAtMs, nowMs, isVerified
     const dislikes = reviews.reduce((sum, review) => sum + Math.max(0, review.dislikes || 0), 0);
     const approval = approvalOf(likes, dislikes, config);
 
-    const score = Math.min(
+    const score = isAdmin === true ? 100 : Math.min(
         100,
         weightedScore(recency, seniority, approval, config) +
             (isVerified === true ? VERIFIED_BONUS_POINTS : 0)

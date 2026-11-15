@@ -89,7 +89,8 @@ fun ProfileHeader(
             profileId = profile.id,
             imageUrl = profileImageUrl ?: profile.imageUrl,
             modifier = Modifier.size(84.dp),
-            isVerified = profile.isVerified
+            isVerified = profile.isVerified,
+            isBirthday = profile.isBirthday
         )
 
         Spacer(modifier = Modifier.height(14.dp))

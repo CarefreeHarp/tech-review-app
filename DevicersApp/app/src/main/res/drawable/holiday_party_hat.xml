@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gorro de fiesta que se coloca sobre el logo en Año Nuevo; conserva sus propios colores. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Cono -->
+    <path
+        android:fillColor="#FF7E57C2"
+        android:pathData="M24,6L38,40H10Z" />
+    <!-- Franjas -->
+    <path
+        android:fillColor="#FFFFCA28"
+        android:pathData="M19.88,16L28.12,16L29.76,20L18.24,20Z" />
+    <path
+        android:fillColor="#FFFFCA28"
+        android:pathData="M14.94,28L33.06,28L34.7,32L13.3,32Z" />
+    <!-- Borde inferior -->
+    <path
+        android:fillColor="#FFFFCA28"
+        android:pathData="M10,38h28a2,2 0,0 1,2 2a2,2 0,0 1,-2 2h-28a2,2 0,0 1,-2 -2a2,2 0,0 1,2 -2z" />
+    <!-- Pompón -->
+    <path
+        android:fillColor="#FFFF7043"
+        android:pathData="M20.5,6a3.5,3.5 0,1 0,7 0a3.5,3.5 0,1 0,-7 0z" />
+</vector>

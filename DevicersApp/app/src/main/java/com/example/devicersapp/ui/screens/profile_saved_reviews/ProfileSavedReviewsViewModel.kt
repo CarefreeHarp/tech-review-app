@@ -21,7 +21,8 @@ import javax.inject.Inject
 class ProfileSavedReviewsViewModel @Inject constructor(
     private val users: UserRepository,
     private val bookmarks: ReviewBookmarkRepository,
-    private val reviews: ReviewRepository
+    private val reviews: ReviewRepository,
+    private val celebrations: CelebrationRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSavedReviewsState())
     val uiState: StateFlow<ProfileSavedReviewsState> = _uiState
@@ -63,12 +64,16 @@ class ProfileSavedReviewsViewModel @Inject constructor(
                 val saved = bookmarks.getReviewBookmarks(user.id).map {
                     reviews.getReviewDetail(it.reviewId).getOrThrow().toReviewContent()
                 }
+                val content = user.toProfileContent(
+                    profile.reviews.size,
+                    profile.followerCount,
+                    profile.followingCount
+                )
                 _uiState.update {
                     it.copy(
-                        profile = user.toProfileContent(
-                            profile.reviews.size,
-                            profile.followerCount,
-                            profile.followingCount
+                        // Es el perfil propio, así que también muestra la torta simulada por el administrador.
+                        profile = content.copy(
+                            isBirthday = content.isBirthday || celebrations.isBirthdayPreviewEnabled()
                         ),
                         profileImageUrl = user.profileImageUrl,
                         email = user.email,

@@ -71,10 +71,11 @@ fun FeedReviewItem(
     val colors = LocalDevicersColors.current
     val compactHeader = state.windowSize == AppWindowSize.Compact
     val headerScale = if (state.windowSize == AppWindowSize.Large) 1.5f else 1f
+    val imageScale = if (state.windowSize == AppWindowSize.Intermediate) 1.2f else headerScale
     val productImageModifier = Modifier
         .size(
-            width = 108.dp * headerScale,
-            height = 132.dp * headerScale
+            width = 108.dp * imageScale,
+            height = 132.dp * imageScale
         )
         .clip(RoundedCornerShape(16.dp * headerScale))
         .clickable(onClick = onProductClick)
@@ -135,7 +136,8 @@ fun FeedReviewItem(
                             userId = review.authorId,
                             imageUrl = review.authorImage,
                             modifier = Modifier.size(34.dp * headerScale),
-                            isVerified = review.authorIsVerified
+                            isVerified = review.authorIsVerified,
+                            isBirthday = review.authorIsBirthday
                         )
                         Spacer(modifier = Modifier.width(9.dp * headerScale))
                         Text(

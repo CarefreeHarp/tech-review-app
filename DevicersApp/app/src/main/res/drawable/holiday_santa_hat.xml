@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gorro navideño que se coloca sobre el logo en Navidad; conserva sus propios colores. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Cuerpo rojo que cae hacia la derecha -->
+    <path
+        android:fillColor="#FFE53935"
+        android:pathData="M8,34C9,22 16,10 28,9C34,8.5 38,11 40,16L41,22C38,19 35,18 33,19C35,24 37,29 40,34Z" />
+    <!-- Sombra del pliegue -->
+    <path
+        android:fillColor="#FFC62828"
+        android:pathData="M33,19C35,24 37,29 40,34L35,34C33,29 31,24 30,20C31,19.3 32,19 33,19Z" />
+    <!-- Borde blanco -->
+    <path
+        android:fillColor="#FFFAFAFA"
+        android:strokeColor="#FFE0E0E0"
+        android:strokeWidth="1"
+        android:pathData="M6,31h36a4,4 0,0 1,4 4a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4a4,4 0,0 1,4 -4z" />
+    <!-- Pompón -->
+    <path
+        android:fillColor="#FFFAFAFA"
+        android:strokeColor="#FFE0E0E0"
+        android:strokeWidth="1"
+        android:pathData="M36.5,23a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0z" />
+</vector>

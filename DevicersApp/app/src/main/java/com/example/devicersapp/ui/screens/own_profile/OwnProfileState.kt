@@ -34,5 +34,7 @@ data class OwnProfileState(
     @param:StringRes val verificationMessageResId: Int? = null,
     val verificationErrorMessage: String? = null,
     val reliabilityExpanded: Boolean = false,
-    val reliability: UserReliabilityInfo? = null
+    val reliability: UserReliabilityInfo? = null,
+    // Muestra el acceso al panel de administración en las opciones del perfil.
+    val isAdmin: Boolean = false
 )

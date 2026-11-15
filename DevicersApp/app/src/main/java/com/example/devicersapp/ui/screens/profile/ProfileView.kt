@@ -174,6 +174,7 @@ fun ProfileViewContent(
                     ReliabilityMeter(
                         reliability = state.reliability,
                         isVerified = profile.isVerified,
+                        isAdmin = profile.isAdmin,
                         expanded = state.reliabilityExpanded,
                         onToggle = onReliabilityToggle
                     )

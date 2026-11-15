@@ -34,6 +34,10 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
 import com.example.devicersapp.data.repository.ReviewBookmarkRepository
+import com.example.devicersapp.data.repository.CelebrationRepository
+import com.example.devicersapp.ui.models.UserInfo
+import com.example.devicersapp.ui.models.isBirthday
+import java.time.LocalDate
 
 /** Conserva y modifica el estado de la pantalla principal. */
 @HiltViewModel
@@ -45,7 +49,8 @@ class HomeViewModel @Inject constructor(
     private val reviewBookmarks: ReviewBookmarkRepository, // <- AQUÍ SE DECLARA
     private val notifications: NotificationRepository,
     private val chats: ChatRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val celebrations: CelebrationRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeState(isLoading = true))
@@ -62,6 +67,16 @@ class HomeViewModel @Inject constructor(
     private var followedAuthorIds: Set<Int>? = null
     private var savedReviewIds: Set<Int> = emptySet()
 
+    /** Muestra la confirmación después de regresar de una solicitud guardada. */
+    fun showProductRequestConfirmation() {
+        _uiState.update { it.copy(showProductRequestConfirmation = true) }
+    }
+
+    /** Cierra la confirmación para permitir el uso de Inicio. */
+    fun dismissProductRequestConfirmation() {
+        _uiState.update { it.copy(showProductRequestConfirmation = false) }
+    }
+
     /** Clasifica el ancho comunicado por la vista sin recargar datos ni alterar las interacciones. */
     fun onWindowWidthChanged(width: Dp) {
         val windowSize = AppWindowSize.fromWidth(width)
@@ -75,8 +90,33 @@ class HomeViewModel @Inject constructor(
 
     /** Recarga Para ti o reinicia la escucha de Siguiendo al volver a Home. */
     fun onResume() {
+        // Va primero: no depende de la red, así que el adorno aparece aunque el feed tarde o falle.
+        checkHoliday()
         loadFeed()
         if (BackendConfig.USE_FIRESTORE) checkNotifications()
+    }
+
+    /**
+     * Recalcula la festividad con la fecha del teléfono cada vez que el Home vuelve a primer plano,
+     * así que cambiar la fecha en Ajustes se refleja al regresar a la app sin cerrarla.
+     * La lluvia de adornos solo se pide la primera vez desde que se abrió la app.
+     */
+    private fun checkHoliday() {
+        val holiday = celebrations.currentHoliday(LocalDate.now())
+        val shouldPlay = holiday != null && !celebrations.wasHolidayAnimationPlayed()
+        if (shouldPlay) celebrations.markHolidayAnimationPlayed()
+        _uiState.update {
+            it.copy(
+                holiday = holiday,
+                // Una lluvia en curso no se interrumpe al volver; una ya terminada no se repite.
+                playHolidayAnimation = it.playHolidayAnimation || shouldPlay
+            )
+        }
+    }
+
+    /** Retira la lluvia de adornos al terminar, para que no se repita al volver al Home. */
+    fun onHolidayAnimationFinished() {
+        _uiState.update { it.copy(playHolidayAnimation = false) }
     }
 
     /** Comprueba una única notificación por entrada a Home, sin sustituir el estado si falla la red. */
@@ -126,8 +166,10 @@ class HomeViewModel @Inject constructor(
         }
         loadJob = viewModelScope.launch {
             try {
-                val userId = users.getAuthenticatedUser().id
+                val user = users.getAuthenticatedUser()
+                val userId = user.id
                 currentUserId = userId
+                checkBirthdayGreeting(user)
                 savedReviewIds = try {
                     reviewBookmarks.getReviewBookmarks(userId).map { it.reviewId }.toSet()
                 } catch (cancelled: CancellationException) {
@@ -239,6 +281,23 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Muestra el saludo si hoy es el cumpleaños del usuario, o si el administrador lo simula en este teléfono,
+     * y todavía no lo cerró hoy. La fecha es la del teléfono, con su zona horaria.
+     */
+    private fun checkBirthdayGreeting(user: UserInfo) {
+        val today = LocalDate.now()
+        val isCelebrating = isBirthday(user.birthDate, today) || celebrations.isBirthdayPreviewEnabled()
+        val shouldGreet = isCelebrating && !celebrations.wasBirthdayGreetingShown(user.id, today)
+        _uiState.update { it.copy(birthdayGreetingUsername = if (shouldGreet) user.username else null) }
+    }
+
+    /** Cierra el saludo y lo recuerda en este teléfono, para no repetirlo hasta el próximo cumpleaños. */
+    fun onBirthdayGreetingDismiss() {
+        currentUserId?.let { celebrations.markBirthdayGreetingShown(it, LocalDate.now()) }
+        _uiState.update { it.copy(birthdayGreetingUsername = null) }
     }
 
     /** Vuelve a solicitar el feed después de un error de carga. */

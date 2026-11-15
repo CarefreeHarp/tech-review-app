@@ -33,7 +33,9 @@ fun UserInfo.toProfileContent(
             number = following.toString()
         )
     ),
-    isVerified = isEmailVerified
+    isVerified = isEmailVerified || isAdmin,
+    isAdmin = isAdmin,
+    isBirthday = isBirthdayToday(birthDate)
 )
 
 /** Proyecta un usuario a la tarjeta de búsqueda sin consultar una sesión global. */
@@ -47,7 +49,8 @@ fun UserInfo.toSearchContent(reviewCount: Int) = ProfileSearchResultContent(
     biography = biography,
     imageUrl = profileImageUrl,
     reviewCount = reviewCount,
-    isVerified = isEmailVerified
+    isVerified = isEmailVerified || isAdmin,
+    isBirthday = isBirthdayToday(birthDate)
 )
 
 /** Adapta la ficha del producto al contenido visible del detalle. */
@@ -86,7 +89,8 @@ fun ReviewInfo.toReviewContent(): ReviewContent {
         authorImageUrl = author.profileImageUrl,
         title = title,
         isLiked = isLiked,
-        authorIsVerified = author.isEmailVerified
+        authorIsVerified = author.isEmailVerified || author.isAdmin,
+        authorIsBirthday = isBirthdayToday(author.birthDate)
     )
 }
 
@@ -110,7 +114,8 @@ private fun CommentThreadItem.toReplyContent() = ReplyContent(
     createdAtMillis = Instant.parse(comment.createdAt).toEpochMilli(),
     id = comment.id,
     isLiked = isLiked,
-    authorIsVerified = authorIsVerified
+    authorIsVerified = authorIsVerified,
+    authorIsBirthday = authorIsBirthday
 )
 
 /**
@@ -118,11 +123,17 @@ private fun CommentThreadItem.toReplyContent() = ReplyContent(
  *
  * @param depth Nivel en el hilo: 0 para un comentario a la reseña y uno más que su padre para una respuesta.
  * @param authorIsVerified Indica si el autor, que es el usuario actual, tiene el correo verificado.
+ * @param authorIsBirthday Indica si hoy es el cumpleaños del autor, que es el usuario actual.
  */
-fun CommentInfo.toReplyContent(depth: Int = 0, authorIsVerified: Boolean = false): ReplyContent =
+fun CommentInfo.toReplyContent(
+    depth: Int = 0,
+    authorIsVerified: Boolean = false,
+    authorIsBirthday: Boolean = false
+): ReplyContent =
     CommentThreadItem(
         comment = this,
         depth = depth,
         likes = likesCount,
-        authorIsVerified = authorIsVerified
+        authorIsVerified = authorIsVerified,
+        authorIsBirthday = authorIsBirthday
     ).toReplyContent()

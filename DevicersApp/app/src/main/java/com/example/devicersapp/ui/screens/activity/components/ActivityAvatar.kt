@@ -36,6 +36,7 @@ import com.example.devicersapp.ui.utils.profile.ProfileAvatar
  * @param ringColor Color del anillo que separa la insignia de la superficie que hay detrás.
  * @param imageUrl URL de la foto del autor obtenida desde Firestore.
  * @param isVerified Muestra la palomita de correo verificado del autor.
+ * @param isBirthday Muestra la torta si hoy es el cumpleaños del autor.
  */
 @Composable
 fun ActivityAvatar(
@@ -48,7 +49,8 @@ fun ActivityAvatar(
     onProfileClick: (String) -> Unit = {},
     imageUrl: String? = null,
     state: ActivityState = ActivityState(),
-    isVerified: Boolean = false
+    isVerified: Boolean = false,
+    isBirthday: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     val scale = state.cardScale
@@ -84,7 +86,10 @@ fun ActivityAvatar(
                 .align(Alignment.TopStart),
             isVerified = isVerified,
             // La esquina inferior ya la ocupa la insignia del tipo de evento.
-            verifiedBadgeAlignment = Alignment.TopEnd
+            verifiedBadgeAlignment = Alignment.TopEnd,
+            isBirthday = isBirthday,
+            // Con la palomita arriba a la derecha, la única esquina libre es la superior izquierda.
+            birthdayBadgeAlignment = Alignment.TopStart
         )
         Box(
             modifier = Modifier

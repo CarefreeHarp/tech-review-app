@@ -37,7 +37,8 @@ data class ReviewContent(
     val authorImageUrl: String? = null,
     val title: String? = null,
     val isLiked: Boolean = false,
-    val authorIsVerified: Boolean = false
+    val authorIsVerified: Boolean = false,
+    val authorIsBirthday: Boolean = false
 ) {
     init {
         require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
@@ -65,7 +66,8 @@ data class ReplyContent(
     val createdAtMillis: Long? = null,
     val id: Int = 0,
     val isLiked: Boolean = false,
-    val authorIsVerified: Boolean = false
+    val authorIsVerified: Boolean = false,
+    val authorIsBirthday: Boolean = false
 ) {
     init {
         require(likes >= 0) { "La cantidad de reacciones no puede ser negativa." }

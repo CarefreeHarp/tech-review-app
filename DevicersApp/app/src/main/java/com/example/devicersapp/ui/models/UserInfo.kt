@@ -18,4 +18,8 @@ data class UserInfo(
     val reviewBookmarksCount: Int = 0,
     // Indica si el correo fue verificado; habilita la palomita junto a la foto del usuario.
     val isEmailVerified: Boolean = false,
+    // Habilita el panel de administración; solo se asigna a mano en la base de datos.
+    val isAdmin: Boolean = false,
+    // Fecha de nacimiento opcional con el formato AAAA-MM-DD; habilita las felicitaciones de cumpleaños.
+    val birthDate: String? = null,
 )

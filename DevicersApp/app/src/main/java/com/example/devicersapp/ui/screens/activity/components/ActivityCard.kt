@@ -68,7 +68,8 @@ fun ActivityCard(
     productName: String? = null,
     followEnabled: Boolean = true,
     state: ActivityState = ActivityState(),
-    isActorVerified: Boolean = false
+    isActorVerified: Boolean = false,
+    isActorBirthday: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     val scale = state.cardScale
@@ -116,7 +117,8 @@ fun ActivityCard(
             type = activity.type,
             state = state,
             ringColor = if (isHighlighted) colors.surface else colors.background,
-            isVerified = isActorVerified
+            isVerified = isActorVerified,
+            isBirthday = isActorBirthday
         )
 
         Spacer(modifier = Modifier.width((16.dp * scale)))

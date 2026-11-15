@@ -44,6 +44,7 @@ fun HomeSkeleton(
 ) {
     val compactHeader = state.windowSize == AppWindowSize.Compact
     val headerScale = if (state.windowSize == AppWindowSize.Large) 1.5f else 1f
+    val imageScale = if (state.windowSize == AppWindowSize.Intermediate) 1.2f else headerScale
     val colors = LocalDevicersColors.current
     val description = stringResource(R.string.screen_loading)
     LazyColumn(
@@ -71,8 +72,8 @@ fun HomeSkeleton(
                     ) {
                         SkeletonBlock(
                             Modifier.size(
-                                width = 108.dp * headerScale,
-                                height = 132.dp * headerScale
+                                width = 108.dp * imageScale,
+                                height = 132.dp * imageScale
                             )
                         )
                         Column(

@@ -5,6 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -37,6 +41,8 @@ import com.example.devicersapp.ui.screens.edit_profile.components.EditProfilePho
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.search.ReleaseDatePicker
+import com.example.devicersapp.ui.theme.AuthenticationFieldLabelText
 import com.example.devicersapp.ui.utils.profile.ProfileLoadStatus
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
@@ -63,6 +69,9 @@ fun EditProfileView(
         state = state,
         onUsernameChange = viewModel::onUsernameChange,
         onBiographyChange = viewModel::onBiographyChange,
+        onBirthDateChange = viewModel::onBirthDateChange,
+        onBirthDatePickerOpen = { viewModel.setBirthDatePickerVisible(true) },
+        onBirthDatePickerDismiss = { viewModel.setBirthDatePickerVisible(false) },
         onChoosePhoto = { picker.launch("image/*") },
         onSave = { viewModel.save(onSaved) },
         onCancel = onCancel,
@@ -77,6 +86,9 @@ fun EditProfileViewContent(
     state: EditProfileState,
     onUsernameChange: (String) -> Unit,
     onBiographyChange: (String) -> Unit,
+    onBirthDateChange: (String) -> Unit,
+    onBirthDatePickerOpen: () -> Unit = {},
+    onBirthDatePickerDismiss: () -> Unit = {},
     onChoosePhoto: () -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
@@ -141,6 +153,25 @@ fun EditProfileViewContent(
                 )
             }
             item {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.birth_date),
+                        style = AuthenticationFieldLabelText,
+                        color = colors.textPrimary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    ReleaseDatePicker(
+                        launchDate = state.birthDateDisplay,
+                        showPicker = state.showBirthDatePicker,
+                        onOpen = onBirthDatePickerOpen,
+                        onDismiss = onBirthDatePickerDismiss,
+                        onDateChange = onBirthDateChange,
+                        isError = state.birthDateError != null,
+                        modifier = Modifier.height(56.dp)
+                    )
+                }
+            }
+            item {
                 EditProfileField(
                     R.string.email,
                     state.email,
@@ -151,6 +182,17 @@ fun EditProfileViewContent(
             item {
                 state.errorMessageResId?.let {
                     FormError(messages = listOf(stringResource(it)))
+                }
+                // El motivo concreto del rechazo se completa con datos como los días del mes o la edad mínima.
+                state.birthDateError?.let { error ->
+                    Text(
+                        stringResource(
+                            error.messageResId,
+                            *error.formatArgs.toTypedArray()
+                        ),
+                        color = colors.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
                 Button(
                     onClick = onSave,
@@ -196,12 +238,14 @@ fun EditProfileViewPreview() {
                 state = EditProfileState(
                 username = username,
                 biography = biography,
+                birthDate = "15032000",
                 email = email,
                 loading = false,
                 loaded = true
             ),
                 onUsernameChange = {},
                 onBiographyChange = {},
+                onBirthDateChange = {},
                 onChoosePhoto = {},
                 onSave = {},
                 onCancel = {},

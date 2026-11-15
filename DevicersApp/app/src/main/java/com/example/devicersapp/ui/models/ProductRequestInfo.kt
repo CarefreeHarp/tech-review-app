@@ -13,6 +13,13 @@ data class ProductRequestInfo(
     val createdAt: String
 )
 
+/** Valores admitidos por el campo status de una solicitud de producto. */
+object ProductRequestStatus {
+    const val PENDING = "pending"
+    const val APPROVED = "approved"
+    const val REJECTED = "rejected"
+}
+
 /** Contenido editable para crear una sugerencia, sin metadatos de Firebase Auth. */
 data class ProductSuggestion(
     val productName: String,

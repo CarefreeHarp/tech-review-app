@@ -20,10 +20,11 @@ class ReliabilityRemoteDataSourceFirestoreImplementation @Inject constructor(
     override suspend fun getUserReliability(userId: Int): UserReliabilityInfo? {
         require(userId > 0)
         val user = firestore.collection("users").document(userId.toString()).get(Source.SERVER).await()
-        val score = user.getLong("reliability_score") ?: return null
+        val isAdmin = user.getBoolean("is_admin") == true
+        val score = user.getLong("reliability_score") ?: if (isAdmin) 100L else return null
         return UserReliabilityInfo(
-            score = score.toInt(),
-            level = ReliabilityLevel.fromStored(user.getString("reliability_level")),
+            score = if (isAdmin) 100 else score.toInt(),
+            level = if (isAdmin) ReliabilityLevel.HIGH else ReliabilityLevel.fromStored(user.getString("reliability_level")),
             recency = (user.getLong("reliability_recency") ?: 0L).toInt(),
             seniority = (user.getLong("reliability_seniority") ?: 0L).toInt(),
             approval = (user.getLong("reliability_approval") ?: 0L).toInt()

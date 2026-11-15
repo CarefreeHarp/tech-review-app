@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.own_profile
 
 import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
@@ -32,6 +33,7 @@ class OwnProfileViewModel @Inject constructor(
     private val auth: com.example.devicersapp.data.repository.AuthRepository,
     private val savedStateHandle: SavedStateHandle,
     private val reliability: com.example.devicersapp.data.repository.ReliabilityRepository,
+    private val celebrations: CelebrationRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(OwnProfileState())
     val uiState: StateFlow<OwnProfileState> = _uiState
@@ -80,8 +82,9 @@ class OwnProfileViewModel @Inject constructor(
         hasResumed = true
     }
 
-    /** Cierra la sesión mantenida por Firebase Auth. */
+    /** Cierra la sesión mantenida por Firebase Auth y borra la vista previa de celebraciones de este teléfono. */
     fun signOut() {
+        celebrations.clearPreview()
         auth.signOut()
     }
 
@@ -295,18 +298,20 @@ class OwnProfileViewModel @Inject constructor(
             user.followersCount,
             user.followsCount
         )
+        val profileWithBirthday = profile.copy(isBirthday = profile.isBirthday || celebrations.isBirthdayPreviewEnabled())
         _uiState.update {
             it.copy(
                 userId = user.id.toString(),
                 displayName = user.username,
                 email = user.email,
                 profileImageUrl = user.profileImageUrl,
-                profile = profile,
+                profile = profileWithBirthday,
                 reviews = emptyList(),
                 filteredReviews = emptyList(),
                 deleting = false,
                 isEmailVerified = user.isEmailVerified,
-                reliability = userReliability
+                reliability = userReliability,
+                isAdmin = user.isAdmin
             )
         }
         fillReviews()

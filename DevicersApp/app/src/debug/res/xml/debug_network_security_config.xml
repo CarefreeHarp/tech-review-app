@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Configuración de red solo para debug. La librería de MapTiler declara su propia configuración,
+    que solo permite HTTP hacia 127.0.0.1 y localhost; al existir una configuración, Android ignora
+    android:usesCleartextTraffic y bloquea 10.0.2.2, la dirección con la que el emulador llega al
+    computador (emuladores de Firebase y backend Express local).
+-->
+<network-security-config>
+    <!-- Permite HTTP hacia cualquier host durante el desarrollo; incluye las direcciones locales de MapTiler. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

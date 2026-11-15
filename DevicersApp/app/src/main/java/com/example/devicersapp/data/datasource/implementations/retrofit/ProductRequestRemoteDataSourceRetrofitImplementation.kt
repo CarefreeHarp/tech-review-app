@@ -31,4 +31,22 @@ class ProductRequestRemoteDataSourceRetrofitImplementation @Inject constructor(
         )
         return service.getById(requestId).toProductRequestInfo()
     }
+
+    /** La bandeja del administrador solo existe con Firestore; Express no distingue administradores. */
+    override suspend fun getPendingRequests(): List<ProductRequestInfo> =
+        throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    /** La bandeja del administrador solo existe con Firestore. */
+    override suspend fun getRequestById(requestId: String): ProductRequestInfo =
+        throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    /** La bandeja del administrador solo existe con Firestore. */
+    override suspend fun updateStatus(
+        requestId: String,
+        status: String
+    ): Unit = throw UnsupportedOperationException(ADMIN_UNAVAILABLE)
+
+    private companion object {
+        const val ADMIN_UNAVAILABLE = "La administración de solicitudes solo está disponible con Firestore."
+    }
 }

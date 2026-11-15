@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.register
 
+import androidx.compose.material3.Text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -35,6 +38,8 @@ import com.example.devicersapp.ui.utils.authentication.AuthenticationFooter
 import com.example.devicersapp.ui.utils.authentication.PrimaryButton
 import com.example.devicersapp.ui.utils.authentication.ScreenTitle
 import com.example.devicersapp.ui.utils.authentication.SocialButtons
+import com.example.devicersapp.ui.utils.search.ReleaseDatePicker
+import com.example.devicersapp.ui.theme.AuthenticationFieldLabelText
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 
@@ -60,6 +65,9 @@ fun RegisterView(
         onSocialClick = onSocialClick,
         onUsernameChange = viewModel::onUsernameChange,
         onEmailChange = viewModel::onEmailChange,
+        onBirthDateChange = viewModel::onBirthDateChange,
+        onBirthDatePickerOpen = { viewModel.setBirthDatePickerVisible(true) },
+        onBirthDatePickerDismiss = { viewModel.setBirthDatePickerVisible(false) },
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmationPasswordChange = viewModel::onConfirmationPasswordChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
@@ -80,6 +88,9 @@ fun RegisterViewContent(
     onSocialClick: (String) -> Unit = {},
     onUsernameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onBirthDateChange: (String) -> Unit,
+    onBirthDatePickerOpen: () -> Unit = {},
+    onBirthDatePickerDismiss: () -> Unit = {},
     onPasswordChange: (String) -> Unit,
     onConfirmationPasswordChange: (String) -> Unit,
     onPasswordVisibilityChange: () -> Unit,
@@ -124,6 +135,25 @@ fun RegisterViewContent(
                 isError = state.showValidationWarning && !state.isEmailValid
             )
             Spacer(modifier = Modifier.height(18.dp))
+            Text(
+                text = stringResource(R.string.birth_date),
+                modifier = Modifier.fillMaxWidth(),
+                style = AuthenticationFieldLabelText,
+                color = LocalDevicersColors.current.textPrimary
+            )
+            Spacer(modifier = Modifier.height(5.dp))
+            ReleaseDatePicker(
+                launchDate = state.birthDateDisplay,
+                showPicker = state.showBirthDatePicker,
+                onOpen = onBirthDatePickerOpen,
+                onDismiss = onBirthDatePickerDismiss,
+                onDateChange = onBirthDateChange,
+                isError = state.showValidationWarning && state.birthDateError != null,
+                modifier = Modifier
+                    .height(56.dp)
+                    .testTag("register_birth_date")
+            )
+            Spacer(modifier = Modifier.height(18.dp))
             AuthenticationField(
                 labelResId = R.string.password,
                 placeholderResId = R.string.password_placeholder,
@@ -152,6 +182,7 @@ fun RegisterViewContent(
             if (state.showValidationWarning &&
                 (!state.isUsernameValid || !state.isEmailValid || !state.isPasswordValid ||
                     !state.isConfirmationPasswordValid ||
+                    state.birthDateError != null ||
                     state.registrationErrorMessage != null)
             ) {
                 val errors = buildList {
@@ -159,6 +190,7 @@ fun RegisterViewContent(
                     if (!state.isEmailValid) add(stringResource(R.string.register_validation_email))
                     if (!state.isPasswordValid) add(stringResource(R.string.register_validation_password))
                     if (!state.isConfirmationPasswordValid) add(stringResource(R.string.register_validation_confirmation))
+                    state.birthDateError?.let { add(stringResource(it.messageResId, *it.formatArgs.toTypedArray())) }
                     state.registrationErrorMessage?.let { add(it) }
                 }
                 FormError(messages = errors)
@@ -207,6 +239,7 @@ fun RegisterViewPreview() {
                 state = RegisterState(),
                 onUsernameChange = {},
                 onEmailChange = {},
+                onBirthDateChange = {},
                 onPasswordChange = {},
                 onConfirmationPasswordChange = {},
                 onPasswordVisibilityChange = {},
@@ -231,6 +264,7 @@ fun RegisterViewDarkPreview() {
                 state = RegisterState(),
                 onUsernameChange = {},
                 onEmailChange = {},
+                onBirthDateChange = {},
                 onPasswordChange = {},
                 onConfirmationPasswordChange = {},
                 onPasswordVisibilityChange = {},

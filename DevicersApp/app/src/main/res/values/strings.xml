@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="map_title">Mapa</string>
     <string name="map_center">Centrar mapa</string>
     <string name="map_loading">Cargando reseñas…</string>
@@ -70,6 +70,45 @@
     <string name="register_validation_confirmation">
         Las contraseñas deben coincidir.
     </string>
+
+    <!-- FECHA DE NACIMIENTO -->
+    <string name="birth_date">Fecha de nacimiento (opcional)</string>
+    <string name="birth_date_placeholder">DD / MM / AAAA</string>
+    <!-- Cada error explica por qué no se admite la fecha; los números los calcula BirthDateUtils.kt. -->
+    <!-- Los días (28 a 31) y las edades (13 y 120) nunca valen 1, así que no hacen falta recursos plurales. -->
+    <string name="birth_date_incomplete">La fecha de nacimiento está incompleta: escribe día, mes y año con el formato DD / MM / AAAA.</string>
+    <string name="birth_date_invalid_month">El mes de la fecha de nacimiento debe estar entre 01 y 12.</string>
+    <string name="birth_date_invalid_day" tools:ignore="PluralsCandidate">El día de la fecha de nacimiento debe estar entre 01 y %1$d, porque ese mes tiene %1$d días.</string>
+    <string name="birth_date_not_leap_year">%1$d no es un año bisiesto: febrero de ese año tiene 28 días.</string>
+    <string name="birth_date_future">La fecha de nacimiento no puede ser posterior a hoy.</string>
+    <string name="birth_date_too_old" tools:ignore="PluralsCandidate">Revisa el año de nacimiento: esa fecha indica más de %1$d años de edad.</string>
+    <string name="birth_date_too_young" tools:ignore="PluralsCandidate">Debes tener al menos %1$d años para usar Devicers.</string>
+
+    <!-- CUMPLEAÑOS -->
+    <string name="birthday_greeting_title">¡Feliz cumpleaños, @%1$s!</string>
+    <string name="birthday_greeting_message">Todo el equipo de Devicers te desea un día increíble. ¡Que lo celebres a lo grande!</string>
+    <string name="birthday_greeting_dismiss">¡Gracias!</string>
+    <string name="birthday_cake_description">Torta de cumpleaños</string>
+
+    <!-- FESTIVIDADES -->
+    <string name="holiday_christmas_greeting">¡Feliz Navidad!</string>
+    <string name="holiday_new_year_greeting">¡Feliz Año Nuevo!</string>
+    <string name="holiday_halloween_greeting">¡Feliz Halloween!</string>
+    <string name="holiday_love_friendship_greeting">¡Feliz día del Amor y la Amistad!</string>
+    <string name="holiday_christmas_name">Navidad</string>
+    <string name="holiday_new_year_name">Año Nuevo</string>
+    <string name="holiday_halloween_name">Halloween</string>
+    <string name="holiday_love_friendship_name">Amor y Amistad</string>
+
+    <!-- VISTA PREVIA DE CELEBRACIONES (ADMINISTRACIÓN) -->
+    <string name="admin_celebration_preview">Vista previa de celebraciones</string>
+    <string name="admin_celebration_preview_status">Ahora: %1$s</string>
+    <string name="admin_celebration_preview_status_birthday">Ahora: %1$s · cumpleaños simulado</string>
+    <string name="admin_celebration_preview_automatic">Según la fecha real</string>
+    <string name="admin_celebration_preview_birthday">Simular mi cumpleaños</string>
+    <string name="admin_celebration_preview_birthday_support">Muestra tu saludo y la torta en tu perfil.</string>
+    <string name="admin_celebration_preview_note">Solo cambia este teléfono y se borra al cerrar sesión. Vuelve al Inicio para verla; la bienvenida festiva aparece la próxima vez que abras la app.</string>
+    <string name="admin_celebration_preview_done">Listo</string>
     <string name="access_authentication_error_preview">
         No fue posible iniciar sesión. Inténtalo de nuevo.
     </string>
@@ -92,6 +131,7 @@
     <string name="auth_error_email_verification">No fue posible enviar el correo de verificación. Inténtalo nuevamente.</string>
 
     <string name="verified_badge_description">Correo verificado</string>
+    <string name="birthday_badge_description">Hoy es su cumpleaños</string>
     <string name="email_verification_pending_title">Verifica tu correo</string>
     <string name="email_verification_pending_description">
         Te enviamos un enlace a tu correo. Cuando lo abras, tu perfil mostrará la palomita de verificado. Verifícate para tener más confiabilidad en tus reseñas.
@@ -276,7 +316,12 @@
     <string name="request_product_upload">Sube una foto del producto</string>
     <string name="request_product_upload_hint">JPG o PNG · opcional</string>
     <string name="request_product_add_photo">Agregar foto</string>
+    <string name="product_photo_change">Cambiar foto</string>
+    <string name="product_photo_remove">Quitar foto</string>
 
+    <string name="product_request_confirmation_title">Solicitud enviada</string>
+    <string name="product_request_confirmation_message">Tu solicitud de producto fue enviada correctamente.</string>
+    <string name="product_request_confirmation_close">Cerrar</string>
     <string name="request_product_send">Enviar solicitud</string>
 
 
@@ -869,6 +914,7 @@
     <string name="profile_saved_empty_reviews">Todavía no tienes reseñas guardadas.</string>
     <string name="review_actions_menu">Opciones de la reseña</string>
     <string name="review_action_delete">Eliminar reseña</string>
+    <string name="review_action_delete_admin">Eliminar como administrador</string>
     <string name="review_action_edit">Editar reseña</string>
     <string name="review_delete_error">No pudimos eliminar la reseña. Intenta nuevamente.</string>
     <string name="edit_review_title">Editar reseña</string>
@@ -893,6 +939,7 @@
     <string name="public_profile_load_error">No pudimos cargar este perfil. Intenta nuevamente.</string>
     <string name="public_profile_empty_reviews">Este usuario todavía no ha publicado reseñas.</string>
     <string name="profile_options">Opciones del perfil</string>
+    <string name="profile_admin_panel">Panel de administración</string>
     <string name="follow_list_title">Seguimientos</string>
     <string name="follow_list_load_error">No pudimos cargar la lista. Intenta nuevamente.</string>
     <string name="follow_list_empty">No hay usuarios para mostrar en esta sección.</string>
@@ -1013,4 +1060,44 @@
     <string name="map_review_preview_hours">Hace %1$d h</string>
     <string name="map_cluster_marker">Grupo de reseñas de Devicers</string>
     <string name="map_cluster_count_overflow">99+</string>
+
+    <!-- ========================= -->
+    <!-- ADMINISTRACIÓN -->
+    <!-- ========================= -->
+
+    <string name="admin_panel_title">Panel de administración</string>
+    <string name="admin_not_authorized">Esta sección solo está disponible para administradores.</string>
+    <string name="admin_panel_add_product">Agregar producto</string>
+    <string name="admin_panel_manage_products">Gestionar productos</string>
+    <string name="admin_requests_heading">Solicitudes pendientes</string>
+    <string name="admin_requests_empty">No hay solicitudes pendientes.</string>
+    <string name="admin_requests_load_error">No pudimos cargar las solicitudes. Intenta nuevamente.</string>
+    <string name="admin_request_approve">Aprobar</string>
+    <string name="admin_request_reject">Rechazar</string>
+    <string name="admin_request_reject_error">No pudimos rechazar la solicitud. Intenta nuevamente.</string>
+    <string name="admin_request_details">%1$s · %2$s</string>
+    <string name="admin_request_no_brand">Sin marca</string>
+    <string name="admin_request_no_category">Sin categoría</string>
+
+    <string name="admin_products_title">Gestionar productos</string>
+    <string name="admin_products_search_placeholder">Buscar por nombre o marca</string>
+    <string name="admin_products_empty">No hay productos para mostrar.</string>
+    <string name="admin_products_load_error">No pudimos cargar los productos. Intenta nuevamente.</string>
+    <string name="admin_product_edit">Editar</string>
+    <string name="admin_product_deactivate">Desactivar</string>
+    <string name="admin_product_reactivate">Reactivar</string>
+    <string name="admin_product_active">Activo</string>
+    <string name="admin_product_inactive">Inactivo</string>
+    <string name="admin_product_status_error">No pudimos cambiar el estado del producto. Intenta nuevamente.</string>
+
+    <string name="product_form_title">Datos del producto</string>
+    <string name="product_form_model">Modelo</string>
+    <string name="product_form_model_placeholder">Ej. XM5</string>
+    <string name="product_form_description">Descripción</string>
+    <string name="product_form_description_placeholder">Describe brevemente el producto</string>
+    <string name="product_form_category_suggested">Categoría sugerida por el usuario: %1$s</string>
+    <string name="product_form_save">Guardar producto</string>
+    <string name="product_form_saving">Guardando…</string>
+    <string name="product_form_load_error">No pudimos cargar los datos del producto. Intenta nuevamente.</string>
+    <string name="product_form_save_error">No pudimos guardar el producto. Intenta nuevamente.</string>
 </resources>

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.BirthDateError
 
 /**
  * Muestra los requisitos incumplidos del formulario antes de crear una cuenta.
@@ -26,6 +27,7 @@ import com.example.devicersapp.R
  * @param isUsernameValid Indica si se escribió un nombre de usuario.
  * @param isPasswordValid Indica si la contraseña cumple los requisitos definidos.
  * @param isConfirmationPasswordValid Indica si la confirmación coincide con la contraseña.
+ * @param birthDateError Motivo por el que no se admite la fecha de nacimiento, o `null` si no hay error.
  * @param errorMessage Mensaje de error retornado por Firebase al intentar registrar la cuenta.
  * @param modifier Modificador aplicado al aviso.
  */
@@ -35,6 +37,7 @@ fun RegisterValidationWarning(
     isPasswordValid: Boolean,
     isConfirmationPasswordValid: Boolean,
     isUsernameValid: Boolean = true,
+    birthDateError: BirthDateError? = null,
     errorMessage: String? = null,
     modifier: Modifier = Modifier
 ) {
@@ -65,6 +68,17 @@ fun RegisterValidationWarning(
         if (!isEmailValid) {
             Text(
                 text = stringResource(R.string.register_validation_email),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalDevicersColors.current.error
+            )
+        }
+        // Cada motivo tiene su propio mensaje, completado con datos como los días del mes o la edad mínima.
+        if (birthDateError != null) {
+            Text(
+                text = stringResource(
+                    birthDateError.messageResId,
+                    *birthDateError.formatArgs.toTypedArray()
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalDevicersColors.current.error
             )
@@ -101,6 +115,10 @@ fun RegisterValidationWarningPreview() {
     RegisterValidationWarning(
         isEmailValid = false,
         isPasswordValid = false,
-        isConfirmationPasswordValid = false
+        isConfirmationPasswordValid = false,
+        birthDateError = BirthDateError(
+            R.string.birth_date_not_leap_year,
+            listOf(2001)
+        )
     )
 }

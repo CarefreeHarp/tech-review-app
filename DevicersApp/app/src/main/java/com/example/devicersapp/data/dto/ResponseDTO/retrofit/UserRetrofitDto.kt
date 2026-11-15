@@ -19,6 +19,8 @@ data class UserRetrofitDto(
     val followers_count: Int = 0,
     val follows_count: Int = 0,
     val email_verified: Boolean = false,
+    // La fecha de nacimiento solo se guarda en Firestore; se lee si algún día Express la devuelve.
+    val birth_date: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
@@ -38,7 +40,8 @@ fun UserRetrofitDto.toUserInfo(): UserInfo = UserInfo(
     reviews = reviews.orEmpty().map { it.toReviewInfo() },
     followersCount = followers_count,
     followsCount = follows_count,
-    isEmailVerified = email_verified
+    isEmailVerified = email_verified,
+    birthDate = birth_date
 )
 
 /** Proyección pública del mismo DTO de usuario. */
@@ -47,5 +50,6 @@ fun UserRetrofitDto.toUserSummary() = UserSummary(
     username,
     biography,
     profile_image_url,
-    email_verified
+    email_verified,
+    isBirthdayToday(birth_date)
 )

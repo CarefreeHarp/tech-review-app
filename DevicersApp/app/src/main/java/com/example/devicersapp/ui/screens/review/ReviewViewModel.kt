@@ -20,6 +20,7 @@ import com.example.devicersapp.ui.models.CommentDraft
 import com.example.devicersapp.ui.models.CommentInfo
 import com.example.devicersapp.ui.models.ReplyTarget
 import com.example.devicersapp.ui.models.ReviewShareState
+import com.example.devicersapp.ui.models.isBirthdayToday
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.ui.models.toReplyContent
 import com.example.devicersapp.ui.models.toReviewContent
@@ -71,6 +72,9 @@ class ReviewViewModel @Inject constructor(
     /** Verificación del usuario autenticado; se aplica a los comentarios que publica sin recargar el hilo. */
     private var currentUserIsVerified = false
 
+    /** Cumpleaños del usuario autenticado; como la palomita, se aplica a sus comentarios nuevos sin recargar. */
+    private var currentUserIsBirthday = false
+
     /** Carga la reseña, el producto, su estado de guardado y las interacciones del usuario. */
     fun loadReview(reviewId: Int) {
         if (_uiState.value.deletionRequested) return
@@ -87,7 +91,8 @@ class ReviewViewModel @Inject constructor(
                 val currentUser = users.getAuthenticatedUser()
                 val currentId = currentUser.id
                 currentUserId = currentId
-                currentUserIsVerified = currentUser.isEmailVerified
+                currentUserIsVerified = currentUser.isEmailVerified || currentUser.isAdmin
+                currentUserIsBirthday = isBirthdayToday(currentUser.birthDate)
                 val review = articleReviews.getReviewDetail(
                     reviewId,
                     currentId
@@ -108,6 +113,8 @@ class ReviewViewModel @Inject constructor(
                         product = review.article.toProductContent(),
                         review = content,
                         canManage = review.review.userId == currentId,
+                        // El autor conserva su propio flujo; el administrador solo modera reseñas ajenas.
+                        canModerate = currentUser.isAdmin && review.review.userId != currentId,
                         replies = content.comments,
                         isBookmarked = isSaved
                     )
@@ -332,7 +339,38 @@ class ReviewViewModel @Inject constructor(
     }
 
     fun setActionsMenuExpanded(expanded: Boolean) {
-        _uiState.update { it.copy(actionsMenuExpanded = expanded && it.canManage && !it.deletionRequested) }
+        _uiState.update {
+            it.copy(actionsMenuExpanded = expanded && (it.canManage || it.canModerate) && !it.deletionRequested)
+        }
+    }
+
+    /**
+     * Elimina lógicamente una reseña ajena; solo está disponible para administradores. A diferencia del autor,
+     * que borra desde su perfil, el administrador elimina en el sitio y luego sale del detalle.
+     */
+    fun deleteAsAdmin(onDeleted: () -> Unit) {
+        val current = _uiState.value
+        val review = current.review ?: return
+        if (!current.canModerate || current.isLocal || current.deletionRequested) return
+        _uiState.update {
+            it.copy(
+                deletionRequested = true,
+                actionsMenuExpanded = false,
+                moderationError = null
+            )
+        }
+        viewModelScope.launch {
+            if (articleReviews.deleteReview(review.id).isSuccess) {
+                onDeleted()
+            } else {
+                _uiState.update {
+                    it.copy(
+                        deletionRequested = false,
+                        moderationError = R.string.review_delete_error
+                    )
+                }
+            }
+        }
     }
 
     fun requestDeletion(): Int? {
@@ -501,7 +539,10 @@ class ReviewViewModel @Inject constructor(
     private fun ReviewState.withPublishedComment(comment: CommentInfo): ReviewState {
         val parentIndex = replies.indexOfFirst { it.id == comment.parentCommentId }
         if (comment.parentCommentId == null || parentIndex < 0) {
-            val updatedReplies = replies + comment.toReplyContent(authorIsVerified = currentUserIsVerified)
+            val updatedReplies = replies + comment.toReplyContent(
+                authorIsVerified = currentUserIsVerified,
+                authorIsBirthday = currentUserIsBirthday
+            )
             return copy(replies = updatedReplies, review = review?.copy(comments = updatedReplies))
         }
 
@@ -513,7 +554,8 @@ class ReviewViewModel @Inject constructor(
                 insertIndex,
                 comment.toReplyContent(
                     depth = parentDepth + 1,
-                    authorIsVerified = currentUserIsVerified
+                    authorIsVerified = currentUserIsVerified,
+                    authorIsBirthday = currentUserIsBirthday
                 )
             )
         }

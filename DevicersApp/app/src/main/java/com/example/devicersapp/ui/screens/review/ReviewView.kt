@@ -47,13 +47,19 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 
-/** Configura el detalle de una reseña y observa su estado desde el ViewModel. */
+/**
+ * Configura el detalle de una reseña y observa su estado desde el ViewModel.
+ *
+ * @param onDeleteRequested Acción solicitada cuando el autor elimina su reseña; se resuelve desde su perfil.
+ * @param onReviewRemoved Acción solicitada cuando un administrador eliminó una reseña ajena, para salir del detalle.
+ */
 @Composable
 fun ReviewView(
     reviewId: Int,
     localReview: Boolean = false,
     onEditClick: (Int) -> Unit = {},
     onDeleteRequested: (Int) -> Unit = {},
+    onReviewRemoved: () -> Unit = {},
     onAuthorClick: (String) -> Unit = {},
     onProductClick: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -83,6 +89,7 @@ fun ReviewView(
             }
         },
         onDeleteClick = { viewModel.requestDeletion()?.let(onDeleteRequested) },
+        onModerateDeleteClick = { viewModel.deleteAsAdmin(onReviewRemoved) },
         onActionsMenuChange = viewModel::setActionsMenuExpanded,
         onShareReview = { viewModel.openReviewShare(reviewId) },
         onLikeClick = viewModel::onLikeClick,
@@ -109,6 +116,7 @@ fun ReviewView(
  * @param onDislikeClick Acción solicitada al dar o quitar el dislike de la reseña.
  * @param onReplyClick Acción solicitada al elegir "Responder" en un comentario; recibe su ID.
  * @param onCancelReply Acción solicitada para dejar de responder al comentario elegido.
+ * @param onModerateDeleteClick Acción solicitada cuando un administrador elimina una reseña ajena.
  */
 @Composable
 fun ReviewViewContent(
@@ -117,6 +125,7 @@ fun ReviewViewContent(
     onShareToChat: (String) -> Unit = {},
     onEditClick: (Int) -> Unit = {},
     onDeleteClick: () -> Unit = {},
+    onModerateDeleteClick: () -> Unit = {},
     onActionsMenuChange: (Boolean) -> Unit = {},
     onShareReview: () -> Unit = {},
     onLikeClick: () -> Unit = {},
@@ -186,13 +195,20 @@ fun ReviewViewContent(
                         ReviewDetail(
                             review = review,
                             actions = {
-                                if (state.canManage && !state.isLocal) {
+                                if ((state.canManage || state.canModerate) && !state.isLocal) {
                                     ReviewActionsMenu(
                                         expanded = state.actionsMenuExpanded,
                                         enabled = !state.deletionRequested,
                                         onExpandedChange = onActionsMenuChange,
                                         onEdit = { onEditClick(review.id) },
-                                        onDelete = onDeleteClick
+                                        // El administrador elimina en el sitio; el autor conserva su flujo desde el perfil.
+                                        onDelete = if (state.canManage) onDeleteClick else onModerateDeleteClick,
+                                        showEdit = state.canManage,
+                                        deleteLabelResId = if (state.canManage) {
+                                            R.string.review_action_delete
+                                        } else {
+                                            R.string.review_action_delete_admin
+                                        }
                                     )
                                 }
                             },
@@ -212,6 +228,12 @@ fun ReviewViewContent(
                             Text(
                                 stringResource(error),
                                 color = LocalDevicersColors.current.textSecondary
+                            )
+                        }
+                        state.moderationError?.let { error ->
+                            Text(
+                                stringResource(error),
+                                color = LocalDevicersColors.current.error
                             )
                         }
                         Spacer(modifier = Modifier.height(24.dp))

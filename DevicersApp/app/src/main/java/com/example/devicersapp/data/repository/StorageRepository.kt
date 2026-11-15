@@ -3,6 +3,7 @@ package com.example.devicersapp.data.repository
 import android.net.Uri
 import com.example.devicersapp.data.datasource.StorageRemoteDataSource
 import com.google.firebase.storage.StorageException
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -67,6 +68,35 @@ class StorageRepository @Inject constructor(
                 )
             )
         }
+    }
+
+    /**
+     * Sube la foto adjunta a una solicitud de producto y devuelve su URL pública.
+     *
+     * La ruta usa el ID de la solicitud para que un reintento del mismo envío
+     * sobrescriba el archivo en lugar de dejar copias sin referencia.
+     */
+    suspend fun uploadProductRequestImage(
+        requestId: String,
+        uri: Uri
+    ): Result<String> = repositoryResult {
+        storage.uploadImage(
+            "productRequestPhotos/$requestId.jpg",
+            uri
+        )
+    }
+
+    /**
+     * Sube la foto de un producto del catálogo y devuelve su URL pública.
+     *
+     * Cada carga usa una ruta nueva para que reemplazar la foto de un producto
+     * no altere la imagen que ya muestran otras pantallas hasta guardar el cambio.
+     */
+    suspend fun uploadProductImage(uri: Uri): Result<String> = repositoryResult {
+        storage.uploadImage(
+            "articleImages/${UUID.randomUUID()}.jpg",
+            uri
+        )
     }
 
     /**

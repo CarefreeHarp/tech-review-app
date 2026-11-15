@@ -82,7 +82,8 @@ fun ReviewDetail(
                     userId = review.authorId.toIntOrNull(),
                     profileId = review.authorId,
                     modifier = Modifier.size(48.dp),
-                    isVerified = review.authorIsVerified
+                    isVerified = review.authorIsVerified,
+                    isBirthday = review.authorIsBirthday
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {

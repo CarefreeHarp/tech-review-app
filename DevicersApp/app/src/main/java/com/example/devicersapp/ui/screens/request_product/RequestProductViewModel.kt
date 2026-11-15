@@ -1,7 +1,9 @@
 package com.example.devicersapp.ui.screens.request_product
 
+import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.data.repository.ProductRequestRepository
+import com.example.devicersapp.data.repository.StorageRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProductSuggestion
@@ -23,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class RequestProductViewModel @Inject constructor(
     private val repository: ProductRequestRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val storage: StorageRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RequestProductState())
@@ -63,6 +66,13 @@ class RequestProductViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
+                // La foto es opcional: sin selección la solicitud se guarda con image_url nulo.
+                val imageUrl = state.selectedPhoto?.let { photo ->
+                    storage.uploadProductRequestImage(
+                        requestId,
+                        photo
+                    ).getOrThrow()
+                }
                 repository.submit(
                     requestId,
                     users.getAuthenticatedUser().id,
@@ -70,7 +80,8 @@ class RequestProductViewModel @Inject constructor(
                         productName = state.productName,
                         category = state.category,
                         brand = state.brand,
-                        releaseDate = state.releaseDate
+                        releaseDate = state.releaseDate,
+                        imageUrl = imageUrl
                     )
                 )
                 _uiState.update {
@@ -143,6 +154,19 @@ class RequestProductViewModel @Inject constructor(
             state.withValidation(releaseDate = formatLaunchDate(releaseDate))
                 .copy(showReleaseDatePicker = false)
         }
+    }
+
+    /** Guarda la foto elegida como parte del borrador; se sube recién al enviar la solicitud. */
+    fun onPhotoSelected(photo: Uri?) {
+        // El selector devuelve null cuando el usuario lo cierra sin elegir una imagen.
+        if (photo == null || !beginEdit()) return
+        _uiState.update { it.copy(selectedPhoto = photo).withValidation() }
+    }
+
+    /** Quita la foto del borrador sin modificar el resto de los campos. */
+    fun onPhotoRemoved() {
+        if (!beginEdit()) return
+        _uiState.update { it.copy(selectedPhoto = null).withValidation() }
     }
 
     /** Construye un estado consistente sin duplicar las reglas de validación. */

@@ -18,6 +18,8 @@ class FollowRemoteDataSourceIntegrationTest {
     private val auth = Firebase.auth
     private lateinit var followDataSource: FollowRemoteDataSourceFirestoreImplementation
     private val sequenceRef = db.collection("counters").document("next_id")
+    // Contenido del contador antes de setUp; tearDown lo restaura para no dejar sin IDs a otras pruebas.
+    private var originalCounters: Map<String, Any>? = null
 
     /** Configura el destino local, prepara la sesión y carga los datos previos a cada prueba. */
     @Before
@@ -42,6 +44,9 @@ class FollowRemoteDataSourceIntegrationTest {
         if (auth.currentUser == null) {
             auth.signInAnonymously().await()
         }
+
+        // Guarda el contador antes de usarlo: el registro de usuarios y otras pruebas lo necesitan.
+        originalCounters = sequenceRef.get().await().data
 
         followDataSource = FollowRemoteDataSourceFirestoreImplementation(db)
 
@@ -181,12 +186,14 @@ class FollowRemoteDataSourceIntegrationTest {
             userDoc.reference.delete().await()
         }
 
-        // También se vacía toda la colección de notificaciones y se elimina el contador.
+        // También se vacía toda la colección de notificaciones.
         val allNotifications = db.collection("notifications").get().await()
         for (notif in allNotifications) {
             notif.reference.delete().await()
         }
 
-        sequenceRef.delete().await()
+        // Deja el contador como estaba antes de setUp, o lo elimina si no existía.
+        val original = originalCounters
+        if (original == null) sequenceRef.delete().await() else sequenceRef.set(original).await()
     }
 }

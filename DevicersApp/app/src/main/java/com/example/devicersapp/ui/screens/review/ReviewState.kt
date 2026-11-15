@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.review
 
+import androidx.annotation.StringRes
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ReviewShareState
 
@@ -20,6 +21,8 @@ import com.example.devicersapp.ui.models.ReviewReliabilityInfo
  * @param dislikes Cantidad de dislikes de la reseña.
  * @param dislikeInProgress Indica que el dislike se está guardando; ignora toques repetidos.
  * @param reliability Confiabilidad de la reseña; nula si aún no se ha calculado.
+ * @param canModerate Indica que quien la ve es administrador y la reseña es ajena, por lo que puede eliminarla.
+ * @param moderationError Error de la eliminación hecha como administrador; la reseña sigue visible.
  */
 data class ReviewState(
     val windowSize: AppWindowSize = AppWindowSize.Compact,
@@ -32,6 +35,8 @@ data class ReviewState(
     val review: ReviewContent? = null,
     val isLocal: Boolean = false,
     val canManage: Boolean = false,
+    val canModerate: Boolean = false,
+    @param:StringRes val moderationError: Int? = null,
     val actionsMenuExpanded: Boolean = false,
     val deletionRequested: Boolean = false,
     val replies: List<ReplyContent> = emptyList(),

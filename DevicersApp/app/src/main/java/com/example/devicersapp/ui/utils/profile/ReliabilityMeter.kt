@@ -45,6 +45,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 fun ReliabilityMeter(
     reliability: UserReliabilityInfo?,
     isVerified: Boolean = false,
+    isAdmin: Boolean = false,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
     onToggle: () -> Unit = {}
@@ -59,7 +60,7 @@ fun ReliabilityMeter(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onToggle),
+                    .then(if (isAdmin) Modifier else Modifier.clickable(onClick = onToggle)),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -80,16 +81,18 @@ fun ReliabilityMeter(
                             color = colors.primaryText
                         )
                     }
-                    Icon(
-                        imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                        contentDescription = stringResource(
-                            if (expanded) R.string.reliability_collapse else R.string.reliability_expand
-                        ),
-                        tint = colors.textSecondary
-                    )
+                    if (!isAdmin) {
+                        Icon(
+                            imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                            contentDescription = stringResource(
+                                if (expanded) R.string.reliability_collapse else R.string.reliability_expand
+                            ),
+                            tint = colors.textSecondary
+                        )
+                    }
                 }
             }
-            if (!expanded) return@Column
+            if (isAdmin || !expanded) return@Column
             if (reliability == null) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(

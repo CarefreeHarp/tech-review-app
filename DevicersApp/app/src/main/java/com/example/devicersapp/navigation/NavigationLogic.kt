@@ -129,6 +129,16 @@ object NavigationLogic {
         AppDestination.EditProfile.route ->
             NavigationUiConfiguration(topBarStyle = TopBarStyle.EditProfile)
 
+        // Las pantallas de administración no muestran la barra inferior ni el menú lateral.
+        AppDestination.AdminPanel.route ->
+            NavigationUiConfiguration(topBarStyle = TopBarStyle.AdminPanel)
+
+        AppDestination.AdminProducts.route ->
+            NavigationUiConfiguration(topBarStyle = TopBarStyle.AdminProducts)
+
+        AppDestination.ProductForm.routeWithArguments ->
+            NavigationUiConfiguration(topBarStyle = TopBarStyle.ProductForm)
+
         "${AppDestination.EditReview.route}/{reviewId}" ->
             NavigationUiConfiguration(topBarStyle = TopBarStyle.EditReview)
 

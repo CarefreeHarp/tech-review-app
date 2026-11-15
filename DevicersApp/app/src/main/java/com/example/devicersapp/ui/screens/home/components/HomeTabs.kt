@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -61,7 +63,22 @@ fun HomeTabs(
                 modifier = Modifier
                     .weight(1f)
                     .testTag(if (index == 0) "home_tab_for_you" else if (index == 2) "home_tab_following" else "home_tab_map")
-                    .clickable(onClick = item.third),
+                    .then(
+                        // Los feeds son pestañas y comunican cuál está activa a TalkBack y a las pruebas;
+                        // el mapa abre otra pantalla, así que se anuncia como botón y no como pestaña.
+                        if (index == 1) {
+                            Modifier.clickable(
+                                role = Role.Button,
+                                onClick = item.third
+                            )
+                        } else {
+                            Modifier.selectable(
+                                selected = selected,
+                                role = Role.Tab,
+                                onClick = item.third
+                            )
+                        }
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(

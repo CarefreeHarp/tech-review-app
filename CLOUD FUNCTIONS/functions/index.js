@@ -810,7 +810,8 @@ async function recalculateUserReliability(userId, config) {
         reviews: votes,
         accountCreatedAtMs: timestampMs(user.get("created_at")),
         nowMs: Date.now(),
-        isVerified: user.get("email_verified") === true
+        isVerified: user.get("email_verified") === true,
+        isAdmin: user.get("is_admin") === true
     }, config);
 
     const userChanged = user.get("reliability_score") !== result.score ||
@@ -912,7 +913,8 @@ exports.recalculateReliabilityOnVerificationChange = onDocumentWritten(
         const before = event.data.before;
         const after = event.data.after;
         if (!after.exists || (before.exists &&
-            (before.get("email_verified") === true) === (after.get("email_verified") === true))) {
+            (before.get("email_verified") === true) === (after.get("email_verified") === true) &&
+            (before.get("is_admin") === true) === (after.get("is_admin") === true))) {
             return;
         }
         const userId = Number(event.params.userId);

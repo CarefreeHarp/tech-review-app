@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Torta simplificada de la insignia de cumpleaños: pocas formas grandes para que se lea a tamaño pequeño. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Bizcocho -->
+    <path
+        android:fillColor="#FFD7A86E"
+        android:pathData="M4,12h16v8a1,1 0,0 1,-1 1h-14a1,1 0,0 1,-1 -1z" />
+    <!-- Glaseado con dos gotas -->
+    <path
+        android:fillColor="#FFF48FB1"
+        android:pathData="M3.5,12a2,2 0,0 1,2 -2h13a2,2 0,0 1,2 2v2.5q-2,2.5 -4,0q-2.25,2.5 -4.5,0q-2.25,2.5 -4.5,0q-2,2.5 -4,0z" />
+    <!-- Vela -->
+    <path
+        android:fillColor="#FF42A5F5"
+        android:pathData="M10.75,5h2.5v5h-2.5z" />
+    <!-- Llama -->
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M12,0.5c1.4,1.5 2,2.4 2,3.1a2,2 0,0 1,-4 0c0,-0.7 0.6,-1.6 2,-3.1z" />
+</vector>

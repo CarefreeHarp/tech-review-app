@@ -10,7 +10,12 @@ import com.example.devicersapp.data.repository.AuthRepository
 import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.models.UserChanges
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.birthday.birthDateDigits
+import com.example.devicersapp.ui.utils.birthday.birthDateDigitsToIso
+import com.example.devicersapp.ui.utils.birthday.isoToBirthDateDigits
+import com.example.devicersapp.ui.utils.birthday.validateBirthDate
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +68,8 @@ class EditProfileViewModel @Inject constructor(
                         contentWidthFraction = it.contentWidthFraction,
                         username = profile.username,
                         biography = profile.biography.orEmpty(),
+                        birthDate = isoToBirthDateDigits(profile.birthDate),
+                        birthDateDisplay = formatBirthDate(isoToBirthDateDigits(profile.birthDate)),
                         email = profile.email,
                         profileImageUrl = profile.profileImageUrl,
                         loading = false,
@@ -102,6 +109,28 @@ class EditProfileViewModel @Inject constructor(
         }
     }
 
+    /** Guarda solo los dígitos de la fecha; borrarlos todos elimina la fecha al guardar. */
+    fun onBirthDateChange(birthDate: String) {
+        _uiState.update {
+            it.copy(
+                birthDate = birthDateDigits(birthDate),
+                birthDateDisplay = formatBirthDate(birthDateDigits(birthDate)),
+                showBirthDatePicker = false,
+                errorMessageResId = null,
+                birthDateError = null
+            )
+        }
+    }
+
+    /** Abre o cierra el calendario de nacimiento. */
+    fun setBirthDatePickerVisible(visible: Boolean) {
+        _uiState.update { it.copy(showBirthDatePicker = visible) }
+    }
+
+    private fun formatBirthDate(digits: String): String = if (digits.length == 8) {
+        "${digits.substring(0, 2)} / ${digits.substring(2, 4)} / ${digits.substring(4)}"
+    } else ""
+
     /** Previsualiza la selección local; cancelar la edición no sube la foto. */
     fun onPhotoSelected(photo: Uri) {
         _uiState.update {
@@ -120,6 +149,10 @@ class EditProfileViewModel @Inject constructor(
             _uiState.update { it.copy(errorMessageResId = R.string.edit_profile_username_required) }
             return
         }
+        validateBirthDate(draft.birthDate, LocalDate.now())?.let { error ->
+            _uiState.update { it.copy(birthDateError = error) }
+            return
+        }
         viewModelScope.launch {
             try {
                 val current = users.getAuthenticatedUser()
@@ -128,7 +161,9 @@ class EditProfileViewModel @Inject constructor(
                     Utils.getCurrentUserId(),
                     UserChanges(
                         username = draft.username.trim(),
-                        biography = draft.biography.trim()
+                        biography = draft.biography.trim(),
+                        // Una cadena vacía le indica al repositorio que borre la fecha guardada.
+                        birthDate = birthDateDigitsToIso(draft.birthDate).orEmpty()
                     ),
                     draft.selectedPhoto
                 )

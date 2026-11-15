@@ -83,7 +83,8 @@ class FollowListViewModel @Inject constructor(private val follows: FollowReposit
                                 user.username,
                                 user.biography.orEmpty(),
                                 user.profileImageUrl,
-                                isVerified = user.isEmailVerified
+                                isVerified = user.isEmailVerified,
+                                isBirthday = user.isBirthdayToday
                             )
                         })
                 }
