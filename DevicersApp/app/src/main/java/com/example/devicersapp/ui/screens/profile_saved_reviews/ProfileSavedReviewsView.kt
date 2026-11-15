@@ -140,7 +140,8 @@ fun ProfileSavedReviewsViewContent(
                         avatarResId = profile.avatarResId,
                         imageUrl = state.profileImageUrl,
                         modifier = Modifier.size(84.dp),
-                        isVerified = profile.isVerified
+                        isVerified = profile.isVerified,
+                        isBirthday = profile.isBirthday
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     if (state.email.isNotBlank()) {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -35,6 +37,7 @@ import com.example.devicersapp.ui.screens.edit_profile.components.EditProfilePho
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.birthday.BirthDateVisualTransformation
 import com.example.devicersapp.ui.utils.profile.ProfileLoadStatus
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
@@ -61,6 +64,7 @@ fun EditProfileView(
         state = state,
         onUsernameChange = viewModel::onUsernameChange,
         onBiographyChange = viewModel::onBiographyChange,
+        onBirthDateChange = viewModel::onBirthDateChange,
         onChoosePhoto = { picker.launch("image/*") },
         onSave = { viewModel.save(onSaved) },
         onCancel = onCancel,
@@ -75,6 +79,7 @@ fun EditProfileViewContent(
     state: EditProfileState,
     onUsernameChange: (String) -> Unit,
     onBiographyChange: (String) -> Unit,
+    onBirthDateChange: (String) -> Unit,
     onChoosePhoto: () -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
@@ -138,6 +143,17 @@ fun EditProfileViewContent(
                 )
             }
             item {
+                // El estado guarda solo dígitos; la transformación dibuja DD / MM / AAAA sin mover el cursor.
+                EditProfileField(
+                    labelResId = R.string.birth_date,
+                    value = state.birthDate,
+                    onValueChange = onBirthDateChange,
+                    placeholderResId = R.string.birth_date_placeholder,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    visualTransformation = BirthDateVisualTransformation
+                )
+            }
+            item {
                 EditProfileField(
                     R.string.email,
                     state.email,
@@ -149,6 +165,17 @@ fun EditProfileViewContent(
                 state.errorMessageResId?.let {
                     Text(
                         stringResource(it),
+                        color = colors.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                // El motivo concreto del rechazo se completa con datos como los días del mes o la edad mínima.
+                state.birthDateError?.let { error ->
+                    Text(
+                        stringResource(
+                            error.messageResId,
+                            *error.formatArgs.toTypedArray()
+                        ),
                         color = colors.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -197,12 +224,14 @@ fun EditProfileViewPreview() {
                 state = EditProfileState(
                 username = username,
                 biography = biography,
+                birthDate = "15032000",
                 email = email,
                 loading = false,
                 loaded = true
             ),
                 onUsernameChange = {},
                 onBiographyChange = {},
+                onBirthDateChange = {},
                 onChoosePhoto = {},
                 onSave = {},
                 onCancel = {},

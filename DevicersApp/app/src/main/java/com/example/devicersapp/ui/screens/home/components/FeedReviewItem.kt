@@ -134,7 +134,8 @@ fun FeedReviewItem(
                             userId = review.authorId,
                             imageUrl = review.authorImage,
                             modifier = Modifier.size(34.dp * headerScale),
-                            isVerified = review.authorIsVerified
+                            isVerified = review.authorIsVerified,
+                            isBirthday = review.authorIsBirthday
                         )
                         Spacer(modifier = Modifier.width(9.dp * headerScale))
                         Text(

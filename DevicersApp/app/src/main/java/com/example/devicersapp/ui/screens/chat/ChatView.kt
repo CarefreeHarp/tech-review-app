@@ -153,7 +153,8 @@ fun ChatViewContent(
                         avatarResId = R.drawable.no_pfp_icon,
                         imageUrl = state.participant?.profileImageUrl,
                         modifier = Modifier.size(40.dp),
-                        isVerified = state.participant?.isEmailVerified == true
+                        isVerified = state.participant?.isEmailVerified == true,
+                        isBirthday = state.participant?.isBirthdayToday == true
                     )
                     Text(
                         state.participant?.username?.asUserHandle() ?: stringResource(R.string.chat_title),

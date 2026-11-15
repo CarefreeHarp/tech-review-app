@@ -39,6 +39,8 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.theme.ScreenTitleText
 import com.example.devicersapp.ui.utils.authentication.AuthenticationHeader
+import com.example.devicersapp.ui.models.Holiday
+import com.example.devicersapp.ui.utils.celebration.HolidayAccessory
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 
 /**
@@ -336,15 +338,26 @@ fun TitleTopBar(
     }
 }
 
-/** Muestra la barra superior de marca compartida por inicio de sesión y registro. */
+/**
+ * Muestra la barra superior de marca compartida por inicio de sesión y registro.
+ *
+ * @param modifier Modificador aplicado al encabezado.
+ * @param holiday Festividad cuyo adorno se coloca sobre el logo, o `null` en un día normal.
+ */
 @Composable
-fun AuthenticationTopBar(modifier: Modifier = Modifier) {
+fun AuthenticationTopBar(
+    modifier: Modifier = Modifier,
+    holiday: Holiday? = null
+) {
     AuthenticationHeader(
         modifier = modifier
             // Evita que el encabezado se dibuje bajo el notch o la barra de estado.
             .statusBarsPadding()
             // El relleno simétrico evita que la marca centrada se desplace hacia un costado.
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
+        logoAccessory = holiday?.let { currentHoliday ->
+            { HolidayAccessory(currentHoliday, Modifier.align(Alignment.TopStart)) }
+        }
     )
 }
 
@@ -355,7 +368,8 @@ fun ActivityTopBar(
     profileId: String? = null,
     isProfileVerified: Boolean = false,
     modifier: Modifier = Modifier,
-    onProfileClick: (String) -> Unit = {}
+    onProfileClick: (String) -> Unit = {},
+    isProfileBirthday: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -390,7 +404,8 @@ fun ActivityTopBar(
                 imageUrl = profileImageUrl,
                 profileId = profileId,
                 modifier = Modifier.size(42.dp),
-                isVerified = isProfileVerified
+                isVerified = isProfileVerified,
+                isBirthday = isProfileBirthday
             )
         }
         HorizontalDivider(
@@ -472,17 +487,22 @@ private fun ReviewStepTopBarPreview() {
     }
 }
 
-/** Marca de Home y campana permanente; el indicador se superpone sin sustituir el icono base. */
+/**
+ * Marca de Home y campana permanente; el indicador se superpone sin sustituir el icono base.
+ *
+ * @param holiday Festividad cuyo adorno se coloca sobre el logo, o `null` en un día normal.
+ */
 @Composable
 fun HomeTopBar(
     hasUnseenNotifications: Boolean,
     onNotificationsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentWidthFraction: Float = 1f
+    contentWidthFraction: Float = 1f,
+    holiday: Holiday? = null
 ) {
     val colors = LocalDevicersColors.current
     Box(modifier.fillMaxWidth()) {
-        AuthenticationTopBar()
+        AuthenticationTopBar(holiday = holiday)
         Box(
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(contentWidthFraction)
         ) {
@@ -518,5 +538,18 @@ private fun HomeTopBarPreview() {
         HomeTopBar(
             true,
             {})
+    }
+}
+
+/** Previsualiza el encabezado del Home con el gorro navideño sobre el logo. */
+@Preview(showBackground = true)
+@Composable
+private fun HomeTopBarHolidayPreview() {
+    DevicersAppTheme {
+        HomeTopBar(
+            hasUnseenNotifications = false,
+            onNotificationsClick = {},
+            holiday = Holiday.CHRISTMAS
+        )
     }
 }

@@ -179,7 +179,8 @@ class ReviewRepository(
                     comments = review.commentsCount,
                     createdAtMillis = Instant.parse(review.createdAt).toEpochMilli(),
                     isLiked = review.id in likedIds,
-                    authorIsVerified = author.isEmailVerified
+                    authorIsVerified = author.isEmailVerified,
+                    authorIsBirthday = isBirthdayToday(author.birthDate)
                 )
             }.sortedByDescending { it.createdAtMillis }
         }

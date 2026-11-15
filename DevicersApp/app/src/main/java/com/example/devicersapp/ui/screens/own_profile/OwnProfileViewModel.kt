@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.own_profile
 
 import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.ReviewRepository
 import com.example.devicersapp.ui.models.toProfileContent
 import com.example.devicersapp.ui.models.toReviewContent
@@ -28,6 +29,7 @@ class OwnProfileViewModel @Inject constructor(
     private val reviews: ReviewRepository,
     private val auth: com.example.devicersapp.data.repository.AuthRepository,
     private val savedStateHandle: SavedStateHandle,
+    private val celebrations: CelebrationRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(OwnProfileState())
     val uiState: StateFlow<OwnProfileState> = _uiState
@@ -66,8 +68,9 @@ class OwnProfileViewModel @Inject constructor(
         hasResumed = true
     }
 
-    /** Cierra la sesión mantenida por Firebase Auth. */
+    /** Cierra la sesión mantenida por Firebase Auth y borra la vista previa de celebraciones de este teléfono. */
     fun signOut() {
+        celebrations.clearPreview()
         auth.signOut()
     }
 
@@ -185,11 +188,13 @@ class OwnProfileViewModel @Inject constructor(
             storedUser
         }
         val data = users.getProfile(user.id)
-        val profile = data.user.toProfileContent(
+        val content = data.user.toProfileContent(
             data.reviews.size,
             data.followerCount,
             data.followingCount
         )
+        // La simulación del administrador solo añade la torta a su propio perfil, en este teléfono.
+        val profile = content.copy(isBirthday = content.isBirthday || celebrations.isBirthdayPreviewEnabled())
         val contents = data.reviews.map { it.toReviewContent() }
         val userId = user.id
         _uiState.update {

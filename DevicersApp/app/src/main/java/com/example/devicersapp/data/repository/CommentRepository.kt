@@ -50,7 +50,8 @@ class CommentRepository(
                 isLiked = comment.id in likedIds,
                 authorImageUrl = comment.userProfileImageUrl?.takeIf { it.isNotBlank() }
                     ?: authors[comment.userId]?.profileImageUrl,
-                authorIsVerified = authors[comment.userId]?.isEmailVerified == true
+                authorIsVerified = authors[comment.userId]?.isEmailVerified == true,
+                authorIsBirthday = isBirthdayToday(authors[comment.userId]?.birthDate)
             )
             commentsByParentId[comment.id].orEmpty().forEach {
                 appendComment(

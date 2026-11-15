@@ -8,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -77,9 +80,13 @@ fun PrimaryButton(
  * Muestra el encabezado compartido de acceso y registro con la marca y el tema activo.
  *
  * @param modifier Modificador aplicado a la fila del encabezado.
+ * @param logoAccessory Adorno opcional dibujado sobre el logo, como el gorro de una festividad.
  */
 @Composable
-fun AuthenticationHeader(modifier: Modifier = Modifier) {
+fun AuthenticationHeader(
+    modifier: Modifier = Modifier,
+    logoAccessory: (@Composable BoxScope.() -> Unit)? = null
+) {
     val logoRes = if (LocalDevicersColors.current.isDarkTheme) {
         R.drawable.logo_oscuro
     } else {
@@ -92,14 +99,18 @@ fun AuthenticationHeader(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(logoRes),
-            contentDescription = stringResource(R.string.devicers_logo_description),
-            modifier = Modifier.size(
-                width = 186.dp,
-                height = 50.dp
+        // La caja tiene el tamaño exacto del logo, para que un adorno se alinee con sus esquinas.
+        Box {
+            Image(
+                painter = painterResource(logoRes),
+                contentDescription = stringResource(R.string.devicers_logo_description),
+                modifier = Modifier.size(
+                    width = 186.dp,
+                    height = 50.dp
+                )
             )
-        )
+            logoAccessory?.invoke(this)
+        }
     }
 }
 
@@ -143,6 +154,8 @@ fun ScreenTitle(
  * @param onPasswordVisibilityChange Acción que solicita alternar la visibilidad de la contraseña.
  * @param modifier Modificador aplicado al contenedor del campo.
  * @param textFieldModifier Modificador aplicado directamente al campo editable.
+ * @param keyboardOptions Teclado sugerido, por ejemplo el numérico para fechas.
+ * @param visualTransformation Formato visual del texto cuando el campo no es de contraseña.
  */
 @Composable
 fun AuthenticationField(
@@ -154,7 +167,9 @@ fun AuthenticationField(
     isPasswordVisible: Boolean = false,
     onPasswordVisibilityChange: () -> Unit = {},
     modifier: Modifier = Modifier,
-    textFieldModifier: Modifier = Modifier
+    textFieldModifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     // Mantiene el punto personalizado para ocultar cada carácter de la contraseña.
     val passwordMask = stringResource(R.string.password_mask_character).first()
@@ -198,10 +213,12 @@ fun AuthenticationField(
                 null
             },
             singleLine = true,
+            keyboardOptions = keyboardOptions,
+            // La máscara de contraseña tiene prioridad; el resto de campos usa el formato que reciba la pantalla.
             visualTransformation = if (isPassword && !isPasswordVisible) {
                 PasswordVisualTransformation(mask = passwordMask)
             } else {
-                VisualTransformation.None
+                visualTransformation
             },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = LocalDevicersColors.current.textPrimary,

@@ -27,9 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.Holiday
 import com.example.devicersapp.ui.models.ProductRequestInfo
 import com.example.devicersapp.ui.screens.admin_panel.components.AdminPanelActions
 import com.example.devicersapp.ui.screens.admin_panel.components.AdminRequestCard
+import com.example.devicersapp.ui.screens.admin_panel.components.CelebrationPreviewDialog
+import com.example.devicersapp.ui.screens.admin_panel.components.CelebrationPreviewEntry
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.admin.AdminListSkeleton
@@ -73,6 +76,10 @@ fun AdminPanelView(
         onApproveRequest = onApproveRequest,
         onRejectRequest = viewModel::onRejectRequest,
         onRetry = viewModel::loadRequests,
+        onCelebrationPreviewClick = viewModel::onCelebrationPreviewClick,
+        onCelebrationPreviewDismiss = viewModel::onCelebrationPreviewDismiss,
+        onHolidayPreviewSelected = viewModel::onHolidayPreviewSelected,
+        onBirthdayPreviewChange = viewModel::onBirthdayPreviewChange,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -88,6 +95,10 @@ fun AdminPanelView(
  * @param onApproveRequest Acción solicitada al aprobar una solicitud.
  * @param onRejectRequest Acción solicitada al rechazar una solicitud.
  * @param onRetry Acción solicitada al reintentar una carga fallida.
+ * @param onCelebrationPreviewClick Acción solicitada al abrir la vista previa de celebraciones.
+ * @param onCelebrationPreviewDismiss Acción solicitada al cerrar la vista previa.
+ * @param onHolidayPreviewSelected Acción solicitada al forzar una festividad, o `null` para la fecha real.
+ * @param onBirthdayPreviewChange Acción solicitada al activar o desactivar el cumpleaños simulado.
  * @param modifier Modificador aplicado al contenido.
  */
 @Composable
@@ -98,9 +109,23 @@ fun AdminPanelViewContent(
     onApproveRequest: (String) -> Unit,
     onRejectRequest: (String) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCelebrationPreviewClick: () -> Unit = {},
+    onCelebrationPreviewDismiss: () -> Unit = {},
+    onHolidayPreviewSelected: (Holiday?) -> Unit = {},
+    onBirthdayPreviewChange: (Boolean) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
+
+    if (state.showCelebrationPreview) {
+        CelebrationPreviewDialog(
+            holidayPreview = state.holidayPreview,
+            birthdayPreviewEnabled = state.birthdayPreviewEnabled,
+            onHolidaySelected = onHolidayPreviewSelected,
+            onBirthdayPreviewChange = onBirthdayPreviewChange,
+            onDismiss = onCelebrationPreviewDismiss
+        )
+    }
 
     // Mantiene los mismos márgenes porcentuales que los formularios en ventanas amplias.
     Box(
@@ -132,6 +157,14 @@ fun AdminPanelViewContent(
                 AdminPanelActions(
                     onAddProductClick = onAddProductClick,
                     onManageProductsClick = onManageProductsClick
+                )
+            }
+            // Solo llega hasta aquí quien pasó la comprobación de administrador, así que el acceso queda oculto al resto.
+            item {
+                CelebrationPreviewEntry(
+                    holidayPreview = state.holidayPreview,
+                    birthdayPreviewEnabled = state.birthdayPreviewEnabled,
+                    onClick = onCelebrationPreviewClick
                 )
             }
             item {

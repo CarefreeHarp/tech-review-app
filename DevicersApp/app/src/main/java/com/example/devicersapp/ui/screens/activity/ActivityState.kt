@@ -13,6 +13,10 @@ data class ActivityState(
     val profileImages: Map<Int, String?> = emptyMap(),
     val actorNames: Map<Int, String> = emptyMap(),
     val verifiedActorIds: Set<Int> = emptySet(),
+    // Autores que cumplen años hoy; se calculan al cargar para no decidir fechas al dibujar.
+    val birthdayActorIds: Set<Int> = emptySet(),
+    // Indica si hoy cumple años el usuario autenticado, para la torta de su foto en el encabezado.
+    val isCurrentProfileBirthday: Boolean = false,
     val productNames: Map<Int, String> = emptyMap(),
     val loading: Boolean = false,
     val error: Int? = null,

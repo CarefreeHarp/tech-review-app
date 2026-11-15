@@ -7,6 +7,7 @@ import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
+import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.NotificationRepository
 import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.data.repository.UserRepository
@@ -15,6 +16,7 @@ import com.example.devicersapp.ui.models.ActivityGroupContent
 import com.example.devicersapp.ui.models.ActivityType
 import com.example.devicersapp.ui.models.NotificationActivityInfo
 import com.example.devicersapp.ui.models.NotificationTypes
+import com.example.devicersapp.ui.models.isBirthdayToday
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +32,8 @@ import javax.inject.Inject
 class ActivityViewModel @Inject constructor(
     private val users: UserRepository,
     private val notifications: NotificationRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val celebrations: CelebrationRepository
 ) : ViewModel() {
     private val state = MutableStateFlow(ActivityState())
     val uiState = state.asStateFlow()
@@ -80,6 +83,11 @@ class ActivityViewModel @Inject constructor(
                         actorNames = activity.associate { item -> item.actor.id to item.actor.username },
                         verifiedActorIds = activity.filter { item -> item.actor.isEmailVerified }
                             .map { item -> item.actor.id }.toSet(),
+                        birthdayActorIds = activity.filter { item -> isBirthdayToday(item.actor.birthDate) }
+                            .map { item -> item.actor.id }.toSet(),
+                        // La simulación del administrador también decora su foto del encabezado, solo en este teléfono.
+                        isCurrentProfileBirthday = isBirthdayToday(profile.birthDate) ||
+                            celebrations.isBirthdayPreviewEnabled(),
                         productNames = activity.mapNotNull { item ->
                             val reviewId = item.notification.reviewId ?: return@mapNotNull null
                             item.productName?.let { name -> reviewId to name }

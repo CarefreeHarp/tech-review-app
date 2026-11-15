@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.home
 
 import com.example.devicersapp.ui.utils.chat.ReviewShareSheet
+import com.example.devicersapp.ui.screens.home.components.BirthdayGreeting
 import com.example.devicersapp.ui.screens.home.components.HomeSkeleton
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import androidx.compose.foundation.background
@@ -39,6 +40,7 @@ import com.example.devicersapp.ui.screens.home.components.FeedReviewItem
 import com.example.devicersapp.ui.screens.home.components.HomeFeedErrorMessage
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.utils.celebration.CelebrationParticles
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.screens.home.components.HomeTabs
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
@@ -88,6 +90,8 @@ fun HomeView(
         onBookmarkClick = viewModel::onBookmarkClick, // CONEXIÓN AL VIEWMODEL
         onCommentClick = onCommentClick,
         onSendClick = { viewModel.openReviewShare(it.reviewId) },
+        onBirthdayGreetingDismiss = viewModel::onBirthdayGreetingDismiss,
+        onHolidayAnimationFinished = viewModel::onHolidayAnimationFinished,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -98,6 +102,8 @@ fun HomeView(
  * Muestra las pestañas del feed y, según el estado, la carga, el error o la lista de reseñas.
  *
  * @param onLikeClick Acción solicitada al dar o quitar el like de la reseña con el ID recibido.
+ * @param onBirthdayGreetingDismiss Acción solicitada al cerrar el saludo de cumpleaños.
+ * @param onHolidayAnimationFinished Aviso de que terminó de caer la lluvia de adornos de la festividad.
  */
 @Composable
 fun HomeViewContent(
@@ -115,13 +121,23 @@ fun HomeViewContent(
     onSendClick: (FeedReviewContent) -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    onMapClick: () -> Unit = {}
+    onMapClick: () -> Unit = {},
+    onBirthdayGreetingDismiss: () -> Unit = {},
+    onHolidayAnimationFinished: () -> Unit = {}
 ) {
     ReviewShareSheet(
         state.share,
         onShareDismiss,
         onShareToChat
     )
+
+    // El saludo es un diálogo: se superpone al feed sin cambiar su disposición.
+    state.birthdayGreetingUsername?.let { username ->
+        BirthdayGreeting(
+            username = username,
+            onDismiss = onBirthdayGreetingDismiss
+        )
+    }
 
     val colors = LocalDevicersColors.current
 
@@ -235,6 +251,15 @@ fun HomeViewContent(
                     }
                 }
             }
+        }
+
+        // Se dibuja después del feed para caer por encima; el Canvas no intercepta toques, así que no bloquea la lista.
+        if (state.playHolidayAnimation && state.holiday != null) {
+            CelebrationParticles(
+                particleResIds = state.holiday.particleResIds,
+                repeat = false,
+                onFinished = onHolidayAnimationFinished
+            )
         }
     }
 }

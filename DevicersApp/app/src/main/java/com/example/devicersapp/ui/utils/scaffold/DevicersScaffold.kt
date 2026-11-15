@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.Holiday
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.utils.navigation.BottomNavigationBar
@@ -45,6 +46,8 @@ import kotlinx.coroutines.launch
  * @param topBarUserHandle Alias dinámico de la cuenta autenticada que sustituye el recurso cuando existe.
  * @param topBarProfileImageUrl URL de la foto del usuario autenticado para encabezados que la muestran.
  * @param topBarProfileVerified Indica si el usuario autenticado verificó su correo, para su foto del encabezado.
+ * @param topBarProfileBirthday Indica si hoy es el cumpleaños del usuario autenticado, para su foto del encabezado.
+ * @param topBarHoliday Festividad cuyo adorno decora el logo del encabezado del Home, o `null`.
  * @param modifier Modificador aplicado al contenedor principal.
  * @param onNavigationItemClick Acción solicitada al seleccionar un elemento de navegación.
  * @param onTopBarBackClick Acción solicitada por una barra superior con regreso interactivo.
@@ -66,6 +69,8 @@ fun DevicersScaffold(
     topBarUserHandle: String? = null,
     topBarProfileImageUrl: String? = null,
     topBarProfileVerified: Boolean = false,
+    topBarProfileBirthday: Boolean = false,
+    topBarHoliday: Holiday? = null,
     topBarUserId: String? = null,
     modifier: Modifier = Modifier,
     onNavigationItemClick: (String) -> Unit = {},
@@ -165,7 +170,8 @@ fun DevicersScaffold(
                                 TopBarStyle.Home -> HomeTopBar(
                                     hasUnseenNotifications,
                                     onNotificationsClick,
-                                    contentWidthFraction = homeContentWidthFraction
+                                    contentWidthFraction = homeContentWidthFraction,
+                                    holiday = topBarHoliday
                                 )
 
                                 TopBarStyle.Profile -> ProfileTopBar(
@@ -249,7 +255,8 @@ fun DevicersScaffold(
                                     onProfileClick = onProfileClick,
                                     profileImageUrl = topBarProfileImageUrl,
                                     profileId = topBarUserId,
-                                    isProfileVerified = topBarProfileVerified
+                                    isProfileVerified = topBarProfileVerified,
+                                    isProfileBirthday = topBarProfileBirthday
                                 )
 
                                 null -> Unit

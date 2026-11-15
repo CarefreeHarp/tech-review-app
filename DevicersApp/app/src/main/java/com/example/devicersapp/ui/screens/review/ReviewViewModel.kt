@@ -18,6 +18,7 @@ import com.example.devicersapp.ui.models.CommentDraft
 import com.example.devicersapp.ui.models.CommentInfo
 import com.example.devicersapp.ui.models.ReplyTarget
 import com.example.devicersapp.ui.models.ReviewShareState
+import com.example.devicersapp.ui.models.isBirthdayToday
 import com.example.devicersapp.ui.models.toProductContent
 import com.example.devicersapp.ui.models.toReplyContent
 import com.example.devicersapp.ui.models.toReviewContent
@@ -67,6 +68,9 @@ class ReviewViewModel @Inject constructor(
     /** Verificación del usuario autenticado; se aplica a los comentarios que publica sin recargar el hilo. */
     private var currentUserIsVerified = false
 
+    /** Cumpleaños del usuario autenticado; como la palomita, se aplica a sus comentarios nuevos sin recargar. */
+    private var currentUserIsBirthday = false
+
     /** Carga la reseña, el producto, su estado de guardado y las interacciones del usuario. */
     fun loadReview(reviewId: Int) {
         if (_uiState.value.deletionRequested) return
@@ -84,6 +88,7 @@ class ReviewViewModel @Inject constructor(
                 val currentId = currentUser.id
                 currentUserId = currentId
                 currentUserIsVerified = currentUser.isEmailVerified
+                currentUserIsBirthday = isBirthdayToday(currentUser.birthDate)
                 val review = articleReviews.getReviewDetail(
                     reviewId,
                     currentId
@@ -456,7 +461,10 @@ class ReviewViewModel @Inject constructor(
     private fun ReviewState.withPublishedComment(comment: CommentInfo): ReviewState {
         val parentIndex = replies.indexOfFirst { it.id == comment.parentCommentId }
         if (comment.parentCommentId == null || parentIndex < 0) {
-            val updatedReplies = replies + comment.toReplyContent(authorIsVerified = currentUserIsVerified)
+            val updatedReplies = replies + comment.toReplyContent(
+                authorIsVerified = currentUserIsVerified,
+                authorIsBirthday = currentUserIsBirthday
+            )
             return copy(replies = updatedReplies, review = review?.copy(comments = updatedReplies))
         }
 
@@ -468,7 +476,8 @@ class ReviewViewModel @Inject constructor(
                 insertIndex,
                 comment.toReplyContent(
                     depth = parentDepth + 1,
-                    authorIsVerified = currentUserIsVerified
+                    authorIsVerified = currentUserIsVerified,
+                    authorIsBirthday = currentUserIsBirthday
                 )
             )
         }

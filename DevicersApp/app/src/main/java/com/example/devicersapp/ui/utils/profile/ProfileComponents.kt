@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.utils.profile
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -50,6 +51,8 @@ fun String.asUserHandle(): String {
  * @param onProfileClick Acción del padre al pulsar la foto; recibe el identificador del perfil.
  * @param isVerified Muestra la palomita de correo verificado sobre una esquina de la foto.
  * @param verifiedBadgeAlignment Esquina de la palomita; permite evitar otras insignias superpuestas.
+ * @param isBirthday Muestra la torta de cumpleaños sobre una esquina de la foto, solo el día del cumpleaños.
+ * @param birthdayBadgeAlignment Esquina de la torta; por defecto la opuesta en altura a la palomita.
  */
 @Composable
 fun ProfileAvatar(
@@ -60,7 +63,9 @@ fun ProfileAvatar(
     profileId: String? = userId?.toString(),
     onProfileClick: ((String) -> Unit)? = null,
     isVerified: Boolean = false,
-    verifiedBadgeAlignment: Alignment = Alignment.BottomEnd
+    verifiedBadgeAlignment: Alignment = Alignment.BottomEnd,
+    isBirthday: Boolean = false,
+    birthdayBadgeAlignment: Alignment = Alignment.TopEnd
 ) {
     val resolvedImageUrl = imageUrl
     // El recorte circular se aplica solo a la foto para que la palomita pueda sobresalir del círculo.
@@ -90,6 +95,47 @@ fun ProfileAvatar(
                     .fillMaxSize(VERIFIED_BADGE_FRACTION)
             )
         }
+        // Usa la misma proporción que la palomita para que ambas insignias se vean equilibradas.
+        if (isBirthday) {
+            BirthdayBadge(
+                modifier = Modifier
+                    .align(birthdayBadgeAlignment)
+                    .fillMaxSize(VERIFIED_BADGE_FRACTION)
+            )
+        }
+    }
+}
+
+/**
+ * Insignia circular con una torta que indica que hoy es el cumpleaños del usuario.
+ * Nunca muestra la fecha: solo aparece ese día. Su tamaño lo define el padre, como en [VerifiedBadge].
+ *
+ * @param modifier Modificador aplicado al círculo de la insignia.
+ */
+@Composable
+fun BirthdayBadge(modifier: Modifier = Modifier) {
+    val colors = LocalDevicersColors.current
+
+    Box(
+        modifier = modifier
+            .background(
+                colors.surface,
+                CircleShape
+            )
+            // El mismo anillo que la palomita separa la insignia de la foto que tiene detrás.
+            .border(
+                1.5.dp,
+                colors.background,
+                CircleShape
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        // La torta conserva sus colores, así que se dibuja como imagen y no como ícono teñido.
+        Image(
+            painter = painterResource(R.drawable.birthday_badge_cake),
+            contentDescription = stringResource(R.string.birthday_badge_description),
+            modifier = Modifier.fillMaxSize(0.72f)
+        )
     }
 }
 
@@ -163,7 +209,8 @@ fun ProfileAvatarPreview() {
         ProfileAvatar(
             avatarResId = R.drawable.no_pfp_icon,
             modifier = Modifier.size(64.dp),
-            isVerified = true
+            isVerified = true,
+            isBirthday = true
         )
     }
 }
@@ -174,6 +221,15 @@ fun ProfileAvatarPreview() {
 fun VerifiedBadgePreview() {
     DevicersAppTheme {
         VerifiedBadge(modifier = Modifier.size(24.dp))
+    }
+}
+
+/** Muestra una vista previa de la insignia de cumpleaños. */
+@Composable
+@Preview(showBackground = true)
+fun BirthdayBadgePreview() {
+    DevicersAppTheme {
+        BirthdayBadge(modifier = Modifier.size(24.dp))
     }
 }
 

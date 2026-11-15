@@ -113,4 +113,9 @@ object RepositoryModule {
     @Singleton
     fun provideProductRequestRepository(source: ProductRequestRemoteDataSource): ProductRequestRepository =
         ProductRequestRepository(source)
+
+    @Provides
+    @Singleton
+    fun provideCelebrationRepository(local: CelebrationLocalDataSource): CelebrationRepository =
+        CelebrationRepository(local)
 }

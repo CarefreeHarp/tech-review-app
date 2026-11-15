@@ -5,6 +5,7 @@ import com.example.devicersapp.ui.models.ReviewShareState
 
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.FeedReviewContent
+import com.example.devicersapp.ui.models.Holiday
 
 /**
  * Representa el estado visible de la pantalla principal.
@@ -17,6 +18,9 @@ import com.example.devicersapp.ui.models.FeedReviewContent
  * @param pendingLikeReviewIds Reseñas cuyo like se está guardando; ignoran toques repetidos hasta confirmarse.
  * @param contentWidthFraction Fracción central disponible para las pestañas y el feed.
  * @param windowSize Categoría de ancho que determina la presentación del encabezado de las reseñas.
+ * @param birthdayGreetingUsername Usuario al que se felicita hoy; `null` oculta el saludo de cumpleaños.
+ * @param holiday Festividad que decora el Home hoy, o `null` en un día normal.
+ * @param playHolidayAnimation Indica si debe caer la lluvia de adornos; ocurre una vez por apertura de la app.
  */
 data class HomeState(
     val hasUnseenNotifications: Boolean = false,
@@ -29,5 +33,8 @@ data class HomeState(
     val allFeedReviews: List<FeedReviewContent> = emptyList(),
     val pendingLikeReviewIds: Set<Int> = emptySet(),
     val windowSize: AppWindowSize = AppWindowSize.Compact,
-    val contentWidthFraction: Float = 1f
+    val contentWidthFraction: Float = 1f,
+    val birthdayGreetingUsername: String? = null,
+    val holiday: Holiday? = null,
+    val playHolidayAnimation: Boolean = false
 )

@@ -8,6 +8,10 @@ import com.example.devicersapp.data.repository.AuthRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.models.UserDraft
+import com.example.devicersapp.ui.utils.birthday.birthDateDigits
+import com.example.devicersapp.ui.utils.birthday.birthDateDigitsToIso
+import com.example.devicersapp.ui.utils.birthday.validateBirthDate
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -56,6 +60,11 @@ class RegisterViewModel @Inject constructor(
         _uiState.update { state -> state.withValidation(email = email) }
     }
 
+    /** Guarda solo los dígitos de la fecha de nacimiento y vuelve a calcular su validación. */
+    fun onBirthDateChange(birthDate: String) {
+        _uiState.update { state -> state.withValidation(birthDate = birthDateDigits(birthDate)) }
+    }
+
     /** Actualiza la contraseña y vuelve a calcular las validaciones relacionadas. */
     fun onPasswordChange(password: String) {
         _uiState.update { state -> state.withValidation(password = password) }
@@ -79,7 +88,8 @@ class RegisterViewModel @Inject constructor(
             val validatedState = state.withValidation()
             isRegistrationValid = validatedState.isUsernameValid && validatedState.isEmailValid &&
                 validatedState.isPasswordValid &&
-                validatedState.isConfirmationPasswordValid
+                validatedState.isConfirmationPasswordValid &&
+                validatedState.birthDateError == null
             validatedState.copy(
                 showValidationWarning = true,
                 registrationErrorMessage = null
@@ -112,7 +122,8 @@ class RegisterViewModel @Inject constructor(
                     Utils.getCurrentUserId(),
                     account.email.orEmpty(),
                     _uiState.value.username.trim(),
-                    account.photoUrl?.toString()
+                    account.photoUrl?.toString(),
+                    birthDate = birthDateDigitsToIso(_uiState.value.birthDate)
                 )
             )
             // Asocia este dispositivo a la cuenta nueva para recibir notificaciones push; el registro no depende de ello.
@@ -138,6 +149,7 @@ class RegisterViewModel @Inject constructor(
     /** Construye un estado consistente sin duplicar las reglas de validación. */
     private fun RegisterState.withValidation(
         email: String = this.email,
+        birthDate: String = this.birthDate,
         password: String = this.password,
         confirmationPassword: String = this.confirmationPassword
     ): RegisterState {
@@ -148,12 +160,15 @@ class RegisterViewModel @Inject constructor(
             // Se valida antes de crear Auth para no dejar cuentas sin un perfil válido.
             isUsernameValid = username.isNotBlank(),
             email = email,
+            birthDate = birthDate,
             password = password,
             confirmationPassword = confirmationPassword,
             isEmailValid = emailIsValid,
             isPasswordValid = passwordIsValid,
             isConfirmationPasswordValid = confirmationPassword.isNotEmpty() &&
-                password == confirmationPassword
+                password == confirmationPassword,
+            // La fecha es opcional: el campo vacío no produce error.
+            birthDateError = validateBirthDate(birthDate, LocalDate.now())
         )
     }
 

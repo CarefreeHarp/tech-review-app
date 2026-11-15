@@ -4,7 +4,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
+import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.ProductRequestRepository
+import com.example.devicersapp.ui.models.Holiday
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +19,7 @@ import javax.inject.Inject
 
 /**
  * Carga las solicitudes pendientes para el administrador y permite rechazarlas.
+ * También controla la vista previa de celebraciones, que solo afecta a este teléfono.
  *
  * Aprobar una solicitud no ocurre aquí: se hace al guardar el producto en el formulario, para que
  * el producto y la solicitud cambien en la misma operación.
@@ -24,10 +27,43 @@ import javax.inject.Inject
 @HiltViewModel
 class AdminPanelViewModel @Inject constructor(
     private val users: UserRepository,
-    private val requests: ProductRequestRepository
+    private val requests: ProductRequestRepository,
+    private val celebrations: CelebrationRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AdminPanelState())
     val uiState: StateFlow<AdminPanelState> = _uiState
+
+    init {
+        // La vista previa vive en este teléfono, así que se lee al instante sin esperar a la red.
+        _uiState.update {
+            it.copy(
+                holidayPreview = celebrations.getHolidayPreview(),
+                birthdayPreviewEnabled = celebrations.isBirthdayPreviewEnabled()
+            )
+        }
+    }
+
+    /** Abre el diálogo de la vista previa de celebraciones. */
+    fun onCelebrationPreviewClick() {
+        _uiState.update { it.copy(showCelebrationPreview = true) }
+    }
+
+    /** Cierra el diálogo; las elecciones ya quedaron guardadas al tocarlas. */
+    fun onCelebrationPreviewDismiss() {
+        _uiState.update { it.copy(showCelebrationPreview = false) }
+    }
+
+    /** Fuerza una festividad en este teléfono, o vuelve a la fecha real con `null`. */
+    fun onHolidayPreviewSelected(holiday: Holiday?) {
+        celebrations.setHolidayPreview(holiday)
+        _uiState.update { it.copy(holidayPreview = holiday) }
+    }
+
+    /** Activa o desactiva la simulación del cumpleaños del administrador en este teléfono. */
+    fun onBirthdayPreviewChange(enabled: Boolean) {
+        celebrations.setBirthdayPreviewEnabled(enabled)
+        _uiState.update { it.copy(birthdayPreviewEnabled = enabled) }
+    }
 
     /** Ajusta los márgenes como el resto de formularios sin recargar la bandeja. */
     fun onWindowWidthChanged(windowWidth: Dp) {

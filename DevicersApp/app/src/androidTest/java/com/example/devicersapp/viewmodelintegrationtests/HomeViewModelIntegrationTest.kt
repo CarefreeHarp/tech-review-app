@@ -1,5 +1,6 @@
 package com.example.devicersapp.viewmodelintegrationtests
 
+import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.ChatRepository
 import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.data.repository.NotificationRepository
@@ -35,6 +36,7 @@ class HomeViewModelIntegrationTest {
     @Inject lateinit var notificationRepository: NotificationRepository
     @Inject lateinit var chatRepository: ChatRepository
     @Inject lateinit var followRepository: FollowRepository
+    @Inject lateinit var celebrationRepository: CelebrationRepository
 
     private val scenario = ViewModelTestScenario()
     private lateinit var viewModel: HomeViewModel
@@ -45,7 +47,7 @@ class HomeViewModelIntegrationTest {
         scenario.create()
         viewModel = HomeViewModel(
             reviewRepository, userRepository, reviewLikeRepository, reviewBookmarkRepository,
-            notificationRepository, chatRepository, followRepository
+            notificationRepository, chatRepository, followRepository, celebrationRepository
         )
     }
 

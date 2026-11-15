@@ -148,6 +148,7 @@ fun ActivityViewContent(
                         profileImageUrl = state.profileImages[activity.actorProfileId.toIntOrNull()],
                         actorName = state.actorNames[activity.actorProfileId.toIntOrNull()].orEmpty(),
                         isActorVerified = activity.actorProfileId.toIntOrNull() in state.verifiedActorIds,
+                        isActorBirthday = activity.actorProfileId.toIntOrNull() in state.birthdayActorIds,
                         productName = state.productNames[activity.targetReviewId],
                         isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
                         followEnabled = !state.loading && state.currentProfile != null &&

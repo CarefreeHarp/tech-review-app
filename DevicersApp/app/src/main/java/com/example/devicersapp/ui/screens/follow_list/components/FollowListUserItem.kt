@@ -46,7 +46,8 @@ fun FollowListUserItem(
             imageUrl = user.imageUrl,
             userId = user.id,
             modifier = Modifier.size(48.dp * scale),
-            isVerified = user.isVerified
+            isVerified = user.isVerified,
+            isBirthday = user.isBirthday
         )
         Column(
             Modifier.weight(1f),

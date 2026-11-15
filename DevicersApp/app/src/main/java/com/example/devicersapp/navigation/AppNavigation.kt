@@ -291,6 +291,8 @@ fun AppNavigation(
     DevicersScaffold(
         homeContentWidthFraction = homeState?.contentWidthFraction ?: 1f,
         hasUnseenNotifications = homeState?.hasUnseenNotifications == true,
+        // El HomeViewModel decide la festividad del día; el encabezado solo dibuja su adorno.
+        topBarHoliday = homeState?.holiday,
         onNotificationsClick = { navController.navigate(AppDestination.Activity.route) },
         onProfileClick = onProfileClick,
         selectedItem = configuration.selectedItem,
@@ -306,6 +308,10 @@ fun AppNavigation(
         topBarProfileVerified = ownProfileState?.isEmailVerified == true ||
             savedProfileState?.profile?.isVerified == true ||
             activityState?.currentProfile?.isEmailVerified == true,
+        // Igual que la palomita: los tres estados describen al usuario autenticado y ya traen la decisión del día.
+        topBarProfileBirthday = ownProfileState?.profile?.isBirthday == true ||
+            savedProfileState?.profile?.isBirthday == true ||
+            activityState?.isCurrentProfileBirthday == true,
         topBarUserId = when (route) {
             "${AppDestination.Profile.route}/{profileId}" -> backStackEntry?.arguments?.getString("profileId")
             AppDestination.OwnProfile.routeWithDeletionArgument,

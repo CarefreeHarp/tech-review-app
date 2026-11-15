@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
@@ -33,6 +35,7 @@ import com.example.devicersapp.ui.utils.authentication.AuthenticationFooter
 import com.example.devicersapp.ui.utils.authentication.PrimaryButton
 import com.example.devicersapp.ui.utils.authentication.ScreenTitle
 import com.example.devicersapp.ui.utils.authentication.SocialButtons
+import com.example.devicersapp.ui.utils.birthday.BirthDateVisualTransformation
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
 
@@ -58,6 +61,7 @@ fun RegisterView(
         onSocialClick = onSocialClick,
         onUsernameChange = viewModel::onUsernameChange,
         onEmailChange = viewModel::onEmailChange,
+        onBirthDateChange = viewModel::onBirthDateChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmationPasswordChange = viewModel::onConfirmationPasswordChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
@@ -78,6 +82,7 @@ fun RegisterViewContent(
     onSocialClick: (String) -> Unit = {},
     onUsernameChange: (String) -> Unit,
     onEmailChange: (String) -> Unit,
+    onBirthDateChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmationPasswordChange: (String) -> Unit,
     onPasswordVisibilityChange: () -> Unit,
@@ -120,6 +125,17 @@ fun RegisterViewContent(
                 textFieldModifier = Modifier.testTag("register_email")
             )
             Spacer(modifier = Modifier.height(18.dp))
+            // El estado guarda solo dígitos; la transformación dibuja DD / MM / AAAA sin mover el cursor.
+            AuthenticationField(
+                labelResId = R.string.birth_date,
+                placeholderResId = R.string.birth_date_placeholder,
+                value = state.birthDate,
+                onValueChange = onBirthDateChange,
+                textFieldModifier = Modifier.testTag("register_birth_date"),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                visualTransformation = BirthDateVisualTransformation
+            )
+            Spacer(modifier = Modifier.height(18.dp))
             AuthenticationField(
                 labelResId = R.string.password,
                 placeholderResId = R.string.password_placeholder,
@@ -146,6 +162,7 @@ fun RegisterViewContent(
             if (state.showValidationWarning &&
                 (!state.isUsernameValid || !state.isEmailValid || !state.isPasswordValid ||
                     !state.isConfirmationPasswordValid ||
+                    state.birthDateError != null ||
                     state.registrationErrorMessage != null)
             ) {
                 RegisterValidationWarning(
@@ -153,6 +170,7 @@ fun RegisterViewContent(
                     isEmailValid = state.isEmailValid,
                     isPasswordValid = state.isPasswordValid,
                     isConfirmationPasswordValid = state.isConfirmationPasswordValid,
+                    birthDateError = state.birthDateError,
                     errorMessage = state.registrationErrorMessage
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -199,6 +217,7 @@ fun RegisterViewPreview() {
                 state = RegisterState(),
                 onUsernameChange = {},
                 onEmailChange = {},
+                onBirthDateChange = {},
                 onPasswordChange = {},
                 onConfirmationPasswordChange = {},
                 onPasswordVisibilityChange = {},
@@ -223,6 +242,7 @@ fun RegisterViewDarkPreview() {
                 state = RegisterState(),
                 onUsernameChange = {},
                 onEmailChange = {},
+                onBirthDateChange = {},
                 onPasswordChange = {},
                 onConfirmationPasswordChange = {},
                 onPasswordVisibilityChange = {},

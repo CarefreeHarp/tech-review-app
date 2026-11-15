@@ -13,7 +13,9 @@ data class ProfileContent(
     val biography: String? = null,
     val imageUrl: String? = null,
     val stats: List<ProfileStatContent>,
-    val isVerified: Boolean = false
+    val isVerified: Boolean = false,
+    // Solo es true el día del cumpleaños; el encabezado nunca recibe la fecha.
+    val isBirthday: Boolean = false
 )
 
 /** Representa una estadística visible dentro de un perfil. */
@@ -51,5 +53,6 @@ data class ProfileSearchResultContent(
     val biography: String? = null,
     val imageUrl: String? = null,
     val reviewCount: Int? = null,
-    val isVerified: Boolean = false
+    val isVerified: Boolean = false,
+    val isBirthday: Boolean = false
 )
