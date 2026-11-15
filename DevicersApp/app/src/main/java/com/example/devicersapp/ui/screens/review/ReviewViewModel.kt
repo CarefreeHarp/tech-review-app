@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.data.repository.UserPreferencesRepository
 
 /** Obtiene y conserva el contenido y las acciones del detalle de una reseña. */
 @HiltViewModel
@@ -40,7 +41,8 @@ class ReviewViewModel @Inject constructor(
     private val reviewLikes: ReviewLikeRepository,
     private val reviewBookmarks: ReviewBookmarkRepository,
     private val commentLikes: CommentLikeRepository,
-    private val comments: CommentRepository
+    private val comments: CommentRepository,
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReviewState())
@@ -84,11 +86,28 @@ class ReviewViewModel @Inject constructor(
                 val currentId = currentUser.id
                 currentUserId = currentId
                 currentUserIsVerified = currentUser.isEmailVerified
+
                 val review = articleReviews.getReviewDetail(
                     reviewId,
                     currentId
                 ).getOrThrow()
-                val content = review.toReviewContent()
+
+                // Consultar las preferencias del autor de la reseña, no las del usuario que la está visualizando.
+                val hideLikeCounts = try {
+                    userPreferences
+                        .getUserPreferences(review.review.userId)
+                        .hideLikeCounts
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    // Si no podemos confirmar la configuración, evitamos mostrar accidentalmente el contador.
+                    true
+                }
+
+                // Convertir la reseña al modelo de presentación, conservando el número real de likes.
+                val content = review.toReviewContent().copy(
+                    hideLikeCounts = hideLikeCounts
+                )
 
                 // Comprobamos si esta reseña está en los guardados del usuario
                 val isSaved = try {

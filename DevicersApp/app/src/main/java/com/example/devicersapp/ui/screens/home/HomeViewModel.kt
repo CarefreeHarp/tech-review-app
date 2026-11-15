@@ -32,17 +32,23 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
 import com.example.devicersapp.data.repository.ReviewBookmarkRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 /** Conserva y modifica el estado de la pantalla principal. */
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
-    private val reviewBookmarks: ReviewBookmarkRepository, // <- AQUÍ SE DECLARA
+    private val reviewBookmarks: ReviewBookmarkRepository,
     private val notifications: NotificationRepository,
     private val chats: ChatRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeState(isLoading = true))
@@ -58,6 +64,8 @@ class HomeViewModel @Inject constructor(
     private var hasMoreSourceReviews = true
     private var followedAuthorIds: Set<Int>? = null
     private var savedReviewIds: Set<Int> = emptySet()
+    private val authorLikeVisibilityCache =
+        mutableMapOf<Int, Boolean>()
 
     /** Clasifica el ancho comunicado por la vista sin recargar datos ni alterar las interacciones. */
     fun onWindowWidthChanged(width: Dp) {
@@ -74,6 +82,7 @@ class HomeViewModel @Inject constructor(
     fun onResume() {
         loadFeed()
         if (BackendConfig.USE_FIRESTORE) checkNotifications()
+        authorLikeVisibilityCache.clear()
     }
 
     /** Comprueba una única notificación por entrada a Home, sin sustituir el estado si falla la red. */
@@ -206,9 +215,35 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
-        val feed = articleReviews.getFeedPage(records, userId).map {
-            it.copy(isBookmarked = it.reviewId in savedReviewIds)
+
+        val feedPage = articleReviews.getFeedPage(records, userId)
+
+        val likeVisibility = getAuthorsLikeVisibility(
+            feedPage.map { it.authorId }.toSet()
+        )
+
+        val feed = feedPage.map { review ->
+            review.copy(
+                isBookmarked =
+                    review.reviewId in savedReviewIds,
+                hideLikeCounts =
+                    likeVisibility[review.authorId] ?: true
+            )
         }
+
+        //PRUEBA LOGCAT
+
+        feed.forEach { review ->
+            android.util.Log.d(
+                "DEVICERS_PREFS",
+                "FEED reviewId=${review.reviewId}, " +
+                        "authorId=${review.authorId}, " +
+                        "hideLikeCounts=${review.hideLikeCounts}, " +
+                        "likes=${review.likes}"
+            )
+        }
+
+
         reviewCursor = cursor
         hasMoreSourceReviews = hasMore
         _uiState.update {
@@ -440,4 +475,44 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
+
+
+    /**
+     * Consulta la visibilidad de likes una sola vez por autor durante la carga del feed.
+     */
+    private suspend fun getAuthorsLikeVisibility(
+        authorIds: Set<Int>
+    ): Map<Int, Boolean> = coroutineScope {
+
+        val missingIds = authorIds.filterNot {
+            authorLikeVisibilityCache.containsKey(it)
+        }
+
+        val results = missingIds.map { authorId ->
+            async {
+                val hidden = try {
+                    userPreferences
+                        .getUserPreferences(authorId)
+                        .hideLikeCounts
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Si no se puede confirmar la preferencia,
+                    // no exponemos el contador.
+                    true
+                }
+
+                authorId to hidden
+            }
+        }.awaitAll()
+
+        results.forEach { (authorId, hidden) ->
+            authorLikeVisibilityCache[authorId] = hidden
+        }
+
+        authorIds.associateWith { authorId ->
+            authorLikeVisibilityCache[authorId] ?: true
+        }
+    }
+
 }

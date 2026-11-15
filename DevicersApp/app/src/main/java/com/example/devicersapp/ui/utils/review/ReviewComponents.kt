@@ -55,7 +55,8 @@ fun ReviewActionsRow(
     onLikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
-    onSaveClick: () -> Unit = {}
+    onSaveClick: () -> Unit = {},
+    hideLikeCounts: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     Row(
@@ -64,13 +65,21 @@ fun ReviewActionsRow(
     ) {
         ReviewAction(
             iconResId = R.drawable.like_icon,
-            contentDescriptionResId = if (isLiked) R.string.review_action_unlike else R.string.review_action_like,
-            count = likes,
+            contentDescriptionResId =
+                if (isLiked) R.string.review_action_unlike
+                else R.string.review_action_like,
+
+            // Oculta únicamente el contador.
+            // El número real de likes se conserva.
+            count = if (hideLikeCounts) null else likes,
+
             iconSize = iconSize,
             countTextStyle = countTextStyle,
-            tint = if (isLiked) colors.likeBadge else colors.textSecondary,
+            tint = if (isLiked) colors.likeBadge
+            else colors.textSecondary,
             onClick = onLikeClick
         )
+
         Spacer(modifier = Modifier.width(22.dp))
         ReviewAction(
             iconResId = R.drawable.comment_icon,

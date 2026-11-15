@@ -43,7 +43,8 @@ data class FeedReviewContent(
     val createdAtMillis: Long,
     val isBookmarked: Boolean = false,
     val isLiked: Boolean = false,
-    val authorIsVerified: Boolean = false
+    val authorIsVerified: Boolean = false,
+    val hideLikeCounts: Boolean = false
 ) {
     init {
         require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }

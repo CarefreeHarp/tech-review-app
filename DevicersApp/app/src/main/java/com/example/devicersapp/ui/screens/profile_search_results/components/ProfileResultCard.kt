@@ -35,6 +35,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 import androidx.compose.foundation.clickable
+import com.example.devicersapp.ui.models.FollowRelationshipState
 
 /**
  * Muestra un perfil encontrado con su avatar, sus intereses, sus reseñas y la acción de seguirlo.
@@ -44,6 +45,7 @@ import androidx.compose.foundation.clickable
  * @param onFollow Solicita cambiar el estado de seguimiento del perfil.
  * @param modifier Modificador aplicado a la tarjeta.
  */
+
 @Composable
 fun ProfileResultCard(
     result: ProfileSearchResultContent,
@@ -51,7 +53,13 @@ fun ProfileResultCard(
     onFollow: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
-    followEnabled: Boolean = true
+    followEnabled: Boolean = true,
+    relationshipState: FollowRelationshipState =
+        if (isFollowed) {
+            FollowRelationshipState.FOLLOWING
+        } else {
+            FollowRelationshipState.NOT_FOLLOWING
+        }
 ) {
     val colors = LocalDevicersColors.current
 
@@ -138,7 +146,16 @@ fun ProfileResultCard(
         ) {
             Text(
                 text = stringResource(
-                    if (isFollowed) R.string.activity_following else R.string.profile_follow
+                    when (relationshipState) {
+                        FollowRelationshipState.FOLLOWING ->
+                            R.string.activity_following
+
+                        FollowRelationshipState.REQUESTED ->
+                            R.string.profile_follow_requested
+
+                        FollowRelationshipState.NOT_FOLLOWING ->
+                            R.string.profile_follow
+                    }
                 ),
                 style = SearchControlText,
                 fontWeight = FontWeight.Bold,

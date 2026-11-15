@@ -14,13 +14,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.example.devicersapp.ui.screens.search_profile.SearchProfileState
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 /** Consulta perfiles a partir del usuario actual de Firebase Auth. */
 @HiltViewModel
 class ProfileSearchResultsViewModel @Inject constructor(
     private val users: UserRepository,
     private val reviews: ReviewRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSearchResultsState())
     val uiState = _uiState.asStateFlow()
@@ -77,6 +81,14 @@ class ProfileSearchResultsViewModel @Inject constructor(
                         it.toSearchContent(counts[it.id] ?: 0)
                     }
 
+                val (relationships, privateIds) =
+                    loadRelationships(
+                        currentUserId = currentId,
+                        profileIds = profiles.mapNotNull {
+                            it.id.toIntOrNull()
+                        }.toSet()
+                    )
+
                 _uiState.update {
                     it.copy(
                         results = filteredProfiles(
@@ -84,6 +96,8 @@ class ProfileSearchResultsViewModel @Inject constructor(
                             followedIds
                         ),
                         followedUserIds = followedIds,
+                        relationshipStates = relationships,
+                        privateAccountIds = privateIds,
                         loading = false
                     )
                 }
@@ -119,47 +133,105 @@ class ProfileSearchResultsViewModel @Inject constructor(
         }
     }
 
-    /** Actualiza el seguimiento de inmediato y restaura la relación original si falla la persistencia. */
+
+    /**
+     * Ejecuta la operación correspondiente:seguir, dejar de seguir, solicitar o cancelar.
+     */
     fun onFollowClick(profileId: String) {
-        val id = profileId.toIntOrNull()?.takeIf { it > 0 } ?: return
+        val id = profileId.toIntOrNull()
+            ?.takeIf { it > 0 } ?: return
+
         val original = _uiState.value
-        if (original.loading || id in original.followsInProgress || profiles.none { it.id == profileId }) return
-        val wasFollowed = id in original.followedUserIds
-        val following = !wasFollowed
-        _uiState.update { state ->
-            val followedIds = if (following) state.followedUserIds + id else state.followedUserIds - id
-            state.copy(
-                followedUserIds = followedIds,
-                results = filteredProfiles(searchFilters, followedIds),
-                followsInProgress = state.followsInProgress + id,
+
+        if (
+            original.loading ||
+            id in original.followsInProgress ||
+            profiles.none { it.id == profileId }
+        ) return
+
+        // No permitir acciones hasta conocer la relación.
+        val relationship =
+            original.relationshipStates[id] ?: return
+
+        val isPrivate = id in original.privateAccountIds
+
+        _uiState.update {
+            it.copy(
+                followsInProgress = it.followsInProgress + id,
                 followError = null
             )
         }
+
         viewModelScope.launch {
             try {
-                val actor = users.getAuthenticatedUser()
-                val status = follows.setFollowing(
-                    actor.id,
-                    id,
-                    following
-                ).getOrThrow()
-                _uiState.update { state ->
-                    val followedIds = if (status.isFollowing) state.followedUserIds + id else state.followedUserIds - id
-                    state.copy(
-                        followedUserIds = followedIds,
-                        results = filteredProfiles(searchFilters, followedIds),
-                        followsInProgress = state.followsInProgress - id
+                val actorId = users.getAuthenticatedUser().id
+
+                val result = when (relationship) {
+
+                    FollowRelationshipState.FOLLOWING -> {
+                        follows.setFollowing(
+                            followerId = actorId,
+                            followedId = id,
+                            following = false
+                        )
+                    }
+
+                    FollowRelationshipState.REQUESTED -> {
+                        follows.cancelFollowRequest(
+                            requesterId = actorId,
+                            targetId = id
+                        )
+                    }
+
+                    FollowRelationshipState.NOT_FOLLOWING -> {
+                        if (isPrivate) {
+                            follows.sendFollowRequest(
+                                requesterId = actorId,
+                                targetId = id
+                            )
+                        } else {
+                            follows.setFollowing(
+                                followerId = actorId,
+                                followedId = id,
+                                following = true
+                            )
+                        }
+                    }
+                }
+
+                val status = result.getOrThrow()
+
+                _uiState.update { current ->
+
+                    val updatedFollowedIds =
+                        if (status.isFollowing) {
+                            current.followedUserIds + id
+                        } else {
+                            current.followedUserIds - id
+                        }
+
+                    current.copy(
+                        followedUserIds = updatedFollowedIds,
+                        relationshipStates =
+                            current.relationshipStates +
+                                    (id to status.relationshipState),
+                        results = filteredProfiles(
+                            searchFilters,
+                            updatedFollowedIds
+                        ),
+                        followsInProgress =
+                            current.followsInProgress - id,
+                        followError = null
                     )
                 }
+
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _uiState.update { state ->
-                    val followedIds = if (wasFollowed) state.followedUserIds + id else state.followedUserIds - id
-                    state.copy(
-                        followedUserIds = followedIds,
-                        results = filteredProfiles(searchFilters, followedIds),
-                        followsInProgress = state.followsInProgress - id,
+                _uiState.update {
+                    it.copy(
+                        followsInProgress =
+                            it.followsInProgress - id,
                         followError = R.string.profile_follow_error
                     )
                 }
@@ -222,4 +294,60 @@ class ProfileSearchResultsViewModel @Inject constructor(
             }
         }
     }
+
+
+    /**
+     * Consulta el estado de cada relación y la privacidad de los perfiles encontrados.
+     * Procesa grupos de hasta diez autores para evitar lanzar todas las consultas simultáneamente.
+     */
+    private suspend fun loadRelationships(
+        currentUserId: Int,
+        profileIds: Set<Int>
+    ): Pair<Map<Int, FollowRelationshipState>, Set<Int>> =
+        coroutineScope {
+
+            val relationships =
+                mutableMapOf<Int, FollowRelationshipState>()
+
+            val privateIds = mutableSetOf<Int>()
+
+            for (batch in profileIds.chunked(10)) {
+                val results = batch.map { targetId ->
+                    async {
+                        val relationship =
+                            follows.getRelationshipState(
+                                followerId = currentUserId,
+                                followedId = targetId
+                            )
+
+                        // Si ya existe un seguimiento aprobado,
+                        // no hace falta consultar la privacidad
+                        // para decidir la próxima acción.
+                        val isPrivate =
+                            if (
+                                relationship ==
+                                FollowRelationshipState.FOLLOWING
+                            ) {
+                                false
+                            } else {
+                                userPreferences
+                                    .getUserPreferences(targetId)
+                                    .isPrivateAccount
+                            }
+
+                        Triple(targetId, relationship, isPrivate)
+                    }
+                }.awaitAll()
+
+                results.forEach { (id, relationship, isPrivate) ->
+                    relationships[id] = relationship
+
+                    if (isPrivate) {
+                        privateIds += id
+                    }
+                }
+            }
+            relationships to privateIds
+        }
+
 }

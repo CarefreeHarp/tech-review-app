@@ -1,6 +1,5 @@
 package com.example.devicersapp.ui.screens.profile
 
-
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
@@ -22,12 +21,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.data.repository.UserPreferencesRepository
+import com.example.devicersapp.ui.models.FollowRelationshipState
 
 /** Consulta la fuente seleccionada y conserva el estado del perfil público seleccionado. */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profiles: UserRepository,
-    private val follows: FollowRepository
+    private val follows: FollowRepository,
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
     private val state = MutableStateFlow(ProfileState())
     val uiState = state.asStateFlow()
@@ -105,11 +107,33 @@ class ProfileViewModel @Inject constructor(
                     }
                     return@launch
                 }
+
                 val user = profiles.getById(id)
                 profileUser = user
+
+                // Consultar la configuración del perfil visitado.
+                val preferences = userPreferences.getUserPreferences(id)
+
+                // Obtener el estado real de seguimiento.
+                // Una solicitud pendiente NO es un seguimiento.
+                val relationship = follows.getRelationshipState(
+                    followerId = currentId,
+                    followedId = id
+                )
+
+                val canViewContent = !preferences.isPrivateAccount || relationship == FollowRelationshipState.FOLLOWING
+
+                val isFollowing = relationship == FollowRelationshipState.FOLLOWING
+
                 val reviewCount = profiles.countProfileReviews(id)
-                val followedIds = follows.getFollowedUserIds(currentId)
-                val followsYou = currentId in follows.getFollowedUserIds(id)
+
+                val followsYou =
+                    if (canViewContent) {
+                        currentId in follows.getFollowedUserIds(id)
+                    } else {
+                        false
+                    }
+
                 state.update {
                     it.copy(
                         profile = user.toProfileContent(
@@ -117,12 +141,17 @@ class ProfileViewModel @Inject constructor(
                             user.followersCount,
                             user.followsCount
                         ),
-                        isFollowed = id in followedIds,
+                        isFollowed = isFollowing,
+                        relationshipState = relationship,
+                        isPrivateAccount = preferences.isPrivateAccount,
                         followsYou = followsYou,
-                        isOwnProfile = false
+                        isOwnProfile = false,
+                        canViewContent = canViewContent,
                     )
                 }
-                fetchMoreReviews()
+                if (canViewContent) {
+                    fetchMoreReviews()
+                }
                 state.update { it.copy(loading = false) }
             } catch (exception: CancellationException) {
                 throw exception
@@ -142,7 +171,7 @@ class ProfileViewModel @Inject constructor(
 
     /** Consulta otra página al llegar al final de la cuadrícula. */
     fun loadMoreReviews() {
-        if (state.value.loading || state.value.loadingMore || !hasMoreSourceReviews) return
+        if (!state.value.canViewContent) return
         state.update { it.copy(loadingMore = true, loadMoreError = null) }
         pageJob = viewModelScope.launch {
             try {
@@ -190,49 +219,116 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /** Cambia el botón de inmediato y confirma la relación; restaura el perfil si falla la escritura. */
+
+    /**
+     * Sigue, deja de seguir, solicita seguimiento
+     * o cancela una solicitud según el estado actual.
+     */
     fun onFollowClick() {
         val original = state.value
         val profile = original.profile ?: return
-        if (original.followInProgress || original.isOwnProfile) return
-        val following = !original.isFollowed
+
+        if (
+            original.followInProgress ||
+            original.isOwnProfile
+        ) return
+
+        val targetId = profile.id.toIntOrNull() ?: return
+
         state.update {
             it.copy(
-                isFollowed = following,
                 followInProgress = true,
                 followError = null
             )
         }
+
         viewModelScope.launch {
             try {
-                val actor = profiles.getAuthenticatedUser()
-                val status = follows.setFollowing(
-                    actor.id,
-                    profile.id.toInt(),
-                    following
-                ).getOrThrow()
-                state.update { current ->
-                    if (current.profile?.id != profile.id) current else current.copy(
-                        isFollowed = status.isFollowing,
-                        followInProgress = false,
-                        profile = current.profile.copy(stats = current.profile.stats.map { stat ->
-                            if (stat.labelResId == R.string.profile_followers) stat.copy(number = status.followersCount.toString()) else stat
-                        })
-                    )
+                val actorId =
+                    profiles.getAuthenticatedUser().id
+
+                val result = when (
+                    original.relationshipState
+                ) {
+                    FollowRelationshipState.FOLLOWING -> {
+                        follows.setFollowing(
+                            followerId = actorId,
+                            followedId = targetId,
+                            following = false
+                        )
+                    }
+
+                    FollowRelationshipState.REQUESTED -> {
+                        follows.cancelFollowRequest(
+                            requesterId = actorId,
+                            targetId = targetId
+                        )
+                    }
+
+                    FollowRelationshipState.NOT_FOLLOWING -> {
+                        if (original.isPrivateAccount) {
+                            follows.sendFollowRequest(
+                                requesterId = actorId,
+                                targetId = targetId
+                            )
+                        } else {
+                            follows.setFollowing(
+                                followerId = actorId,
+                                followedId = targetId,
+                                following = true
+                            )
+                        }
+                    }
                 }
+
+                val status = result.getOrThrow()
+
+                state.update { current ->
+                    if (current.profile?.id != profile.id) {
+                        current
+                    } else {
+                        current.copy(
+                            isFollowed = status.isFollowing,
+                            relationshipState =
+                                status.relationshipState,
+                            followInProgress = false,
+                            profile = current.profile.copy(
+                                stats = current.profile.stats.map { stat ->
+                                    if (
+                                        stat.labelResId ==
+                                        R.string.profile_followers
+                                    ) {
+                                        stat.copy(
+                                            number =
+                                                status.followersCount.toString()
+                                        )
+                                    } else {
+                                        stat
+                                    }
+                                }
+                            )
+                        )
+                    }
+                }
+
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 state.update { current ->
-                    if (current.profile?.id != profile.id) current else current.copy(
-                        isFollowed = original.isFollowed,
-                        followInProgress = false,
-                        followError = R.string.profile_follow_error
-                    )
+                    if (current.profile?.id != profile.id) {
+                        current
+                    } else {
+                        current.copy(
+                            followInProgress = false,
+                            followError =
+                                R.string.profile_follow_error
+                        )
+                    }
                 }
             }
         }
     }
+
 
 
     /** Consume la navegación para que volver al perfil no abra otra vez el editor. */

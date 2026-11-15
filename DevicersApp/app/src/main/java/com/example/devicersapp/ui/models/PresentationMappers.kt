@@ -86,7 +86,8 @@ fun ReviewInfo.toReviewContent(): ReviewContent {
         authorImageUrl = author.profileImageUrl,
         title = title,
         isLiked = isLiked,
-        authorIsVerified = author.isEmailVerified
+        authorIsVerified = author.isEmailVerified,
+        hideLikeCounts = hideLikeCounts
     )
 }
 

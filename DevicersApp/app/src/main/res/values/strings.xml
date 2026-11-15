@@ -986,4 +986,9 @@
     <string name="map_review_preview_hours">Hace %1$d h</string>
     <string name="map_cluster_marker">Grupo de reseñas de Devicers</string>
     <string name="map_cluster_count_overflow">99+</string>
+
+    <!-- Cuenta privada -->
+    <string name="profile_follow_requested">Solicitud enviada</string>
+    <string name="profile_private_account">Esta cuenta es privada</string>
+    <string name="profile_private_description">Sigue esta cuenta y espera a que acepten tu solicitud para ver sus reseñas.</string>
 </resources>

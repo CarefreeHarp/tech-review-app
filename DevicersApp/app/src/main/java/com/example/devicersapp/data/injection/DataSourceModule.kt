@@ -102,4 +102,11 @@ object DataSourceModule {
         firestore: ProductRequestRemoteDataSourceFirestoreImplementation,
         retrofit: ProductRequestRemoteDataSourceRetrofitImplementation
     ): ProductRequestRemoteDataSource = if (BackendConfig.USE_FIRESTORE) firestore else retrofit
+
+    @Provides
+    @Singleton
+    fun provideUserPreferences(
+        firestore: UserPreferencesRemoteDataSourceFirestoreImplementation
+    ): UserPreferencesRemoteDataSource = firestore
+
 }

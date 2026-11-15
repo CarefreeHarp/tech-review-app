@@ -22,6 +22,7 @@ data class ReviewInfo(
     val comments: List<ReplyContent>? = null,
     val isLiked: Boolean = false,
     val location: ReviewLocation? = null,
+    val hideLikeCounts: Boolean = false
 )
 
 /** Posición estable de una reseña en el orden cronológico descendente. */

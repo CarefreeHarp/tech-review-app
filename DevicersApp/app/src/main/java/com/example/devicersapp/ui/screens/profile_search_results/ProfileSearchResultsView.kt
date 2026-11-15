@@ -38,6 +38,7 @@ import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.models.FollowRelationshipState
 
 /** Renderiza los resultados de perfiles y delega sus eventos al ViewModel. */
 @Composable
@@ -134,10 +135,28 @@ fun ProfileSearchResultsViewContent(
                     key = { it.id }) { result ->
                     ProfileResultCard(
                         result = result,
-                        isFollowed = result.id.toIntOrNull() in state.followedUserIds,
-                        followEnabled = result.id.toIntOrNull() !in state.followsInProgress && !state.loading,
-                        onFollow = { onFollow(result.id) },
-                        onProfileClick = { onProfileClick(result.id) }
+
+                        isFollowed =
+                            result.id.toIntOrNull() in state.followedUserIds,
+
+                        relationshipState =
+                            state.relationshipStates[result.id.toIntOrNull()]
+                                ?: FollowRelationshipState.NOT_FOLLOWING,
+
+                        followEnabled =
+                            !state.loading &&
+                                    result.id.toIntOrNull() in
+                                    state.relationshipStates.keys &&
+                                    result.id.toIntOrNull() !in
+                                    state.followsInProgress,
+
+                        onFollow = {
+                            onFollow(result.id)
+                        },
+
+                        onProfileClick = {
+                            onProfileClick(result.id)
+                        }
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                 }

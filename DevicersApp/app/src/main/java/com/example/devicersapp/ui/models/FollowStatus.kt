@@ -1,7 +1,17 @@
 package com.example.devicersapp.ui.models
 
-/** Estado confirmado de la relación y cantidad de seguidores del perfil de destino. */
+/**
+ * Resultado confirmado de una operación de seguimiento.
+ *
+ * Los seguidores pendientes no se incluyen en followersCount.
+ */
 data class FollowStatus(
     val isFollowing: Boolean,
-    val followersCount: Int
+    val followersCount: Int,
+    val relationshipState: FollowRelationshipState =
+        if (isFollowing) {
+            FollowRelationshipState.FOLLOWING
+        } else {
+            FollowRelationshipState.NOT_FOLLOWING
+        }
 )
