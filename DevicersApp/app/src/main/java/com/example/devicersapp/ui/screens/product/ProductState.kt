@@ -21,5 +21,8 @@ data class ProductState(
     val isCheckingReview: Boolean = false,
     @param:androidx.annotation.StringRes val reviewCheckErrorResId: Int? = null,
     val errorMessage: String? = null,
-    @param:androidx.annotation.StringRes val errorMessageResId: Int? = null
+    @param:androidx.annotation.StringRes val errorMessageResId: Int? = null,
+    val globalRatingCount: Int = 0, /** Total de calificaciones activas, sin filtrar por privacidad. */
+    val globalAverageRating: Double = 0.0, /** Promedio calculado con todas las calificaciones activas. */
+    val globalRatingDistribution: Map<Int, Int> = emptyMap() /** Cantidad de calificaciones por estrella. Claves entre 1 y 5.*/
 )

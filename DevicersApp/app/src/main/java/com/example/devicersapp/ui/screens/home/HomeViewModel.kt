@@ -63,9 +63,14 @@ class HomeViewModel @Inject constructor(
     private var reviewCursor: ReviewCursor? = null
     private var hasMoreSourceReviews = true
     private var followedAuthorIds: Set<Int>? = null
+    private var approvedFollowedIds: Set<Int> = emptySet() //IDs de las cuentas con seguimiento aprobado.Se utiliza para comprobar el acceso a cuentas privadas
     private var savedReviewIds: Set<Int> = emptySet()
-    private val authorLikeVisibilityCache =
-        mutableMapOf<Int, Boolean>()
+    private val authorLikeVisibilityCache = mutableMapOf<Int, Boolean>()
+
+    /**
+     * Guarda temporalmente si una cuenta es privada durante la paginación del feed.
+     */
+    private val authorPrivacyCache = mutableMapOf<Int, Boolean>()
 
     /** Clasifica el ancho comunicado por la vista sin recargar datos ni alterar las interacciones. */
     fun onWindowWidthChanged(width: Dp) {
@@ -113,6 +118,7 @@ class HomeViewModel @Inject constructor(
 
     /** Reinicia el cursor al entrar al feed o cambiar de pestaña. */
     private fun loadFeed() {
+        authorPrivacyCache.clear()
         loadJob?.cancel()
         pageJob?.cancel()
         recentJob?.cancel()
@@ -140,7 +146,21 @@ class HomeViewModel @Inject constructor(
                 } catch (_: Exception) {
                     emptySet()
                 }
-                followedAuthorIds = if (_uiState.value.isForYouSelected) null else follows.getFollowedUserIds(userId)
+
+                // Obtener los seguimientos aprobados del usuario actual.
+                val followedIds = follows.getFollowedUserIds(userId)
+
+                approvedFollowedIds = followedIds
+
+                // Para ti consulta el feed general.
+                // Siguiendo consulta solamente los autores seguidos.
+                followedAuthorIds =
+                    if (_uiState.value.isForYouSelected) {
+                        null
+                    } else {
+                        followedIds
+                    }
+
                 if (followedAuthorIds?.isEmpty() == true) hasMoreSourceReviews = false
                 fetchMoreReviews(userId)
                 _uiState.update { it.copy(isLoading = false) }
@@ -200,13 +220,49 @@ class HomeViewModel @Inject constructor(
         val records = mutableListOf<ReviewInfo>()
         var cursor = reviewCursor
         var hasMore = hasMoreSourceReviews
+        val currentFollowedIds = followedAuthorIds
+
         while (hasMore && records.size < 10) {
-            val page = followedAuthorIds?.let { articleReviews.getReviewsPageByUsers(it, cursor) }
+            val page = currentFollowedIds?.let { articleReviews.getReviewsPageByUsers(it, cursor) }
                 ?: articleReviews.getReviewPage(null, cursor)
             hasMore = page.size == 10
+
+            // En "Para ti" necesitamos comprobar la privacidad.
+            // En "Siguiendo" ya consultamos autores seguidos.
+            val authorPrivacy =
+                if (currentFollowedIds == null) {
+                    val authorsToCheck = page
+                        .map { it.userId }
+                        .toSet()
+                        .filter { authorId ->
+                            authorId != userId &&
+                                    authorId !in approvedFollowedIds
+                        }
+                        .toSet()
+
+                    getAuthorsPrivacy(authorsToCheck)
+                } else {
+                    emptyMap()
+                }
+
             for ((index, review) in page.withIndex()) {
                 cursor = ReviewCursor(review.createdAt, review.id)
-                if (review.isActive && (followedAuthorIds == null || review.userId in followedAuthorIds.orEmpty())) {
+                val canShowReview =
+                    if (currentFollowedIds == null) {
+                        // PARA TI:
+                        // 1. Mis propias reseñas.
+                        // 2. Reseñas de personas que sigo.
+                        // 3. Reseñas de cuentas públicas.
+                        review.userId == userId ||
+                                review.userId in approvedFollowedIds ||
+                                authorPrivacy[review.userId] == false
+                    } else {
+                        // SIGUIENDO:
+                        // Solo reseñas de personas que sigo.
+                        review.userId in currentFollowedIds
+                    }
+
+                if (review.isActive && canShowReview) {
                     records += review
                 }
                 if (records.size == 10) {
@@ -224,15 +280,12 @@ class HomeViewModel @Inject constructor(
 
         val feed = feedPage.map { review ->
             review.copy(
-                isBookmarked =
-                    review.reviewId in savedReviewIds,
-                hideLikeCounts =
-                    likeVisibility[review.authorId] ?: true
+                isBookmarked = review.reviewId in savedReviewIds,
+                hideLikeCounts = likeVisibility[review.authorId] ?: true
             )
         }
 
-        //PRUEBA LOGCAT
-
+        // PRUEBA LOGCAT
         feed.forEach { review ->
             android.util.Log.d(
                 "DEVICERS_PREFS",
@@ -242,7 +295,6 @@ class HomeViewModel @Inject constructor(
                         "likes=${review.likes}"
             )
         }
-
 
         reviewCursor = cursor
         hasMoreSourceReviews = hasMore
@@ -512,6 +564,43 @@ class HomeViewModel @Inject constructor(
 
         authorIds.associateWith { authorId ->
             authorLikeVisibilityCache[authorId] ?: true
+        }
+    }
+
+    /**
+     * Comprueba la privacidad de cada autor una sola vez durante la carga del feed.
+     * Ante un error, considera la cuenta privada para no mostrar accidentalmente sus reseñas.
+     */
+    private suspend fun getAuthorsPrivacy(
+        authorIds: Set<Int>
+    ): Map<Int, Boolean> = coroutineScope {
+
+        val missingIds = authorIds.filterNot {
+            authorPrivacyCache.containsKey(it)
+        }
+
+        val results = missingIds.map { authorId ->
+            async {
+                val isPrivate = try {
+                    userPreferences
+                        .getUserPreferences(authorId)
+                        .isPrivateAccount
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    true
+                }
+
+                authorId to isPrivate
+            }
+        }.awaitAll()
+
+        results.forEach { (authorId, isPrivate) ->
+            authorPrivacyCache[authorId] = isPrivate
+        }
+
+        authorIds.associateWith { authorId ->
+            authorPrivacyCache[authorId] ?: true
         }
     }
 

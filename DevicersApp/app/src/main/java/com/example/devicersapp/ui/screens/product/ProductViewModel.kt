@@ -22,6 +22,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import retrofit2.HttpException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.devicersapp.data.repository.FollowRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 /** Consulta en la fuente seleccionada el producto y todas sus reseñas visibles con sus autores. */
 @HiltViewModel
@@ -29,7 +34,9 @@ class ProductViewModel @Inject constructor(
     private val products: ProductRepository,
     private val reviewRepository: ReviewRepository,
     private val users: UserRepository,
-    private val summaries: ReviewSummaryRepository
+    private val summaries: ReviewSummaryRepository,
+    private val follows: FollowRepository,
+    private val userPreferences: UserPreferencesRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         ProductState(isSummaryAvailable = summaries.isAvailable)
@@ -77,26 +84,138 @@ class ProductViewModel @Inject constructor(
         }
         loadJob = viewModelScope.launch {
             try {
+                Log.d("ProductPrivacy", "Inicio productId=$productId")
+
                 val product = products.getProductById(productId).getOrThrow()
-                val records = reviewRepository.getReviewsByProduct(productId).getOrThrow().filter { it.isActive }
-                val authors = users.getByIds(records.map { it.userId }.toSet())
-                val reviews = records.map {
-                    it.copy(
-                        article = product,
-                        user = checkNotNull(authors[it.userId])
-                    )
+                Log.d("ProductPrivacy", "Producto cargado: ${product.id}")
+
+                // Usuario que está consultando el producto.
+                val currentUserId = users.getAuthenticatedUser().id
+                Log.d("ProductPrivacy", "Usuario autenticado: $currentUserId")
+
+                // Solo los seguimientos aprobados conceden acceso.
+                // Las solicitudes pendientes no aparecen en este conjunto.
+                val approvedFollowedIds = follows.getFollowedUserIds(currentUserId)
+                Log.d(
+                    "ProductPrivacy",
+                    "Seguimientos aprobados: ${approvedFollowedIds.size}"
+                )
+
+                // Obtener las reseñas activas del producto.
+                val allRecords = reviewRepository
+                    .getReviewsByProduct(productId)
+                    .getOrThrow()
+                    .filter { it.isActive }
+                Log.d(
+                    "ProductPrivacy",
+                    "Reseñas obtenidas: ${allRecords.size}"
+                )
+
+                val globalRatingCount = allRecords.size
+
+                val globalAverageRating =
+                    if (allRecords.isNotEmpty()) {
+                        allRecords.map { it.rating }.average()
+                    } else {
+                        0.0
+                    }
+
+                val globalRatingDistribution =
+                    (1..5).associateWith { stars ->
+                        allRecords.count { review ->
+                            review.rating == stars
+                        }
+                    }
+                Log.d(
+                    "ProductPrivacy",
+                    "Distribución de calificaciones: $globalRatingDistribution"
+                )
+
+                val authorsToCheck = allRecords
+                    .map { it.userId }
+                    .toSet()
+                    .filter { authorId ->
+                        authorId != currentUserId &&
+                                authorId !in approvedFollowedIds
+                    }
+
+                // Consultamos autores en paralelo, con grupos pequeños.
+                val publicAuthorIds = coroutineScope {
+                    val publicIds = mutableSetOf<Int>()
+
+                    for (batch in authorsToCheck.chunked(10)) {
+                        val results = batch.map { authorId ->
+                            async {
+                                val isPrivate = userPreferences
+                                    .getUserPreferences(authorId)
+                                    .isPrivateAccount
+
+                                authorId to !isPrivate
+                            }
+                        }.awaitAll()
+
+                        results.forEach { (authorId, isPublic) ->
+                            if (isPublic) {
+                                publicIds += authorId
+                            }
+                        }
+                    }
+
+                    publicIds.toSet()
                 }
-                    .sortedByDescending { java.time.Instant.parse(it.createdAt) }
-                _uiState.update {
-                    it.copy(
+                Log.d(
+                    "ProductPrivacy",
+                    "Privacidad comprobada. Autores públicos: ${publicAuthorIds.size}"
+                )
+
+                // Únicamente reseñas que el usuario puede visualizar.
+                val records = allRecords.filter { review ->
+                    review.userId == currentUserId ||
+                            review.userId in approvedFollowedIds ||
+                            review.userId in publicAuthorIds
+                }
+
+                // Consultar información solamente de los autores visibles.
+                val authors = users.getByIds(
+                    records.map { it.userId }.toSet()
+                )
+
+                val reviews = records.map { review ->
+                    review.copy(
+                        article = product,
+                        user = checkNotNull(authors[review.userId])
+                    )
+                }.sortedByDescending { review ->
+                    java.time.Instant.parse(review.createdAt)
+                }
+                Log.d(
+                    "ProductPrivacy",
+                    "Reseñas visibles: ${reviews.size}"
+                )
+
+                _uiState.update { current ->
+                    current.copy(
                         product = product,
                         reviews = reviews,
+                        globalRatingCount = globalRatingCount,
+                        globalAverageRating = globalAverageRating,
+                        globalRatingDistribution = globalRatingDistribution,
                         isLoading = false
                     )
                 }
+
+                Log.d(
+                    "ProductPrivacy",
+                    "Estado actualizado: " +
+                            "isLoading=${_uiState.value.isLoading}, " +
+                            "productId=${_uiState.value.product?.id}, " +
+                            "reviews=${_uiState.value.reviews.size}, " +
+                            "globalCount=${_uiState.value.globalRatingCount}"
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.e("ProductPrivacy", "Error al cargar producto $productId", e)
                 _uiState.update {
                     it.copy(
                         isLoading = false,

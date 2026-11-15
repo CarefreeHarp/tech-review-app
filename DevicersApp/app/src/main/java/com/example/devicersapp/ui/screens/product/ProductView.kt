@@ -30,14 +30,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.screens.product.components.ProductImageCard
 import com.example.devicersapp.ui.screens.product.components.RatingSummary
 import com.example.devicersapp.ui.screens.product.components.ReviewCard
 import com.example.devicersapp.ui.screens.product.components.ReviewSummaryCard
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.CardMetadataText
+import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
 import com.example.devicersapp.ui.utils.form.FormError
@@ -232,8 +235,12 @@ fun ProductViewContent(
                         contentAlignment = Alignment.TopCenter
                     ) {
                         RatingSummary(
-                            reviews = state.reviews,
-                            modifier = Modifier.fillMaxWidth(state.ratingWidthFraction)
+                            averageRating = state.globalAverageRating,
+                            reviewCount = state.globalRatingCount,
+                            distribution = state.globalRatingDistribution,
+                            modifier = Modifier.fillMaxWidth(
+                                state.ratingWidthFraction
+                            )
                         )
                     }
 
@@ -283,13 +290,14 @@ fun ProductViewContent(
                         modifier = Modifier.height(28.dp)
                     )
 
-                    Text(
-                        text = stringResource(
-                            R.string.product_top_reviews
-                        ),
-                        color = colors.textPrimary,
-                        style = SearchHeadingText
-                    )
+                    if (state.reviews.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.product_top_reviews),
+                            color = colors.textPrimary,
+                            style = SearchHeadingText
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
 
                     Spacer(
                         modifier = Modifier.height(14.dp)
@@ -324,5 +332,36 @@ fun ProductViewContent(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+fun ProductViewPreview() {
+    DevicersAppTheme(darkTheme = false) {
+        ProductViewContent(
+            state = ProductState(
+                product = ProductInfo(
+                    id = 1,
+                    categoryId = 1,
+                    brandId = 1,
+                    name = stringResource(R.string.product_title),
+                    model = stringResource(R.string.product_brand_label),
+                    description = stringResource(R.string.review_reply_text_two),
+                    imageUrl = null,
+                    releaseDate = null,
+                    specifications = null,
+                    isActive = true,
+                    createdAt = "2026-01-01T00:00:00Z",
+                    updatedAt = "2026-01-01T00:00:00Z"
+                ),
+                globalAverageRating = 4.5,
+                globalRatingCount = 12,
+                globalRatingDistribution = mapOf(5 to 8, 4 to 2, 3 to 1, 2 to 1, 1 to 0)
+            ),
+            onRateClick = {},
+            onViewMoreClick = {},
+            onRetry = {}
+        )
     }
 }
