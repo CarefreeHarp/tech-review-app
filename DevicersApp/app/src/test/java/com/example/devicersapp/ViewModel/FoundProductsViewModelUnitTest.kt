@@ -68,7 +68,10 @@ class FoundProductsViewModelUnitTest {
 
         // act
         viewModel.loadProducts(
+            searchText = "Samsung",
             productName = "Samsung",
+            launchDate = "",
+            dateComparison = "",
             category = "cellphones",
             minimumRating = 0f,
             sortBy = ""
@@ -189,7 +192,10 @@ class FoundProductsViewModelUnitTest {
 
         // act
         viewModel.loadProducts(
+            searchText = "",
             productName = "",
+            launchDate = "",
+            dateComparison = "",
             category = "cellphones",
             minimumRating = 4f,
             sortBy = ""

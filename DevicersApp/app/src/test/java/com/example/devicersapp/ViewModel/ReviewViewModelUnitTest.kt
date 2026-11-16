@@ -6,6 +6,7 @@ import com.example.devicersapp.data.repository.ReliabilityRepository
 import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.UserInfo
 import com.google.common.truth.Truth.assertThat
@@ -56,7 +57,8 @@ class ReviewViewModelUnitTest {
             },
             mockk<ReliabilityRepository> {
                 coEvery { getReviewReliability(any()) } returns Result.failure(Exception())
-            }
+            },
+            mockk<UserPreferencesRepository>(relaxed = true)
         )
     }
 

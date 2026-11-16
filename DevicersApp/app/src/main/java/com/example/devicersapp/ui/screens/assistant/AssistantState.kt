@@ -18,6 +18,8 @@ data class AssistantState(
     val featuredReviews: Map<Int, ReviewInfo> = emptyMap(),
     val inputText: String = "",
     val selectedPhotoUri: String? = null,
+    // Panel inferior para elegir entre la cámara y la galería.
+    val showPhotoOptions: Boolean = false,
     val isSending: Boolean = false,
     @param:StringRes val errorResId: Int? = null
 )

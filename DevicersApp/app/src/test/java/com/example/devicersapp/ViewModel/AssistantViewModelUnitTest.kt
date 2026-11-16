@@ -1,5 +1,6 @@
 package com.example.devicersapp.ui.screens.assistant
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.devicersapp.R
 import com.example.devicersapp.data.ai.AssistantImage
 import com.example.devicersapp.data.ai.AssistantImageReader
@@ -110,7 +111,8 @@ class AssistantViewModelUnitTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = AssistantViewModel(products, categories, reviews, users, assistant, moderation, images)
+    private fun createViewModel() =
+        AssistantViewModel(products, categories, reviews, users, assistant, moderation, images, SavedStateHandle())
 
     @Test
     fun init_loadsCatalogWithCategoryAndRatings() = runTest {

@@ -1,18 +1,25 @@
 package com.example.devicersapp.ui.screens.product
 
+import android.util.Log
 import com.example.devicersapp.R
+import com.example.devicersapp.data.ai.ContentModerationRepository
 import com.example.devicersapp.data.ai.ProductChatRepository
 import com.example.devicersapp.data.ai.ReviewSummaryRepository
+import com.example.devicersapp.data.repository.FollowRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.models.ReviewInfo
 import com.example.devicersapp.ui.models.UserInfo
+import com.example.devicersapp.ui.models.UserPreferences
 import com.google.common.truth.Truth.assertThat
 import io.mockk.every
 import io.mockk.coEvery
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,9 +45,21 @@ class ProductViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(dispatcher)
 
+        // El ViewModel registra su avance con android.util.Log, que no existe en las pruebas de JVM.
+        mockkStatic(Log::class)
+        every { Log.d(any(), any()) } returns 0
+        every { Log.e(any(), any(), any()) } returns 0
+
         productRepository = mockk()
         reviewRepository = mockk()
         userRepository = mockk()
+
+        // La carga consulta quién mira el producto y a quién sigue para aplicar la privacidad de las reseñas.
+        coEvery { userRepository.getAuthenticatedUser() } returns viewer
+        val follows = mockk<FollowRepository>()
+        coEvery { follows.getFollowedUserIds(viewer.id) } returns emptySet()
+        val userPreferences = mockk<UserPreferencesRepository>()
+        coEvery { userPreferences.getUserPreferences(any()) } returns UserPreferences()
 
         val summaries = mockk<ReviewSummaryRepository>()
         every { summaries.isAvailable } returns false
@@ -52,10 +71,26 @@ class ProductViewModelUnitTest {
             reviewRepository,
             userRepository,
             summaries,
+            follows,
+            userPreferences,
             chat,
-            mockk()
+            mockk<ContentModerationRepository>()
         )
     }
+
+    /** Persona autenticada que consulta el producto; no escribió ninguna de las reseñas de prueba. */
+    private val viewer = UserInfo(
+        id = 99,
+        email = "viewer@test.com",
+        username = "viewer",
+        firebaseUid = null,
+        biography = null,
+        profileImageUrl = null,
+        notificationsLastViewedAt = null,
+        isActive = true,
+        createdAt = "2025-01-01T10:00:00Z",
+        updatedAt = "2025-01-01T10:00:00Z"
+    )
 
     @Test
     fun loadProduct_productFailure_showsErrorMessage() = runTest {
@@ -245,5 +280,6 @@ class ProductViewModelUnitTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+        unmockkStatic(Log::class)
     }
 }
