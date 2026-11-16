@@ -15,8 +15,8 @@
     <string name="review_location_approximate">La ubicación puede ser aproximada</string>
     <string name="review_location_unavailable">No se pudo obtener la ubicación. Inténtalo de nuevo o desactiva la opción para publicar sin ella.</string>
 
-    <string name="facebook_app_id">1473932552462020</string>
-    <string name="fb_login_protocol_scheme">fb1473932552462020</string>
+    <string name="facebook_app_id" translatable="false">1473932552462020</string>
+    <string name="fb_login_protocol_scheme" translatable="false">fb1473932552462020</string>
 
     <!-- APP -->
     <string name="app_name">Devicers</string>
@@ -1160,5 +1160,11 @@
     <string name="user_preferences_hide_like_counts">Ocultar cantidad de likes</string>
     <string name="user_preferences_hide_like_counts_description">Otras personas podrán dar like a tus reseñas, pero no verán el contador.</string>
     <string name="user_preferences_retry">Reintentar</string>
+    <string name="user_preferences_language">Idioma</string>
+    <string name="language_system">Predeterminado del dispositivo</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">Inglés</string>
+    <string name="language_french">Francés</string>
+    <string name="language_chinese">Chino</string>
 
 </resources>

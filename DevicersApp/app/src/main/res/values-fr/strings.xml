@@ -1,0 +1,1005 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="delete_account_error">Impossible de demander la suppression du compte. Veuillez réessayer.</string>
+    <string name="delete_account_title">Supprimer le compte</string>
+    <string name="delete_account_confirmation">Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.</string>
+    <string name="delete_account_confirm">Oui, supprimer</string>
+    <string name="chat_deleted_user">Utilisateur supprimé</string>
+    <string name="anonymous_author">Anonyme</string>
+    <string name="map_title">Carte</string>
+    <string name="map_center">Centrer la carte</string>
+    <string name="map_loading">Chargement des avis…</string>
+    <string name="map_load_error">Impossible de charger les avis.</string>
+    <string name="map_provider_error">Impossible de charger la carte. Revenez sur cet écran pour réessayer.</string>
+    <string name="map_empty">Aucun avis géolocalisé au cours des dernières 24 heures.</string>
+    <string name="review_share_location">Partager la position de l\'avis</string>
+    <string name="review_location_approximate">La position peut être approximative</string>
+    <string name="review_location_unavailable">Impossible d\'obtenir la position. Réessayez ou désactivez l\'option pour publier sans localisation.</string>
+
+    <!-- APP -->
+    <string name="app_name">Devicers</string>
+    <string name="devicers_logo_description">Logo Devicers</string>
+
+    <!-- LOGIN -->
+    <string name="sign_in">Se connecter</string>
+    <string name="create_account">Créer un compte</string>
+    <string name="create_account_title">Créez votre compte</string>
+
+    <string name="email">E-mail</string>
+    <string name="email_placeholder">vous@exemple.com</string>
+
+    <string name="password">Mot de passe</string>
+    <string name="password_placeholder">◉◉◉◉</string>
+    <string name="password_mask_character">◉</string>
+    <string name="confirm_password">Confirmez votre mot de passe</string>
+
+    <string name="forgot_password">Mot de passe oublié ?</string>
+    <string name="continue_with">ou continuer avec</string>
+
+    <string name="no_account">Nouveau sur Devicers ?</string>
+    <string name="already_have_account">Vous avez déjà un compte ?</string>
+
+    <string name="social_google">Google</string>
+    <string name="social_facebook">Facebook</string>
+    <string name="social_github">GitHub</string>
+
+    <string name="google_sign_in">Continuer avec Google</string>
+    <string name="facebook_sign_in">Continuer avec Facebook</string>
+    <string name="github_sign_in">Continuer avec GitHub</string>
+
+    <string name="sign_in_title">Bon retour</string>
+    <string name="sign_in_description">Découvrez des appareils et des avis honnêtes de votre communauté.</string>
+
+    <string name="create_account_description">Construisez un profil tech fiable et enregistrez chaque avis.</string>
+
+    <string name="username">Nom d\'utilisateur</string>
+    <string name="username_placeholder">@utilisateur</string>
+
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="hide_password">Masquer le mot de passe</string>
+
+    <!-- VALIDATIONS -->
+    <string name="register_validation_email">Saisissez une adresse e-mail valide.</string>
+
+    <string name="register_validation_password">Le mot de passe doit contenir au moins 6 caractères et 3 chiffres.</string>
+
+    <string name="register_validation_confirmation">Les mots de passe doivent correspondre.</string>
+
+    <!-- BIRTH DATE -->
+    <string name="birth_date">Date de naissance (facultatif)</string>
+    <string name="birth_date_placeholder">JJ / MM / AAAA</string>
+    <string name="birth_date_incomplete">La date de naissance est incomplète : saisissez le jour, le mois et l\'année au format JJ / MM / AAAA.</string>
+    <string name="birth_date_invalid_month">Le mois de naissance doit être compris entre 01 et 12.</string>
+    <string name="birth_date_invalid_day" tools:ignore="PluralsCandidate">Le jour de naissance doit être compris entre 01 et %1$d, car ce mois compte %1$d jours.</string>
+    <string name="birth_date_not_leap_year">%1$d n\'est pas une année bissextile : février compte 28 jours cette année-là.</string>
+    <string name="birth_date_future">La date de naissance ne peut pas être postérieure à aujourd\'hui.</string>
+    <string name="birth_date_too_old" tools:ignore="PluralsCandidate">Vérifiez l\'année de naissance : cette date indique plus de %1$d ans.</string>
+    <string name="birth_date_too_young" tools:ignore="PluralsCandidate">Vous devez avoir au moins %1$d ans pour utiliser Devicers.</string>
+
+    <!-- BIRTHDAY -->
+    <string name="birthday_greeting_title">Joyeux anniversaire, @%1$s !</string>
+    <string name="birthday_greeting_message">Toute l\'équipe de Devicers vous souhaite une journée exceptionnelle. Profitez-en bien !</string>
+    <string name="birthday_greeting_dismiss">Merci !</string>
+    <string name="birthday_cake_description">Gâteau d\'anniversaire</string>
+
+    <!-- HOLIDAYS -->
+    <string name="holiday_christmas_greeting">Joyeux Noël !</string>
+    <string name="holiday_new_year_greeting">Bonne année !</string>
+    <string name="holiday_halloween_greeting">Joyeux Halloween !</string>
+    <string name="holiday_love_friendship_greeting">Joyeuse fête de l\'Amour et de l\'Amitié !</string>
+    <string name="holiday_christmas_name">Noël</string>
+    <string name="holiday_new_year_name">Nouvel An</string>
+    <string name="holiday_halloween_name">Halloween</string>
+    <string name="holiday_love_friendship_name">Amour et Amitié</string>
+
+    <!-- CELEBRATION PREVIEW (ADMIN) -->
+    <string name="admin_celebration_preview">Aperçu des célébrations</string>
+    <string name="admin_celebration_preview_status">Actuellement : %1$s</string>
+    <string name="admin_celebration_preview_status_birthday">Actuellement : %1$s · anniversaire simulé</string>
+    <string name="admin_celebration_preview_automatic">Selon la date réelle</string>
+    <string name="admin_celebration_preview_birthday">Simuler mon anniversaire</string>
+    <string name="admin_celebration_preview_birthday_support">Affiche votre message et le gâteau sur votre profil.</string>
+    <string name="admin_celebration_preview_note">Ne modifie que cet appareil et est réinitialisé à la déconnexion. Revenez à l\'accueil pour le voir ; le message festif s\'affichera à la prochaine ouverture de l\'app.</string>
+    <string name="admin_celebration_preview_done">Terminé</string>
+    <string name="access_authentication_error_preview">Impossible de vous connecter. Veuillez réessayer.</string>
+    <string name="auth_error_required_fields">L\'e-mail et le mot de passe sont obligatoires.</string>
+    <string name="auth_error_email_required">L\'e-mail est obligatoire.</string>
+    <string name="auth_error_password_required">Le mot de passe est obligatoire.</string>
+    <string name="auth_error_invalid_credentials">E-mail ou mot de passe incorrect.</string>
+    <string name="auth_error_user_not_found">Aucun compte n\'existe avec cette adresse e-mail.</string>
+    <string name="auth_error_email_in_use">Cette adresse e-mail est déjà utilisée.</string>
+    <string name="auth_error_weak_password">Le mot de passe ne respecte pas les exigences de sécurité.</string>
+    <string name="auth_error_network">Aucune connexion. Vérifiez votre réseau et réessayez.</string>
+    <string name="auth_error_too_many_requests">Trop de tentatives. Veuillez patienter un instant avant de réessayer.</string>
+    <string name="auth_error_sign_in">Impossible de vous connecter. Veuillez réessayer.</string>
+    <string name="auth_error_sign_up">Impossible de créer le compte. Veuillez réessayer.</string>
+    <string name="auth_error_update_profile">Impossible de mettre à jour votre profil. Veuillez réessayer.</string>
+    <string name="auth_error_sign_out">Impossible de vous déconnecter. Veuillez réessayer.</string>
+    <string name="auth_error_password_reset">Impossible d\'envoyer l\'e-mail de récupération. Veuillez réessayer.</string>
+    <string name="auth_error_email_verification">Impossible d\'envoyer l\'e-mail de vérification. Veuillez réessayer.</string>
+
+    <string name="verified_badge_description">E-mail vérifié</string>
+    <string name="birthday_badge_description">C\'est son anniversaire aujourd\'hui</string>
+    <string name="email_verification_pending_title">Vérifiez votre e-mail</string>
+    <string name="email_verification_pending_description">Nous avons envoyé un lien à votre adresse e-mail. Une fois ouvert, votre profil affichera le badge vérifié. Vérifiez votre compte pour renforcer la fiabilité de vos avis.</string>
+    <string name="email_verification_resend">Renvoyer l\'e-mail</string>
+    <string name="email_verification_sending">Envoi…</string>
+    <string name="email_verification_sent">Nous vous avons envoyé un nouvel e-mail de vérification. Pensez aussi à vérifier vos spams.</string>
+
+    <string name="forgot_password_title">Réinitialiser votre mot de passe</string>
+    <string name="forgot_password_description">Saisissez l\'adresse e-mail de votre compte et nous vous enverrons un lien pour créer un nouveau mot de passe.</string>
+    <string name="forgot_password_send">Envoyer le lien</string>
+    <string name="forgot_password_sending">Envoi…</string>
+    <string name="forgot_password_email_sent">Si un compte existe avec cette adresse e-mail, nous vous avons envoyé un lien pour réinitialiser votre mot de passe. Vérifiez également vos spams.</string>
+    <string name="forgot_password_social_hint">Si vous avez créé votre compte avec Google, Facebook ou GitHub, vous n\'avez pas de mot de passe Devicers : connectez-vous avec ce bouton.</string>
+    <string name="forgot_password_remembered">Vous vous souvenez de votre mot de passe ?</string>
+    <string name="auth_error_profile_storage">Impossible d\'enregistrer ou de récupérer votre profil. Vérifiez votre connexion et réessayez.</string>
+
+    <!-- SEARCH -->
+    <string name="home_tab_for_you">Pour vous</string>
+    <string name="home_tab_following">Abonnements</string>
+    <string name="home_feed_author_handle">%1$s</string>
+    <string name="home_feed_product_metadata">%2$s par %1$s</string>
+    <string name="home_feed_review_rating">%1$d</string>
+    <string name="home_feed_loading">Chargement des avis</string>
+    <string name="home_feed_empty">Aucun avis publié pour le moment.</string>
+    <string name="home_feed_error_connection">Impossible de se connecter au serveur. Vérifiez votre connexion et réessayez.</string>
+    <string name="home_feed_error_server">Impossible de charger les avis. Réessayez plus tard.</string>
+    <string name="home_feed_retry">Réessayer</string>
+    <string name="search_product_title">Rechercher un produit</string>
+
+    <string name="search_product_placeholder">Rechercher des appareils</string>
+    <string name="search_entity_users">Utilisateurs</string>
+    <string name="search_entity_products">Produits</string>
+    <string name="search_filters">Filtres</string>
+    <string name="clear_filters">Effacer</string>
+
+    <string name="brand">marque</string>
+    <string name="brand_placeholder">Saisissez une marque</string>
+
+    <string name="product_name">nom du produit</string>
+    <string name="product_name_placeholder">Ex. : casque audio</string>
+
+    <string name="request_date_select">Sélectionner une date</string>
+    <string name="request_date_confirm">OK</string>
+    <string name="request_date_cancel">Annuler</string>
+    <string name="request_date_clear">Effacer la date</string>
+    <string name="release_date_exact">Exacte</string>
+    <string name="release_date_before">Avant le</string>
+    <string name="release_date_after">Après le</string>
+    <string name="launch_date">Date de sortie</string>
+    <string name="launch_date_placeholder">JJ / MM / AAAA</string>
+    <string name="launch_date_invalid">Saisissez une date valide.</string>
+
+    <string name="category">catégorie</string>
+
+    <string name="all">Tous</string>
+    <string name="cellphones">Téléphones</string>
+    <string name="audio">Audio</string>
+    <string name="computers">Ordinateurs</string>
+
+    <string name="minimum_rating">note minimale</string>
+    <string name="minimum_rating_format">%1$.1f+</string>
+
+    <string name="sort_by">trier par</string>
+    <string name="most_recent">Plus récents</string>
+    <string name="best_rated">Mieux notés</string>
+
+    <string name="apply_filters">Rechercher</string>
+
+    <!-- ========================= -->
+    <!-- SEARCH PROFILE -->
+    <!-- ========================= -->
+
+    <string name="search_profile_title">Rechercher des profils</string>
+    <string name="search_profile_placeholder">Rechercher des utilisateurs</string>
+
+    <string name="search_profile_username_filter">nom d\'utilisateur</string>
+    <string name="search_product_launch_date_filter">date de sortie</string>
+    <string name="map_category_filter_label">catégorie</string>
+    <string name="search_profile_interests">centres d\'intérêt</string>
+    <string name="search_profile_interests_placeholder">Ex. : audio, gaming</string>
+
+    <string name="search_profile_minimum_reviews">avis minimum</string>
+    <string name="search_profile_minimum_reviews_format">%1$.0f+</string>
+
+    <string name="search_profile_relationship">relation</string>
+    <string name="search_profile_all_users">Tous</string>
+    <string name="search_profile_following">Abonnements</string>
+
+    <string name="search_profile_alphabetical">Alphabétique</string>
+    <string name="search_profile_most_reviews">Plus d\'avis</string>
+
+    <!-- ========================= -->
+    <!-- PROFILE SEARCH RESULTS -->
+    <!-- ========================= -->
+
+    <string name="profile_search_results_title">Résultats des profils</string>
+    <string name="profile_search_results_count">%1$d profils trouvés</string>
+    <string name="profile_search_results_placeholder">Rechercher des profils</string>
+
+    <string name="profile_result_first_handle">@prueba1</string>
+    <string name="profile_result_first_interests">Audio · Sony</string>
+    <string name="profile_result_first_reviews">32 avis</string>
+
+    <string name="profile_result_second_handle">@prueba2</string>
+    <string name="profile_result_second_interests">Audio · Logitech</string>
+    <string name="profile_result_second_reviews">18 avis</string>
+
+    <string name="profile_result_third_handle">@prueba3</string>
+    <string name="profile_result_third_interests">Audio · Avis</string>
+    <string name="profile_result_third_reviews">46 avis</string>
+
+    <string name="profile_result_fourth_handle">@prueba4</string>
+    <string name="profile_result_fourth_interests">Téléphones · Photographie</string>
+    <string name="profile_result_fourth_reviews">27 avis</string>
+
+    <string name="profile_result_fifth_handle">@prueba1</string>
+    <string name="profile_result_fifth_interests">Ordinateurs · Gaming</string>
+    <string name="profile_result_fifth_reviews">41 avis</string>
+
+    <string name="profile_result_sixth_handle">@prueba1</string>
+    <string name="profile_result_sixth_interests">Tablettes · Productivité</string>
+    <string name="profile_result_sixth_reviews">15 avis</string>
+
+    <!-- ========================= -->
+    <!-- FOUND PRODUCTS -->
+    <!-- ========================= -->
+
+    <string name="found_products_title">Produits trouvés</string>
+    <string name="found_products_count">%1$d produits trouvés</string>
+    <string name="found_products_query">Rechercher des appareils</string>
+    <string name="found_products_open">Voir le produit</string>
+
+    <string name="found_product_first_name">Casque audio</string>
+    <string name="found_product_first_brand">Sony · Audio</string>
+    <string name="found_product_first_average">4.6</string>
+
+    <string name="found_product_second_name">AirPods Pro</string>
+    <string name="found_product_second_brand">Apple · Audio</string>
+    <string name="found_product_second_average">4.7</string>
+
+    <string name="found_product_third_name">WH-1000XM5</string>
+    <string name="found_product_third_brand">Sony · Audio</string>
+    <string name="found_product_third_average">4.8</string>
+
+    <string name="found_product_image">Image du produit trouvé</string>
+
+    <!-- ========================= -->
+    <!-- REQUEST PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="request_product_title">Demander un produit</string>
+    <string name="request_product_subtitle">Aidez-nous à ajouter un appareil au catalogue.</string>
+
+    <string name="request_product_name_required">Saisissez le nom du produit.</string>
+    <string name="request_product_name">Nom du produit</string>
+    <string name="request_product_name_placeholder">Ex. : WH-1000XM5</string>
+
+    <string name="request_product_category">Catégorie</string>
+    <string name="request_product_category_placeholder">Ex. : Audio</string>
+
+    <string name="request_product_brand">Marque</string>
+    <string name="request_product_brand_placeholder">Ex. : Sony</string>
+
+    <string name="request_product_photo">Photo du produit</string>
+    <string name="request_product_upload">Importez une photo du produit</string>
+    <string name="request_product_upload_hint">JPG ou PNG · facultatif</string>
+    <string name="request_product_add_photo">Ajouter une photo</string>
+    <string name="product_photo_change">Changer la photo</string>
+    <string name="product_photo_remove">Supprimer la photo</string>
+
+    <string name="product_request_confirmation_title">Demande envoyée</string>
+    <string name="product_request_confirmation_message">Votre demande de produit a bien été envoyée.</string>
+    <string name="product_request_confirmation_close">Fermer</string>
+    <string name="request_product_send">Envoyer la demande</string>
+
+    <!-- NAVIGATION -->
+    <string name="navigation_home">Accueil</string>
+    <string name="navigation_search">Rechercher</string>
+    <string name="navigation_create">Créer</string>
+    <string name="navigation_activity">Activité</string>
+    <string name="navigation_profile">Profil</string>
+
+    <!-- REVIEW ACTIONS -->
+    <string name="review_action_like">J\'aime</string>
+    <string name="review_action_unlike">Ne plus aimer</string>
+    <string name="review_show_more">Voir plus</string>
+    <string name="review_action_comment">Commenter</string>
+    <string name="review_action_send">Partager</string>
+    <string name="review_action_save">Enregistrer</string>
+
+    <!-- RATINGS -->
+    <string name="rating_zero">0</string>
+    <string name="rating_one">1</string>
+    <string name="rating_two">2</string>
+    <string name="rating_three">3</string>
+    <string name="rating_four">4</string>
+    <string name="rating_five">5</string>
+
+    <string name="rating_star_character">★</string>
+
+    <!-- THEME -->
+    <string name="theme_color_primary">Couleur bordeaux principale</string>
+    <string name="theme_color_primary_soft">Couleur rose doux</string>
+    <string name="theme_color_primary_text">Couleur d\'accentuation du texte</string>
+    <string name="theme_color_selection">Couleur de sélection</string>
+    <string name="theme_color_text_on_selection">Couleur du texte sélectionné</string>
+    <string name="theme_color_background">Couleur d\'arrière-plan</string>
+    <string name="theme_color_surface">Couleur de surface</string>
+    <string name="theme_color_surface_secondary">Couleur de surface secondaire</string>
+    <string name="theme_color_text_primary">Couleur du texte principal</string>
+    <string name="theme_color_text_secondary">Couleur du texte secondaire</string>
+    <string name="theme_color_text_on_primary">Couleur du texte sur bordeaux</string>
+    <string name="theme_color_border">Couleur de bordure</string>
+    <string name="theme_color_rating">Couleur de notation</string>
+    <string name="theme_color_rating_track">Couleur d\'étoile non sélectionnée</string>
+    <string name="theme_color_avatar">Couleur d\'avatar</string>
+    <string name="theme_color_like_badge">Couleur du badge J\'aime</string>
+    <string name="theme_color_comment_badge">Couleur du badge de commentaire</string>
+    <string name="theme_color_follow_badge">Couleur du badge nouvel abonné</string>
+    <string name="theme_color_error">Couleur d\'erreur</string>
+
+    <!-- TOP BAR -->
+    <string name="top_bar_back">Retour</string>
+
+    <!-- TIMES -->
+    <string name="feed_time_five_hours">Il y a 5 heures</string>
+    <string name="feed_time_one_day">Il y a 1 jour</string>
+    <string name="feed_time_two_days">Il y a 2 jours</string>
+
+    <!-- FEED USERS -->
+    <string name="feed_user_phone">@prueba1</string>
+    <string name="feed_user_audio">@prueba1</string>
+    <string name="feed_user_computer">@prueba1</string>
+    <string name="feed_user_four">@prueba1</string>
+    <string name="feed_user_five">@prueba1</string>
+    <string name="feed_user_six">@prueba1</string>
+    <string name="feed_user_seven">@prueba1</string>
+    <string name="feed_user_eight">@prueba1</string>
+    <string name="feed_user_nine">@prueba1</string>
+    <string name="feed_user_ten">@prueba1</string>
+    <string name="feed_user_eleven">@prueba1</string>
+    <string name="feed_user_twelve">@prueba1</string>
+    <string name="feed_user_thirteen">@prueba1</string>
+
+    <!-- FEED PRODUCTS -->
+    <string name="feed_product_phone">Téléphone</string>
+    <string name="feed_product_audio">Casque audio</string>
+    <string name="feed_product_computer">Laptop Pro</string>
+    <string name="feed_product_four">Montre connectée</string>
+    <string name="feed_product_five">Tablet Air</string>
+    <string name="feed_product_six">Clavier mécanique</string>
+    <string name="feed_product_seven">Caméra d\'action</string>
+    <string name="feed_product_eight">Écran ultrawide</string>
+    <string name="feed_product_nine">Souris sans fil</string>
+    <string name="feed_product_ten">Enceinte portable</string>
+    <string name="feed_product_eleven">Console portable</string>
+    <string name="feed_product_twelve">SSD NVMe</string>
+    <string name="feed_product_thirteen">Drone Mini</string>
+
+    <!-- FEED METADATA -->
+    <string name="feed_metadata_phone">Samsung • Téléphones</string>
+    <string name="feed_metadata_audio">Sony • Audio</string>
+    <string name="feed_metadata_computer">Lenovo • Ordinateurs</string>
+    <string name="feed_metadata_four">Garmin • Téléphones</string>
+    <string name="feed_metadata_five">Apple • Ordinateurs</string>
+    <string name="feed_metadata_six">Keychron • Ordinateurs</string>
+    <string name="feed_metadata_seven">GoPro • Téléphones</string>
+    <string name="feed_metadata_eight">LG • Ordinateurs</string>
+    <string name="feed_metadata_nine">Logitech • Ordinateurs</string>
+    <string name="feed_metadata_ten">JBL • Audio</string>
+    <string name="feed_metadata_eleven">Valve • Ordinateurs</string>
+    <string name="feed_metadata_twelve">Samsung • Ordinateurs</string>
+    <string name="feed_metadata_thirteen">DJI • Téléphones</string>
+
+    <!-- FEED AVERAGES -->
+    <string name="feed_average_phone">4.7</string>
+    <string name="feed_average_audio">4.8</string>
+    <string name="feed_average_computer">4.4</string>
+    <string name="feed_average_four">4.5</string>
+    <string name="feed_average_five">4.6</string>
+    <string name="feed_average_six">4.3</string>
+    <string name="feed_average_seven">4.2</string>
+    <string name="feed_average_eight">4.5</string>
+    <string name="feed_average_nine">4.6</string>
+    <string name="feed_average_ten">4.4</string>
+    <string name="feed_average_eleven">4.7</string>
+    <string name="feed_average_twelve">4.8</string>
+    <string name="feed_average_thirteen">4.5</string>
+
+    <!-- FEED REVIEWS -->
+    <string name="feed_review_phone">Après deux semaines d\'utilisation de ce smartphone, la batterie tient facilement toute la journée et l\'écran AMOLED est superbe même en plein soleil. Le mode nuit de l\'appareil photo m\'a vraiment surpris par son niveau de détail.</string>
+
+    <string name="feed_review_audio">Ce casque offre un son très équilibré et des basses propres. La réduction de bruit fonctionne très bien dans les transports en commun et le confort est idéal pour de longues sessions.</string>
+
+    <string name="feed_review_computer">C\'est un ordinateur portable solide pour étudier et programmer. Les performances sont bonnes avec Android Studio, même si le ventilateur se fait entendre lors de la compilation de gros projets.</string>
+
+    <string name="feed_review_four">Cette montre connectée se distingue par son design élégant et la précision de son suivi sportif. La synchronisation avec le téléphone est rapide et les notifications arrivent instantanément.</string>
+
+    <string name="feed_review_five">Une tablette parfaite pour consommer du contenu et prendre des notes. L\'écran offre une très bonne fidélité des couleurs et le stylet répond avec beaucoup de précision à l\'écriture.</string>
+
+    <string name="feed_review_six">Ce clavier mécanique offre une expérience de frappe très confortable. Les switches sont fluides, l\'éclairage RGB est personnalisable et la fabrication inspire vraiment qualité.</string>
+
+    <string name="feed_review_seven">J\'ai testé cette caméra pendant un voyage et le stabilisateur a fait un excellent travail. L\'autofocus est rapide et la vidéo 4K conserve une netteté impressionnante.</string>
+
+    <string name="feed_review_eight">L\'écran ultrawide améliore énormément la productivité. Pouvoir garder plusieurs fenêtres ouvertes côte à côte rend l\'édition de documents et la programmation bien plus confortables.</string>
+
+    <string name="feed_review_nine">Une souris sans fil très légère avec une excellente autonomie. La précision du capteur est idéale aussi bien pour le travail que pour le jeu occasionnel, et la prise en main est très naturelle.</string>
+
+    <string name="feed_review_ten">Cette enceinte portable offre un volume surprenant pour sa taille. Les basses ont une bonne présence et sa certification d\'étanchéité la rend parfaite pour l\'extérieur.</string>
+
+    <string name="feed_review_eleven">La console portable offre d\'excellentes performances sur les jeux indépendants et en émulation. L\'écran affiche des couleurs vives et les commandes répondent avec une grande précision.</string>
+
+    <string name="feed_review_twelve">Ce SSD a considérablement réduit les temps de chargement de mon ordinateur. L\'installation a été simple et les vitesses de lecture sont très proches des spécifications annoncées.</string>
+
+    <string name="feed_review_thirteen">Le drone reste très stable même avec un peu de vent. L\'application est intuitive et les photos aériennes offrent une qualité largement suffisante pour être partagées sur les réseaux sociaux.</string>
+
+    <!-- ========================= -->
+    <!-- PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="review_product_image">Image du produit</string>
+
+    <string name="product_title">Casque audio</string>
+    <string name="product_brand_label">Sony • Audio</string>
+
+    <string name="product_average_value">4.6</string>
+    <string name="product_review_count">256 avis</string>
+
+    <string name="product_rate">Noter le produit</string>
+    <string name="product_top_reviews">Meilleurs avis</string>
+    <string name="product_ai_summary_title">Résumé des avis</string>
+    <string name="product_ai_summary_missing_api_key">Aucune clé API Gemini n\'est configurée.</string>
+    <string name="product_ai_summary_action">Résumer les avis avec l\'IA</string>
+    <string name="product_ai_summary_retry">Réessayer</string>
+    <string name="product_ai_summary_empty">Ce produit n\'a pas encore d\'avis à résumer.</string>
+    <string name="product_ai_summary_error">Impossible de générer le résumé.</string>
+    <string name="product_ai_summary_pros">Points forts</string>
+    <string name="product_ai_summary_cons">Points faibles</string>
+    <string name="product_ai_summary_disclaimer">Généré par l\'IA à partir des avis ; peut contenir des erreurs.</string>
+    <string name="product_chat_title">Interroger les avis</string>
+    <string name="product_chat_open">Interroger les avis</string>
+    <string name="product_chat_welcome">Bonjour ! Posez-moi n\'importe quelle question sur ce produit et je vous répondrai d\'après les avis publiés.</string>
+    <string name="product_chat_thinking">Lecture des avis…</string>
+    <string name="product_chat_hint">Écrivez votre question…</string>
+    <string name="product_chat_send">Envoyer la question</string>
+    <string name="product_chat_store">🛒 %1$s</string>
+    <string name="product_chat_store_unknown">Boutique</string>
+    <string name="product_chat_error">Impossible de répondre à votre question. Veuillez réessayer.</string>
+    <string name="product_chat_blocked">Votre question contient un langage non autorisé.</string>
+    <string name="assistant_title">Assistant Devicers</string>
+    <string name="assistant_take_photo">Prendre une photo</string>
+    <string name="assistant_pick_photo">Choisir dans la galerie</string>
+    <string name="assistant_open">Ouvrir l\'assistant IA</string>
+    <string name="assistant_welcome">Bonjour ! Dites-moi ce que vous recherchez ou envoyez-moi la photo d\'un appareil et je vous montrerai les produits les plus proches sur Devicers.</string>
+    <string name="assistant_thinking">Recherche dans le catalogue…</string>
+    <string name="assistant_error">Impossible de répondre. Veuillez réessayer.</string>
+    <string name="assistant_photo_error">Impossible de lire la photo. Essayez-en une autre.</string>
+    <string name="assistant_camera_error">Impossible d\'ouvrir l\'appareil photo. Essayez de choisir une photo dans la galerie.</string>
+    <string name="assistant_catalog_error">Impossible de charger le catalogue. Touchez pour réessayer.</string>
+    <string name="product_save">Enregistrer le produit</string>
+
+    <string name="product_rating_five_percentage" formatted="false">68%</string>
+    <string name="product_rating_four_percentage" formatted="false">22%</string>
+    <string name="product_rating_three_percentage" formatted="false">7%</string>
+    <string name="product_rating_two_percentage" formatted="false">2%</string>
+    <string name="product_rating_one_percentage" formatted="false">1%</string>
+
+    <!-- Product Reviews -->
+    <string name="review_card_username">@prueba2</string>
+
+    <string name="review_card_text">La qualité sonore est excellente et la réduction de bruit dépasse mes attentes. Je les ai utilisés pendant des journées de travail entières et ils restent très confortables.</string>
+
+    <string name="product_review_author_two">@prueba3</string>
+    <string name="product_review_text_two">Les matériaux semblent haut de gamme et le boîtier se recharge assez vite. La seule amélioration que j\'aimerais voir est une application avec plus d\'options d\'égalisation.</string>
+
+    <string name="product_review_author_three">@prueba4</string>
+    <string name="product_review_text_three">Après un mois d\'utilisation, la batterie offre toujours près de 30 heures au total avec le boîtier. La connexion Bluetooth ne s\'est jamais coupée de manière inattendue.</string>
+
+    <string name="product_review_author_four">@prueba1</string>
+    <string name="product_review_text_four">Ils sont parfaits pour étudier à l\'université. Ils isolent très bien des bruits extérieurs et les micros offrent une voix claire lors des appels vidéo et réunions.</string>
+
+    <string name="product_review_author_five">@prueba2</string>
+    <string name="product_review_text_five">Les basses ont une belle présence sans couvrir les voix. J\'écoute différents genres musicaux et l\'équilibre audio me paraît très naturel pour ce prix.</string>
+
+    <string name="product_review_author_six">@prueba3</string>
+    <string name="product_review_text_six">L\'un des meilleurs achats que j\'ai faits cette année. Ils sont confortables, légers et la charge rapide permet d\'obtenir plusieurs heures d\'écoute en très peu de minutes.</string>
+
+    <!-- ========================= -->
+    <!-- PROFILE -->
+    <!-- ========================= -->
+
+    <string name="profile_handle">@prueba1</string>
+
+    <string name="profile_biography">Passionné de tech. Je partage des avis clairs et honnêtes pour vous aider à mieux choisir.</string>
+
+    <string name="profile_reviews">Avis</string>
+    <string name="profile_followers">Abonnés</string>
+    <string name="profile_following">Abonnements</string>
+
+    <string name="profile_reviews_count">42</string>
+    <string name="profile_followers_count">1.2K</string>
+    <string name="profile_following_count">320</string>
+
+    <string name="profile_saved">Enregistrés</string>
+
+    <!-- PROFILE: RATED PRODUCTS -->
+    <string name="profile_product_first">Téléphone</string>
+    <string name="profile_product_second">Galaxy S24</string>
+    <string name="profile_product_third">iPhone 15</string>
+    <string name="profile_product_fourth">Pixel 8</string>
+    <string name="profile_product_fifth">Casque audio</string>
+    <string name="profile_product_sixth">Laptop Pro</string>
+    <string name="profile_product_image">Produit noté</string>
+
+    <string name="profile_edit">Modifier le profil</string>
+    <string name="profile_follow">Suivre</string>
+    <string name="profile_follow_back">Suivre en retour</string>
+    <string name="profile_edit_avatar">Changer la photo de profil</string>
+
+    <!-- PROFILE: SAVED REVIEWS -->
+    <string name="profile_saved_image">Produit enregistré</string>
+
+    <string name="profile_saved_first_author">@prueba1</string>
+    <string name="profile_saved_first_product">Casque audio</string>
+    <string name="profile_saved_first_average">4.8</string>
+    <string name="profile_saved_first_text">Son chaleureux et excellente isolation.</string>
+
+    <string name="profile_saved_second_author">@prueba1</string>
+    <string name="profile_saved_second_product">Watch Series 10</string>
+    <string name="profile_saved_second_average">4.5</string>
+    <string name="profile_saved_second_text">Tellement confortable qu\'on peut la porter toute la journée.</string>
+
+    <string name="profile_saved_third_author">@prueba1</string>
+    <string name="profile_saved_third_product">Galaxy S24</string>
+    <string name="profile_saved_third_average">4.6</string>
+    <string name="profile_saved_third_text">La batterie tient sans problème une longue journée.</string>
+
+    <!-- ========================= -->
+    <!-- REVIEW -->
+    <!-- ========================= -->
+
+    <string name="review_back">Retour</string>
+    <string name="review_title">Avis</string>
+    <string name="review_save">Enregistrer l\'avis</string>
+    <string name="review_send">Envoyer la réponse</string>
+
+    <string name="review_product_name">Casque audio</string>
+    <string name="review_product_brand">Marque</string>
+
+    <string name="review_author">@prueba1</string>
+    <string name="review_time">Il y a 2 jours</string>
+    <string name="review_product_average">4.7</string>
+
+    <string name="review_detail_text">Après avoir utilisé ce casque pendant plusieurs semaines, je peux dire qu\'il offre une expérience remarquable. La réduction active de bruit atténue très bien les sons ambiants, la batterie tient plusieurs jours avec un usage modéré et la qualité de fabrication inspire confiance. C\'est clairement un excellent choix pour étudier, travailler ou voyager.</string>
+
+    <string name="review_reply_placeholder">Répondre à @prueba1</string>
+    <string name="review_replies">Réponses (%1$d)</string>
+    <string name="review_reply_action">Répondre</string>
+    <string name="review_comment_delete_action">Supprimer</string>
+    <string name="review_comment_deleted">Commentaire supprimé</string>
+    <string name="review_comment_delete_title">Supprimer le commentaire ?</string>
+    <string name="review_comment_delete_message">Votre commentaire ne sera plus visible sur cet avis. Si quelqu\'un y a déjà répondu, \"Commentaire supprimé\" s\'affichera à la place.</string>
+    <string name="review_comment_delete_confirm">Supprimer</string>
+    <string name="review_comment_delete_cancel">Annuler</string>
+    <string name="review_comment_delete_error">Impossible de supprimer votre commentaire. Veuillez réessayer.</string>
+    <string name="review_refresh_error">Impossible d\'actualiser l\'avis. Glissez vers le bas pour réessayer.</string>
+    <string name="review_reply_view_answers_count">réponses (%1$d)</string>
+    <string name="review_reply_hide_answers">Masquer les réponses</string>
+
+    <!-- Reply Authors -->
+    <string name="review_reply_author_one">@prueba1</string>
+    <string name="review_reply_author_two">@prueba2</string>
+    <string name="review_reply_author_three">@prueba3</string>
+    <string name="review_reply_author_four">@prueba4</string>
+    <string name="review_reply_author_five">@prueba1</string>
+    <string name="review_reply_author_six">@prueba2</string>
+    <string name="review_reply_author_seven">@prueba3</string>
+    <string name="review_reply_author_eight">@prueba4</string>
+    <string name="review_reply_author_nine">@prueba1</string>
+    <string name="review_reply_author_ten">@prueba2</string>
+    <string name="review_reply_author_eleven">@prueba3</string>
+
+    <!-- Reply Times -->
+    <string name="review_reply_time">Il y a 1 jour</string>
+    <string name="review_reply_time_three">Il y a 3 heures</string>
+    <string name="review_reply_time_four">Il y a 5 heures</string>
+    <string name="review_reply_time_five">Il y a 7 heures</string>
+    <string name="review_reply_time_six">Il y a 9 heures</string>
+    <string name="review_reply_time_seven">Il y a 12 heures</string>
+    <string name="review_reply_time_eight">Il y a 15 heures</string>
+    <string name="review_reply_time_nine">Il y a 18 heures</string>
+    <string name="review_reply_time_ten">Il y a 1 jour</string>
+
+    <!-- Reply Texts -->
+    <string name="review_reply_text_one">Tout à fait d\'accord. J\'ai aussi été surpris par leur confort même après plusieurs heures d\'affilée.</string>
+
+    <string name="review_reply_text_two">Avez-vous testé l\'application officielle ? Elle propose un égaliseur très complet qui améliore vraiment le son.</string>
+
+    <string name="review_reply_text_three">Je les ai achetés il y a un mois et la batterie tient toujours exactement comme au premier jour. Je recommande vivement.</string>
+
+    <string name="review_reply_text_four">Ce que j\'ai préféré, c\'est la qualité des micros. En appel vidéo, la voix est très claire.</string>
+
+    <string name="review_reply_text_five">Super avis. J\'hésitais entre ce modèle et un autre de la même gamme, mais je crois que je suis décidé.</string>
+
+    <string name="review_reply_text_six">Je confirme pour la réduction de bruit ; dans les transports en commun, ça fait une énorme différence.</string>
+
+    <string name="review_reply_text_seven">Qu\'est-ce qu\'ils valent pour le sport ? J\'aimerais savoir s\'ils tiennent bien en place pour courir.</string>
+
+    <string name="review_reply_text_eight">Je les utilise surtout pour coder en écoutant de la musique et le confort est parmi les meilleurs que j\'aie essayés.</string>
+
+    <string name="review_reply_text_nine">Merci d\'avoir partagé votre expérience. Cela m\'a beaucoup aidé car je cherchais un vrai retour avant d\'acheter.</string>
+
+    <string name="review_reply_text_ten">La charge rapide mérite aussi d\'être mentionnée. Avec quelques minutes de branchement, j\'obtiens plusieurs heures d\'écoute.</string>
+
+    <string name="review_reply_text_eleven">Je les ai aussi trouvés confortables pour travailler plusieurs heures d\'affilée.</string>
+
+    <!-- ========================= -->
+    <!-- NOTIFICATIONS -->
+    <!-- ========================= -->
+
+    <string name="activity_title">Activité</string>
+    <string name="activity_subtitle">Tout ce qui s\'est passé</string>
+
+    <string name="activity_badge_like">Réaction</string>
+    <string name="activity_badge_comment">Commentaire</string>
+    <string name="activity_badge_follow">Nouvel abonné</string>
+
+    <string name="activity_follow">Suivre</string>
+    <string name="activity_following">Suivi</string>
+
+    <string name="activity_time_ago">Il y a %1$s</string>
+    <string name="activity_detail_format">%1$s • %2$s</string>
+    <string name="activity_elapsed_minutes">%1$d min</string>
+    <string name="activity_elapsed_hours">%1$d h</string>
+    <string name="activity_elapsed_days">%1$d j</string>
+
+    <string name="activity_group_today">AUJOURD\'HUI</string>
+    <string name="activity_group_yesterday">HIER</string>
+    <string name="activity_group_earlier">PLUS TÔT</string>
+
+    <string name="activity_author_camila">@prueba1</string>
+    <string name="activity_author_david">@prueba1</string>
+    <string name="activity_author_mateo">@prueba1</string>
+    <string name="activity_author_lina">@prueba1</string>
+
+    <string name="activity_action_liked_review">A aimé votre avis</string>
+    <string name="activity_action_disliked_review">N\'a pas aimé votre avis</string>
+    <string name="activity_action_replied_comment">A répondu à votre commentaire</string>
+    <string name="activity_action_followed">A commencé à vous suivre</string>
+
+    <string name="activity_detail_headphones">Sony WH-1000XM5 • Réduction de bruit</string>
+
+    <string name="activity_detail_comment">« L\'autonomie du Pixel 9 Pro s\'améliore vraiment à l\'usage. »</string>
+
+    <string name="activity_detail_keyboard">Keychron K2 Pro • Switches Brown</string>
+
+    <string name="activity_detail_profile">Publie des avis sur la tech et les périphériques.</string>
+
+    <!-- ========================= -->
+    <!-- RATE PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="rate_product_title">Noter le produit</string>
+    <string name="rate_product_step">ÉTAPE 2 SUR 2 • Partagez votre expérience</string>
+
+    <string name="rate_product_change">Changer</string>
+
+    <string name="rate_product_rating_title">Quelle note lui donneriez-vous ?</string>
+
+    <string name="rate_product_review_title">Titre</string>
+
+    <string name="rate_product_review_title_placeholder">Ex. : Confortable et bon son</string>
+
+    <string name="rate_product_experience">Votre avis</string>
+
+    <string name="rate_product_experience_placeholder">Qu\'avez-vous aimé ? Que faudrait-il améliorer ?</string>
+
+    <string name="rate_product_advantages">Avantages</string>
+    <string name="rate_product_advantage_placeholder">Ajouter un avantage</string>
+
+    <string name="rate_product_disadvantages">Inconvénients</string>
+    <string name="rate_product_disadvantage_placeholder">Ajouter un point faible</string>
+
+    <string name="rate_product_publish">Publier l\'avis</string>
+
+    <string name="rate_product_name">Casque audio</string>
+    <string name="rate_product_brand">Sony • Audio</string>
+
+    <string name="rate_product_image_description">Image du casque audio</string>
+
+    <string name="rate_product_rating_value">%1$d</string>
+    <string name="rate_product_rating_star">Étoile</string>
+    <string name="rate_product_character_count">%1$d/%2$d</string>
+
+    <!-- ========================= -->
+    <string name="review_not_found">Nous n\'avons pas trouvé cet avis.</string>
+    <string name="product_not_found">Nous n\'avons pas trouvé ce produit.</string>
+    <string name="profile_not_found">Nous n\'avons pas trouvé ce profil.</string>
+
+    <!-- CREATE REVIEW -->
+    <!-- ========================= -->
+
+    <string name="create_review_title">Créer un avis</string>
+    <string name="create_review_step">ÉTAPE 1 SUR 2 • Choisissez un produit</string>
+
+    <string name="create_review_search_placeholder">Rechercher un produit</string>
+    <string name="create_review_suggested">Produits suggérés</string>
+
+    <string name="create_review_rate">Choisir</string>
+
+    <string name="create_review_empty_results">Aucun produit trouvé avec ces filtres.</string>
+
+    <string name="create_review_product_missing_title">Vous ne trouvez pas votre produit ?</string>
+
+    <string name="create_review_product_missing_description">Nous l\'ajoutons au catalogue.</string>
+
+    <string name="create_review_request_product">Demander un produit</string>
+
+    <!-- Products -->
+    <string name="create_review_phone_brand">Marque • Téléphones</string>
+    <string name="create_review_phone_image_description">Image du téléphone</string>
+
+    <string name="create_review_product_three_name">Laptop Pro</string>
+    <string name="create_review_product_three_brand">Nova • Ordinateurs</string>
+    <string name="create_review_product_three_image">Image de l\'ordinateur portable</string>
+
+    <string name="create_review_product_four_name">Écouteurs sans fil</string>
+    <string name="create_review_product_four_brand">SoundWave • Audio</string>
+    <string name="create_review_product_four_image">Image des écouteurs sans fil</string>
+
+    <string name="create_review_product_five_name">Téléphone Plus</string>
+    <string name="create_review_product_five_brand">Pixelar • Téléphones</string>
+    <string name="create_review_product_five_image">Image du téléphone</string>
+
+    <string name="create_review_product_six_name">Monitor Ultra</string>
+    <string name="create_review_product_six_brand">Vision • Ordinateurs</string>
+    <string name="create_review_product_six_image">Image de l\'écran</string>
+
+    <string name="create_review_product_seven_name">Enceinte Mini</string>
+    <string name="create_review_product_seven_brand">Boom • Audio</string>
+    <string name="create_review_product_seven_image">Image de l\'enceinte</string>
+
+    <string name="create_review_product_eight_name">Tablet Air</string>
+    <string name="create_review_product_eight_brand">Orbital • Téléphones</string>
+    <string name="create_review_product_eight_image">Image de la tablette</string>
+
+    <string name="create_review_product_nine_name">Clavier mécanique</string>
+    <string name="create_review_product_nine_brand">KeyPro • Ordinateurs</string>
+    <string name="create_review_product_nine_image">Image du clavier</string>
+
+    <string name="create_review_product_ten_name">Microphone USB</string>
+    <string name="create_review_product_ten_brand">Vocal • Audio</string>
+    <string name="create_review_product_ten_image">Image du microphone</string>
+
+    <string name="sign_out">Se déconnecter</string>
+    <string name="remote_review_reply_to">Répondre à %1$s</string>
+    <string name="remote_review_count">%1$d avis</string>
+    <string name="remote_product_load_error">Impossible de charger le produit et ses avis.</string>
+    <string name="own_profile_load_error">Impossible de charger votre profil et vos avis. Veuillez réessayer.</string>
+    <string name="profile_saved_load_error">Impossible de charger vos avis enregistrés. Veuillez réessayer.</string>
+    <string name="own_profile_empty_reviews">Vous n\'avez pas encore publié d\'avis.</string>
+    <string name="own_profile_search_reviews">Rechercher l\'un de vos avis par nom</string>
+    <string name="own_profile_no_matching_reviews">Aucun avis ne correspond à votre recherche.</string>
+    <string name="profile_saved_empty_reviews">Vous n\'avez pas encore d\'avis enregistrés.</string>
+    <string name="review_actions_menu">Options de l\'avis</string>
+    <string name="review_action_delete">Supprimer l\'avis</string>
+    <string name="review_action_delete_admin">Supprimer en tant qu\'admin</string>
+    <string name="review_action_edit">Modifier l\'avis</string>
+    <string name="review_delete_error">Impossible de supprimer l\'avis. Veuillez réessayer.</string>
+    <string name="edit_review_title">Modifier l\'avis</string>
+    <string name="edit_review_description">Mettez à jour votre note et votre expérience avec ce produit.</string>
+    <string name="edit_review_save">Enregistrer les modifications</string>
+    <string name="edit_review_load_error">Impossible de charger l\'avis pour le modifier. Veuillez réessayer.</string>
+    <string name="edit_review_owner_error">Vous ne pouvez modifier que vos propres avis.</string>
+    <string name="review_rating_required">Sélectionnez une note.</string>
+    <string name="review_experience_required">Rédigez votre expérience.</string>
+    <string name="edit_review_validation_error">Sélectionnez une note et rédigez votre expérience.</string>
+    <string name="edit_review_save_error">Impossible d\'enregistrer les modifications. Votre brouillon est conservé ; veuillez réessayer.</string>
+    <string name="screen_loading">Chargement</string>
+    <string name="rate_product_choose_product">Choisir un produit</string>
+    <string name="edit_profile_biography">Biographie</string>
+    <string name="edit_profile_cancel">Annuler</string>
+    <string name="edit_profile_load_error">Impossible de charger votre profil. Veuillez réessayer.</string>
+    <string name="edit_profile_save_error">Impossible d\'enregistrer votre profil. Vos modifications sont conservées ; veuillez réessayer.</string>
+    <string name="edit_profile_username_required">Saisissez un nom d\'utilisateur.</string>
+    <string name="profile_invalid_id">Profil non valide. Sélectionnez un utilisateur.</string>
+    <string name="public_profile_load_error">Impossible de charger ce profil. Veuillez réessayer.</string>
+    <string name="public_profile_empty_reviews">Cet utilisateur n\'a pas encore publié d\'avis.</string>
+    <string name="profile_options">Options du profil</string>
+    <string name="profile_admin_panel">Panneau d\'administration</string>
+    <string name="follow_list_title">Abonnements</string>
+    <string name="follow_list_load_error">Impossible de charger la liste. Veuillez réessayer.</string>
+    <string name="follow_list_empty">Aucun utilisateur à afficher dans cette section.</string>
+    <string name="user_preferences_title">Préférences</string>
+    <string name="user_preferences_empty">rien par ici pour l\'instant :))</string>
+    <string name="follow_list_truncated_biography">%1$s...</string>
+    <string name="activity_load_error">Impossible de charger l\'activité.</string>
+    <string name="profile_search_load_error">Impossible de charger les utilisateurs.</string>
+    <string name="review_load_error">Impossible de charger l\'avis. Veuillez réessayer.</string>
+    <string name="catalog_load_error">Impossible de charger les produits. Veuillez réessayer.</string>
+    <string name="product_request_send_error">Impossible d\'envoyer la demande. Veuillez réessayer.</string>
+    <string name="catalog_connection_error">Impossible de se connecter au serveur.</string>
+    <string name="catalog_timeout_error">Le serveur met trop de temps à répondre.</string>
+    <string name="rate_product_load_error">Impossible de charger le produit. Choisissez-en un dans le catalogue mis à jour.</string>
+    <string name="rate_product_publish_error">Impossible de publier. Votre brouillon est conservé ; veuillez réessayer.</string>
+    <string name="review_already_exists">Vous avez déjà publié un avis sur ce produit. Vous pouvez le modifier depuis votre profil.</string>
+    <string name="review_check_error">Impossible de vérifier si vous avez déjà évalué ce produit. Veuillez réessayer.</string>
+    <string name="review_offensive_content_error">Votre avis contient un langage offensant. Modifiez-le pour pouvoir le publier.</string>
+    <string name="review_improve_action">✨ Améliorer le texte avec l\'IA</string>
+    <string name="review_improve_loading">Amélioration du texte…</string>
+    <string name="review_improve_undo">Annuler</string>
+    <string name="review_improve_error">Impossible d\'améliorer le texte. Votre texte est conservé.</string>
+    <string name="review_improve_empty">Rédigez votre expérience avant d\'améliorer le texte.</string>
+    <string name="profile_follow_error">Impossible de mettre à jour l\'abonnement. Veuillez réessayer.</string>
+    <string name="push_activity_channel">Activité Devicers</string>
+    <string name="review_comment_like_error">Impossible de mettre à jour le J\'aime du commentaire. Veuillez réessayer.</string>
+
+    <!-- Private chats and notification access from Home. -->
+    <string name="chat_title">Discussions</string>
+    <string name="chat_empty">Aucune discussion pour le moment</string>
+    <string name="chat_find_users">Recherchez des utilisateurs et commencez à discuter</string>
+    <string name="chat_start_message">Envoyer un message</string>
+    <string name="chat_empty_conversation">Démarrez la conversation</string>
+    <string name="chat_input_hint">Écrivez un message</string>
+    <string name="chat_send">Envoyer le message</string>
+    <string name="chat_remove_photo">Supprimer la photo</string>
+    <string name="chat_remove_photo_symbol">×</string>
+    <string name="chat_select_photo">Sélectionner une photo</string>
+    <string name="chat_remove_like">Retirer le J\'aime</string>
+    <string name="chat_unread">Messages non lus</string>
+    <string name="chat_photo">Photo partagée</string>
+    <string name="chat_seen">Vu</string>
+    <string name="chat_share_title">Envoyer l\'avis</string>
+    <string name="chat_share_empty">Vous n\'avez pas encore de discussions. Commencez d\'abord une conversation.</string>
+    <string name="chat_share_sent">Avis envoyé</string>
+    <string name="chat_shared_review">Avis partagé</string>
+    <string name="chat_review_unavailable">Avis indisponible</string>
+    <string name="chat_load_error">Impossible de charger les discussions. Veuillez réessayer.</string>
+    <string name="chat_history_error">Impossible de charger les messages précédents.</string>
+    <string name="chat_send_error">Impossible d\'envoyer le message. Veuillez réessayer.</string>
+    <string name="chat_like_error">Impossible d\'enregistrer le J\'aime.</string>
+    <string name="chat_seen_error">Impossible de confirmer la lecture des messages.</string>
+    <string name="chat_liked">Le destinataire a aimé ce message</string>
+    <string name="chat_older">Charger les messages précédents</string>
+    <string name="chat_notifications">Ouvrir les notifications</string>
+    <string name="refresh_indicator_description">Actualisation</string>
+    <string name="intent_no_app_error">Aucune application disponible pour effectuer cette action.</string>
+    <string name="product_stores_title">Où acheter</string>
+    <string name="product_store_open">Voir en boutique</string>
+    <string name="notifications_unseen_count">%1$d</string>
+    <string name="notifications_unseen_overflow">99+</string>
+    <string name="notifications_unseen_description">Ouvrir les notifications, %1$d non lues</string>
+    <string name="chat_notification_error">Impossible de vérifier les notifications.</string>
+    <string name="chat_last_message">Dernier message : %1$s</string>
+    <string name="chat_no_messages">Aucun message pour le moment</string>
+    <string name="chat_photo_error">Impossible de charger la photo.</string>
+    <string name="chat_back">Retour</string>
+    <string name="chat_content_error">Impossible de charger ce contenu.</string>
+    <string name="note_own_label">Votre note</string>
+    <string name="note_add">+ Note</string>
+    <string name="note_editor_title">Votre note</string>
+    <string name="note_editor_hint">À quoi pensez-vous ?</string>
+    <string name="note_editor_counter">%1$d/%2$d</string>
+    <string name="note_editor_visibility">Visible uniquement par vos amis mutuels pendant 24 heures.</string>
+    <string name="note_publish">Publier</string>
+    <string name="note_delete">Supprimer</string>
+    <string name="note_cancel">Annuler</string>
+    <string name="note_save_error">Impossible d\'enregistrer la note. Veuillez réessayer.</string>
+    <string name="review_action_dislike">Je n\'aime pas</string>
+    <string name="review_action_undislike">Retirer Je n\'aime pas</string>
+    <string name="review_dislike_error">Impossible d\'enregistrer le Je n\'aime pas.</string>
+    <string name="reliability_score_level">%1$d%% - %2$s</string>
+    <string name="reliability_expand">Afficher les détails de fiabilité</string>
+    <string name="reliability_collapse">Masquer les détails de fiabilité</string>
+    <string name="reliability_verified_bonus">E-mail vérifié : +10 points</string>
+    <string name="reliability_title">Fiabilité</string>
+    <string name="reliability_score">%1$d%%</string>
+    <string name="reliability_level_high">Élevée</string>
+    <string name="reliability_level_medium">Moyenne</string>
+    <string name="reliability_level_low">Faible</string>
+    <string name="reliability_recency">Avis récent</string>
+    <string name="reliability_seniority">Ancienneté</string>
+    <string name="reliability_approval">Approbation</string>
+    <string name="reliability_pending">Pas encore assez de données pour calculer la fiabilité.</string>
+    <string name="review_reliability">Fiabilité : %1$d%% - %2$s</string>
+    <string name="review_reply_error">Impossible de publier votre commentaire. Votre texte est conservé ; veuillez réessayer.</string>
+    <string name="review_replying_to">Réponse à %1$s</string>
+    <string name="review_reply_cancel">Annuler</string>
+    <string name="social_profile_title">Complétez votre profil</string>
+    <string name="social_profile_description">Choisissez le nom qui sera affiché sur Devicers.</string>
+    <string name="social_profile_continue">Continuer</string>
+    <string name="social_profile_error">Impossible d\'enregistrer votre profil. Veuillez réessayer.</string>
+    <string name="social_auth_error">Impossible de vous connecter. Veuillez réessayer.</string>
+    <string name="social_auth_cancel">Retour</string>
+    <string name="social_facebook_unavailable">La connexion avec Facebook n\'est pas disponible dans cette version.</string>
+    <string name="map_location_permission_denied">Sans l\'autorisation de localisation, nous ne pouvons pas afficher votre position actuelle.</string>
+    <string name="map_style_streets">Plan</string>
+    <string name="map_style_satellite">Satellite</string>
+    <string name="map_compass">Orienter vers le nord</string>
+    <string name="map_filters">Filtres de la carte</string>
+    <string name="map_filters_clear">Effacer</string>
+    <string name="map_filter_recency">publiés il y a au plus</string>
+    <string name="map_filter_recency_value">%1$d h</string>
+    <string name="map_filter_rating">note</string>
+    <string name="map_filter_rating_value">%1$d à %2$d étoiles</string>
+    <string name="map_filter_category">Catégorie</string>
+    <string name="map_filter_category_all">Toutes</string>
+    <string name="map_filter_following">uniquement les personnes suivies</string>
+    <string name="map_filtered_empty">Aucun avis ne correspond aux filtres.</string>
+    <string name="map_review_preview_open">Voir l\'avis</string>
+    <string name="map_review_preview_close">Fermer</string>
+    <string name="map_review_preview_by">par @%1$s</string>
+    <string name="map_review_preview_minutes">Il y a %1$d min</string>
+    <string name="map_review_preview_hours">Il y a %1$d h</string>
+    <string name="map_cluster_marker">Groupe d\'avis Devicers</string>
+    <string name="map_cluster_count_overflow">99+</string>
+
+    <!-- ========================= -->
+    <!-- ADMIN -->
+    <!-- ========================= -->
+
+    <string name="admin_panel_title">Panneau d\'administration</string>
+    <string name="admin_not_authorized">Cette section est réservée aux administrateurs.</string>
+    <string name="admin_panel_add_product">Ajouter un produit</string>
+    <string name="admin_panel_manage_products">Gérer les produits</string>
+    <string name="admin_requests_heading">Demandes en attente</string>
+    <string name="admin_requests_empty">Aucune demande en attente.</string>
+    <string name="admin_requests_load_error">Impossible de charger les demandes. Veuillez réessayer.</string>
+    <string name="admin_request_approve">Approuver</string>
+    <string name="admin_request_reject">Refuser</string>
+    <string name="admin_request_reject_error">Impossible de refuser la demande. Veuillez réessayer.</string>
+    <string name="admin_request_details">%1$s · %2$s</string>
+    <string name="admin_request_no_brand">Sans marque</string>
+    <string name="admin_request_no_category">Sans catégorie</string>
+
+    <string name="admin_products_title">Gérer les produits</string>
+    <string name="admin_products_search_placeholder">Rechercher par nom ou marque</string>
+    <string name="admin_products_empty">Aucun produit à afficher.</string>
+    <string name="admin_products_load_error">Impossible de charger les produits. Veuillez réessayer.</string>
+    <string name="admin_product_edit">Modifier</string>
+    <string name="admin_product_deactivate">Désactiver</string>
+    <string name="admin_product_reactivate">Réactiver</string>
+    <string name="admin_product_active">Actif</string>
+    <string name="admin_product_inactive">Inactif</string>
+    <string name="admin_product_status_error">Impossible de modifier le statut du produit. Veuillez réessayer.</string>
+
+    <string name="product_form_title">Détails du produit</string>
+    <string name="product_form_model">Modèle</string>
+    <string name="product_form_model_placeholder">Ex. : XM5</string>
+    <string name="product_form_description">Description</string>
+    <string name="product_form_description_placeholder">Décrivez brièvement le produit</string>
+    <string name="product_form_category_suggested">Catégorie suggérée par l\'utilisateur : %1$s</string>
+    <string name="product_form_save">Enregistrer le produit</string>
+    <string name="product_form_saving">Enregistrement…</string>
+    <string name="product_form_load_error">Impossible de charger les données du produit. Veuillez réessayer.</string>
+    <string name="product_form_save_error">Impossible d\'enregistrer le produit. Veuillez réessayer.</string>
+
+    <!-- Private account -->
+    <string name="profile_follow_requested">Demande envoyée</string>
+    <string name="profile_private_account">Ce compte est privé</string>
+    <string name="profile_private_description">Suivez ce compte et attendez que votre demande soit acceptée pour voir ses avis.</string>
+    <string name="activity_action_follow_request">A demandé à vous suivre</string>
+    <string name="activity_request_accept">Accepter</string>
+    <string name="activity_request_reject">Refuser</string>
+    <string name="activity_request_error">Impossible de répondre à la demande.</string>
+    <string name="activity_badge_follow_request">Demande d\'abonnement</string>
+    <string name="activity_action_request_accepted">A accepté votre demande d\'abonnement</string>
+    <string name="activity_badge_request_accepted">Demande d\'abonnement acceptée</string>
+
+    <!-- USER PREFERENCES -->
+    <string name="user_preferences_privacy_section">Confidentialité</string>
+    <string name="user_preferences_private_account">Compte privé</string>
+    <string name="user_preferences_private_account_description">Les utilisateurs devront vous envoyer une demande pour vous suivre.</string>
+    <string name="user_preferences_hide_like_counts">Masquer le nombre de J\'aime</string>
+    <string name="user_preferences_hide_like_counts_description">Les autres utilisateurs pourront aimer vos avis, mais ne verront pas le compteur.</string>
+    <string name="user_preferences_retry">Réessayer</string>
+    <string name="user_preferences_language">Langue</string>
+    <string name="language_system">Langue de l\'appareil</string>
+    <string name="language_spanish">Espagnol</string>
+    <string name="language_english">Anglais</string>
+    <string name="language_french">Français</string>
+    <string name="language_chinese">Chinois</string>
+
+</resources>

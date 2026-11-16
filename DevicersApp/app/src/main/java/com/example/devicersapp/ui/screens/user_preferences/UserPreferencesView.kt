@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SwitchDefaults
 import com.example.devicersapp.ui.models.UserPreferences
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.user_preferences.components.LanguageSelector
 
 
 /** Observa la presentación independiente de preferencias dentro del contenedor estándar. */
@@ -153,7 +154,8 @@ fun UserPreferencesViewContent(
                     Text(stringResource(R.string.user_preferences_retry))
                 }
             }
-
+            // Nueva sección de idioma
+            LanguageSelector()
         }
     }
 }
