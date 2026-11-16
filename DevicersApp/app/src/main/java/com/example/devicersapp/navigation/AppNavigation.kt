@@ -531,7 +531,6 @@ fun AppNavigation(
                     viewModel = assistantViewModel,
                     onBack = { navController.popBackStack() },
                     onProductClick = { id -> navController.navigate(AppDestination.Product.createRoute(id)) },
-                    onReviewClick = { id -> navController.navigate(AppDestination.Review.createRoute(id)) },
                     // Igual que en los chats, la navegación ya aplica este espacio superior.
                     modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
                 )

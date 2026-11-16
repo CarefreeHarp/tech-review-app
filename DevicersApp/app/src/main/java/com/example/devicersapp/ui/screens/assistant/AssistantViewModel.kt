@@ -12,9 +12,7 @@ import com.example.devicersapp.data.ai.ProductAssistantRepository
 import com.example.devicersapp.data.repository.CategoryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
-import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.ProductInfo
-import com.example.devicersapp.ui.models.ReviewInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -34,7 +32,6 @@ class AssistantViewModel @Inject constructor(
     private val products: ProductRepository,
     private val categories: CategoryRepository,
     private val reviews: ReviewRepository,
-    private val users: UserRepository,
     private val assistant: ProductAssistantRepository,
     private val moderation: ContentModerationRepository,
     private val images: AssistantImageReader,
@@ -44,7 +41,6 @@ class AssistantViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AssistantState(isAvailable = assistant.isAvailable))
     val uiState: StateFlow<AssistantState> = _uiState.asStateFlow()
     private var catalog: List<ProductInfo> = emptyList()
-    private var reviewsByProduct: Map<Int, List<ReviewInfo>> = emptyMap()
 
     init {
         loadCatalog()
@@ -56,7 +52,7 @@ class AssistantViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val categoryNames = categories.getCategories().associate { it.id to it.name }
-                reviewsByProduct = reviews.getReviews().getOrThrow().filter { it.isActive }.groupBy { it.articleId }
+                val reviewsByProduct = reviews.getReviews().getOrThrow().filter { it.isActive }.groupBy { it.articleId }
                 catalog = products.getProducts().getOrThrow().map { product ->
                     product.copy(
                         reviews = reviewsByProduct[product.id].orEmpty(),
@@ -173,11 +169,9 @@ class AssistantViewModel @Inject constructor(
                 question = question,
                 image = image
             ).onSuccess { answer ->
-                val featured = featuredReviewsFor(answer.productIds)
                 _uiState.update {
                     it.copy(
                         messages = it.messages + answer,
-                        featuredReviews = it.featuredReviews + featured,
                         isSending = false
                     )
                 }
@@ -195,25 +189,6 @@ class AssistantViewModel @Inject constructor(
                     )
                 }
             }
-        }
-    }
-
-    /** Elige la reseña mejor valorada de cada producto y le agrega su autor; si falla, no muestra ninguna. */
-    private suspend fun featuredReviewsFor(productIds: List<Int>): Map<Int, ReviewInfo> {
-        val best = productIds.mapNotNull { id ->
-            reviewsByProduct[id]
-                ?.sortedWith(compareByDescending<ReviewInfo> { it.rating }.thenByDescending { it.likes ?: 0 })
-                ?.firstOrNull()
-                ?.let { id to it }
-        }.toMap()
-        if (best.isEmpty()) return emptyMap()
-        return try {
-            val authors = users.getByIds(best.values.mapNotNull { it.userId }.toSet())
-            best.mapValues { (_, review) -> review.copy(user = authors[review.userId]) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            emptyMap()
         }
     }
 

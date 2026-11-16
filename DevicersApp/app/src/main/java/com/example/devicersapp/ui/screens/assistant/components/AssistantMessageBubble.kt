@@ -24,28 +24,23 @@ import coil3.compose.AsyncImage
 import com.example.devicersapp.R
 import com.example.devicersapp.data.ai.AssistantMessage
 import com.example.devicersapp.ui.models.ProductInfo
-import com.example.devicersapp.ui.models.ReviewInfo
 import com.example.devicersapp.ui.screens.found_products.components.FoundProductCard
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /**
  * Mensaje del asistente o de la persona. Las respuestas muestran las tarjetas de los productos
- * recomendados y, debajo de cada una, su reseña mejor valorada.
+ * recomendados.
  *
  * @param message Mensaje con su texto, su foto opcional y los IDs de productos recomendados.
  * @param products Catálogo por ID para convertir esos IDs en tarjetas.
- * @param featuredReviews Reseña destacada de cada producto por su ID; un producto sin entrada no la muestra.
  * @param onProductClick Recibe el ID del producto tocado.
- * @param onReviewClick Recibe el ID de la reseña destacada tocada.
  */
 @Composable
 fun AssistantMessageBubble(
     message: AssistantMessage,
     products: Map<Int, ProductInfo>,
-    featuredReviews: Map<Int, ReviewInfo>,
     onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -85,9 +80,6 @@ fun AssistantMessageBubble(
                 modifier = Modifier.testTag("assistant_product_${product.id}"),
                 onClick = { onProductClick(product.id) }
             )
-            featuredReviews[product.id]?.let { review ->
-                AssistantFeaturedReview(review = review, onClick = onReviewClick)
-            }
         }
     }
 }
@@ -101,16 +93,12 @@ fun AssistantMessageBubblePreview() {
             AssistantMessageBubble(
                 message = AssistantMessage(fromUser = true, text = "¿Qué celular tiene buena cámara?"),
                 products = emptyMap(),
-                featuredReviews = emptyMap(),
-                onProductClick = {},
-                onReviewClick = {}
+                onProductClick = {}
             )
             AssistantMessageBubble(
                 message = AssistantMessage(fromUser = false, text = "Te recomiendo estos dos, los mejor valorados en fotos."),
                 products = emptyMap(),
-                featuredReviews = emptyMap(),
-                onProductClick = {},
-                onReviewClick = {}
+                onProductClick = {}
             )
         }
     }

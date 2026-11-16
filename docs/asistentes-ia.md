@@ -4,7 +4,7 @@
 
 En el detalle de un producto, un botón flotante redondo abre "Pregúntale a las reseñas" en un panel inferior. Responde preguntas sobre ese producto usando solo sus reseñas y, si la persona quiere comprarlo, muestra las tiendas registradas.
 
-En Buscar, un botón flotante redondo abre el Asistente Devicers en pantalla completa. Recibe texto, una foto (tomada con la cámara o elegida de la galería) o ambos, y recomienda productos del catálogo. Cada recomendación es una tarjeta que abre el producto; debajo, un acceso abre la reseña mejor valorada de ese producto.
+En Buscar, un botón flotante redondo abre el Asistente Devicers en pantalla completa. Recibe texto, una foto (tomada con la cámara o elegida de la galería) o ambos, y recomienda productos del catálogo. Cada recomendación es una tarjeta que abre el producto.
 
 Las dos funciones usan Gemini mediante `GeminiService`, igual que el resumen de reseñas, la moderación y la mejora de redacción. Los datos de la app se leen con los repositorios agrupados, así que funcionan con Firestore y con Retrofit según `BackendConfig.USE_FIRESTORE`.
 
@@ -12,11 +12,11 @@ Las dos funciones usan Gemini mediante `GeminiService`, igual que el resumen de 
 
 | Capa | Chat de reseñas | Asistente de productos |
 | --- | --- | --- |
-| Vista | `product/components/ProductChatSheet.kt` (botón y panel) | `assistant/AssistantView.kt` y, en `assistant/components/`, `AssistantMessageBubble`, `AssistantFeaturedReview`, `AssistantThinking`, `AssistantCenteredMessage`, `AssistantPhotoOptions` y `AssistantPhotoOption`; el botón que lo abre es `search_product/components/AssistantButton.kt` |
+| Vista | `product/components/ProductChatSheet.kt` (botón y panel) | `assistant/AssistantView.kt` y, en `assistant/components/`, `AssistantMessageBubble`, `AssistantThinking`, `AssistantCenteredMessage`, `AssistantPhotoOptions` y `AssistantPhotoOption`; el botón que lo abre es `search_product/components/AssistantButton.kt` |
 | Estado | Campos `chat*`, `stores` e `isChatOpen` de `ProductState` | `AssistantState` (incluye `showPhotoOptions`); la foto pendiente de la cámara se guarda en el `SavedStateHandle` del ViewModel |
 | ViewModel | `ProductViewModel` (`openChat`, `sendChatQuestion`) | `AssistantViewModel` |
 | Repositorio de IA | `data/ai/ProductChatRepository` | `data/ai/ProductAssistantRepository` |
-| Repositorios de datos | `ProductRepository.getStores`, reseñas ya cargadas por la pantalla | `ProductRepository`, `CategoryRepository`, `ReviewRepository`, `UserRepository` |
+| Repositorios de datos | `ProductRepository.getStores`, reseñas ya cargadas por la pantalla | `ProductRepository`, `CategoryRepository`, `ReviewRepository` |
 | Soporte | `ContentModerationRepository` | `ContentModerationRepository`, `AssistantImageReader` |
 
 La UI nunca consulta directamente un datasource ni Firestore. Los ViewModels piden los datos a los repositorios agrupados, como `ProductViewModel` y `FoundProductsViewModel`, y pasan esos datos al repositorio de IA. Los repositorios de `data/ai` solo construyen la instrucción, llaman a Gemini y validan la respuesta.
@@ -27,7 +27,7 @@ La UI nunca consulta directamente un datasource ni Firestore. Los ViewModels pid
 2. Si hay foto, `AssistantImageReader` la reduce a 1024 px por lado, la endereza según su orientación EXIF y la convierte a JPEG en Base64.
 3. `ProductAssistantRepository` envía a Gemini una sola petición con dos partes: el texto (reglas, catálogo con `[ID n] nombre – modelo, marca, categoría (promedio)`, últimos mensajes y la pregunta) y la imagen como `inlineData`.
 4. Gemini responde un JSON `{"answer": ..., "product_ids": [...]}`. El repositorio descarta los IDs que no existen en el catálogo, quita enlaces del texto y limita los resultados a cuatro.
-5. El ViewModel dibuja las tarjetas con los `ProductInfo` reales del catálogo y busca la reseña destacada de cada uno (mayor calificación y luego más likes). Solo consulta los autores de esas reseñas con `UserRepository.getByIds`. `AssistantFeaturedReview` la muestra bajo la tarjeta con el autor y la calificación, y al tocarla abre la reseña.
+5. La vista dibuja las tarjetas con los `ProductInfo` reales del catálogo que el ViewModel ya tiene cargado, sin consultas adicionales.
 
 La IA elige qué productos mostrar, pero los datos que se ven siempre salen de la base de datos.
 
@@ -50,7 +50,7 @@ La IA elige qué productos mostrar, pero los datos que se ven siempre salen de l
 | --- | --- |
 | `test/.../ai/ProductChatRepositoryTest.kt` | Citas válidas, enlaces quitados, tiendas solo si existen, instrucción sin datos del autor y errores. |
 | `test/.../ai/ProductAssistantRepositoryTest.kt` | Solo IDs del catálogo, foto enviada como segunda parte, catálogo con IDs en la instrucción, enlaces quitados y errores. |
-| `test/.../ViewModel/AssistantViewModelUnitTest.kt` | Catálogo armado con los repositorios, error de carga, respuesta con reseña destacada, reintento tras un fallo y moderación. |
+| `test/.../ViewModel/AssistantViewModelUnitTest.kt` | Catálogo armado con los repositorios, error de carga, respuesta con productos del catálogo, reintento tras un fallo y moderación. |
 | `test/.../ViewModel/ProductViewModelUnitTest.kt` | Constructor actualizado con el chat de reseñas, los seguimientos y las preferencias de privacidad; simula `android.util.Log`. |
 
 ## Límites

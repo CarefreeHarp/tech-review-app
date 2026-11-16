@@ -56,7 +56,6 @@ fun AssistantView(
     viewModel: AssistantViewModel,
     onBack: () -> Unit,
     onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -87,14 +86,13 @@ fun AssistantView(
         onSend = viewModel::send,
         onRetryCatalog = viewModel::loadCatalog,
         onProductClick = onProductClick,
-        onReviewClick = onReviewClick,
         modifier = modifier
     )
 }
 
 /**
- * Chat con el asistente: encabezado, mensajes con los productos recomendados y sus reseñas
- * destacadas, el mismo editor de los chats y el panel para elegir la foto.
+ * Chat con el asistente: encabezado, mensajes con los productos recomendados, el mismo editor de
+ * los chats y el panel para elegir la foto.
  */
 @Composable
 fun AssistantViewContent(
@@ -109,7 +107,6 @@ fun AssistantViewContent(
     onSend: (String?) -> Unit,
     onRetryCatalog: () -> Unit,
     onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -192,18 +189,14 @@ fun AssistantViewContent(
                                 text = stringResource(R.string.assistant_welcome)
                             ),
                             products = emptyMap(),
-                            featuredReviews = emptyMap(),
-                            onProductClick = onProductClick,
-                            onReviewClick = onReviewClick
+                            onProductClick = onProductClick
                         )
                     }
                     itemsIndexed(state.messages) { _, message ->
                         AssistantMessageBubble(
                             message = message,
                             products = state.products,
-                            featuredReviews = state.featuredReviews,
-                            onProductClick = onProductClick,
-                            onReviewClick = onReviewClick
+                            onProductClick = onProductClick
                         )
                     }
                     if (state.isSending) item { AssistantThinking() }
@@ -246,8 +239,7 @@ fun AssistantViewContentPreview() {
             onRemovePhoto = {},
             onSend = {},
             onRetryCatalog = {},
-            onProductClick = {},
-            onReviewClick = {}
+            onProductClick = {}
         )
     }
 }

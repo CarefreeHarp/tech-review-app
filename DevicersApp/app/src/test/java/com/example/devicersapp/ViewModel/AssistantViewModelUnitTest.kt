@@ -11,11 +11,9 @@ import com.example.devicersapp.data.ai.ProductAssistantRepository
 import com.example.devicersapp.data.repository.CategoryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
-import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.CategoryInfo
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.models.ReviewInfo
-import com.example.devicersapp.ui.models.UserInfo
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -43,7 +41,6 @@ class AssistantViewModelUnitTest {
     private lateinit var products: ProductRepository
     private lateinit var categories: CategoryRepository
     private lateinit var reviews: ReviewRepository
-    private lateinit var users: UserRepository
     private lateinit var assistant: ProductAssistantRepository
     private lateinit var moderation: ContentModerationRepository
     private lateinit var images: AssistantImageReader
@@ -76,26 +73,12 @@ class AssistantViewModelUnitTest {
         likes = likes
     )
 
-    private val author = UserInfo(
-        id = 22,
-        email = "autor@correo.com",
-        username = "autor",
-        firebaseUid = null,
-        biography = null,
-        profileImageUrl = null,
-        notificationsLastViewedAt = null,
-        isActive = true,
-        createdAt = "2026-01-01T00:00:00Z",
-        updatedAt = "2026-01-01T00:00:00Z"
-    )
-
     @Before
     fun setup() {
         Dispatchers.setMain(dispatcher)
         products = mockk()
         categories = mockk()
         reviews = mockk()
-        users = mockk()
         assistant = mockk()
         moderation = mockk()
         images = mockk()
@@ -112,7 +95,7 @@ class AssistantViewModelUnitTest {
     }
 
     private fun createViewModel() =
-        AssistantViewModel(products, categories, reviews, users, assistant, moderation, images, SavedStateHandle())
+        AssistantViewModel(products, categories, reviews, assistant, moderation, images, SavedStateHandle())
 
     @Test
     fun init_loadsCatalogWithCategoryAndRatings() = runTest {
@@ -136,12 +119,11 @@ class AssistantViewModelUnitTest {
     }
 
     @Test
-    fun send_photoAndText_addsAnswerAndBestRatedReview() = runTest {
+    fun send_photoAndText_addsAnswerWithProducts() = runTest {
         val photo = AssistantImage("image/jpeg", "QUJD")
         coEvery { images.read("content://foto") } returns photo
         coEvery { assistant.ask(any(), any(), "¿Qué es?", photo) } returns
             Result.success(AssistantMessage(fromUser = false, text = "Parece un Galaxy S25.", productIds = listOf(1)))
-        coEvery { users.getByIds(setOf(22)) } returns mapOf(22 to author)
         val viewModel = createViewModel()
         advanceUntilIdle()
 
@@ -154,9 +136,6 @@ class AssistantViewModelUnitTest {
         assertThat(state.messages).hasSize(2)
         assertThat(state.messages[0].imageUri).isEqualTo("content://foto")
         assertThat(state.messages[1].productIds).containsExactly(1)
-        // La reseña destacada es la de mejor calificación, con su autor.
-        assertThat(state.featuredReviews[1]?.id).isEqualTo(2)
-        assertThat(state.featuredReviews[1]?.user?.username).isEqualTo("autor")
         assertThat(state.inputText).isEmpty()
         assertThat(state.selectedPhotoUri).isNull()
         assertThat(state.isSending).isFalse()
