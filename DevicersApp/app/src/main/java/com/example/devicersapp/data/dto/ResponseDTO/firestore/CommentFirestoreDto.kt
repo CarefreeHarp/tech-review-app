@@ -7,7 +7,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 /** Campos de comentarios en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class CommentFirestoreDto(
     val id: Int,
-    val user_id: Int,
+    val user_id: Int?,
     val user_username: String?,
     val user_profile_image_url: String?,
     val parent_comment_id: Int?,
@@ -26,7 +26,7 @@ internal fun DocumentSnapshot.toCommentFirestoreDto(): CommentFirestoreDto {
 
 internal fun Map<String, Any?>.toCommentFirestoreDto(): CommentFirestoreDto = CommentFirestoreDto(
     id = integer("id"),
-    user_id = integer("user_id"),
+    user_id = optionalInteger("user_id"),
     user_username = getString("user_username"),
     user_profile_image_url = getString("user_profile_image_url"),
     parent_comment_id = optionalInteger("parent_comment_id"),

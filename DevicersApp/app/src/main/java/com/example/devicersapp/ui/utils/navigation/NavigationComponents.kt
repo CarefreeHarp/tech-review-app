@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -506,6 +507,7 @@ fun FilterChip(
  * @param backgroundColor Color para el fondo del campo.
  * @param showSearchIcon Indica si debe mostrarse el ícono de lupa.
  * @param keyboardOptions Configuración del teclado mostrada para el tipo de contenido del campo.
+ * @param placeholderStyle Estilo del texto mostrado cuando el campo está vacío.
  * @param modifier Modificador aplicado al campo.
  */
 @Composable
@@ -518,7 +520,8 @@ fun SearchBar(
     text: String,
     onTextChange: (String) -> Unit,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    isError: Boolean = false
+    isError: Boolean = false,
+    placeholderStyle: TextStyle = SearchControlText
 ) {
     val colors = LocalDevicersColors.current
     val resolvedBackgroundColor = backgroundColor ?: colors.background
@@ -568,7 +571,7 @@ fun SearchBar(
                         Text(
                             text = stringResource(placeholder),
                             color = colors.textSecondary,
-                            style = SearchControlText
+                            style = placeholderStyle
                         )
                     }
                     innerTextField()

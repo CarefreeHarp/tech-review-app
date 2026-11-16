@@ -673,7 +673,13 @@ fun AppNavigation(
                 EditProfileView(
                     viewModel = editProfileViewModel,
                     onSaved = { navController.popBackStack() },
-                    onCancel = { navController.popBackStack() }
+                    onCancel = { navController.popBackStack() },
+                    onAccountDeleted = {
+                        navController.navigate(AppDestination.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
             composable(route = AppDestination.Register.route) {

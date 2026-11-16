@@ -6,7 +6,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 
 /** Campos de likes de comentarios en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class CommentLikeFirestoreDto(
-    val user_id: Int,
+    val user_id: Int?,
     val created_at: Timestamp?
 )
 
@@ -16,7 +16,7 @@ internal fun DocumentSnapshot.toCommentLikeFirestoreDto(): CommentLikeFirestoreD
 }
 
 internal fun Map<String, Any?>.toCommentLikeFirestoreDto(): CommentLikeFirestoreDto = CommentLikeFirestoreDto(
-    user_id = integer("user_id"),
+    user_id = optionalInteger("user_id"),
     created_at = getTimestamp("created_at")
 )
 

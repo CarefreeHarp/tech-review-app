@@ -10,7 +10,8 @@ data class ChatInfo(
     val lastMessageAt: Instant?,
     val lastMessageSenderId: Int?,
     val messagesLastSeenAtA: Instant?,
-    val messagesLastSeenAtB: Instant?
+    val messagesLastSeenAtB: Instant?,
+    val deletedAccount: Int? = null
 ) {
     fun otherUserId(userId: Int): Int = if (userId == firstUserId) secondUserId else firstUserId
     fun lastSeenAt(userId: Int): Instant? =
@@ -70,7 +71,7 @@ data class ChatMessageDraft(
 /** Datos mínimos de una reseña compartida; no incorpora comentarios ni descarga el catálogo. */
 data class SharedReviewInfo(
     val id: Int,
-    val author: UserSummary,
+    val author: UserSummary?,
     val productName: String,
     val rating: Int,
     val title: String?

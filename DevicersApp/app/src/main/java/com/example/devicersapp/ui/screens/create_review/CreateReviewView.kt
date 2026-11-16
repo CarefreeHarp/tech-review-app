@@ -183,20 +183,6 @@ fun CreateReviewViewContent(
 
             Spacer(modifier = Modifier.height(11.dp))
 
-            Text(
-                text = stringResource(R.string.create_review_suggested),
-                color = colors.textPrimary,
-                style = SearchHeadingText
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            HorizontalDivider(
-                modifier = Modifier.fillMaxWidth(),
-                thickness = 3.dp,
-                color = colors.border
-            )
-
             // La búsqueda y los filtros quedan fijos; el gesto de recarga solo actúa sobre el catálogo.
             DevicersPullToRefresh(
                 isRefreshing = state.isRefreshing,
@@ -209,6 +195,22 @@ fun CreateReviewViewContent(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     item {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        ProductMissingCard(
+                            onRequestClick = onRequestProductClick
+                        )
+                        Spacer(modifier = Modifier.height(22.dp))
+                        Text(
+                            text = stringResource(R.string.create_review_suggested),
+                            color = colors.textPrimary,
+                            style = SearchHeadingText
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        HorizontalDivider(
+                            modifier = Modifier.fillMaxWidth(),
+                            thickness = 3.dp,
+                            color = colors.border
+                        )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
@@ -275,12 +277,6 @@ fun CreateReviewViewContent(
                     }
 
                     item {
-                        Spacer(modifier = Modifier.height(22.dp))
-
-                        ProductMissingCard(
-                            onRequestClick = onRequestProductClick
-                        )
-
                         Spacer(modifier = Modifier.height(120.dp))
                     }
                 }

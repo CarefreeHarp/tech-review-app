@@ -137,7 +137,7 @@ class EditReviewViewModel @Inject constructor(
         val draft = _uiState.value
         val reviewId = draft.reviewId ?: return
         if (!draft.canEdit || draft.saving || draft.saved || draft.loading || draft.improving) return
-        if (draft.rating !in 1..5 || draft.experience.isBlank()) {
+        if (draft.rating !in 0..5 || draft.experience.isBlank()) {
             _uiState.update { it.copy(errorResId = R.string.edit_review_validation_error) }
             return
         }

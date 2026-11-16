@@ -6,7 +6,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 
 /** Campos de solicitudes de productos en Firestore v9; los IDs de los padres se reciben desde la ruta. */
 data class ProductRequestFirestoreDto(
-    val user_id: Int,
+    val user_id: Int?,
     val product_name: String,
     val image_url: String?,
     val category: String?,
@@ -22,7 +22,7 @@ internal fun DocumentSnapshot.toProductRequestFirestoreDto(): ProductRequestFire
 }
 
 internal fun Map<String, Any?>.toProductRequestFirestoreDto(): ProductRequestFirestoreDto = ProductRequestFirestoreDto(
-    user_id = integer("user_id"),
+    user_id = optionalInteger("user_id"),
     product_name = text("product_name"),
     image_url = getString("image_url"),
     category = getString("category"),

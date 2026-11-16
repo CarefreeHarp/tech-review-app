@@ -64,7 +64,7 @@ fun FoundProductCard(
         averageRating
             ?.roundToInt()
             ?.coerceIn(
-                1,
+                0,
                 5
             )
 

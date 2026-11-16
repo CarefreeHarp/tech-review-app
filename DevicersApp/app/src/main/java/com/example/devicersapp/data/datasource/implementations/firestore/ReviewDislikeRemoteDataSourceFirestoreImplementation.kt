@@ -62,11 +62,11 @@ class ReviewDislikeRemoteDataSourceFirestoreImplementation @Inject constructor(
             // Firestore exige completar todas las lecturas de la transacción antes de la primera escritura.
             val review = transaction.get(reviewRef)
             check(review.exists()) { "No existe la reseña." }
-            val authorId = review.integer("user_id")
+            val authorId = review.getLong("user_id")?.toInt()
             val dislikes = (review.getLong("dislikes_count") ?: 0L).toInt()
             val wasDisliked = transaction.get(dislikeRef).exists()
             // El autor no recibe notificaciones por los dislikes que da a sus propias reseñas.
-            val notificationId = if (!wasDisliked && authorId != userId) {
+            val notificationId = if (!wasDisliked && authorId != null && authorId != userId) {
                 var nextNotificationId =
                     transaction.get(sequence).getLong("next_notification_id")?.toInt() ?: firstNotificationId
                 check(nextNotificationId > 0)
@@ -101,7 +101,7 @@ class ReviewDislikeRemoteDataSourceFirestoreImplementation @Inject constructor(
                 )
                 notificationId?.let { id ->
                     val notification = CreateNotificationFirestoreDto(
-                        user_id = authorId,
+                        user_id = requireNotNull(authorId),
                         actor_user_id = userId,
                         type = NotificationTypes.REVIEW_DISLIKE,
                         review_id = reviewId,

@@ -13,7 +13,8 @@ data class ChatFirestoreDto(
     val lastMessageAt: Timestamp?,
     val lastMessageSenderId: Int?,
     val lastSeenAtA: Timestamp?,
-    val lastSeenAtB: Timestamp?
+    val lastSeenAtB: Timestamp?,
+    val deletedAccount: Int? = null
 )
 
 /** Representa exclusivamente los campos persistidos del mensaje; el autor pertenece a la ruta. */
@@ -47,7 +48,8 @@ internal fun DocumentSnapshot.toChatFirestoreDto(): ChatFirestoreDto {
         lastMessageAt = fields.getTimestamp("last_message_at"),
         lastMessageSenderId = fields.optionalInteger("last_message_sender_id"),
         lastSeenAtA = fields.getTimestamp("messages_last_seen_at_a"),
-        lastSeenAtB = fields.getTimestamp("messages_last_seen_at_b")
+        lastSeenAtB = fields.getTimestamp("messages_last_seen_at_b"),
+        deletedAccount = fields.optionalInteger("deletedAccount")
     )
 }
 
@@ -58,7 +60,8 @@ fun ChatFirestoreDto.toChatInfo() = ChatInfo(
     lastMessageAt?.toChatInstant(),
     lastMessageSenderId,
     lastSeenAtA?.toChatInstant(),
-    lastSeenAtB?.toChatInstant()
+    lastSeenAtB?.toChatInstant(),
+    deletedAccount
 )
 
 internal fun DocumentSnapshot.toChatMessageFirestoreDto(): ChatMessageFirestoreDto {

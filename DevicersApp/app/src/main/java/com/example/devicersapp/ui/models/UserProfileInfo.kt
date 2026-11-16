@@ -30,6 +30,6 @@ data class CommentThreadItem(
 data class ReviewDetailInfo(
     val review: ReviewInfo,
     val article: ProductInfo,
-    val author: UserInfo,
+    val author: UserInfo?,
     val comments: List<CommentThreadItem>
 )

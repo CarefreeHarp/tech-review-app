@@ -122,9 +122,9 @@ class ReviewViewModel @Inject constructor(
 
                 // Consultar las preferencias del autor de la reseña, no las del usuario que la está visualizando.
                 val hideLikeCounts = try {
-                    userPreferences
-                        .getUserPreferences(review.review.userId)
-                        .hideLikeCounts
+                    review.review.userId?.let { authorId ->
+                        userPreferences.getUserPreferences(authorId).hideLikeCounts
+                    } ?: false
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
@@ -588,7 +588,7 @@ class ReviewViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             share = it.share.copy(
-                                chats = records.map { chat -> chat.withDisplayDate() },
+                                chats = records.filter { it.chat.deletedAccount == null }.map { chat -> chat.withDisplayDate() },
                                 isLoading = false
                             )
                         )
@@ -618,7 +618,7 @@ class ReviewViewModel @Inject constructor(
     fun shareReviewTo(chatId: String) {
         val share = _uiState.value.share
         val reviewId = share.reviewId ?: return
-        if (share.isSending || share.chats.none { it.chat.id == chatId }) return
+        if (share.isSending || share.chats.none { it.chat.id == chatId && it.chat.deletedAccount == null }) return
         _uiState.update {
             it.copy(
                 share = it.share.copy(

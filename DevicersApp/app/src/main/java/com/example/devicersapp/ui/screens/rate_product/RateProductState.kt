@@ -9,7 +9,7 @@ data class RateProductState(
     val windowSize: AppWindowSize = AppWindowSize.Compact,
     val contentWidthFraction: Float = 1f,
     val product: ProductContent? = null,
-    val rating: Int = 0,
+    val rating: Int = -1,
     val title: String = "",
     val experience: String = "",
     val advantage: String = "",

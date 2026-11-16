@@ -121,7 +121,7 @@ fun ReplyItem(
                 return@Row
             }
 
-            ProfileAvatar(
+            if (reply.authorId.isNotBlank()) ProfileAvatar(
                 onProfileClick = onProfileClick,
                 avatarResId = R.drawable.no_pfp_icon,
                 imageUrl = reply.authorImageUrl,
@@ -136,8 +136,8 @@ fun ReplyItem(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    modifier = Modifier.clickable { onProfileClick(reply.authorId) },
-                    text = reply.authorName.orEmpty().asUserHandle(),
+                    modifier = if (reply.authorId.isNotBlank()) Modifier.clickable { onProfileClick(reply.authorId) } else Modifier,
+                    text = reply.authorName?.asUserHandle() ?: stringResource(R.string.anonymous_author),
                     style = CardHighlightText,
                     color = colors.textPrimary
                 )

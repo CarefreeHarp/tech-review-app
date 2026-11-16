@@ -19,7 +19,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 /**
- * Permite seleccionar una calificación entre una y cinco estrellas.
+ * Permite seleccionar una calificación entre cero y cinco estrellas.
  *
  * @param rating Calificación actualmente seleccionada.
  * @param onRatingChange Acción al seleccionar otra calificación.
@@ -51,7 +51,7 @@ fun RatingSelector(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            (1..5).forEach { value ->
+            (0..5).forEach { value ->
 
                 RatingOption(
                     value = value,

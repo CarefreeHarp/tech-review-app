@@ -145,7 +145,7 @@ fun FeedReviewItem(
                     }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ProfileAvatar(
+                        if (review.authorId != null) ProfileAvatar(
                             onProfileClick = { profileId ->
                                 avatarBounce.bounce(afterPress = { onProfileClick(profileId) })
                             },
@@ -160,13 +160,12 @@ fun FeedReviewItem(
                         )
                         Spacer(modifier = Modifier.width(9.dp * headerScale))
                         Text(
-                            text = stringResource(
-                                R.string.home_feed_author_handle,
-                                (review.authorUsername).asUserHandle()
-                            ),
+                            text = review.authorUsername?.let {
+                                stringResource(R.string.home_feed_author_handle, it.asUserHandle())
+                            } ?: stringResource(R.string.anonymous_author),
                             modifier = (if (compactHeader) Modifier.weight(1f) else Modifier)
                                 .testTag("feed_review_author")
-                                .clickable { onProfileClick(review.authorId.toString()) },
+                                .then(if (review.authorId != null) Modifier.clickable { onProfileClick(review.authorId.toString()) } else Modifier),
                             color = colors.textPrimary,
                             style = MaterialTheme.typography.titleSmall.scaledForFeedHeader(headerScale),
                             maxLines = 1,

@@ -218,6 +218,7 @@ fun OwnProfileViewContent(
                         placeholder = R.string.own_profile_search_reviews,
                         text = state.reviewSearchText,
                         onTextChange = onReviewSearchTextChange,
+                        placeholderStyle = MaterialTheme.typography.bodyMedium,
                         showSearchIcon = true
                     )
                 }

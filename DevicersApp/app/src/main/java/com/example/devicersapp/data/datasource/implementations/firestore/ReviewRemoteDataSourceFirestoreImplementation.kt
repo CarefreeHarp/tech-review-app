@@ -194,7 +194,7 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
         ).get(Source.SERVER).await().documents.map { it.toReviewFirestoreDto().toReviewInfo() }
 
     override suspend fun createReview(draft: ReviewDraft): ReviewInfo {
-        require(draft.userId > 0 && draft.articleId > 0 && draft.rating in 1..5 && draft.body.isNotBlank())
+        require(draft.userId > 0 && draft.articleId > 0 && draft.rating in 0..5 && draft.body.isNotBlank())
         val sequence = firestore.collection("counters").document("next_id")
         repeat(10) {
             // La secuencia permite detectar otra publicación entre la consulta y la transacción.
@@ -239,7 +239,7 @@ class ReviewRemoteDataSourceFirestoreImplementation @Inject constructor(
         changes: ReviewChanges
     ): ReviewInfo {
         require(reviewId > 0)
-        changes.rating?.let { require(it in 1..5) }
+        changes.rating?.let { require(it in 0..5) }
         changes.body?.let { require(it.isNotBlank()) }
         val reference = reviews.document(reviewId.toString())
         firestore.runTransaction { transaction ->

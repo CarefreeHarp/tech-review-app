@@ -20,10 +20,15 @@ class ChatRepository @Inject constructor(
     private val storage: StorageRemoteDataSource
 ) {
     fun listenChats(userId: Int) = source.listenChats(userId).map { chats ->
-        val participants = users.getByIds(chats.map { it.otherUserId(userId) }.toSet())
+        val participants = users.getByIds(chats.filter { it.deletedAccount == null }.map { it.otherUserId(userId) }.toSet())
         chats.filter { it.lastMessageAt != null }
             .sortedWith(compareByDescending<ChatInfo> { it.lastMessageAt }.thenBy { it.id }).mapNotNull { chat ->
-            participants[chat.otherUserId(userId)]?.let { participant ->
+            (if (chat.deletedAccount != null) UserSummary(
+                id = chat.otherUserId(userId),
+                username = "",
+                biography = null,
+                profileImageUrl = null
+            ) else participants[chat.otherUserId(userId)]?.toUserSummary())?.let { participant ->
                 val latestReceived = if (chat.lastMessageSenderId == participant.id) chat.lastMessageAt
                 else source.getLatestMessageAt(
                     chat.id,
@@ -32,7 +37,7 @@ class ChatRepository @Inject constructor(
                 val seen = chat.lastSeenAt(userId)
                 ChatSummary(
                     chat,
-                    participant.toUserSummary(),
+                    participant,
                     hasUnreadMessages = latestReceived != null && (seen == null || latestReceived > seen)
                 )
             }
@@ -138,12 +143,12 @@ class ChatRepository @Inject constructor(
         return try {
             val review = reviews.getReviewById(reviewId).getOrThrow()
             if (!review.isActive) return null
-            val author = users.getById(review.userId)
+            val author = review.userId?.let { users.getById(it) }
             val product = products.getProductById(review.articleId).getOrThrow()
-            if (!author.isActive || !product.isActive) return null
+            if (author?.isActive == false || !product.isActive) return null
             SharedReviewInfo(
                 review.id,
-                author.toUserSummary(),
+                author?.toUserSummary(),
                 product.name,
                 review.rating,
                 review.title

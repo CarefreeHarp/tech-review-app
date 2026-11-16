@@ -133,7 +133,7 @@ fun EditReviewViewContent(
                 RatingSelector(
                     rating = state.rating,
                     onRatingChange = onRatingChange,
-                    modifier = if (state.errorResId == R.string.edit_review_validation_error && state.rating !in 1..5) {
+                    modifier = if (state.errorResId == R.string.edit_review_validation_error && state.rating !in 0..5) {
                         Modifier.border(
                             width = 1.dp,
                             color = LocalDevicersColors.current.error,
@@ -162,7 +162,7 @@ fun EditReviewViewContent(
                     improving = state.improving,
                     onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
                     submissionErrorResId = state.errorResId,
-                    validationRatingMissing = state.errorResId == R.string.edit_review_validation_error && state.rating !in 1..5,
+                    validationRatingMissing = state.errorResId == R.string.edit_review_validation_error && state.rating !in 0..5,
                     validationExperienceMissing = state.errorResId == R.string.edit_review_validation_error && state.experience.isBlank()
                 )
                 Spacer(Modifier.height(32.dp))

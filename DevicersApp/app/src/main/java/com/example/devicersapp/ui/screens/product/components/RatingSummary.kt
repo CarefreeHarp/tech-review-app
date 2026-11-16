@@ -36,7 +36,7 @@ fun RatingSummary(
 
     val roundedRating =
         if (reviewCount > 0) {
-            averageRating.roundToInt().coerceIn(1, 5)
+            averageRating.roundToInt().coerceIn(0, 5)
         } else {
             0
         }
@@ -61,7 +61,7 @@ fun RatingSummary(
                 modifier = Modifier.height(4.dp)
             )
 
-            if (roundedRating > 0) {
+            if (reviewCount > 0) {
                 RatingStars(
                     rating = roundedRating
                 )
@@ -90,7 +90,7 @@ fun RatingSummary(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
 
-            for (rating in 5 downTo 1) {
+            for (rating in 5 downTo 0) {
 
                 val amount = distribution[rating] ?: 0
 

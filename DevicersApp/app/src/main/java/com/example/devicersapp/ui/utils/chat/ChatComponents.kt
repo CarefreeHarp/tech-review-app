@@ -53,7 +53,7 @@ fun ChatListItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ProfileAvatar(
+            if (chat.chat.deletedAccount == null) ProfileAvatar(
                 avatarResId = R.drawable.no_pfp_icon,
                 imageUrl = chat.participant.profileImageUrl,
                 modifier = Modifier.size(52.dp),
@@ -65,7 +65,8 @@ fun ChatListItem(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    chat.participant.username.asUserHandle(),
+                    if (chat.chat.deletedAccount != null) stringResource(R.string.chat_deleted_user)
+                    else chat.participant.username.asUserHandle(),
                     color = colors.textPrimary,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
@@ -119,13 +120,13 @@ fun SharedReviewCard(
             ) {
                 ProfileAvatar(
                     avatarResId = R.drawable.no_pfp_icon,
-                    imageUrl = review.author.profileImageUrl,
+                    imageUrl = review.author?.profileImageUrl,
                     modifier = Modifier.size(28.dp),
-                    isVerified = review.author.isEmailVerified,
-                    isBirthday = review.author.isBirthdayToday
+                    isVerified = review.author?.isEmailVerified == true,
+                    isBirthday = review.author?.isBirthdayToday == true
                 )
                 Text(
-                    review.author.username.asUserHandle(),
+                    review.author?.username?.asUserHandle() ?: stringResource(R.string.anonymous_author),
                     color = colors.textPrimary,
                     style = MaterialTheme.typography.labelMedium
                 )

@@ -96,7 +96,7 @@ fun MapReviewPreviewCard(
         }
 
         Column(modifier = Modifier.padding(end = 12.dp)) {
-            if (review.rating in 1..5) RatingStars(rating = review.rating)
+            if (review.rating in 0..5) RatingStars(rating = review.rating)
             review.title?.takeIf { it.isNotBlank() }?.let { title ->
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -120,7 +120,8 @@ fun MapReviewPreviewCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = listOfNotNull(
-                        preview.authorName?.let { stringResource(R.string.map_review_preview_by, it) },
+                        if (review.userId == null) stringResource(R.string.anonymous_author)
+                        else preview.authorName?.let { stringResource(R.string.map_review_preview_by, it) },
                         reviewAge(review.createdAt)
                     ).joinToString(" · "),
                     modifier = Modifier.weight(1f),

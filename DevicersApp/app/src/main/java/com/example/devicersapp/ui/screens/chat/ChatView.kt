@@ -153,7 +153,7 @@ fun ChatViewContent(
                     )
                     SkeletonBlock(Modifier.width(140.dp).height(18.dp))
                 } else {
-                    ProfileAvatar(
+                    if (state.chat?.deletedAccount == null) ProfileAvatar(
                         avatarResId = R.drawable.no_pfp_icon,
                         imageUrl = state.participant?.profileImageUrl,
                         modifier = Modifier.size(40.dp),
@@ -161,8 +161,9 @@ fun ChatViewContent(
                         isBirthday = state.participant?.isBirthdayToday == true
                     )
                     Text(
-                        text = state.participant?.username?.asUserHandle() ?: stringResource(R.string.chat_title),
-                        modifier = state.participant?.let { participant ->
+                        text = if (state.chat?.deletedAccount != null) stringResource(R.string.chat_deleted_user)
+                        else state.participant?.username?.asUserHandle() ?: stringResource(R.string.chat_title),
+                        modifier = state.participant?.takeIf { state.chat?.deletedAccount == null }?.let { participant ->
                             Modifier.clickable { onProfileClick(participant.id.toString()) }
                         } ?: Modifier,
                         style = MaterialTheme.typography.titleSmall,
@@ -172,7 +173,7 @@ fun ChatViewContent(
             }
         },
         bottomBar = {
-            ChatComposer(
+            if (state.chat?.deletedAccount == null) ChatComposer(
                 state.inputText,
                 state.selectedPhotoUri,
                 state.isSending,
@@ -253,7 +254,7 @@ fun ChatViewContent(
                                         )
                                     },
                                     onReview,
-                                    likeEnabled = content.message.key !in state.pendingLikeKeys
+                                    likeEnabled = state.chat?.deletedAccount == null && content.message.key !in state.pendingLikeKeys
                                 )
                             }
                         }

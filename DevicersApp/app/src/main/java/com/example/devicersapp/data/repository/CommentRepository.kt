@@ -54,7 +54,7 @@ class CommentRepository(
             )
         // Un mismo autor puede comentar varias veces: se resuelve cada ID solo una vez por carga.
         // Se consultan todos los autores porque la verificación del correo no se copia en los comentarios.
-        val authorIds = comments.filter { it.isActive }.map { it.userId }.toSet()
+        val authorIds = comments.filter { it.isActive }.mapNotNull { it.userId }.toSet()
         val authors = if (authorIds.isEmpty()) emptyMap() else users.getByIds(authorIds)
         val commentsByParentId = comments.groupBy { it.parentCommentId }
         // Incluye los marcadores: sus respuestas deben seguir colgando de ellos y no subir a la raíz.

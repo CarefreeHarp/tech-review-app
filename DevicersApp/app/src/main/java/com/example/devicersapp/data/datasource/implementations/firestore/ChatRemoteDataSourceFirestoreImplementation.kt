@@ -231,6 +231,7 @@ class ChatRemoteDataSourceFirestoreImplementation @Inject constructor(
             chat,
             senderId
         )
+        check(chat.deletedAccount == null) { "La conversación está cerrada." }
         val counter = if (senderId == chat.firstUserId) "next_message_id_a" else "next_message_id_b"
         val id = snapshot?.integer(counter) ?: 1
         check(id > 0 && id < Int.MAX_VALUE)
@@ -293,6 +294,7 @@ class ChatRemoteDataSourceFirestoreImplementation @Inject constructor(
                 chat,
                 userId
             )
+            check(chat.deletedAccount == null) { "La conversación está cerrada." }
             check(senderId == chat.otherUserId(userId))
             val snapshot = transaction.get(message)
             check(snapshot.exists())
@@ -320,6 +322,8 @@ class ChatRemoteDataSourceFirestoreImplementation @Inject constructor(
                 chat,
                 userId
             )
+            // Los chats con una cuenta eliminada conservan el historial sin modificarlo.
+            if (chat.deletedAccount != null) return@runTransaction
             val previous = chat.lastSeenAt(userId)
             if (previous == null || through > previous) {
                 val field = if (userId == chat.firstUserId) "messages_last_seen_at_a" else "messages_last_seen_at_b"

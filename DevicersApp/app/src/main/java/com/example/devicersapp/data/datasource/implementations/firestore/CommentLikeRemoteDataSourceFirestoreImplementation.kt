@@ -44,10 +44,10 @@ class CommentLikeRemoteDataSourceFirestoreImplementation @Inject constructor(
                 review.exists() && review.getBoolean("is_active") == true &&
                     comment.exists() && comment.getBoolean("is_active") == true && actor.exists()
             ) { "No existe el comentario o el usuario." }
-            val authorId = comment.integer("user_id")
+            val authorId = comment.getLong("user_id")?.toInt()
             val existing = transaction.get(likeRef)
             val wasLiked = existing.exists()
-            val notificationId = if (!wasLiked && authorId != userId) {
+            val notificationId = if (!wasLiked && authorId != null && authorId != userId) {
                 var nextNotificationId =
                     transaction.get(sequence).getLong("next_notification_id")?.toInt() ?: firstNotificationId
                 check(nextNotificationId > 0)
@@ -77,7 +77,7 @@ class CommentLikeRemoteDataSourceFirestoreImplementation @Inject constructor(
             )
             notificationId?.let { id ->
                 val notification = CreateNotificationFirestoreDto(
-                    user_id = authorId,
+                    user_id = requireNotNull(authorId),
                     actor_user_id = userId,
                     type = NotificationTypes.COMMENT_LIKE,
                     review_id = reviewId,

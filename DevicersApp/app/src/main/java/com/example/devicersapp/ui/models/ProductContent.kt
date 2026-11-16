@@ -46,7 +46,7 @@ data class ProductSearchContent(
     val imageUrl: String? = null
 ) {
     init {
-        require(rating in 0..5) { "Cero indica ausencia de reseñas; una calificación está entre 1 y 5." }
+        require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     }
 }
 
@@ -66,7 +66,7 @@ data class RatingSummaryContent(
     val distribution: List<RatingDistribution>
 ) {
     init {
-        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+        require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     }
 }
 
@@ -77,6 +77,6 @@ data class RatingDistribution(
     @param:StringRes val percentageResId: Int
 ) {
     init {
-        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+        require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     }
 }

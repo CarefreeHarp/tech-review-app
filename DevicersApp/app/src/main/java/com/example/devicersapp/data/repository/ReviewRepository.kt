@@ -122,7 +122,7 @@ class ReviewRepository(
         if (!review.isActive) throw NoSuchElementException("La reseña ya no está disponible.")
         coroutineScope {
             val article = async { products.getProductById(review.articleId).getOrThrow() }
-            val author = async { users.getById(review.userId) }
+            val author = async { review.userId?.let { users.getById(it) } }
             val thread = async {
                 comments.getThread(
                     review.id,
@@ -188,7 +188,7 @@ class ReviewRepository(
                     async { products.getProductById(id).getOrThrow() }
                 }.mapValues { (_, product) -> product.await() }.filterValues { it.isActive }
             }
-            val authors = async { users.getByIds(reviews.map { it.userId }.toSet()) }
+            val authors = async { users.getByIds(reviews.mapNotNull { it.userId }.toSet()) }
             val liked = async {
                 currentUserId?.let { userId ->
                     likes.getLikedReviewIds(
@@ -211,7 +211,7 @@ class ReviewRepository(
             }
             reviews.mapNotNull { review ->
                 val article = catalog[review.articleId] ?: return@mapNotNull null
-                val author = profiles[review.userId] ?: return@mapNotNull null
+                val author = review.userId?.let { profiles[it] ?: return@mapNotNull null }
                 FeedReviewContent(
                     reviewId = review.id,
                     productId = article.id,
@@ -220,9 +220,9 @@ class ReviewRepository(
                     productCategory = article.categoryName,
                     productImage = article.imageUrl,
                     productAverage = averageRatings.getValue(article.id),
-                    authorId = author.id,
-                    authorUsername = author.username,
-                    authorImage = author.profileImageUrl,
+                    authorId = author?.id,
+                    authorUsername = author?.username,
+                    authorImage = author?.profileImageUrl,
                     rating = review.rating,
                     title = review.title,
                     body = review.body,
@@ -230,8 +230,8 @@ class ReviewRepository(
                     comments = review.commentsCount,
                     createdAtMillis = Instant.parse(review.createdAt).toEpochMilli(),
                     isLiked = review.id in likedIds,
-                    authorIsVerified = author.isEmailVerified || author.isAdmin,
-                    authorIsBirthday = isBirthdayToday(author.birthDate)
+                    authorIsVerified = author?.let { it.isEmailVerified || it.isAdmin } == true,
+                    authorIsBirthday = author?.let { isBirthdayToday(it.birthDate) } == true
                 )
             }.sortedByDescending { it.createdAtMillis }
         }

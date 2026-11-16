@@ -111,7 +111,7 @@ class ChatViewModel @Inject constructor(
                         recipient
                     ).filterNotNull().first()
                 }
-                val participant = users.getById(initial.otherUserId(user.id)).toUserSummary()
+                val participant = if (initial.deletedAccount != null) null else users.getById(initial.otherUserId(user.id)).toUserSummary()
                 pagingMutex.withLock {
                     buffers.clear(); cursors.clear(); exhausted.clear(); highestReceivedIds.clear(); displayedKeys.clear()
                     photoUrls.clear(); sharedReviews.clear(); contentFailures.clear(); lastSeenRequested = null
@@ -378,7 +378,7 @@ class ChatViewModel @Inject constructor(
         val current = state.value
         val participantId = current.participant?.id ?: return
         val userId = current.currentUserId ?: return
-        if (current.isSending || (current.inputText.isBlank() && current.selectedPhotoUri == null)) return
+        if (current.chat?.deletedAccount != null || current.isSending || (current.inputText.isBlank() && current.selectedPhotoUri == null)) return
         state.update {
             it.copy(
                 isSending = true,
@@ -443,7 +443,7 @@ class ChatViewModel @Inject constructor(
         val content = current.messages.firstOrNull { it.message.key == key } ?: return
         val chat = current.chat ?: return
         val userId = current.currentUserId ?: return
-        if (content.isOwn || content.message.isLiked == isLiked || key in current.pendingLikeKeys) return
+        if (chat.deletedAccount != null || content.isOwn || content.message.isLiked == isLiked || key in current.pendingLikeKeys) return
         state.update { it.copy(pendingLikeKeys = it.pendingLikeKeys + key) }
         viewModelScope.launch {
             try {

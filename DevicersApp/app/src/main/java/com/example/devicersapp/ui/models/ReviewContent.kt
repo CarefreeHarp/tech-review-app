@@ -42,7 +42,7 @@ data class ReviewContent(
     val hideLikeCounts: Boolean = false
 ) {
     init {
-        require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+        require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     }
 }
 

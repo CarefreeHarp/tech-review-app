@@ -132,7 +132,7 @@ class ProductViewModel @Inject constructor(
                     }
 
                 val globalRatingDistribution =
-                    (1..5).associateWith { stars ->
+                    (0..5).associateWith { stars ->
                         allRecords.count { review ->
                             review.rating == stars
                         }
@@ -143,7 +143,7 @@ class ProductViewModel @Inject constructor(
                 )
 
                 val authorsToCheck = allRecords
-                    .map { it.userId }
+                    .mapNotNull { it.userId }
                     .toSet()
                     .filter { authorId ->
                         authorId != currentUserId &&
@@ -181,20 +181,20 @@ class ProductViewModel @Inject constructor(
 
                 // Únicamente reseñas que el usuario puede visualizar.
                 val records = allRecords.filter { review ->
-                    review.userId == currentUserId ||
+                    review.userId == null || review.userId == currentUserId ||
                             review.userId in approvedFollowedIds ||
                             review.userId in publicAuthorIds
                 }
 
                 // Consultar información solamente de los autores visibles.
                 val authors = users.getByIds(
-                    records.map { it.userId }.toSet()
+                    records.mapNotNull { it.userId }.toSet()
                 )
 
                 val reviews = records.map { review ->
                     review.copy(
                         article = product,
-                        user = checkNotNull(authors[review.userId])
+                        user = review.userId?.let { checkNotNull(authors[it]) }
                     )
                 }.sortedByDescending { review ->
                     java.time.Instant.parse(review.createdAt)

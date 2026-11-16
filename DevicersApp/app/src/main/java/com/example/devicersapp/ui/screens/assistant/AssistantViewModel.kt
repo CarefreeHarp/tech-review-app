@@ -176,7 +176,7 @@ class AssistantViewModel @Inject constructor(
         }.toMap()
         if (best.isEmpty()) return emptyMap()
         return try {
-            val authors = users.getByIds(best.values.map { it.userId }.toSet())
+            val authors = users.getByIds(best.values.mapNotNull { it.userId }.toSet())
             best.mapValues { (_, review) -> review.copy(user = authors[review.userId]) }
         } catch (e: CancellationException) {
             throw e

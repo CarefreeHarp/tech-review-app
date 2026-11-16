@@ -7,7 +7,7 @@ package com.example.devicersapp.ui.models
  */
 data class ReviewInfo(
     val id: Int,
-    val userId: Int,
+    val userId: Int?,
     val articleId: Int,
     val rating: Int,
     val title: String?,

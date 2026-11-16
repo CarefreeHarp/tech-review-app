@@ -4,7 +4,7 @@ package com.example.devicersapp.ui.models
 data class CommentInfo(
     val id: Int,
     val reviewId: Int,
-    val userId: Int,
+    val userId: Int?,
     val parentCommentId: Int?,
     val body: String,
     val isActive: Boolean,

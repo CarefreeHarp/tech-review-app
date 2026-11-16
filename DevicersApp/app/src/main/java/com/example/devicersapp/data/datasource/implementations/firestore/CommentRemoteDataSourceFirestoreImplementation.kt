@@ -49,7 +49,7 @@ class CommentRemoteDataSourceFirestoreImplementation @Inject constructor(
             val parentAuthorId = draft.parentCommentId?.let { parentId ->
                 val parent = transaction.get(comments.document(parentId.toString()))
                 check(parent.exists() && parent.getBoolean("is_active") == true) { "No existe el comentario al que responde." }
-                parent.integer("user_id")
+                parent.getLong("user_id")?.toInt()
             }
             val counters = transaction.get(sequence)
             var nextCommentId = counters.getLong("next_comment_id")?.toInt() ?: firstCommentId
@@ -60,12 +60,12 @@ class CommentRemoteDataSourceFirestoreImplementation @Inject constructor(
             }
             // Destinatarios: quien recibe la respuesta y el autor de la reseña. Nadie se notifica a sí mismo,
             // y si el autor de la reseña es también el del comentario respondido, recibe solo la respuesta.
-            val reviewAuthorId = review.integer("user_id")
+            val reviewAuthorId = review.getLong("user_id")?.toInt()
             val pendingNotifications = buildList {
                 if (parentAuthorId != null && parentAuthorId != draft.userId) {
                     add(parentAuthorId to NotificationTypes.COMMENT_REPLY)
                 }
-                if (reviewAuthorId != draft.userId && reviewAuthorId != parentAuthorId) {
+                if (reviewAuthorId != null && reviewAuthorId != draft.userId && reviewAuthorId != parentAuthorId) {
                     add(reviewAuthorId to NotificationTypes.COMMENT)
                 }
             }

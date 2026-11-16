@@ -96,7 +96,7 @@ class RateProductViewModel @Inject constructor(
         val draft = _uiState.value
         if (draft.saving || draft.published || draft.improving) return
         val productId = draft.product?.id ?: return
-        if (draft.rating !in 1..5 || draft.experience.isBlank()) {
+        if (draft.rating !in 0..5 || draft.experience.isBlank()) {
             _uiState.update { it.copy(error = R.string.edit_review_validation_error) }
             return
         }

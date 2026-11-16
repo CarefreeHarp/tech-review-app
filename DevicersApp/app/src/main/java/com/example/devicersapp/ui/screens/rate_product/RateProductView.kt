@@ -205,7 +205,7 @@ fun RateProductViewContent(
                 RatingSelector(
                     rating = state.rating,
                     onRatingChange = onRatingChange,
-                    modifier = if (state.error == R.string.edit_review_validation_error && state.rating !in 1..5) {
+                    modifier = if (state.error == R.string.edit_review_validation_error && state.rating !in 0..5) {
                         Modifier.border(
                             width = 1.dp,
                             color = LocalDevicersColors.current.error,
@@ -244,7 +244,7 @@ fun RateProductViewContent(
                     onUndoImproveClick = onUndoImproveClick.takeIf { state.textBeforeImprovement != null },
                     useSharedSubmissionError = true,
                     submissionErrorResId = state.error,
-                    validationRatingMissing = state.error == R.string.edit_review_validation_error && state.rating !in 1..5,
+                    validationRatingMissing = state.error == R.string.edit_review_validation_error && state.rating !in 0..5,
                     validationExperienceMissing = state.error == R.string.edit_review_validation_error && state.experience.isBlank()
                 )
 

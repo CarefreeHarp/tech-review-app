@@ -3,7 +3,7 @@ package com.example.devicersapp.ui.models
 /** Solicitud de producto; su identificador textual también es el ID del documento. */
 data class ProductRequestInfo(
     val id: String,
-    val userId: Int,
+    val userId: Int?,
     val productName: String,
     val imageUrl: String?,
     val category: String?,

@@ -71,9 +71,9 @@ fun ProductInfo.toProductContent() = ProductContent(
 /** Construye una tarjeta desde una reseña cuyas relaciones fueron consultadas por el repositorio. */
 fun ReviewInfo.toReviewContent(): ReviewContent {
     val product = checkNotNull(article)
-    val author = checkNotNull(user)
+    val author = if (userId == null) null else checkNotNull(user)
     return ReviewContent(
-        authorId = userId.toString(),
+        authorId = userId?.toString().orEmpty(),
         productNameResId = R.string.rate_product_name,
         productImageResId = R.drawable.logo_icono_claro,
         productMetadataResId = R.string.rate_product_brand,
@@ -85,12 +85,12 @@ fun ReviewInfo.toReviewContent(): ReviewContent {
         productName = product.name,
         productImageUrl = product.imageUrl,
         body = body,
-        authorName = author.username,
-        authorImageUrl = author.profileImageUrl,
+        authorName = author?.username,
+        authorImageUrl = author?.profileImageUrl,
         title = title,
         isLiked = isLiked,
-        authorIsVerified = author.isEmailVerified || author.isAdmin,
-        authorIsBirthday = isBirthdayToday(author.birthDate),
+        authorIsVerified = author?.let { it.isEmailVerified || it.isAdmin } == true,
+        authorIsBirthday = author?.let { isBirthdayToday(it.birthDate) } == true,
         hideLikeCounts = hideLikeCounts
     )
 }
@@ -104,7 +104,7 @@ fun ReviewDetailInfo.toReviewContent(): ReviewContent = review.copy(
 
 /** Conserva la profundidad, la identidad y el estado de reacción de cada comentario del hilo. */
 private fun CommentThreadItem.toReplyContent() = ReplyContent(
-    authorId = comment.userId.toString(),
+    authorId = comment.userId?.toString().orEmpty(),
     timeAgoResId = R.string.review_reply_time,
     textResId = R.string.review_reply_text_two,
     likes = likes,

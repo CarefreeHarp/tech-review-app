@@ -71,11 +71,11 @@ fun ReviewDetail(
         ) {
             Row(
                 modifier = Modifier.weight(1f).then(
-                    Modifier.clickable { onProfileClick(review.authorId) }
+                    if (review.authorId.isNotBlank()) Modifier.clickable { onProfileClick(review.authorId) } else Modifier
                 ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ProfileAvatar(
+                if (review.authorId.isNotBlank()) ProfileAvatar(
                     onProfileClick = onProfileClick,
                     avatarResId = R.drawable.no_pfp_icon,
                     imageUrl = review.authorImageUrl,
@@ -88,8 +88,8 @@ fun ReviewDetail(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        modifier = Modifier.clickable { onProfileClick(review.authorId) },
-                        text = review.authorName.orEmpty().asUserHandle(),
+                        modifier = if (review.authorId.isNotBlank()) Modifier.clickable { onProfileClick(review.authorId) } else Modifier,
+                        text = review.authorName?.asUserHandle() ?: stringResource(R.string.anonymous_author),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary
                     )
@@ -108,7 +108,7 @@ fun ReviewDetail(
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            modifier = Modifier.clickable { onProfileClick(review.authorId) },
+            modifier = if (review.authorId.isNotBlank()) Modifier.clickable { onProfileClick(review.authorId) } else Modifier,
             verticalAlignment = Alignment.CenterVertically
         ) {
             RatingStars(

@@ -8,7 +8,7 @@ import com.google.firebase.firestore.GeoPoint
 /** Campos de reseñas en Firestore v9; incluye campos desnormalizados opcionales de categoría. */
 data class ReviewFirestoreDto(
     val id: Int,
-    val user_id: Int,
+    val user_id: Int?,
     val article_id: Int,
     val rating: Int,
     val title: String?,
@@ -31,7 +31,7 @@ internal fun DocumentSnapshot.toReviewFirestoreDto(): ReviewFirestoreDto {
 
 internal fun Map<String, Any?>.toReviewFirestoreDto(): ReviewFirestoreDto = ReviewFirestoreDto(
     id = integer("id"),
-    user_id = integer("user_id"),
+    user_id = optionalInteger("user_id"),
     article_id = integer("article_id"),
     rating = integer("rating"),
     title = getString("title"),

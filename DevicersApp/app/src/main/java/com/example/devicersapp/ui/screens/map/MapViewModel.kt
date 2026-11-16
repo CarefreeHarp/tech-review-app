@@ -222,7 +222,7 @@ class MapViewModel @Inject constructor(
             val product = async { products.getProductById(mapReview.review.articleId).getOrNull() }
             val author = async {
                 try {
-                    users.getById(mapReview.review.userId)
+                    mapReview.review.userId?.let { users.getById(it) }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {

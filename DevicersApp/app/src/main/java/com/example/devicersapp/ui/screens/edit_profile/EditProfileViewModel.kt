@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
+import com.example.devicersapp.data.datasource.AccountDeletionRemoteDataSource
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.data.repository.AuthRepository
 import com.example.devicersapp.data.utils.Utils
@@ -27,7 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class EditProfileViewModel @Inject constructor(
     private val users: UserRepository,
-    private val auth: AuthRepository
+    private val auth: AuthRepository,
+    private val deletion: AccountDeletionRemoteDataSource
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditProfileState())
     val uiState = _uiState.asStateFlow()
@@ -83,6 +85,45 @@ class EditProfileViewModel @Inject constructor(
                     it.copy(
                         loading = false,
                         errorMessageResId = R.string.edit_profile_load_error
+                    )
+                }
+            }
+        }
+    }
+
+    /** Abre o cierra la confirmación sin descartar el borrador del perfil. */
+    fun setDeleteDialogVisible(visible: Boolean) {
+        if (_uiState.value.deletingAccount) return
+        _uiState.update {
+            it.copy(
+                showDeleteDialog = visible,
+                deletionErrorResId = null
+            )
+        }
+    }
+
+    /** Solicita la eliminación de la sesión actual y sale al confirmar su aceptación. */
+    fun deleteAccount(onAccepted: () -> Unit) {
+        if (_uiState.value.deletingAccount) return
+        _uiState.update {
+            it.copy(
+                deletingAccount = true,
+                deletionErrorResId = null
+            )
+        }
+        viewModelScope.launch {
+            try {
+                deletion.requestDeletion()
+                auth.signOut().getOrThrow()
+                onAccepted()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        deletingAccount = false,
+                        showDeleteDialog = false,
+                        deletionErrorResId = R.string.delete_account_error
                     )
                 }
             }

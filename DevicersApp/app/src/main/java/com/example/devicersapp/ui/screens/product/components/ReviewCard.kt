@@ -68,8 +68,8 @@ fun ReviewCard(
             ) {
 
                 Text(
-                    modifier = Modifier.clickable { onProfileClick(review.userId.toString()) },
-                    text = (requireNotNull(review.user).username).asUserHandle(),
+                    modifier = if (review.userId != null) Modifier.clickable { onProfileClick(review.userId.toString()) } else Modifier,
+                    text = review.user?.username?.asUserHandle() ?: stringResource(R.string.anonymous_author),
                     style = CardHighlightText,
                     color = colors.textPrimary
                 )

@@ -11,7 +11,7 @@ data class EditReviewState(
     val contentWidthFraction: Float = 1f,
     val reviewId: Int? = null,
     val product: ProductContent? = null,
-    val rating: Int = 0,
+    val rating: Int = -1,
     val title: String = "",
     val experience: String = "",
     val advantage: String = "",

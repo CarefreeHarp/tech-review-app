@@ -24,6 +24,9 @@ data class EditProfileState(
     val selectedPhoto: Uri? = null,
     val loading: Boolean = true,
     val loaded: Boolean = false,
+    val showDeleteDialog: Boolean = false,
+    val deletingAccount: Boolean = false,
+    @param:StringRes val deletionErrorResId: Int? = null,
     @param:StringRes val errorMessageResId: Int? = null,
     val birthDateError: BirthDateError? = null
 )

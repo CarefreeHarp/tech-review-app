@@ -1,4 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="delete_account_error">No se pudo solicitar la eliminación. Intenta nuevamente.</string>
+    <string name="delete_account_title">Eliminar cuenta</string>
+    <string name="delete_account_confirmation">¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.</string>
+    <string name="delete_account_confirm">Sí, eliminar</string>
+    <string name="chat_deleted_user">Usuario eliminado</string>
+    <string name="anonymous_author">Anónimo</string>
     <string name="map_title">Mapa</string>
     <string name="map_center">Centrar mapa</string>
     <string name="map_loading">Cargando reseñas…</string>

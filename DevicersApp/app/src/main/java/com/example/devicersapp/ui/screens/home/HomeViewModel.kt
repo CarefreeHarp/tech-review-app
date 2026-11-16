@@ -301,7 +301,7 @@ class HomeViewModel @Inject constructor(
             val authorPrivacy =
                 if (currentFollowedIds == null) {
                     val authorsToCheck = page
-                        .map { it.userId }
+                        .mapNotNull { it.userId }
                         .toSet()
                         .filter { authorId ->
                             authorId != userId &&
@@ -322,7 +322,7 @@ class HomeViewModel @Inject constructor(
                         // 1. Mis propias reseñas.
                         // 2. Reseñas de personas que sigo.
                         // 3. Reseñas de cuentas públicas.
-                        review.userId == userId ||
+                        review.userId == null || review.userId == userId ||
                                 review.userId in approvedFollowedIds ||
                                 authorPrivacy[review.userId] == false
                     } else {
@@ -344,13 +344,13 @@ class HomeViewModel @Inject constructor(
         val feedPage = articleReviews.getFeedPage(records, userId)
 
         val likeVisibility = getAuthorsLikeVisibility(
-            feedPage.map { it.authorId }.toSet()
+            feedPage.mapNotNull { it.authorId }.toSet()
         )
 
         val feed = feedPage.map { review ->
             review.copy(
                 isBookmarked = review.reviewId in savedReviewIds,
-                hideLikeCounts = likeVisibility[review.authorId] ?: true
+                hideLikeCounts = review.authorId?.let { likeVisibility[it] ?: true } ?: false
             )
         }
 
@@ -598,7 +598,7 @@ class HomeViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             share = it.share.copy(
-                                chats = records.map { chat -> chat.withDisplayDate() },
+                                chats = records.filter { it.chat.deletedAccount == null }.map { chat -> chat.withDisplayDate() },
                                 isLoading = false
                             )
                         )
@@ -629,7 +629,7 @@ class HomeViewModel @Inject constructor(
     fun shareReviewTo(chatId: String) {
         val share = _uiState.value.share
         val reviewId = share.reviewId ?: return
-        if (share.isSending || share.chats.none { it.chat.id == chatId }) return
+        if (share.isSending || share.chats.none { it.chat.id == chatId && it.chat.deletedAccount == null }) return
         _uiState.update {
             it.copy(
                 share = it.share.copy(

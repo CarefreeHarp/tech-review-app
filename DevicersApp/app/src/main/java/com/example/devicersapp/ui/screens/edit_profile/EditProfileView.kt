@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.utils.form.errorShake
 import com.example.devicersapp.ui.utils.form.FormError
+import com.example.devicersapp.ui.screens.edit_profile.components.DeleteAccountDialog
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfileSkeleton
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfileField
 import com.example.devicersapp.ui.screens.edit_profile.components.EditProfilePhoto
@@ -53,6 +54,7 @@ fun EditProfileView(
     viewModel: EditProfileViewModel,
     onSaved: () -> Unit,
     onCancel: () -> Unit,
+    onAccountDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -76,6 +78,9 @@ fun EditProfileView(
         onSave = { viewModel.save(onSaved) },
         onCancel = onCancel,
         onRetry = viewModel::loadProfile,
+        onDeleteClick = { viewModel.setDeleteDialogVisible(true) },
+        onDeleteDismiss = { viewModel.setDeleteDialogVisible(false) },
+        onDeleteConfirm = { viewModel.deleteAccount(onAccountDeleted) },
         modifier = modifier.fillMaxSize().background(LocalDevicersColors.current.background)
     )
 }
@@ -93,9 +98,19 @@ fun EditProfileViewContent(
     onSave: () -> Unit,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
+    onDeleteClick: () -> Unit = {},
+    onDeleteDismiss: () -> Unit = {},
+    onDeleteConfirm: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
+    if (state.showDeleteDialog) {
+        DeleteAccountDialog(
+            onConfirm = onDeleteConfirm,
+            onDismiss = onDeleteDismiss,
+            inProgress = state.deletingAccount
+        )
+    }
     // Centra todo el formulario; el encabezado de navegación queda fuera de estos márgenes.
     Box(
         modifier = modifier.fillMaxSize(),
@@ -215,6 +230,22 @@ fun EditProfileViewContent(
                     Text(
                         stringResource(R.string.edit_profile_cancel),
                         color = colors.primaryText
+                    )
+                }
+            }
+            item {
+                state.deletionErrorResId?.let { error ->
+                    FormError(messages = listOf(stringResource(error)))
+                }
+                TextButton(
+                    onClick = onDeleteClick,
+                    enabled = !state.deletingAccount,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete_account_title),
+                        color = colors.error,
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             }

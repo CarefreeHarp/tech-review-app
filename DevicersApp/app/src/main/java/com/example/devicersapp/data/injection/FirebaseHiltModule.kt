@@ -5,6 +5,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
+import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.functions.functions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.messaging
 import com.google.firebase.storage.FirebaseStorage
@@ -31,4 +33,7 @@ object FirebaseHiltModule {
     @Provides
     @Singleton
     fun provideMessaging(): FirebaseMessaging = Firebase.messaging
+    @Provides
+    @Singleton
+    fun provideFunctions(): FirebaseFunctions = Firebase.functions
 }

@@ -5,7 +5,9 @@ const {
 } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
+const { createAccountDeletionController } = require("./accountDeletionController");
 const {
     readConfig,
     computeUserReliability,
@@ -15,6 +17,53 @@ const {
 admin.initializeApp();
 
 const firestore = admin.firestore();
+const accountDeletion = createAccountDeletionController({
+    admin,
+    firestore,
+    bucket: admin.storage().bucket()
+});
+
+/** Recibe la solicitud desde la sesión activa y conserva el progreso si alguna etapa falla. */
+exports.requestAccountDeletion = onCall(
+    { timeoutSeconds: 540 },
+    async (request) => {
+        const uid = request.auth?.uid;
+        if (!uid) throw new HttpsError("unauthenticated", "Inicia sesión para eliminar tu cuenta.");
+        let processRef;
+        try {
+            processRef = await accountDeletion.prepare(uid);
+        } catch (error) {
+            logger.error("No se pudo preparar la eliminación", error);
+            throw new HttpsError("internal", "No se pudo preparar la eliminación de la cuenta.");
+        }
+        try {
+            await accountDeletion.run(processRef);
+        } catch (error) {
+            // El registro permite retomar la etapa sin exigir que la sesión siga abierta.
+            logger.error("La eliminación quedó pendiente", error);
+        }
+        return { accepted: true };
+    }
+);
+
+/** Reanuda procesos fallidos o interrumpidos todos los días a medianoche en Colombia. */
+exports.retryAccountDeletions = onSchedule(
+    {
+        schedule: "0 0 * * *",
+        timeZone: "America/Bogota",
+        timeoutSeconds: 540
+    },
+    async () => {
+        const snapshot = await accountDeletion.processes.get();
+        for (const document of snapshot.docs) {
+            try {
+                await accountDeletion.run(document.ref);
+            } catch (error) {
+                logger.error("No se pudo reanudar una eliminación", error);
+            }
+        }
+    }
+);
 
 /**
  * Esta función se ejecuta todos los días a medianoche, hora de Bogotá. Busca reseñas que
@@ -80,6 +129,9 @@ exports.sendReviewLikeNotification = onDocumentCreated(
     "reviews/{reviewId}/likes/{userId}",
     async (event) => {
 
+        // La migración de una reacción anónima no representa una interacción nueva.
+        if (event.data.get("user_id") == null) return;
+
         // 1. Obtiene los IDs desde la ruta del documento que activó la función.
         const reviewId = event.params.reviewId;
         const likerId = event.params.userId;
@@ -97,6 +149,7 @@ exports.sendReviewLikeNotification = onDocumentCreated(
             return;
         }
         const review = reviewDoc.data();
+        if (review.user_id == null) return;
         const authorId = String(review.user_id);
 
         // 3. Igual que la app, no se notifica al autor por los likes que da a sus propias reseñas.
@@ -170,6 +223,9 @@ exports.sendReviewDislikeNotification = onDocumentCreated(
     "reviews/{reviewId}/dislikes/{userId}",
     async (event) => {
 
+        // Las reacciones conservadas tras eliminar la cuenta no generan avisos.
+        if (event.data.get("user_id") == null) return;
+
         // 1. Obtiene los IDs desde la ruta del documento que activó la función.
         const reviewId = event.params.reviewId;
         const dislikerId = event.params.userId;
@@ -187,6 +243,7 @@ exports.sendReviewDislikeNotification = onDocumentCreated(
             return;
         }
         const review = reviewDoc.data();
+        if (review.user_id == null) return;
         const authorId = String(review.user_id);
 
         // 3. Igual que la app, no se notifica al autor por los dislikes que da a sus propias reseñas.
@@ -306,6 +363,7 @@ exports.sendFollowNotification = onDocumentCreated(
 exports.sendCommentLikeNotification = onDocumentCreated(
     "reviews/{reviewId}/comments/{commentId}/likes/{userId}",
     async (event) => {
+        if (event.data.get("user_id") == null) return;
         const {
             reviewId,
             commentId,
@@ -316,6 +374,7 @@ exports.sendCommentLikeNotification = onDocumentCreated(
         const [review, comment, like] = await Promise.all([reviewRef.get(), commentRef.get(), event.data.ref.get()]);
         if (!review.exists || !comment.exists || !like.exists ||
             !like.createTime.isEqual(event.data.createTime) || !review.get("is_active") || !comment.get("is_active")) return;
+        if (comment.get("user_id") == null) return;
         const authorId = String(comment.get("user_id"));
         if (authorId === userId) return;
         const [recipient, actor] = await Promise.all([
@@ -372,8 +431,10 @@ exports.sendCommentNotification = onDocumentCreated(
         ]);
         if (!reviewDoc.exists || !reviewDoc.get("is_active")) return;
         const commenterId = String(event.data.get("user_id"));
-        const reviewAuthorId = String(reviewDoc.get("user_id"));
-        const parentAuthorId = parentDoc?.exists ? String(parentDoc.get("user_id")) : null;
+        const reviewAuthor = reviewDoc.get("user_id");
+        const parentAuthor = parentDoc?.exists ? parentDoc.get("user_id") : null;
+        const reviewAuthorId = reviewAuthor == null ? null : String(reviewAuthor);
+        const parentAuthorId = parentAuthor == null ? null : String(parentAuthor);
 
         // El comentario ya trae copiado el nombre de su autor, así que no hace falta leer su perfil.
         const actorDisplayName = notificationActorName(event.data.get("user_username"));
@@ -385,7 +446,7 @@ exports.sendCommentNotification = onDocumentCreated(
                 body: `${actorDisplayName} respondió a tu comentario`,
             });
         }
-        if (reviewAuthorId !== commenterId && reviewAuthorId !== parentAuthorId) {
+        if (reviewAuthorId && reviewAuthorId !== commenterId && reviewAuthorId !== parentAuthorId) {
             const articleDoc = await firestore.collection("articles").doc(String(reviewDoc.get("article_id"))).get();
             const articleName = articleDoc.get("name");
             recipients.push({

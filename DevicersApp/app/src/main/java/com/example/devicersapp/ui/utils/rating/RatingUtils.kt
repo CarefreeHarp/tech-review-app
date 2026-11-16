@@ -15,7 +15,7 @@ import com.example.devicersapp.ui.theme.RatingStarsText
 /** Genera una secuencia de estrellas según la calificación recibida. */
 @Composable
 fun ratingStars(rating: Int): String {
-    require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     return stringResource(R.string.rating_star_character).repeat(rating)
 }
 
@@ -32,7 +32,7 @@ fun RatingStars(
     modifier: Modifier = Modifier,
     style: TextStyle = RatingStarsText
 ) {
-    require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }
+    require(rating in 0..5) { "La calificación debe estar entre 0 y 5." }
     val colors = LocalDevicersColors.current
     val star = stringResource(R.string.rating_star_character)
 

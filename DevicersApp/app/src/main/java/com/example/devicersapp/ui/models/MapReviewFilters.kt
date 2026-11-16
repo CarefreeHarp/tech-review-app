@@ -8,8 +8,8 @@ import java.time.Instant
  * ya consultadas, así que cambiarlos no genera nuevas lecturas en Firestore.
  *
  * @param maxAgeHours Antigüedad máxima de la reseña, entre 1 y 24 horas.
- * @param minRating Calificación mínima incluida, de 1 a 5.
- * @param maxRating Calificación máxima incluida, de 1 a 5.
+ * @param minRating Calificación mínima incluida, de 0 a 5.
+ * @param maxRating Calificación máxima incluida, de 0 a 5.
  * @param categoryIds Categorías seleccionadas; vacío significa todas.
  * @param onlyFollowing Muestra solo reseñas de las personas que sigue el usuario.
  */
@@ -25,7 +25,7 @@ data class MapReviewFilters(
 
     companion object {
         const val MAX_AGE_HOURS = 24
-        const val MIN_RATING = 1
+        const val MIN_RATING = 0
         const val MAX_RATING = 5
     }
 }
