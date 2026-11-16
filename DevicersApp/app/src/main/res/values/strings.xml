@@ -533,6 +533,19 @@
     <string name="product_chat_store_unknown">Tienda</string>
     <string name="product_chat_error">No se pudo responder tu pregunta. Intenta de nuevo.</string>
     <string name="product_chat_blocked">Tu pregunta tiene lenguaje no permitido.</string>
+    <string name="assistant_title">Asistente Devicers</string>
+    <string name="assistant_take_photo">Tomar foto</string>
+    <string name="assistant_pick_photo">Elegir de la galería</string>
+    <string name="assistant_open">Abrir el asistente con IA</string>
+    <string name="assistant_welcome">¡Hola! Dime qué buscas o envíame una foto de un dispositivo y te muestro los productos más parecidos de Devicers.</string>
+    <string name="assistant_suggestion_camera">Un celular con buena cámara</string>
+    <string name="assistant_suggestion_best_rated">¿Cuáles son los mejor valorados?</string>
+    <string name="assistant_suggestion_audio">Audífonos para hacer ejercicio</string>
+    <string name="assistant_featured_review">Reseña destacada: %1$s ★%2$d</string>
+    <string name="assistant_thinking">Buscando en el catálogo…</string>
+    <string name="assistant_error">No se pudo responder. Intenta de nuevo.</string>
+    <string name="assistant_photo_error">No se pudo leer la foto. Prueba con otra.</string>
+    <string name="assistant_catalog_error">No se pudo cargar el catálogo. Toca para reintentar.</string>
     <string name="product_save">Guardar producto</string>
 
     <string name="product_rating_five_percentage"

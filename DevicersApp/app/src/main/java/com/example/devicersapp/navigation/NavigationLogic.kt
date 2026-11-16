@@ -72,7 +72,8 @@ object NavigationLogic {
             )
 
         AppDestination.NewChat.routeWithArguments,
-        AppDestination.Chat.routeWithArguments -> NavigationUiConfiguration()
+        AppDestination.Chat.routeWithArguments,
+        AppDestination.Assistant.route -> NavigationUiConfiguration()
 
         AppDestination.Activity.route ->
             NavigationUiConfiguration(

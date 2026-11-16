@@ -6,6 +6,8 @@ import com.example.devicersapp.ui.screens.admin_products.AdminProductsView
 import com.example.devicersapp.ui.screens.admin_products.AdminProductsViewModel
 import com.example.devicersapp.ui.screens.product_form.ProductFormView
 import com.example.devicersapp.ui.screens.product_form.ProductFormViewModel
+import com.example.devicersapp.ui.screens.assistant.AssistantView
+import com.example.devicersapp.ui.screens.assistant.AssistantViewModel
 import com.example.devicersapp.ui.screens.chat.ChatView
 import com.example.devicersapp.ui.screens.chat.ChatViewModel
 import com.example.devicersapp.ui.screens.chats.ChatsView
@@ -98,6 +100,7 @@ sealed class AppDestination(val route: String) {
     data object Home : AppDestination("home")
     data object Map : AppDestination("map")
     data object SearchProduct : AppDestination("search")
+    data object Assistant : AppDestination("assistant")
     data object CreateReview : AppDestination("create")
     data object Chats : AppDestination("chats")
     data object NewChat : AppDestination("new-chat") {
@@ -517,7 +520,22 @@ fun AppNavigation(
                         navController.navigate(
                             AppDestination.SearchProfile.route
                         )
+                    },
+
+                    onAssistantClick = {
+                        navController.navigate(AppDestination.Assistant.route)
                     }
+                )
+            }
+            composable(route = AppDestination.Assistant.route) {
+                val assistantViewModel: AssistantViewModel = hiltViewModel()
+                AssistantView(
+                    viewModel = assistantViewModel,
+                    onBack = { navController.popBackStack() },
+                    onProductClick = { id -> navController.navigate(AppDestination.Product.createRoute(id)) },
+                    onReviewClick = { id -> navController.navigate(AppDestination.Review.createRoute(id)) },
+                    // Igual que en los chats, la navegación ya aplica este espacio superior.
+                    modifier = Modifier.consumeWindowInsets(androidx.compose.foundation.layout.PaddingValues(top = innerPadding.calculateTopPadding()))
                 )
             }
             composable(route = AppDestination.CreateReview.route) {

@@ -29,8 +29,20 @@ data class GeminiSafetySetting(val category: String, val threshold: String)
 /** Agrupa las partes de texto de un mensaje para la API. */
 data class GeminiContent(val parts: List<GeminiPart>)
 
-/** Representa una parte de texto de una petición o respuesta. */
-data class GeminiPart(val text: String)
+/**
+ * Representa una parte de una petición o respuesta: un texto o, solo en el asistente, una imagen.
+ * Los nulos no se incluyen en el JSON, así que las peticiones de solo texto no cambian.
+ */
+data class GeminiPart(
+    val text: String? = null,
+    val inlineData: GeminiInlineData? = null
+)
+
+/** Imagen enviada dentro de la petición, codificada en Base64. */
+data class GeminiInlineData(
+    val mimeType: String,
+    val data: String
+)
 
 /** Solicita una respuesta JSON y define los límites de generación del modelo. */
 data class GeminiGenerationConfig(
