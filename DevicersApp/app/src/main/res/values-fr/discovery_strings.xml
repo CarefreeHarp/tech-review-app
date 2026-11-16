@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_activity_liked_comment">A aimé votre commentaire</string>
+    <string name="discovery_activity_commented">A commenté votre avis</string>
+    <string name="discovery_activity_empty">Vous n\'avez pas encore d\'activité.</string>
+    <string name="discovery_activity_loading">Chargement de l\'activité…</string>
+    <string name="discovery_retry">Réessayer</string>
+    <string name="discovery_request_sending">Envoi…</string>
+    <string name="discovery_request_sent">Demande envoyée.</string>
+</resources>
