@@ -129,21 +129,40 @@ class CreateReviewViewModel @Inject constructor(
     }
 
     /** Carga las categorías y la primera página del catálogo. */
-    fun loadProducts() {
+    fun loadProducts() = load(refreshing = false)
+
+    /** Recarga categorías y catálogo al deslizar hacia abajo, sin vaciar la lista mientras llegan. */
+    fun onRefresh() {
+        val current = _uiState.value
+        if (current.isLoading || current.isRefreshing) return
+        load(refreshing = true)
+    }
+
+    private fun load(refreshing: Boolean) {
         productsJob?.cancel()
         productCursor = null
         hasMoreSourceProducts = true
         visibleProductLimit = 10
         _uiState.update {
-            it.copy(
-                products = emptyList(),
-                filteredProducts = emptyList(),
-                isLoading = true,
-                isLoadingMore = false,
-                hasMoreProducts = false,
-                errorMessage = null,
-                loadMoreError = null
-            )
+            if (refreshing) {
+                it.copy(
+                    isRefreshing = true,
+                    isLoadingMore = false,
+                    errorMessage = null,
+                    loadMoreError = null
+                )
+            } else {
+                it.copy(
+                    products = emptyList(),
+                    filteredProducts = emptyList(),
+                    isLoading = true,
+                    isRefreshing = false,
+                    isLoadingMore = false,
+                    hasMoreProducts = false,
+                    errorMessage = null,
+                    loadMoreError = null
+                )
+            }
         }
         productsJob = viewModelScope.launch {
             try {
@@ -165,13 +184,14 @@ class CreateReviewViewModel @Inject constructor(
                         ) + categories
                     )
                 }
-                fillVisiblePage()
+                fillVisiblePage(replace = true)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        isRefreshing = false,
                         errorMessage = errorMessageFor(error)
                     )
                 }
@@ -181,7 +201,9 @@ class CreateReviewViewModel @Inject constructor(
 
     /** Solicita diez coincidencias adicionales cuando se alcanza el final de la lista. */
     fun loadMoreProducts() {
-        if (_uiState.value.isLoading || _uiState.value.isLoadingMore || !_uiState.value.hasMoreProducts) return
+        if (_uiState.value.isLoading || _uiState.value.isRefreshing ||
+            _uiState.value.isLoadingMore || !_uiState.value.hasMoreProducts
+        ) return
         visibleProductLimit += 10
         requestFilteredPage()
     }
@@ -211,21 +233,30 @@ class CreateReviewViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fillVisiblePage() {
+    /**
+     * Descarga páginas hasta llenar el límite visible. Se acumulan aparte y se publican juntas al final,
+     * así una recarga no vacía el catálogo mientras llegan los productos nuevos.
+     *
+     * @param replace Empieza desde cero en vez de continuar los productos ya descargados.
+     */
+    private suspend fun fillVisiblePage(replace: Boolean = false) {
+        var loaded = if (replace) emptyList() else _uiState.value.products
         // La búsqueda examina páginas sucesivas: una coincidencia no queda oculta por estar más adelante.
-        while (hasMoreSourceProducts && filterProducts(_uiState.value).size < visibleProductLimit) {
+        while (hasMoreSourceProducts &&
+            filterProducts(_uiState.value.copy(products = loaded)).size < visibleProductLimit
+        ) {
             val page = productRepository.getProductsPage(productCursor)
             if (page.isNotEmpty()) productCursor = page.last().id
             hasMoreSourceProducts = page.size == 10
-            _uiState.update { current ->
-                current.copy(products = current.products + page.filter { it.isActive })
-            }
+            loaded = loaded + page.filter { it.isActive }
         }
         _uiState.update { current ->
-            val matches = filterProducts(current)
+            val matches = filterProducts(current.copy(products = loaded))
             current.copy(
+                products = loaded,
                 filteredProducts = matches.take(visibleProductLimit),
                 isLoading = false,
+                isRefreshing = false,
                 isLoadingMore = false,
                 hasMoreProducts = matches.size > visibleProductLimit || hasMoreSourceProducts,
                 loadMoreError = null
@@ -243,14 +274,15 @@ class CreateReviewViewModel @Inject constructor(
     fun onSearchTextChange(searchText: String) {
         visibleProductLimit = 10
         _uiState.update { it.copy(searchText = searchText) }
-        if (!_uiState.value.isLoading) requestFilteredPage()
+        // Durante una recarga, la propia recarga aplica el filtro nuevo al terminar.
+        if (!_uiState.value.isLoading && !_uiState.value.isRefreshing) requestFilteredPage()
     }
 
     /** Cambia la categoría sin limitar la búsqueda a los productos ya descargados. */
     fun onCategoryChange(categoryId: String) {
         visibleProductLimit = 10
         _uiState.update { it.copy(selectedCategoryId = categoryId) }
-        if (!_uiState.value.isLoading) requestFilteredPage()
+        if (!_uiState.value.isLoading && !_uiState.value.isRefreshing) requestFilteredPage()
     }
 
     /** Aplica la categoría seleccionada, sus descendientes y la consulta de texto al mismo catálogo. */

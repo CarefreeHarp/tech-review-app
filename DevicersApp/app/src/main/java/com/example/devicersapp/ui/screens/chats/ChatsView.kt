@@ -20,6 +20,9 @@ import com.example.devicersapp.ui.utils.chat.ChatListItem
 import com.example.devicersapp.ui.screens.chats.components.ChatNotesRow
 import com.example.devicersapp.ui.screens.chats.components.ChatsEmptyContent
 import com.example.devicersapp.ui.screens.chats.components.NoteEditorDialog
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /** Observa la lista y libera sus listeners; un ViewModel nulo permite previsualizar la raíz sin servicios. */
 @Composable
@@ -45,11 +48,16 @@ fun ChatsView(
         onNoteDraftChange = { viewModel?.onNoteDraftChange(it) },
         onPublishNote = { viewModel?.saveNote() },
         onDeleteNote = { viewModel?.deleteNote() },
-        onDismissNoteEditor = { viewModel?.dismissNoteEditor() }
+        onDismissNoteEditor = { viewModel?.dismissNoteEditor() },
+        onRefresh = { viewModel?.onRefresh() }
     )
 }
 
-/** Compone carga, error, vacío o filas; el Scaffold y la barra inferior pertenecen a navegación. */
+/**
+ * Compone carga, error, vacío o filas; el Scaffold y la barra inferior pertenecen a navegación.
+ *
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre la lista para recargarla.
+ */
 @Composable
 fun ChatsViewContent(
     state: ChatsState,
@@ -61,7 +69,8 @@ fun ChatsViewContent(
     onNoteDraftChange: (String) -> Unit = {},
     onPublishNote: () -> Unit = {},
     onDeleteNote: () -> Unit = {},
-    onDismissNoteEditor: () -> Unit = {}
+    onDismissNoteEditor: () -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     if (state.noteEditorOpen) {
@@ -95,41 +104,56 @@ fun ChatsViewContent(
                 onOwnNoteClick = onOwnNoteClick
             )
         }
-        when {
-            state.isLoading -> ChatListSkeleton(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 110.dp)
-            )
-
-            state.error != null -> Column {
-                Text(
-                    stringResource(state.error),
-                    color = colors.error
+        // El título y las notas quedan fijos; el gesto se detecta sobre la lista o su estado vacío.
+        DevicersPullToRefresh(
+            isRefreshing = state.isRefreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when {
+                state.isLoading -> ChatListSkeleton(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 110.dp)
                 )
-                TextButton(onClick = onRetry) {
+
+                // Los estados sin lista se hacen desplazables para que también acepten el gesto.
+                state.error != null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     Text(
-                        stringResource(R.string.home_feed_retry),
-                        color = colors.primaryText
+                        stringResource(state.error),
+                        color = colors.error
+                    )
+                    TextButton(onClick = onRetry) {
+                        Text(
+                            stringResource(R.string.home_feed_retry),
+                            color = colors.primaryText
+                        )
+                    }
+                }
+
+                state.chats.isEmpty() -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // La altura mínima conserva el centrado vertical aunque el contenido sea desplazable.
+                    ChatsEmptyContent(
+                        onFindUsers,
+                        Modifier
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = maxHeight)
                     )
                 }
-            }
 
-            state.chats.isEmpty() -> ChatsEmptyContent(
-                onFindUsers,
-                Modifier.weight(1f)
-            )
-
-            else -> LazyColumn(
-                Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 110.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    state.chats,
-                    key = { it.chat.id }) { chat ->
-                    ChatListItem(
-                        chat,
-                        { onChatClick(chat.chat.id) })
+                else -> LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 110.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(
+                        state.chats,
+                        key = { it.chat.id }) { chat ->
+                        ChatListItem(
+                            chat,
+                            { onChatClick(chat.chat.id) })
+                    }
                 }
             }
         }

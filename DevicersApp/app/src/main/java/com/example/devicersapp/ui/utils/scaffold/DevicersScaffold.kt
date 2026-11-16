@@ -82,7 +82,7 @@ fun DevicersScaffold(
     onAdminPanelClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
     homeContentWidthFraction: Float = 1f,
-    hasUnseenNotifications: Boolean = false,
+    unseenNotificationCount: Int = 0,
     onNotificationsClick: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -168,7 +168,7 @@ fun DevicersScaffold(
                             // las pantallas solo soliciten el encabezado que necesitan.
                             when (topBarStyle) {
                                 TopBarStyle.Home -> HomeTopBar(
-                                    hasUnseenNotifications,
+                                    unseenNotificationCount,
                                     onNotificationsClick,
                                     contentWidthFraction = homeContentWidthFraction,
                                     holiday = topBarHoliday
@@ -252,6 +252,7 @@ fun DevicersScaffold(
                                 )
 
                                 TopBarStyle.Activity -> ActivityTopBar(
+                                    onBackClick = onTopBarBackClick,
                                     onProfileClick = onProfileClick,
                                     profileImageUrl = topBarProfileImageUrl,
                                     profileId = topBarUserId,

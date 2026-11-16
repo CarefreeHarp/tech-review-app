@@ -55,15 +55,18 @@ class ActivityViewModel @Inject constructor(
     }
 
     /** Consulta el perfil propio y sus notificaciones con los actores y artículos que muestran las tarjetas. */
-    fun loadActivity() {
-        if (
-            state.value.loading ||
-            state.value.followsInProgress.isNotEmpty() ||
-            state.value.requestsInProgress.isNotEmpty()
-        ) return
+    fun loadActivity() = load(refreshing = false)
+
+    /** Recarga la actividad al deslizar hacia abajo, sin reemplazar la lista por el esqueleto. */
+    fun onRefresh() = load(refreshing = true)
+
+    private fun load(refreshing: Boolean) {
+        val current = state.value
+        if (current.loading || current.refreshing || current.followsInProgress.isNotEmpty() || current.requestsInProgress.isNotEmpty()) return
         state.update {
             it.copy(
-                loading = true,
+                loading = !refreshing,
+                refreshing = refreshing,
                 error = null,
                 followError = null
             )
@@ -116,7 +119,8 @@ class ActivityViewModel @Inject constructor(
                         }.toMap(),
                         loading = false,
                         pendingRequestUserIds = pendingRequestIds,
-                        requestError = null
+                        requestError = null,
+                        refreshing = false
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -125,6 +129,7 @@ class ActivityViewModel @Inject constructor(
                 state.update {
                     it.copy(
                         loading = false,
+                        refreshing = false,
                         error = R.string.activity_load_error
                     )
                 }
@@ -182,7 +187,7 @@ class ActivityViewModel @Inject constructor(
             NotificationTypes.FOLLOW_REQUEST -> ActivityType.FOLLOW_REQUEST
             NotificationTypes.REVIEW_LIKE, NotificationTypes.COMMENT_LIKE -> ActivityType.LIKE
             NotificationTypes.REVIEW_DISLIKE -> ActivityType.DISLIKE
-            NotificationTypes.COMMENT -> ActivityType.COMMENT
+            NotificationTypes.COMMENT, NotificationTypes.COMMENT_REPLY -> ActivityType.COMMENT
             NotificationTypes.FOLLOW_REQUEST_ACCEPTED -> ActivityType.FOLLOW_REQUEST_ACCEPTED
             else -> return null
         }
@@ -199,6 +204,7 @@ class ActivityViewModel @Inject constructor(
             NotificationTypes.COMMENT_LIKE -> R.string.discovery_activity_liked_comment
             NotificationTypes.FOLLOW_REQUEST -> R.string.activity_action_follow_request
             NotificationTypes.FOLLOW_REQUEST_ACCEPTED -> R.string.activity_action_request_accepted
+            NotificationTypes.COMMENT_REPLY -> R.string.activity_action_replied_comment
             else -> R.string.discovery_activity_commented
         }
         return ActivityContent(

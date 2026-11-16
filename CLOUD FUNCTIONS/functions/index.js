@@ -350,6 +350,94 @@ exports.sendCommentLikeNotification = onDocumentCreated(
     }
 );
 
+/**
+ * Avisa por FCM cuando se publica un comentario: al autor de la reseña y, si es una respuesta, al autor
+ * del comentario respondido. La app ya guardó el comentario, comments_count y los registros en
+ * notifications en una transacción; esta función solo entrega los avisos a los dispositivos.
+ * Aplica las mismas reglas que la app: nadie se notifica a sí mismo y, si el autor de la reseña es
+ * también el del comentario respondido, recibe solo el aviso de respuesta.
+ */
+exports.sendCommentNotification = onDocumentCreated(
+    "reviews/{reviewId}/comments/{commentId}",
+    async (event) => {
+        const {
+            reviewId,
+            commentId
+        } = event.params;
+        const reviewRef = firestore.collection("reviews").doc(reviewId);
+        const parentCommentId = event.data.get("parent_comment_id");
+        const [reviewDoc, parentDoc] = await Promise.all([
+            reviewRef.get(),
+            parentCommentId ? reviewRef.collection("comments").doc(String(parentCommentId)).get() : null,
+        ]);
+        if (!reviewDoc.exists || !reviewDoc.get("is_active")) return;
+        const commenterId = String(event.data.get("user_id"));
+        const reviewAuthorId = String(reviewDoc.get("user_id"));
+        const parentAuthorId = parentDoc?.exists ? String(parentDoc.get("user_id")) : null;
+
+        // El comentario ya trae copiado el nombre de su autor, así que no hace falta leer su perfil.
+        const actorDisplayName = notificationActorName(event.data.get("user_username"));
+        const recipients = [];
+        if (parentAuthorId && parentAuthorId !== commenterId) {
+            recipients.push({
+                userId: parentAuthorId,
+                title: "Nueva respuesta",
+                body: `${actorDisplayName} respondió a tu comentario`,
+            });
+        }
+        if (reviewAuthorId !== commenterId && reviewAuthorId !== parentAuthorId) {
+            const articleDoc = await firestore.collection("articles").doc(String(reviewDoc.get("article_id"))).get();
+            const articleName = articleDoc.get("name");
+            recipients.push({
+                userId: reviewAuthorId,
+                title: "Nuevo comentario",
+                body: articleName ?
+                    `${actorDisplayName} comentó tu reseña de ${articleName}` :
+                    `${actorDisplayName} comentó tu reseña`,
+            });
+        }
+
+        await Promise.all(recipients.map(async ({ userId, title, body }) => {
+            const recipientDoc = await firestore.collection("users").doc(userId).get();
+            const token = recipientDoc.get("fcm_token");
+            if (!token) {
+                logger.info(
+                    "El destinatario del aviso de comentario no tiene un token FCM registrado",
+                    {
+                        userId,
+                        reviewId
+                    }
+                );
+                return;
+            }
+            try {
+                await admin.messaging().send({
+                    token,
+                    notification: {
+                        title,
+                        body
+                    },
+                });
+                logger.log(
+                    "Notificación de comentario enviada",
+                    {
+                        reviewId,
+                        commentId,
+                        commenterId,
+                        userId,
+                        title
+                    }
+                );
+            } catch (error) {
+                logger.error(
+                    "Error al enviar la notificación de comentario",
+                    error
+                );
+            }
+        }));
+    }
+);
+
 /** Usa el alias disponible y conserva el texto de respaldo para actores sin nombre. */
 function notificationActorName(username) {
     return username ? `@${username}` : "Alguien";
@@ -503,13 +591,19 @@ exports.cleanUpDeletedReview = onDocumentUpdated(
  *
  * @param {object} event Evento de escritura de un documento de la subcolección.
  * @param {string} counterField Campo del documento padre que guarda la cantidad.
+ * @param {object} [options] Con activeOnly, solo cuenta documentos con is_active en true; entonces
+ *     una edición que cambia is_active (una eliminación lógica) también recalcula el contador.
  */
 async function recountSubcollection(
     event,
-    counterField
+    counterField,
+    { activeOnly = false } = {}
 ) {
-    // Una edición no cambia la cantidad de documentos de la subcolección.
-    if (event.data.before.exists && event.data.after.exists) {
+    const isEdit = event.data.before.exists && event.data.after.exists;
+    const activeChanged = isEdit &&
+        event.data.before.get("is_active") !== event.data.after.get("is_active");
+    // Una edición no cambia la cantidad de documentos, salvo que el conteo dependa de is_active.
+    if (isEdit && !(activeOnly && activeChanged)) {
         return;
     }
     const subcollection = (event.data.after.exists ? event.data.after : event.data.before).ref.parent;
@@ -522,7 +616,8 @@ async function recountSubcollection(
         if (!parent.exists) {
             return null;
         }
-        const total = (await transaction.get(subcollection.count())).data().count;
+        const counted = activeOnly ? subcollection.where("is_active", "==", true) : subcollection;
+        const total = (await transaction.get(counted.count())).data().count;
         if (parent.get(counterField) === total) {
             return null;
         }
@@ -559,11 +654,13 @@ exports.countReviewDislikes = onDocumentWritten(
         "dislikes_count"
     )
 );
+// Los comentarios eliminados se conservan con is_active en false, así que solo se cuentan los activos.
 exports.countReviewComments = onDocumentWritten(
     "reviews/{reviewId}/comments/{commentId}",
     (event) => recountSubcollection(
         event,
-        "comments_count"
+        "comments_count",
+        { activeOnly: true }
     )
 );
 exports.countCommentLikes = onDocumentWritten(

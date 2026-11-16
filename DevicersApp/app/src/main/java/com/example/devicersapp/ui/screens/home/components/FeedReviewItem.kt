@@ -48,6 +48,9 @@ import com.example.devicersapp.ui.utils.profile.ProfileAvatar
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 import com.example.devicersapp.ui.utils.rating.RatingStars
 import com.example.devicersapp.ui.utils.review.ReviewActionsRow
+import com.example.devicersapp.ui.utils.animation.bounce
+import com.example.devicersapp.ui.utils.animation.bounceClickable
+import com.example.devicersapp.ui.utils.animation.rememberBounceState
 
 /**
  * Muestra una reseña del feed editorial: miniatura del producto, autor, calificación y acciones.
@@ -73,12 +76,17 @@ fun FeedReviewItem(
     val headerScale = if (state.windowSize == AppWindowSize.Large) 1.5f else 1f
     val imageScale = if (state.windowSize == AppWindowSize.Intermediate) 1.2f else headerScale
     val productImageModifier = Modifier
+        // El rebote va antes del recorte para que escale la imagen ya redondeada. Abre otra pantalla,
+        // así que la navegación espera a que el rebote se vea.
+        .bounceClickable(waitForBounce = true, onClick = onProductClick)
         .size(
             width = 108.dp * imageScale,
             height = 132.dp * imageScale
         )
         .clip(RoundedCornerShape(16.dp * headerScale))
-        .clickable(onClick = onProductClick)
+    // El avatar maneja su propio clic; aquí solo se agrega el rebote al tocarlo.
+    val avatarBounce = rememberBounceState()
+    val viewMoreBounce = rememberBounceState()
 
     val productImageResId = localImageResIdFor(review.productImage)
     val timeAgo = DateUtils.getRelativeTimeSpanString(
@@ -138,11 +146,15 @@ fun FeedReviewItem(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ProfileAvatar(
-                            onProfileClick = onProfileClick,
+                            onProfileClick = { profileId ->
+                                avatarBounce.bounce(afterPress = { onProfileClick(profileId) })
+                            },
                             avatarResId = R.drawable.no_pfp_icon,
                             userId = review.authorId,
                             imageUrl = review.authorImage,
-                            modifier = Modifier.size(34.dp * headerScale),
+                            modifier = Modifier
+                                .bounce(avatarBounce)
+                                .size(34.dp * headerScale),
                             isVerified = review.authorIsVerified,
                             isBirthday = review.authorIsBirthday
                         )
@@ -185,7 +197,7 @@ fun FeedReviewItem(
 
                     Text(
                         text = review.productName,
-                        modifier = Modifier.clickable(onClick = onProductClick),
+                        modifier = Modifier.bounceClickable(waitForBounce = true, onClick = onProductClick),
                         color = colors.textPrimary,
                         style = MaterialTheme.typography.titleMedium.scaledForFeedHeader(headerScale),
                         maxLines = 1,
@@ -230,8 +242,11 @@ fun FeedReviewItem(
         )
 
         TextButton(
-            onClick = onViewMoreClick,
-            modifier = Modifier.align(Alignment.End).testTag("feed_review_more")
+            onClick = { viewMoreBounce.bounce(afterPress = onViewMoreClick) },
+            modifier = Modifier
+                .align(Alignment.End)
+                .bounce(viewMoreBounce)
+                .testTag("feed_review_more")
         ) {
             Text(
                 text = stringResource(R.string.review_show_more),

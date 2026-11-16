@@ -22,4 +22,11 @@ class CommentRemoteDataSourceRetrofitImplementation @Inject constructor(
         draft.parentCommentId?.let { require(it > 0) }
         return service.create(draft.reviewId, draft.toCreateCommentRequestDto()).toCommentInfo()
     }
+
+    /** Express todavía no expone un endpoint para retirar comentarios. */
+    override suspend fun deleteComment(
+        reviewId: Int,
+        commentId: Int,
+        userId: Int
+    ): Unit = throw UnsupportedOperationException("La eliminación de comentarios opera exclusivamente con Firestore.")
 }

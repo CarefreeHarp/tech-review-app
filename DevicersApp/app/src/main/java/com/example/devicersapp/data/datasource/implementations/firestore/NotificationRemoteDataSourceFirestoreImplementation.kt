@@ -5,6 +5,7 @@ import com.example.devicersapp.ui.models.*
 import com.example.devicersapp.data.dto.ResponseDTO.firestore.*
 import com.example.devicersapp.data.dto.ResponseDTO.shared.*
 import com.example.devicersapp.data.dto.RequestDTO.firestore.*
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.*
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
@@ -14,21 +15,20 @@ class NotificationRemoteDataSourceFirestoreImplementation @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : NotificationRemoteDataSource {
     /**
-     * Consulta una sola notificación para decidir el indicador de la campana.
-     * Source.SERVER evita dar por revisadas las novedades a partir de una caché desactualizada.
-     * Sin acceso al servidor, propaga el error en vez de recurrir a la caché como get() por defecto.
+     * Cuenta en el servidor las notificaciones posteriores a la última visita, sin descargar documentos:
+     * la agregación count() cobra una lectura por cada mil coincidencias.
+     * AggregateSource.SERVER es la única fuente posible: el conteo nunca sale de una caché desactualizada.
      */
-    override suspend fun getLatestNotification(userId: Int): NotificationInfo? {
+    override suspend fun countNotificationsSince(userId: Int, since: String?): Int {
         require(userId > 0)
-        return firestore.collection("notifications").whereEqualTo(
-            "user_id",
-            userId
-        )
-            .orderBy(
-                "created_at",
-                Query.Direction.DESCENDING
-            ).limit(1).get(Source.SERVER).await()
-            .documents.firstOrNull()?.toNotificationFirestoreDto()?.toNotificationInfo()
+        var query: Query = firestore.collection("notifications").whereEqualTo("user_id", userId)
+        if (since != null) {
+            val viewedAt = java.time.Instant.parse(since)
+            // El orden descendente coincide con el índice compuesto (user_id, created_at) ya desplegado.
+            query = query.whereGreaterThan("created_at", Timestamp(viewedAt.epochSecond, viewedAt.nano))
+                .orderBy("created_at", Query.Direction.DESCENDING)
+        }
+        return query.count().get(AggregateSource.SERVER).await().count.toInt()
     }
 
     override suspend fun markNotificationsViewed(userId: Int) {

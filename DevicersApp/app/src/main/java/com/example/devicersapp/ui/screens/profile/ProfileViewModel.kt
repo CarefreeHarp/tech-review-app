@@ -69,9 +69,22 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    /** Último perfil solicitado; la recarga por deslizamiento vuelve a consultarlo. */
+    private var requestedProfileId: String? = null
+
     /** Carga el ID solicitado sin sustituir perfiles inválidos por datos de muestra. */
-    fun loadProfile(profileId: String?) {
+    fun loadProfile(profileId: String?) = load(profileId, refreshing = false)
+
+    /** Recarga el perfil al deslizar hacia abajo, conservando el perfil visible hasta tener el nuevo. */
+    fun onRefresh() {
+        val current = state.value
+        if (current.loading || current.refreshing || current.profile == null) return
+        load(requestedProfileId, refreshing = true)
+    }
+
+    private fun load(profileId: String?, refreshing: Boolean) {
         if (state.value.followInProgress) return
+        requestedProfileId = profileId
         loadJob?.cancel()
         pageJob?.cancel()
         reviewCursor = null
@@ -91,13 +104,17 @@ class ProfileViewModel @Inject constructor(
             return
         }
         state.update {
-            ProfileState(
-                windowSize = it.windowSize,
-                contentWidthFraction = it.contentWidthFraction,
-                reviewColumnCount = it.reviewColumnCount,
-                actionHorizontalPadding = it.actionHorizontalPadding,
-                loading = true
-            )
+            if (refreshing) {
+                it.copy(refreshing = true, loadingMore = false, loadMoreError = null)
+            } else {
+                ProfileState(
+                    windowSize = it.windowSize,
+                    contentWidthFraction = it.contentWidthFraction,
+                    reviewColumnCount = it.reviewColumnCount,
+                    actionHorizontalPadding = it.actionHorizontalPadding,
+                    loading = true
+                )
+            }
         }
         loadJob = viewModelScope.launch {
             try {
@@ -156,12 +173,13 @@ class ProfileViewModel @Inject constructor(
                         isOwnProfile = false,
                         reliability = userReliability,
                         canViewContent = canViewContent,
+                        reviews = if (canViewContent) it.reviews else emptyList(),
                     )
                 }
                 if (canViewContent) {
-                    fetchMoreReviews()
+                    fetchMoreReviews(replace = refreshing)
                 }
-                state.update { it.copy(loading = false) }
+                state.update { it.copy(loading = false, refreshing = false) }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -180,7 +198,7 @@ class ProfileViewModel @Inject constructor(
 
     /** Consulta otra página al llegar al final de la cuadrícula. */
     fun loadMoreReviews() {
-        if (!state.value.canViewContent) return
+        if (!state.value.canViewContent || state.value.loading || state.value.refreshing || state.value.loadingMore || !hasMoreSourceReviews) return
         state.update { it.copy(loadingMore = true, loadMoreError = null) }
         pageJob = viewModelScope.launch {
             try {
@@ -198,7 +216,8 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchMoreReviews() {
+    /** @param replace Sustituye las reseñas visibles en vez de añadir la página; lo usa la recarga. */
+    private suspend fun fetchMoreReviews(replace: Boolean = false) {
         val user = profileUser ?: return
         val collected = mutableListOf<ReviewInfo>()
         var cursor = reviewCursor
@@ -220,7 +239,7 @@ class ProfileViewModel @Inject constructor(
         hasMoreSourceReviews = hasMore
         state.update {
             it.copy(
-                reviews = it.reviews + contents,
+                reviews = if (replace) contents else it.reviews + contents,
                 loadingMore = false,
                 loadMoreError = null,
                 hasMoreReviews = hasMoreSourceReviews

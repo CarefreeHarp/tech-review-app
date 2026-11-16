@@ -133,14 +133,14 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(playHolidayAnimation = false) }
     }
 
-    /** Comprueba una única notificación por entrada a Home, sin sustituir el estado si falla la red. */
+    /** Cuenta las notificaciones sin ver al entrar a Home o recargar, sin sustituir el número si falla la red. */
     private fun checkNotifications() {
         viewModelScope.launch {
             try {
-                val pending = notifications.hasUnseenNotifications(users.getAuthenticatedUser())
+                val pending = notifications.countUnseenNotifications(users.getAuthenticatedUser())
                 _uiState.update {
                     it.copy(
-                        hasUnseenNotifications = pending,
+                        unseenNotificationCount = pending,
                         notificationCheckFailed = false
                     )
                 }
@@ -159,8 +159,19 @@ class HomeViewModel @Inject constructor(
         recentJob?.cancel()
     }
 
-    /** Reinicia el cursor al entrar al feed o cambiar de pestaña. */
-    private fun loadFeed() {
+    /** Recarga el feed al deslizar hacia abajo; también revisa si llegaron notificaciones nuevas. */
+    fun onRefresh() {
+        val current = _uiState.value
+        if (current.isLoading || current.isRefreshing) return
+        if (BackendConfig.USE_FIRESTORE) checkNotifications()
+        loadFeed(refreshing = true)
+    }
+
+    /**
+     * Reinicia el cursor al entrar al feed o cambiar de pestaña. En una recarga por deslizamiento no se
+     * vacía el feed ni se muestra el esqueleto: las reseñas actuales se reemplazan al llegar las nuevas.
+     */
+    private fun loadFeed(refreshing: Boolean = false) {
         authorPrivacyCache.clear()
         loadJob?.cancel()
         pageJob?.cancel()
@@ -168,16 +179,26 @@ class HomeViewModel @Inject constructor(
         reviewCursor = null
         hasMoreSourceReviews = true
         _uiState.update {
-            it.copy(
-                isLoading = true,
-                isLoadingMore = false,
-                hasMoreReviews = false,
-                loadMoreError = null,
-                errorMessageResId = null,
-                feedReviews = emptyList(),
-                allFeedReviews = emptyList(),
-                dislikeStatuses = emptyMap()
-            )
+            if (refreshing) {
+                it.copy(
+                    isRefreshing = true,
+                    isLoadingMore = false,
+                    loadMoreError = null,
+                    errorMessageResId = null
+                )
+            } else {
+                it.copy(
+                    isLoading = true,
+                    isRefreshing = false,
+                    isLoadingMore = false,
+                    hasMoreReviews = false,
+                    loadMoreError = null,
+                    errorMessageResId = null,
+                    feedReviews = emptyList(),
+                    allFeedReviews = emptyList(),
+                    dislikeStatuses = emptyMap()
+                )
+            }
         }
         loadJob = viewModelScope.launch {
             try {
@@ -208,8 +229,8 @@ class HomeViewModel @Inject constructor(
                     }
 
                 if (followedAuthorIds?.isEmpty() == true) hasMoreSourceReviews = false
-                fetchMoreReviews(userId)
-                _uiState.update { it.copy(isLoading = false) }
+                fetchMoreReviews(userId, replace = refreshing)
+                _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 followedAuthorIds?.let(::observeRecentReviews)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -217,6 +238,7 @@ class HomeViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        isRefreshing = false,
                         errorMessageResId = if (error is IOException) R.string.home_feed_error_connection else R.string.home_feed_error_server
                     )
                 }
@@ -244,7 +266,7 @@ class HomeViewModel @Inject constructor(
     fun loadMoreReviews() {
         val userId = currentUserId ?: return
         val current = _uiState.value
-        if (current.isLoading || current.isLoadingMore || !current.hasMoreReviews) return
+        if (current.isLoading || current.isRefreshing || current.isLoadingMore || !current.hasMoreReviews) return
         _uiState.update { it.copy(isLoadingMore = true, loadMoreError = null) }
         pageJob = viewModelScope.launch {
             try {
@@ -262,7 +284,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchMoreReviews(userId: Int) {
+    /** @param replace Sustituye el feed visible en vez de añadir la página; lo usa la recarga por deslizamiento. */
+    private suspend fun fetchMoreReviews(userId: Int, replace: Boolean = false) {
         val records = mutableListOf<ReviewInfo>()
         var cursor = reviewCursor
         var hasMore = hasMoreSourceReviews
@@ -345,10 +368,12 @@ class HomeViewModel @Inject constructor(
         reviewCursor = cursor
         hasMoreSourceReviews = hasMore
         _uiState.update {
-            val combined = it.allFeedReviews + feed
+            val combined = if (replace) feed else it.allFeedReviews + feed
             it.copy(
                 allFeedReviews = combined,
                 feedReviews = combined,
+                // Al reemplazar, los dislikes previos se descartan; las consultas de abajo traen los actuales.
+                dislikeStatuses = if (replace) emptyMap() else it.dislikeStatuses,
                 hasMoreReviews = hasMore,
                 isLoadingMore = false,
                 loadMoreError = null

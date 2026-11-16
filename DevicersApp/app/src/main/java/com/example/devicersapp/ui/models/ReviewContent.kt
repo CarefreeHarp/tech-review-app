@@ -68,7 +68,11 @@ data class ReplyContent(
     val id: Int = 0,
     val isLiked: Boolean = false,
     val authorIsVerified: Boolean = false,
-    val authorIsBirthday: Boolean = false
+    val authorIsBirthday: Boolean = false,
+    // Marcador de un comentario retirado que se conserva para no romper el hilo de sus respuestas.
+    val isDeleted: Boolean = false,
+    // Solo el autor del comentario puede retirarlo; lo decide el ViewModel según el usuario actual.
+    val canDelete: Boolean = false
 ) {
     init {
         require(likes >= 0) { "La cantidad de reacciones no puede ser negativa." }

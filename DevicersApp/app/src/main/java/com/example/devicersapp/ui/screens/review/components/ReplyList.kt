@@ -1,5 +1,11 @@
 package com.example.devicersapp.ui.screens.review.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +40,8 @@ import com.example.devicersapp.ui.theme.SearchHeadingText
  * @param modifier Modificador aplicado al hilo.
  * @param onReplyClick Acción solicitada al tocar "Responder" en una respuesta; recibe su ID.
  * @param replyEnabled Permite responder; se desactiva mientras se publica otra respuesta.
+ * @param onDeleteClick Acción solicitada al tocar "Eliminar" en un comentario propio; recibe su ID.
+ * @param deleteEnabled Permite eliminar; se desactiva mientras se retira otro comentario.
  */
 @Composable
 fun ReplyList(
@@ -46,7 +54,9 @@ fun ReplyList(
     onLikeClick: (Int) -> Unit = {},
     pendingLikeIds: Set<Int> = emptySet(),
     onReplyClick: (Int) -> Unit = {},
-    replyEnabled: Boolean = true
+    replyEnabled: Boolean = true,
+    onDeleteClick: (Int) -> Unit = {},
+    deleteEnabled: Boolean = true
 ) {
     // Las ramas cerradas pueden ocultar el último descendiente real; el cierre debe seguir
     // al último elemento visible, no a un elemento que LazyColumn no llega a dibujar.
@@ -69,7 +79,8 @@ fun ReplyList(
             Text(
                 text = stringResource(
                     R.string.review_replies,
-                    replies.size
+                    // Los marcadores de comentarios eliminados no cuentan como respuestas.
+                    replies.count { !it.isDeleted }
                 ),
                 style = SearchHeadingText,
                 color = LocalDevicersColors.current.textPrimary
@@ -104,39 +115,56 @@ fun ReplyList(
                 .toSet()
 
             Column(modifier = Modifier.fillMaxWidth()) {
-                if (areAncestorsExpanded) {
-                    ReplyItem(
-                        onProfileClick = onProfileClick,
-                        reply = reply,
-                        onLikeClick = { onLikeClick(reply.id) },
-                        likeEnabled = reply.id > 0 && reply.id !in pendingLikeIds,
-                        onReplyClick = { onReplyClick(reply.id) },
-                        replyEnabled = replyEnabled && reply.id > 0,
-                        // Un ancestro expandido mantiene su línea hasta que alcance su control de ocultar.
-                        passThroughLevels = passThroughLevels,
-                        // La rama se conecta al control tanto cerrada como desplegada.
-                        hasNestedReply = hasNestedReplies,
-                        // El control aporta su propio alto; evita acumular un espacio adicional antes de él.
-                        bottomSpacing = if (hasNestedReplies && !areAnswersVisible) {
-                            0.dp
-                        } else {
-                            8.dp
-                        }
-                    )
-                    if (hasNestedReplies && !areAnswersVisible) {
-                        ReplyAnswersToggle(
-                            depth = reply.depth,
+                // Las respuestas de una rama aparecen y se ocultan desvaneciéndose mientras crece o se
+                // encoge su espacio. Las visibles desde el inicio se muestran sin animación.
+                AnimatedVisibility(
+                    visible = areAncestorsExpanded,
+                    enter = fadeIn(tween(ReplyAnimationMillis)) + expandVertically(tween(ReplyAnimationMillis)),
+                    exit = fadeOut(tween(ReplyAnimationMillis)) + shrinkVertically(tween(ReplyAnimationMillis))
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ReplyItem(
+                            onProfileClick = onProfileClick,
+                            reply = reply,
+                            onLikeClick = { onLikeClick(reply.id) },
+                            likeEnabled = reply.id > 0 && reply.id !in pendingLikeIds,
+                            onReplyClick = { onReplyClick(reply.id) },
+                            replyEnabled = replyEnabled && reply.id > 0,
+                            onDeleteClick = { onDeleteClick(reply.id) },
+                            deleteEnabled = deleteEnabled,
+                            // Un ancestro expandido mantiene su línea hasta que alcance su control de ocultar.
                             passThroughLevels = passThroughLevels,
-                            answersCount = directNestedReplyCount(
-                                replies,
-                                index,
-                                reply.depth
-                            ),
-                            areAnswersVisible = false,
-                            onClick = { onViewAnswers(index) }
+                            // La rama se conecta al control tanto cerrada como desplegada.
+                            hasNestedReply = hasNestedReplies,
+                            // El control aporta su propio alto; evita acumular un espacio adicional antes de él.
+                            bottomSpacing = if (hasNestedReplies && !areAnswersVisible) {
+                                0.dp
+                            } else {
+                                8.dp
+                            }
                         )
-                        // El control ya ocupa su propio alto y dibuja la línea de los ancestros.
-                        // No se agrega un espacio externo para que ese trazo llegue al siguiente hilo.
+                        if (hasNestedReplies) {
+                            // Al abrir la rama, "Ver respuestas" se desvanece y se recoge en vez de desaparecer de golpe.
+                            AnimatedVisibility(
+                                visible = !areAnswersVisible,
+                                enter = fadeIn(tween(ReplyAnimationMillis)) + expandVertically(tween(ReplyAnimationMillis)),
+                                exit = fadeOut(tween(ReplyToggleFadeMillis)) + shrinkVertically(tween(ReplyToggleFadeMillis))
+                            ) {
+                                ReplyAnswersToggle(
+                                    depth = reply.depth,
+                                    passThroughLevels = passThroughLevels,
+                                    answersCount = directNestedReplyCount(
+                                        replies,
+                                        index,
+                                        reply.depth
+                                    ),
+                                    areAnswersVisible = false,
+                                    onClick = { onViewAnswers(index) }
+                                )
+                            }
+                            // El control ya ocupa su propio alto y dibuja la línea de los ancestros.
+                            // No se agrega un espacio externo para que ese trazo llegue al siguiente hilo.
+                        }
                     }
                 }
 
@@ -180,6 +208,12 @@ fun ReplyList(
         }
     }
 }
+
+/** Duración con la que una respuesta aparece o se oculta al abrir o cerrar su rama. */
+private const val ReplyAnimationMillis = 220
+
+/** Duración del desvanecimiento de "Ver respuestas"; algo más larga para que se note la salida. */
+private const val ReplyToggleFadeMillis = 280
 
 /** Calcula los ancestros de una respuesta sin depender del orden de composición perezosa. */
 private fun ancestorIndexesFor(

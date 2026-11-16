@@ -27,6 +27,8 @@ data class OwnProfileState(
     val hasMoreReviews: Boolean = false,
     @param:StringRes val loadMoreError: Int? = null,
     val loading: Boolean = false,
+    // Recarga pedida al deslizar: el perfil actual sigue visible hasta que llega el nuevo.
+    val refreshing: Boolean = false,
     val deleting: Boolean = false,
     @param:StringRes val errorMessageResId: Int? = null,
     val isEmailVerified: Boolean = false,

@@ -21,7 +21,9 @@ data class CommentThreadItem(
     val authorImageUrl: String? = comment.userProfileImageUrl,
     val isLiked: Boolean = false,
     val authorIsVerified: Boolean = false,
-    val authorIsBirthday: Boolean = false
+    val authorIsBirthday: Boolean = false,
+    // Comentario retirado que se conserva como marcador porque aún tiene respuestas activas.
+    val isDeleted: Boolean = false
 )
 
 /** Reseña completa con las relaciones necesarias para su detalle. */

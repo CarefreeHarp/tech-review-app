@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,11 @@ val ReplyAvatarSize: Dp = 34.dp
  * @param bottomSpacing Espacio que separa esta respuesta de la siguiente.
  * @param onReplyClick Acción solicitada al tocar "Responder" para contestar esta respuesta.
  * @param replyEnabled Permite tocar "Responder"; se desactiva mientras se publica otra respuesta.
+ * @param onDeleteClick Acción solicitada al tocar "Eliminar"; solo se ofrece en comentarios propios.
+ * @param deleteEnabled Permite tocar "Eliminar"; se desactiva mientras se retira otro comentario.
+ *
+ * Un comentario retirado que conserva respuestas se dibuja como marcador: sin autor, fecha ni acciones,
+ * pero con su sitio en el hilo para que las respuestas sigan conectadas a él.
  */
 @Composable
 fun ReplyItem(
@@ -68,7 +74,9 @@ fun ReplyItem(
     onLikeClick: () -> Unit = {},
     likeEnabled: Boolean = true,
     onReplyClick: () -> Unit = {},
-    replyEnabled: Boolean = true
+    replyEnabled: Boolean = true,
+    onDeleteClick: () -> Unit = {},
+    deleteEnabled: Boolean = true
 ) {
     val colors = LocalDevicersColors.current
 
@@ -93,6 +101,25 @@ fun ReplyItem(
         ) {
             // La sangría deja libre el espacio por el que bajan las líneas del hilo.
             Spacer(Modifier.width(ReplyThreadIndent * reply.depth))
+
+            if (reply.isDeleted) {
+                // El marcador usa el avatar genérico y no enlaza al perfil de quien lo escribió.
+                ProfileAvatar(
+                    avatarResId = R.drawable.no_pfp_icon,
+                    modifier = Modifier.size(ReplyAvatarSize)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.review_comment_deleted),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = colors.textSecondary,
+                    modifier = Modifier
+                        .weight(1f)
+                        .align(Alignment.CenterVertically)
+                )
+                return@Row
+            }
 
             ProfileAvatar(
                 onProfileClick = onProfileClick,
@@ -167,6 +194,18 @@ fun ReplyItem(
                             .clickable(enabled = replyEnabled, role = Role.Button, onClick = onReplyClick)
                             .padding(horizontal = 4.dp, vertical = 8.dp)
                     )
+                    if (reply.canDelete) {
+                        Text(
+                            text = stringResource(R.string.review_comment_delete_action),
+                            style = CardMetadataText,
+                            // Se distingue de "Responder" por ser una acción destructiva.
+                            color = colors.error,
+                            modifier = Modifier
+                                .clickable(enabled = deleteEnabled, role = Role.Button, onClick = onDeleteClick)
+                                .padding(horizontal = 4.dp, vertical = 8.dp)
+                                .testTag("comment_delete_${reply.id}")
+                        )
+                    }
                 }
             }
         }
@@ -187,6 +226,25 @@ fun ReplyItemPreview() {
             ),
             modifier = Modifier.padding(16.dp),
             passThroughLevels = setOf(0),
+            hasNestedReply = true,
+            bottomSpacing = 12.dp
+        )
+    }
+}
+
+/** Muestra una vista previa del marcador de un comentario eliminado que conserva respuestas. */
+@Composable
+@Preview(showBackground = true)
+fun ReplyItemDeletedPreview() {
+    DevicersAppTheme {
+        ReplyItem(
+            ReplyContent(
+                authorId = "reply_one",
+                timeAgoResId = R.string.review_reply_time,
+                textResId = R.string.review_reply_text_one,
+                isDeleted = true
+            ),
+            modifier = Modifier.padding(16.dp),
             hasNestedReply = true,
             bottomSpacing = 12.dp
         )

@@ -1,6 +1,5 @@
 package com.example.devicersapp.data.repository
 
-import java.time.Instant
 import com.example.devicersapp.data.datasource.*
 import com.example.devicersapp.ui.models.*
 
@@ -14,12 +13,12 @@ class NotificationRepository(
     private val reviews: ReviewRemoteDataSource,
     private val products: ProductRepository
 ) {
-    /** Compara solo la última fecha con la marca del perfil, sin cargar actores ni reseñas. */
-    suspend fun hasUnseenNotifications(user: UserInfo): Boolean {
-        val latest = source.getLatestNotification(user.id) ?: return false
-        val viewed = user.notificationsLastViewedAt?.let(Instant::parse)
-        return viewed == null || Instant.parse(latest.createdAt) > viewed
-    }
+    /**
+     * Cantidad de notificaciones llegadas desde la última visita a actividad, sin cargar actores ni
+     * reseñas. Sin visitas previas, todas cuentan como nuevas.
+     */
+    suspend fun countUnseenNotifications(user: UserInfo): Int =
+        source.countNotificationsSince(user.id, user.notificationsLastViewedAt)
 
     suspend fun markNotificationsViewed(userId: Int) = source.markNotificationsViewed(userId)
 

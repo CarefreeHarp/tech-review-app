@@ -39,6 +39,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
 
 /** Configura la pantalla para crear una reseña y observa su estado desde el ViewModel. */
 @Composable
@@ -70,6 +71,7 @@ fun CreateReviewView(
         onRetry = viewModel::loadProducts,
         onLoadMore = viewModel::loadMoreProducts,
         onRetryMore = viewModel::retryMoreProducts,
+        onRefresh = viewModel::onRefresh,
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -87,6 +89,7 @@ fun CreateReviewView(
  * @param onProductClick Acción solicitada al elegir un producto.
  * @param onRequestProductClick Acción solicitada cuando el producto no existe.
  * @param modifier Modificador aplicado al contenedor raíz de la pantalla.
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre el catálogo para recargarlo.
  */
 @Composable
 fun CreateReviewViewContent(
@@ -98,7 +101,8 @@ fun CreateReviewViewContent(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit = {},
     onRetryMore: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -193,83 +197,92 @@ fun CreateReviewViewContent(
                 color = colors.border
             )
 
-            LazyColumn(
-                modifier = Modifier.weight(1f)
+            // La búsqueda y los filtros quedan fijos; el gesto de recarga solo actúa sobre el catálogo.
+            DevicersPullToRefresh(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             ) {
-                item {
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-
-                if (state.filteredProducts.isEmpty() && !state.isLoadingMore) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize()
+                ) {
                     item {
-                        Text(
-                            text = stringResource(
-                                R.string.create_review_empty_results
-                            ).trim(),
-                            modifier = Modifier.padding(vertical = 16.dp),
-                            color = colors.textSecondary,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
-                        )
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
-                } else {
-                    itemsIndexed(
-                        items = state.filteredProducts,
-                        key = {
-                            _,
-                            product -> product.id }
-                    ) {
-                        index,
-                        product ->
 
-                        ProductReviewItem(
-                            product = product,
-                            enabled = state.checkingProductId == null,
-                            errorResId = state.reviewCheckErrorResId.takeIf {
-                                state.reviewCheckErrorProductId == product.id
-                            },
-                            onRateClick = {
-                                onProductClick(product)
-                            }
-                        )
-
-                        if (index < state.filteredProducts.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth(),
-                                thickness = 1.dp,
-                                color = colors.border
+                    if (state.filteredProducts.isEmpty() && !state.isLoadingMore) {
+                        item {
+                            Text(
+                                text = stringResource(
+                                    R.string.create_review_empty_results
+                                ).trim(),
+                                modifier = Modifier.padding(vertical = 16.dp),
+                                color = colors.textSecondary,
+                                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
                             )
                         }
-                    }
-                }
-
-                if (state.hasMoreProducts || state.isLoadingMore || state.loadMoreError != null) {
-                    item(key = "more_products") {
-                        if (state.hasMoreProducts && !state.isLoadingMore && state.loadMoreError == null) {
-                            LaunchedEffect(state.filteredProducts.size) { onLoadMore() }
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                            contentAlignment = Alignment.Center
+                    } else {
+                        itemsIndexed(
+                            items = state.filteredProducts,
+                            key = {
+                                _,
+                                product -> product.id }
                         ) {
-                            if (state.isLoadingMore) {
-                                CircularProgressIndicator(color = colors.primaryText)
-                            } else if (state.loadMoreError != null) {
-                                TextButton(onClick = onRetryMore) {
-                                    Text(text = stringResource(R.string.home_feed_retry))
+                            index,
+                            product ->
+
+                            ProductReviewItem(
+                                product = product,
+                                enabled = state.checkingProductId == null,
+                                errorResId = state.reviewCheckErrorResId.takeIf {
+                                    state.reviewCheckErrorProductId == product.id
+                                },
+                                onRateClick = {
+                                    onProductClick(product)
+                                }
+                            )
+
+                            if (index < state.filteredProducts.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    thickness = 1.dp,
+                                    color = colors.border
+                                )
+                            }
+                        }
+                    }
+
+                    if (state.hasMoreProducts || state.isLoadingMore || state.loadMoreError != null) {
+                        item(key = "more_products") {
+                            if (state.hasMoreProducts && !state.isLoadingMore && state.loadMoreError == null) {
+                                LaunchedEffect(state.filteredProducts.size) { onLoadMore() }
+                            }
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (state.isLoadingMore) {
+                                    CircularProgressIndicator(color = colors.primaryText)
+                                } else if (state.loadMoreError != null) {
+                                    TextButton(onClick = onRetryMore) {
+                                        Text(text = stringResource(R.string.home_feed_retry))
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                item {
-                    Spacer(modifier = Modifier.height(22.dp))
+                    item {
+                        Spacer(modifier = Modifier.height(22.dp))
 
-                    ProductMissingCard(
-                        onRequestClick = onRequestProductClick
-                    )
+                        ProductMissingCard(
+                            onRequestClick = onRequestProductClick
+                        )
 
-                    Spacer(modifier = Modifier.height(120.dp))
+                        Spacer(modifier = Modifier.height(120.dp))
+                    }
                 }
             }
         }

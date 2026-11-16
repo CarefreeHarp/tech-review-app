@@ -17,6 +17,8 @@ import com.example.devicersapp.ui.models.UserNoteInfo
 data class ChatsState(
     val chats: List<ChatSummary> = emptyList(),
     val isLoading: Boolean = true,
+    // Recarga pedida al deslizar: la lista actual sigue visible mientras se reabre la escucha.
+    val isRefreshing: Boolean = false,
     val ownNote: UserNoteInfo? = null,
     val ownProfileImageUrl: String? = null,
     val friendNotes: List<UserNoteInfo> = emptyList(),

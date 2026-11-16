@@ -1,6 +1,5 @@
 package com.example.devicersapp.ui.utils.navigation
 
-import androidx.compose.foundation.Image
 
 import androidx.compose.foundation.clickable
 import com.example.devicersapp.ui.utils.profile.asUserHandle
@@ -16,6 +15,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -361,7 +371,11 @@ fun AuthenticationTopBar(
     )
 }
 
-/** Muestra la barra superior de la actividad reciente y el avatar del usuario autenticado. */
+/**
+ * Muestra la barra superior de la actividad reciente y el avatar del usuario autenticado.
+ *
+ * @param onBackClick Acción solicitada al tocar la flecha para volver a la pantalla anterior (Inicio).
+ */
 @Composable
 fun ActivityTopBar(
     profileImageUrl: String? = null,
@@ -369,7 +383,8 @@ fun ActivityTopBar(
     isProfileVerified: Boolean = false,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    isProfileBirthday: Boolean = false
+    isProfileBirthday: Boolean = false,
+    onBackClick: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     Column(modifier = modifier.fillMaxWidth()) {
@@ -377,7 +392,8 @@ fun ActivityTopBar(
             modifier = Modifier
                 // Mantiene el título por debajo de la barra de estado en dispositivos con notch.
                 .statusBarsPadding()
-                .padding(horizontal = 20.dp)
+                // El inicio usa 12 dp como las demás barras con flecha: el área táctil ya aporta su margen.
+                .padding(start = 12.dp, end = 20.dp)
                 .padding(
                     top = 12.dp,
                     bottom = 20.dp
@@ -385,6 +401,15 @@ fun ActivityTopBar(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    painter = painterResource(R.drawable.back_icon),
+                    contentDescription = stringResource(R.string.top_bar_back),
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.size(6.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.activity_title),
@@ -488,56 +513,145 @@ private fun ReviewStepTopBarPreview() {
 }
 
 /**
- * Marca de Home y campana permanente; el indicador se superpone sin sustituir el icono base.
+ * Marca de Home y campana permanente; el número de notificaciones sin ver se superpone sin sustituir
+ * el icono base.
  *
+ * @param unseenNotificationCount Notificaciones llegadas desde la última visita a actividad; cero oculta el número.
  * @param holiday Festividad cuyo adorno se coloca sobre el logo, o `null` en un día normal.
  */
 @Composable
 fun HomeTopBar(
-    hasUnseenNotifications: Boolean,
+    unseenNotificationCount: Int,
     onNotificationsClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentWidthFraction: Float = 1f,
     holiday: Holiday? = null
 ) {
     val colors = LocalDevicersColors.current
+    // Ángulo de la campana; es estado de animación y vive solo mientras se dibuja el encabezado.
+    val bellRotation = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     Box(modifier.fillMaxWidth()) {
         AuthenticationTopBar(holiday = holiday)
         Box(
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(contentWidthFraction)
         ) {
             IconButton(
-                onClick = onNotificationsClick,
+                onClick = {
+                    // Un segundo toque durante el baile no repite la animación ni navega dos veces.
+                    if (bellRotation.isRunning) return@IconButton
+                    scope.launch {
+                        // Oscila de lado a lado perdiendo amplitud, como una campana que suena.
+                        BellSwingAngles.forEach { angle ->
+                            bellRotation.animateTo(angle, tween(durationMillis = 70))
+                        }
+                        bellRotation.animateTo(0f, tween(durationMillis = 70))
+                        // Se navega al terminar el baile para que se alcance a ver antes de cambiar de pantalla.
+                        onNotificationsClick()
+                    }
+                },
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = if (contentWidthFraction < 1f) 0.dp else 12.dp)
                     .then(Modifier.size(48.dp))
             ) {
-                Box(Modifier.size(28.dp)) {
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        // El pivote está arriba, donde cuelga una campana; el número se mueve con ella.
+                        .graphicsLayer {
+                            rotationZ = bellRotation.value
+                            transformOrigin = TransformOrigin(0.5f, 0.1f)
+                        }
+                ) {
                     Icon(
                         painterResource(R.drawable.notifications_icon),
-                        stringResource(R.string.chat_notifications),
+                        // El lector de pantalla anuncia la cantidad junto con la acción de la campana.
+                        if (unseenNotificationCount > 0) {
+                            stringResource(R.string.notifications_unseen_description, unseenNotificationCount)
+                        } else {
+                            stringResource(R.string.chat_notifications)
+                        },
                         tint = colors.textPrimary,
                         modifier = Modifier.size(26.dp)
                     )
-                    if (hasUnseenNotifications) Image(
-                        painterResource(R.drawable.new_notification),
-                        contentDescription = null,
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.primaryText),
-                        modifier = Modifier.align(Alignment.TopEnd).size(12.dp)
-                    )
+                    if (unseenNotificationCount > 0) {
+                        NotificationCountBadge(
+                            count = unseenNotificationCount,
+                            // Se desplaza hacia la esquina para no tapar el cuerpo de la campana.
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 6.dp, y = (-4).dp)
+                        )
+                    }
                 }
             }
     }
     }
 }
 
-/** Previsualiza la campana con su indicador sobrepuesto. */
+/** Ángulos sucesivos del baile de la campana, en grados, con amplitud decreciente. */
+private val BellSwingAngles = listOf(18f, -16f, 12f, -9f, 5f)
+
+/**
+ * Píldora con la cantidad de notificaciones sin ver. A partir de cien muestra "99+" para que el
+ * ancho no crezca sin límite; con uno o dos dígitos conserva forma circular.
+ *
+ * @param count Cantidad de notificaciones sin ver; debe ser mayor que cero.
+ * @param modifier Modificador aplicado a la píldora.
+ */
+@Composable
+fun NotificationCountBadge(
+    count: Int,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalDevicersColors.current
+    Box(
+        modifier = modifier
+            // El ancho mínimo igual al alto mantiene el círculo con un dígito y lo estira con más.
+            .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
+            .background(colors.selection, CircleShape)
+            .padding(horizontal = 4.dp)
+            // La campana ya anuncia la cantidad; el número no se lee dos veces.
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = if (count > 99) {
+                stringResource(R.string.notifications_unseen_overflow)
+            } else {
+                stringResource(R.string.notifications_unseen_count, count)
+            },
+            color = colors.textOnSelection,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+    }
+}
+
+/** Previsualiza la campana con tres notificaciones sin ver. */
 @Preview(showBackground = true)
 @Composable
 private fun HomeTopBarPreview() {
     DevicersAppTheme {
         HomeTopBar(
-            true,
+            3,
             {})
+    }
+}
+
+/** Previsualiza el número de notificaciones con uno, dos y más de dos dígitos. */
+@Preview(showBackground = true)
+@Composable
+private fun NotificationCountBadgePreview() {
+    DevicersAppTheme {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(8.dp)
+        ) {
+            NotificationCountBadge(count = 4)
+            NotificationCountBadge(count = 27)
+            NotificationCountBadge(count = 150)
+        }
     }
 }
 
@@ -547,7 +661,7 @@ private fun HomeTopBarPreview() {
 private fun HomeTopBarHolidayPreview() {
     DevicersAppTheme {
         HomeTopBar(
-            hasUnseenNotifications = false,
+            unseenNotificationCount = 0,
             onNotificationsClick = {},
             holiday = Holiday.CHRISTMAS
         )

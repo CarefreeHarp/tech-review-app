@@ -36,6 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import androidx.compose.ui.res.stringResource
+import com.example.devicersapp.ui.screens.review.components.DeleteCommentDialog
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
 import com.example.devicersapp.ui.screens.review.components.ReplyComposer
 import com.example.devicersapp.ui.screens.review.components.ReplyList
 import com.example.devicersapp.ui.screens.review.components.ReplyTargetBanner
@@ -79,6 +81,7 @@ fun ReviewView(
 
     ReviewViewContent(
         state = uiState,
+        onRefresh = viewModel::onRefresh,
         onShareDismiss = viewModel::closeReviewShare,
         onShareToChat = viewModel::shareReviewTo,
         onRetry = { viewModel.loadReview(reviewId) },
@@ -103,6 +106,9 @@ fun ReviewView(
         onViewAnswers = viewModel::onViewAnswers,
         onReplyClick = viewModel::onReplyToComment,
         onCancelReply = viewModel::onCancelReply,
+        onDeleteCommentClick = viewModel::onDeleteCommentClick,
+        onConfirmDeleteComment = viewModel::onConfirmDeleteComment,
+        onDismissDeleteComment = viewModel::onDismissDeleteComment,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
@@ -117,10 +123,15 @@ fun ReviewView(
  * @param onReplyClick Acción solicitada al elegir "Responder" en un comentario; recibe su ID.
  * @param onCancelReply Acción solicitada para dejar de responder al comentario elegido.
  * @param onModerateDeleteClick Acción solicitada cuando un administrador elimina una reseña ajena.
+ * @param onDeleteCommentClick Acción solicitada al tocar "Eliminar" en un comentario propio; recibe su ID.
+ * @param onConfirmDeleteComment Acción solicitada al confirmar la eliminación en el diálogo.
+ * @param onDismissDeleteComment Acción solicitada al cancelar la eliminación.
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre la reseña para recargarla.
  */
 @Composable
 fun ReviewViewContent(
     state: ReviewState,
+    onRefresh: () -> Unit = {},
     onShareDismiss: () -> Unit = {},
     onShareToChat: (String) -> Unit = {},
     onEditClick: (Int) -> Unit = {},
@@ -139,6 +150,9 @@ fun ReviewViewContent(
     onViewAnswers: (Int) -> Unit = {},
     onReplyClick: (Int) -> Unit = {},
     onCancelReply: () -> Unit = {},
+    onDeleteCommentClick: (Int) -> Unit = {},
+    onConfirmDeleteComment: () -> Unit = {},
+    onDismissDeleteComment: () -> Unit = {},
     modifier: Modifier = Modifier,
     onRetry: () -> Unit = {}
 ) {
@@ -147,6 +161,13 @@ fun ReviewViewContent(
         onShareDismiss,
         onShareToChat
     )
+    if (state.commentPendingDeletion != null) {
+        DeleteCommentDialog(
+            onConfirm = onConfirmDeleteComment,
+            onDismiss = onDismissDeleteComment,
+            inProgress = state.commentDeletionInProgress
+        )
+    }
     // Referencia al campo de texto, no estado de pantalla: permite enfocarlo al elegir "Responder".
     val replyFocusRequester = remember { FocusRequester() }
 
@@ -177,89 +198,98 @@ fun ReviewViewContent(
         val product = state.product ?: return@Box
         val review = state.review ?: return@Box
         Box(modifier = contentModifier.testTag("review_screen")) {
-            ReplyList(
-                onProfileClick = onAuthorClick,
-                replies = state.replies,
-                header = {
-                    item {
-                        Spacer(modifier = Modifier.height(22.dp))
-                        Spacer(modifier = Modifier.height(8.dp))
+            // El compositor queda fuera del gesto: solo la reseña y su hilo se deslizan para recargar.
+            DevicersPullToRefresh(
+                isRefreshing = state.refreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                ReplyList(
+                    onProfileClick = onAuthorClick,
+                    replies = state.replies,
+                    header = {
+                        item {
+                            Spacer(modifier = Modifier.height(22.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                        ReviewProductSummary(
-                            product = product,
-                            onClick = if (state.isLocal) null else ({ onProductClick(product.id ?: product.nameResId) })
-                        )
+                            ReviewProductSummary(
+                                product = product,
+                                onClick = if (state.isLocal) null else ({ onProductClick(product.id ?: product.nameResId) })
+                            )
 
-                        Spacer(modifier = Modifier.height(22.dp))
+                            Spacer(modifier = Modifier.height(22.dp))
 
-                        ReviewDetail(
-                            review = review,
-                            actions = {
-                                if ((state.canManage || state.canModerate) && !state.isLocal) {
-                                    ReviewActionsMenu(
-                                        expanded = state.actionsMenuExpanded,
-                                        enabled = !state.deletionRequested,
-                                        onExpandedChange = onActionsMenuChange,
-                                        onEdit = { onEditClick(review.id) },
-                                        // El administrador elimina en el sitio; el autor conserva su flujo desde el perfil.
-                                        onDelete = if (state.canManage) onDeleteClick else onModerateDeleteClick,
-                                        showEdit = state.canManage,
-                                        deleteLabelResId = if (state.canManage) {
-                                            R.string.review_action_delete
-                                        } else {
-                                            R.string.review_action_delete_admin
-                                        }
-                                    )
-                                }
-                            },
-                            onSendClick = if (state.isLocal) ({}) else onShareReview,
-                            onLikeClick = onLikeClick,
-                            // Las reseñas locales de ejemplo no tienen dislikes ni confiabilidad.
-                            dislikes = if (state.isLocal) null else state.dislikes,
-                            isDisliked = state.isDisliked,
-                            onDislikeClick = onDislikeClick,
-                            reliability = state.reliability,
-                            isSaved = state.isBookmarked,
-                            onSaveClick = onSaveClick, //Nuevo
-                            onProfileClick = onAuthorClick
-                        )
+                            ReviewDetail(
+                                review = review,
+                                actions = {
+                                    if ((state.canManage || state.canModerate) && !state.isLocal) {
+                                        ReviewActionsMenu(
+                                            expanded = state.actionsMenuExpanded,
+                                            enabled = !state.deletionRequested,
+                                            onExpandedChange = onActionsMenuChange,
+                                            onEdit = { onEditClick(review.id) },
+                                            // El administrador elimina en el sitio; el autor conserva su flujo desde el perfil.
+                                            onDelete = if (state.canManage) onDeleteClick else onModerateDeleteClick,
+                                            showEdit = state.canManage,
+                                            deleteLabelResId = if (state.canManage) {
+                                                R.string.review_action_delete
+                                            } else {
+                                                R.string.review_action_delete_admin
+                                            }
+                                        )
+                                    }
+                                },
+                                onSendClick = if (state.isLocal) ({}) else onShareReview,
+                                onLikeClick = onLikeClick,
+                                // Las reseñas locales de ejemplo no tienen dislikes ni confiabilidad.
+                                dislikes = if (state.isLocal) null else state.dislikes,
+                                isDisliked = state.isDisliked,
+                                onDislikeClick = onDislikeClick,
+                                reliability = state.reliability,
+                                isSaved = state.isBookmarked,
+                                onSaveClick = onSaveClick, //Nuevo
+                                onProfileClick = onAuthorClick
+                            )
 
-                        state.commentLikeError?.let { error ->
-                            Text(
-                                stringResource(error),
-                                color = LocalDevicersColors.current.textSecondary
+                            state.commentLikeError?.let { error ->
+                                Text(
+                                    stringResource(error),
+                                    color = LocalDevicersColors.current.textSecondary
+                                )
+                            }
+                            state.moderationError?.let { error ->
+                                Text(
+                                    stringResource(error),
+                                    color = LocalDevicersColors.current.error
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 1.dp,
+                                color = LocalDevicersColors.current.border
                             )
                         }
-                        state.moderationError?.let { error ->
-                            Text(
-                                stringResource(error),
-                                color = LocalDevicersColors.current.error
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(),
-                            thickness = 1.dp,
-                            color = LocalDevicersColors.current.border
-                        )
-                    }
-                },
-                onLikeClick = onCommentLikeClick,
-                pendingLikeIds = state.pendingCommentLikeIds,
-                expandedReplies = state.expandedReplies,
-                onViewAnswers = onViewAnswers,
-                onReplyClick = { commentId ->
-                    onReplyClick(commentId)
-                    // El campo recibe el foco para escribir la respuesta sin un toque adicional.
-                    replyFocusRequester.requestFocus()
-                },
-                replyEnabled = !state.replyInProgress,
-                modifier = Modifier
-                    .testTag("review_comments")
-                    .fillMaxSize()
-                    .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
-            )
+                    },
+                    onLikeClick = onCommentLikeClick,
+                    pendingLikeIds = state.pendingCommentLikeIds,
+                    expandedReplies = state.expandedReplies,
+                    onViewAnswers = onViewAnswers,
+                    onReplyClick = { commentId ->
+                        onReplyClick(commentId)
+                        // El campo recibe el foco para escribir la respuesta sin un toque adicional.
+                        replyFocusRequester.requestFocus()
+                    },
+                    replyEnabled = !state.replyInProgress,
+                    onDeleteClick = onDeleteCommentClick,
+                    deleteEnabled = !state.commentDeletionInProgress,
+                    modifier = Modifier
+                        .testTag("review_comments")
+                        .fillMaxSize()
+                        .padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp)
+                )
+            }
 
             Column(
                 modifier = Modifier
@@ -267,7 +297,7 @@ fun ReviewViewContent(
                     .align(Alignment.BottomCenter)
             ) {
                 // El aviso va junto al compositor para que se vea aunque el hilo esté desplazado.
-                state.replyError?.let { error ->
+                (state.replyError ?: state.commentDeleteError ?: state.refreshError)?.let { error ->
                     Text(
                         text = stringResource(error),
                         style = MaterialTheme.typography.bodySmall,

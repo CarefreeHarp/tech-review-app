@@ -19,6 +19,8 @@ data class ActivityState(
     val isCurrentProfileBirthday: Boolean = false,
     val productNames: Map<Int, String> = emptyMap(),
     val loading: Boolean = false,
+    // Recarga pedida al deslizar: la lista actual sigue visible hasta que llega la nueva.
+    val refreshing: Boolean = false,
     val error: Int? = null,
     val followedUserIds: Set<Int> = emptySet(),
     val followsInProgress: Set<Int> = emptySet(),
