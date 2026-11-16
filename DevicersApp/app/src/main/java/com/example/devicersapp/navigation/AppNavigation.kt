@@ -123,7 +123,14 @@ sealed class AppDestination(val route: String) {
     }
     data object SearchProfile : AppDestination("search-profile")
     data object FoundProducts : AppDestination("found-products") {
-
+        val routeWithArguments =
+            "$route?searchText={searchText}" +
+                    "&productName={productName}" +
+                    "&category={category}" +
+                    "&minimumRating={minimumRating}" +
+                    "&sortBy={sortBy}" +
+                    "&launchDate={launchDate}" +
+                    "&dateComparison={dateComparison}"
         fun createRoute(
             searchText: String,
             productName: String,
@@ -654,14 +661,7 @@ fun AppNavigation(
                 )
             }
             composable(
-                route = "${AppDestination.FoundProducts.route}" +
-                    "?searchText={searchText}" +
-                    "&productName={productName}" +
-                    "&category={category}" +
-                    "&minimumRating={minimumRating}" +
-                    "&sortBy={sortBy}" +
-                    "&launchDate={launchDate}" +
-                    "&dateComparison={dateComparison}",
+                route = AppDestination.FoundProducts.routeWithArguments,
 
                 arguments = listOf(
                     navArgument("searchText") {
@@ -680,17 +680,14 @@ fun AppNavigation(
                         type = NavType.StringType
                         defaultValue = ""
                     },
-
                     navArgument("category") {
                         type = NavType.StringType
                         defaultValue = "all"
                     },
-
                     navArgument("minimumRating") {
                         type = NavType.FloatType
                         defaultValue = 0f
                     },
-
                     navArgument("sortBy") {
                         type = NavType.StringType
                         defaultValue = "recent"
