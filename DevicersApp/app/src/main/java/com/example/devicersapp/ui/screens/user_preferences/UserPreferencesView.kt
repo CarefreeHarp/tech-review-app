@@ -156,15 +156,6 @@ fun UserPreferencesViewContent(
                 }
             }
 
-
-            Text(
-                text = "Funcionalidad en desarrollo: las cuentas privadas " +
-                        "requieren aprobación para nuevos seguidores. " +
-                        "Las restricciones de acceso todavía no están " +
-                        "completamente implementadas.",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary
-            )
         }
     }
 }
@@ -196,7 +187,7 @@ private fun PreferenceSwitch(
 
             Text(
                 text = description,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
         }

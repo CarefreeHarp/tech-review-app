@@ -193,6 +193,7 @@ fun ProfileViewContent(
                     Spacer(modifier = Modifier.height(16.dp))
                     ReliabilityMeter(
                         reliability = state.reliability,
+                        modifier = Modifier.padding(horizontal = state.actionHorizontalPadding),
                         isVerified = profile.isVerified,
                         isAdmin = profile.isAdmin,
                         expanded = state.reliabilityExpanded,

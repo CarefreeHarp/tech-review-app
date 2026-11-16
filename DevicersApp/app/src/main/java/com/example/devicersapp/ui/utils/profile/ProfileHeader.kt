@@ -8,6 +8,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,7 +48,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
  * @param showDisplayName Indica si debe mostrarse el nombre debajo de la foto.
  * @param showStats Indica si se muestran las métricas de reseñas, seguidores y seguidos.
  * @param showAction Indica si se muestra el botón de acción principal.
- * @param actionHorizontalPadding Margen interno exclusivo del botón, sin afectar identidad ni métricas.
+ * @param actionHorizontalPadding Margen lateral de la biografía y las acciones, sin afectar identidad ni métricas.
  * @param actionIsSecondary Muestra la acción en gris cuando representa un seguimiento existente.
  * @param showBiography Indica si se muestra la biografía del perfil.
  * @param onActionClick Acción solicitada al pulsar el botón principal.
@@ -138,7 +139,10 @@ fun ProfileHeader(
             Spacer(modifier = Modifier.height(if (showStats) 18.dp else 22.dp))
             Text(
                 text = profile.biography ?: stringResource(profile.biographyResId),
-                modifier = Modifier.fillMaxWidth().testTag("profile_biography"),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = actionHorizontalPadding)
+                    .testTag("profile_biography"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -168,7 +172,13 @@ fun ProfileHeader(
             }
         }
 
-        additionalAction()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = actionHorizontalPadding)
+        ) {
+            additionalAction()
+        }
 
 
     }
