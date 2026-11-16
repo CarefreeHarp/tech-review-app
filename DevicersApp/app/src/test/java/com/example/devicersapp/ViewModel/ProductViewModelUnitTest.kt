@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.product
 
 import com.example.devicersapp.R
+import com.example.devicersapp.data.ai.ProductChatRepository
 import com.example.devicersapp.data.ai.ReviewSummaryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
@@ -43,12 +44,16 @@ class ProductViewModelUnitTest {
 
         val summaries = mockk<ReviewSummaryRepository>()
         every { summaries.isAvailable } returns false
+        val chat = mockk<ProductChatRepository>()
+        every { chat.isAvailable } returns false
 
         viewModel = ProductViewModel(
             productRepository,
             reviewRepository,
             userRepository,
-            summaries
+            summaries,
+            chat,
+            mockk()
         )
     }
 

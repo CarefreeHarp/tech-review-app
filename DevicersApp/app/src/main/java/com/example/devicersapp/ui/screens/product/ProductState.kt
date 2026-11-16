@@ -1,7 +1,9 @@
 package com.example.devicersapp.ui.screens.product
 
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.data.ai.ProductChatMessage
 import com.example.devicersapp.data.ai.ReviewSummary
+import com.example.devicersapp.ui.models.ArticleStoreInfo
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.models.ReviewInfo
 
@@ -15,6 +17,15 @@ data class ProductState(
     val isSummaryLoading: Boolean = false,
     val reviewSummary: ReviewSummary? = null,
     val summaryFailed: Boolean = false,
+    // Chat con IA sobre las reseñas del producto.
+    val isChatAvailable: Boolean = false,
+    val isChatOpen: Boolean = false,
+    val chatMessages: List<ProductChatMessage> = emptyList(),
+    val chatDraft: String = "",
+    val isChatLoading: Boolean = false,
+    @param:androidx.annotation.StringRes val chatErrorResId: Int? = null,
+    // Tiendas del producto con sus enlaces; el chat las muestra cuando la persona quiere comprarlo.
+    val stores: List<ArticleStoreInfo> = emptyList(),
     val product: ProductInfo? = null,
     val reviews: List<ReviewInfo> = emptyList(),
     val isLoading: Boolean = false,
