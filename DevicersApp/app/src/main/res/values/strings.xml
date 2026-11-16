@@ -1152,4 +1152,13 @@
     <string name="activity_badge_follow_request">Solicitud de seguimiento</string>
     <string name="activity_action_request_accepted">Aceptó tu solicitud de seguimiento</string>
     <string name="activity_badge_request_accepted">Solicitud de seguimiento aceptada</string>
+
+    <!-- PREFERENCIAS DE USUARIO -->
+    <string name="user_preferences_privacy_section">Privacidad</string>
+    <string name="user_preferences_private_account">Cuenta privada</string>
+    <string name="user_preferences_private_account_description">Las personas deberán enviarte una solicitud para seguirte.</string>
+    <string name="user_preferences_hide_like_counts">Ocultar cantidad de likes</string>
+    <string name="user_preferences_hide_like_counts_description">Otras personas podrán dar like a tus reseñas, pero no verán el contador.</string>
+    <string name="user_preferences_retry">Reintentar</string>
+
 </resources>
