@@ -15,8 +15,8 @@
     <string name="review_location_approximate">La ubicación puede ser aproximada</string>
     <string name="review_location_unavailable">No se pudo obtener la ubicación. Inténtalo de nuevo o desactiva la opción para publicar sin ella.</string>
 
-    <string name="facebook_app_id">1473932552462020</string>
-    <string name="fb_login_protocol_scheme">fb1473932552462020</string>
+    <string name="facebook_app_id" translatable="false">1473932552462020</string>
+    <string name="fb_login_protocol_scheme" translatable="false">fb1473932552462020</string>
 
     <!-- APP -->
     <string name="app_name">Devicers</string>
@@ -540,6 +540,7 @@
     <string name="assistant_thinking">Buscando en el catálogo…</string>
     <string name="assistant_error">No se pudo responder. Intenta de nuevo.</string>
     <string name="assistant_photo_error">No se pudo leer la foto. Prueba con otra.</string>
+    <string name="assistant_camera_error">No se pudo abrir la cámara. Prueba elegir una foto de la galería.</string>
     <string name="assistant_catalog_error">No se pudo cargar el catálogo. Toca para reintentar.</string>
     <string name="product_save">Guardar producto</string>
 
@@ -1168,4 +1169,19 @@
     <string name="superlike_give">Dar DiviciS</string>
     <string name="superlike_close">Cerrar</string>
     <string name="activity_superlike_purchase">Has recargado DiviciS en tu cuenta, ¡disfrútalos!</string>
+
+    <!-- PREFERENCIAS DE USUARIO -->
+    <string name="user_preferences_privacy_section">Privacidad</string>
+    <string name="user_preferences_private_account">Cuenta privada</string>
+    <string name="user_preferences_private_account_description">Las personas deberán enviarte una solicitud para seguirte.</string>
+    <string name="user_preferences_hide_like_counts">Ocultar cantidad de likes</string>
+    <string name="user_preferences_hide_like_counts_description">Otras personas podrán dar like a tus reseñas, pero no verán el contador.</string>
+    <string name="user_preferences_retry">Reintentar</string>
+    <string name="user_preferences_language">Idioma</string>
+    <string name="language_system">Predeterminado del dispositivo</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">Inglés</string>
+    <string name="language_french">Francés</string>
+    <string name="language_chinese">Chino</string>
+
 </resources>

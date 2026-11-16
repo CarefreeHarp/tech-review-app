@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SwitchDefaults
 import com.example.devicersapp.ui.models.UserPreferences
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.user_preferences.components.LanguageSelector
 
 
 /** Observa la presentación independiente de preferencias dentro del contenedor estándar. */
@@ -75,7 +76,6 @@ fun UserPreferencesView(
 }
 
 /** Muestra el mensaje provisional del contenido, sin preferencias o datos de usuario. */
-
 @Composable
 fun UserPreferencesViewContent(
     state: UserPreferencesState,
@@ -107,20 +107,19 @@ fun UserPreferencesViewContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Privacidad",
+                text = stringResource(R.string.user_preferences_privacy_section),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary
             )
-
             if (state.isLoading) {
                 CircularProgressIndicator()
             } else {
 
                 PreferenceSwitch(
-                    title = "Cuenta privada",
-                    description =
-                        "Las personas deberán enviarte una " +
-                                "solicitud para seguirte.",
+                    title = stringResource(R.string.user_preferences_private_account),
+                    description = stringResource(
+                        R.string.user_preferences_private_account_description
+                    ),
                     checked = state.preferences.isPrivateAccount,
                     enabled = !state.isSaving &&
                             state.errorMessage == null,
@@ -128,10 +127,10 @@ fun UserPreferencesViewContent(
                 )
 
                 PreferenceSwitch(
-                    title = "Ocultar cantidad de likes",
-                    description =
-                        "Otras personas podrán dar like a tus " +
-                                "reseñas, pero no verán el contador.",
+                    title = stringResource(R.string.user_preferences_hide_like_counts),
+                    description = stringResource(
+                        R.string.user_preferences_hide_like_counts_description
+                    ),
                     checked = state.preferences.hideLikeCounts,
                     enabled = !state.isSaving &&
                             state.errorMessage == null,
@@ -152,10 +151,11 @@ fun UserPreferencesViewContent(
                 )
 
                 TextButton(onClick = onRetry) {
-                    Text("Reintentar")
+                    Text(stringResource(R.string.user_preferences_retry))
                 }
             }
-
+            // Nueva sección de idioma
+            LanguageSelector()
         }
     }
 }

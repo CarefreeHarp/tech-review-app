@@ -66,11 +66,13 @@ class AssistantImageReader @Inject constructor(
 
     /**
      * Crea el archivo donde la cámara guardará la nueva foto y devuelve su dirección compartible.
-     * Antes borra las fotos anteriores: solo se necesitan mientras se envían.
+     * Antes borra solo las fotos de más de un día, para que la carpeta no crezca sin límite.
      */
     fun createCameraPhotoUri(): String {
         val folder = File(context.cacheDir, CAMERA_FOLDER).apply { mkdirs() }
-        folder.listFiles()?.forEach { it.delete() }
+        // Las fotos recientes pueden seguir en el editor (si se cancela la cámara) o en mensajes del chat.
+        val oldestKept = System.currentTimeMillis() - MAX_PHOTO_AGE_MILLIS
+        folder.listFiles()?.filter { it.lastModified() < oldestKept }?.forEach { it.delete() }
         val file = File(folder, "photo_${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file).toString()
     }
@@ -79,5 +81,6 @@ class AssistantImageReader @Inject constructor(
         const val CAMERA_FOLDER = "assistant_photos"
         const val MAX_SIDE = 1024
         const val JPEG_QUALITY = 80
+        const val MAX_PHOTO_AGE_MILLIS = 24 * 60 * 60 * 1000L
     }
 }

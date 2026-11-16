@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -32,9 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -43,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.assistant.components.AssistantCenteredMessage
 import com.example.devicersapp.ui.screens.assistant.components.AssistantMessageBubble
 import com.example.devicersapp.ui.screens.assistant.components.AssistantPhotoOptions
 import com.example.devicersapp.ui.screens.assistant.components.AssistantThinking
@@ -51,57 +47,52 @@ import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 
-/** Conecta el asistente con su ViewModel y con el selector de fotos del sistema. */
+/**
+ * Conecta el asistente con su ViewModel y con el selector de fotos y la cámara del sistema.
+ * Solo registra esos dos lanzadores; el estado de la foto y del panel vive en el ViewModel.
+ */
 @Composable
 fun AssistantView(
     viewModel: AssistantViewModel,
     onBack: () -> Unit,
     onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         viewModel.onPhotoSelected(it?.toString())
     }
-    // La cámara guarda la foto en el archivo preparado; solo se usa si la persona la confirmó.
-    var cameraPhotoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    // El ViewModel recuerda en qué archivo escribe la cámara y solo lo usa si la persona confirmó la foto.
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
-        if (saved) viewModel.onPhotoSelected(cameraPhotoUri)
+        viewModel.onCameraResult(saved)
     }
-    var showPhotoOptions by rememberSaveable { mutableStateOf(false) }
-    if (showPhotoOptions) AssistantPhotoOptions(
-        onDismiss = { showPhotoOptions = false },
-        onTakePhoto = {
-            showPhotoOptions = false
-            viewModel.createCameraPhotoUri()?.let { uri ->
-                cameraPhotoUri = uri
-                // Si el celular no tiene app de cámara, no se abre nada en lugar de cerrar la app.
-                runCatching { camera.launch(Uri.parse(uri)) }
-            }
-        },
-        onPickFromGallery = {
-            showPhotoOptions = false
-            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
-    )
     AssistantViewContent(
         state = state,
         onBack = onBack,
         onTextChange = viewModel::onTextChange,
-        onSelectPhoto = { showPhotoOptions = true },
+        onSelectPhoto = viewModel::onSelectPhoto,
+        onDismissPhotoOptions = viewModel::onDismissPhotoOptions,
+        onTakePhoto = {
+            viewModel.onTakePhoto()?.let { uri ->
+                // Si el celular no tiene app de cámara, se avisa en lugar de cerrar la app.
+                runCatching { camera.launch(Uri.parse(uri)) }.onFailure { viewModel.onCameraUnavailable() }
+            }
+        },
+        onPickFromGallery = {
+            viewModel.onDismissPhotoOptions()
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
         onRemovePhoto = { viewModel.onPhotoSelected(null) },
         onSend = viewModel::send,
         onRetryCatalog = viewModel::loadCatalog,
         onProductClick = onProductClick,
-        onReviewClick = onReviewClick,
         modifier = modifier
     )
 }
 
 /**
- * Chat con el asistente: encabezado, mensajes con los productos recomendados y el mismo editor de
- * los chats, que ya permite adjuntar una foto.
+ * Chat con el asistente: encabezado, mensajes con los productos recomendados, el mismo editor de
+ * los chats y el panel para elegir la foto.
  */
 @Composable
 fun AssistantViewContent(
@@ -109,11 +100,13 @@ fun AssistantViewContent(
     onBack: () -> Unit,
     onTextChange: (String) -> Unit,
     onSelectPhoto: () -> Unit,
+    onDismissPhotoOptions: () -> Unit,
+    onTakePhoto: () -> Unit,
+    onPickFromGallery: () -> Unit,
     onRemovePhoto: () -> Unit,
     onSend: (String?) -> Unit,
     onRetryCatalog: () -> Unit,
     onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
@@ -123,6 +116,11 @@ fun AssistantViewContent(
         val last = listState.layoutInfo.totalItemsCount - 1
         if (last >= 0) listState.animateScrollToItem(last)
     }
+    if (state.showPhotoOptions) AssistantPhotoOptions(
+        onDismiss = onDismissPhotoOptions,
+        onTakePhoto = onTakePhoto,
+        onPickFromGallery = onPickFromGallery
+    )
     Scaffold(
         modifier = modifier.fillMaxSize().testTag("assistant_screen").imePadding(),
         containerColor = colors.background,
@@ -168,7 +166,7 @@ fun AssistantViewContent(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                !state.isAvailable -> CenteredMessage(stringResource(R.string.product_ai_summary_missing_api_key))
+                !state.isAvailable -> AssistantCenteredMessage(stringResource(R.string.product_ai_summary_missing_api_key))
                 state.isCatalogLoading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                     color = colors.primaryText
@@ -225,13 +223,6 @@ fun AssistantViewContent(
     }
 }
 
-@Composable
-private fun CenteredMessage(text: String) {
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = LocalDevicersColors.current.textSecondary, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
 /** Vista previa del asistente con la conversación vacía. */
 @Composable
 @Preview(showBackground = true)
@@ -242,11 +233,13 @@ fun AssistantViewContentPreview() {
             onBack = {},
             onTextChange = {},
             onSelectPhoto = {},
+            onDismissPhotoOptions = {},
+            onTakePhoto = {},
+            onPickFromGallery = {},
             onRemovePhoto = {},
             onSend = {},
             onRetryCatalog = {},
-            onProductClick = {},
-            onReviewClick = {}
+            onProductClick = {}
         )
     }
 }

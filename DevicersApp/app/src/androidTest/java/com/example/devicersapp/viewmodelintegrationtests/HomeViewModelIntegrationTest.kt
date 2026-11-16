@@ -8,6 +8,7 @@ import com.example.devicersapp.data.repository.ReviewBookmarkRepository
 import com.example.devicersapp.data.repository.ReviewDislikeRepository
 import com.example.devicersapp.data.repository.ReviewLikeRepository
 import com.example.devicersapp.data.repository.ReviewRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.screens.home.HomeViewModel
 import com.google.common.truth.Truth.assertThat
@@ -39,6 +40,7 @@ class HomeViewModelIntegrationTest {
     @Inject lateinit var chatRepository: ChatRepository
     @Inject lateinit var followRepository: FollowRepository
     @Inject lateinit var celebrationRepository: CelebrationRepository
+    @Inject lateinit var userPreferencesRepository: UserPreferencesRepository
 
     private val scenario = ViewModelTestScenario()
     private lateinit var viewModel: HomeViewModel
@@ -56,7 +58,8 @@ class HomeViewModelIntegrationTest {
             notifications = notificationRepository,
             chats = chatRepository,
             follows = followRepository,
-            celebrations = celebrationRepository
+            celebrations = celebrationRepository,
+            userPreferences = userPreferencesRepository
         )
     }
 

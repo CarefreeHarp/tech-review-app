@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discovery_activity_liked_comment">赞了你的评论</string>
+    <string name="discovery_activity_commented">评论了你的评测</string>
+    <string name="discovery_activity_empty">你还没有任何动态。</string>
+    <string name="discovery_activity_loading">正在加载动态…</string>
+    <string name="discovery_retry">重试</string>
+    <string name="discovery_request_sending">正在发送…</string>
+    <string name="discovery_request_sent">请求已发送。</string>
+</resources>

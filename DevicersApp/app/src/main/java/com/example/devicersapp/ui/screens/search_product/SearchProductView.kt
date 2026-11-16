@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
-import com.example.devicersapp.ui.screens.assistant.components.AssistantButton
+import com.example.devicersapp.ui.screens.search_product.components.AssistantButton
 import com.example.devicersapp.ui.screens.search_product.components.SearchProductFilterPanel
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors

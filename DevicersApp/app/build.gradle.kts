@@ -151,4 +151,6 @@ dependencies {
     testImplementation(libs.truth)
     // Para iconos graficos de compose
     implementation(libs.androidx.compose.material.icons.extended)
+    // Para traducciones
+    implementation("androidx.appcompat:appcompat:1.8.0")
 }

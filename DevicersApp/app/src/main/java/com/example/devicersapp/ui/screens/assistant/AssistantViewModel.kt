@@ -1,6 +1,7 @@
 package com.example.devicersapp.ui.screens.assistant
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.devicersapp.R
@@ -11,9 +12,7 @@ import com.example.devicersapp.data.ai.ProductAssistantRepository
 import com.example.devicersapp.data.repository.CategoryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
-import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.ui.models.ProductInfo
-import com.example.devicersapp.ui.models.ReviewInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -33,15 +32,15 @@ class AssistantViewModel @Inject constructor(
     private val products: ProductRepository,
     private val categories: CategoryRepository,
     private val reviews: ReviewRepository,
-    private val users: UserRepository,
     private val assistant: ProductAssistantRepository,
     private val moderation: ContentModerationRepository,
-    private val images: AssistantImageReader
+    private val images: AssistantImageReader,
+    // Guarda la foto pendiente de la cámara aunque Android cierre la app mientras la cámara está abierta.
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AssistantState(isAvailable = assistant.isAvailable))
     val uiState: StateFlow<AssistantState> = _uiState.asStateFlow()
     private var catalog: List<ProductInfo> = emptyList()
-    private var reviewsByProduct: Map<Int, List<ReviewInfo>> = emptyMap()
 
     init {
         loadCatalog()
@@ -53,7 +52,7 @@ class AssistantViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val categoryNames = categories.getCategories().associate { it.id to it.name }
-                reviewsByProduct = reviews.getReviews().getOrThrow().filter { it.isActive }.groupBy { it.articleId }
+                val reviewsByProduct = reviews.getReviews().getOrThrow().filter { it.isActive }.groupBy { it.articleId }
                 catalog = products.getProducts().getOrThrow().map { product ->
                     product.copy(
                         reviews = reviewsByProduct[product.id].orEmpty(),
@@ -88,12 +87,41 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
-    /** Prepara el archivo para una foto nueva; si no se puede crear, muestra el error y devuelve null. */
-    fun createCameraPhotoUri(): String? = try {
-        images.createCameraPhotoUri()
-    } catch (e: Exception) {
-        _uiState.update { it.copy(errorResId = R.string.assistant_photo_error) }
-        null
+    /** Abre el panel para elegir entre la cámara y la galería. */
+    fun onSelectPhoto() {
+        if (_uiState.value.isSending) return
+        _uiState.update { it.copy(showPhotoOptions = true) }
+    }
+
+    /** Cierra el panel de opciones de foto; también se usa antes de abrir la galería. */
+    fun onDismissPhotoOptions() {
+        _uiState.update { it.copy(showPhotoOptions = false) }
+    }
+
+    /**
+     * Cierra el panel y prepara el archivo donde la cámara guardará la foto. Devuelve su dirección
+     * para abrir la cámara o null si no se pudo crear, en cuyo caso muestra el error.
+     */
+    fun onTakePhoto(): String? {
+        _uiState.update { it.copy(showPhotoOptions = false) }
+        return try {
+            images.createCameraPhotoUri().also { savedState[CAMERA_PHOTO_URI] = it }
+        } catch (e: Exception) {
+            _uiState.update { it.copy(errorResId = R.string.assistant_photo_error) }
+            null
+        }
+    }
+
+    /** Usa la foto de la cámara solo si la persona la confirmó; si canceló, se conserva la anterior. */
+    fun onCameraResult(saved: Boolean) {
+        val uri = savedState.remove<String>(CAMERA_PHOTO_URI)
+        if (saved && uri != null) onPhotoSelected(uri)
+    }
+
+    /** Avisa que el celular no pudo abrir la cámara del sistema. */
+    fun onCameraUnavailable() {
+        savedState.remove<String>(CAMERA_PHOTO_URI)
+        _uiState.update { it.copy(errorResId = R.string.assistant_camera_error) }
     }
 
     fun onPhotoSelected(uri: String?) {
@@ -141,11 +169,9 @@ class AssistantViewModel @Inject constructor(
                 question = question,
                 image = image
             ).onSuccess { answer ->
-                val featured = featuredReviewsFor(answer.productIds)
                 _uiState.update {
                     it.copy(
                         messages = it.messages + answer,
-                        featuredReviews = it.featuredReviews + featured,
                         isSending = false
                     )
                 }
@@ -166,26 +192,8 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
-    /** Elige la reseña mejor valorada de cada producto y le agrega su autor; si falla, no muestra ninguna. */
-    private suspend fun featuredReviewsFor(productIds: List<Int>): Map<Int, ReviewInfo> {
-        val best = productIds.mapNotNull { id ->
-            reviewsByProduct[id]
-                ?.sortedWith(compareByDescending<ReviewInfo> { it.rating }.thenByDescending { it.likes ?: 0 })
-                ?.firstOrNull()
-                ?.let { id to it }
-        }.toMap()
-        if (best.isEmpty()) return emptyMap()
-        return try {
-            val authors = users.getByIds(best.values.mapNotNull { it.userId }.toSet())
-            best.mapValues { (_, review) -> review.copy(user = authors[review.userId]) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            emptyMap()
-        }
-    }
-
     private companion object {
         const val TAG = "ProductAssistant"
+        const val CAMERA_PHOTO_URI = "camera_photo_uri"
     }
 }

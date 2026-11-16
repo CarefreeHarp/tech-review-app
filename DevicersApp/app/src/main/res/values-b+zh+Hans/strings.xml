@@ -1,0 +1,1022 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="delete_account_error">无法请求注销账号，请重试。</string>
+    <string name="delete_account_title">注销账号</string>
+    <string name="delete_account_confirmation">确定要注销你的账号吗？此操作无法撤销。</string>
+    <string name="delete_account_confirm">确认注销</string>
+    <string name="chat_deleted_user">已注销用户</string>
+    <string name="anonymous_author">匿名用户</string>
+    <string name="map_title">地图</string>
+    <string name="map_center">定位到中心</string>
+    <string name="map_loading">正在加载评测…</string>
+    <string name="map_load_error">无法加载评测。</string>
+    <string name="map_provider_error">无法加载地图，请重新进入页面重试。</string>
+    <string name="map_empty">过去 24 小时内暂无带位置的评测。</string>
+    <string name="review_share_location">分享评测位置</string>
+    <string name="review_location_approximate">位置可能为大致位置</string>
+    <string name="review_location_unavailable">无法获取位置。请重试，或关闭此选项以不带位置发布。</string>
+
+    <!-- APP -->
+    <string name="app_name">Devicers</string>
+    <string name="devicers_logo_description">Devicers 徽标</string>
+
+    <!-- LOGIN -->
+    <string name="sign_in">登录</string>
+    <string name="create_account">注册账号</string>
+    <string name="create_account_title">创建你的账号</string>
+
+    <string name="email">电子邮箱</string>
+    <string name="email_placeholder">you@email.com</string>
+
+    <string name="password">密码</string>
+    <string name="password_placeholder">◉◉◉◉</string>
+    <string name="password_mask_character">◉</string>
+    <string name="confirm_password">确认密码</string>
+
+    <string name="forgot_password">忘记密码？</string>
+    <string name="continue_with">或通过以下方式继续</string>
+
+    <string name="no_account">初次使用 Devicers？</string>
+    <string name="already_have_account">已有账号？</string>
+
+    <string name="social_google">Google</string>
+    <string name="social_facebook">Facebook</string>
+    <string name="social_github">GitHub</string>
+
+    <string name="google_sign_in">使用 Google 登录</string>
+    <string name="facebook_sign_in">使用 Facebook 登录</string>
+    <string name="github_sign_in">使用 GitHub 登录</string>
+
+    <string name="sign_in_title">欢迎回来</string>
+    <string name="sign_in_description">探索科技设备，浏览来自社区的真实评测。</string>
+
+    <string name="create_account_description">打造可信赖的科技主页，保存你的每一篇评测。</string>
+
+    <string name="username">用户名</string>
+    <string name="username_placeholder">@用户名</string>
+
+    <string name="show_password">显示密码</string>
+    <string name="hide_password">隐藏密码</string>
+
+    <!-- VALIDATIONS -->
+    <string name="register_validation_email">请输入有效的电子邮箱地址。</string>
+
+    <string name="register_validation_password">密码长度至少为 6 位，且必须包含至少 3 个数字。</string>
+
+    <string name="register_validation_confirmation">两次输入的密码必须一致。</string>
+
+    <!-- BIRTH DATE -->
+    <string name="birth_date">出生日期（可选）</string>
+    <string name="birth_date_placeholder">DD / MM / YYYY</string>
+    <string name="birth_date_incomplete">出生日期不完整：请按 DD / MM / YYYY 格式输入日、月、年。</string>
+    <string name="birth_date_invalid_month">出生月份必须在 01 到 12 之间。</string>
+    <string name="birth_date_invalid_day" tools:ignore="PluralsCandidate">出生日期必须在 01 到 %1$d 之间，因为该月份共有 %1$d 天。</string>
+    <string name="birth_date_not_leap_year">%1$d 年不是闰年：该年 2 月只有 28 天。</string>
+    <string name="birth_date_future">出生日期不能晚于今天。</string>
+    <string name="birth_date_too_old" tools:ignore="PluralsCandidate">请检查出生年份：该日期显示年龄超过 %1$d 岁。</string>
+    <string name="birth_date_too_young" tools:ignore="PluralsCandidate">你必须年满 %1$d 岁才能使用 Devicers。</string>
+
+    <!-- BIRTHDAY -->
+    <string name="birthday_greeting_title">生日快乐，@%1$s！</string>
+    <string name="birthday_greeting_message">Devicers 全体团队祝你度过美好的一天，祝你玩得开心！</string>
+    <string name="birthday_greeting_dismiss">谢谢！</string>
+    <string name="birthday_cake_description">生日蛋糕</string>
+
+    <!-- HOLIDAYS -->
+    <string name="holiday_christmas_greeting">圣诞快乐！</string>
+    <string name="holiday_new_year_greeting">新年快乐！</string>
+    <string name="holiday_halloween_greeting">万圣节快乐！</string>
+    <string name="holiday_love_friendship_greeting">爱与友谊日快乐！</string>
+    <string name="holiday_christmas_name">圣诞节</string>
+    <string name="holiday_new_year_name">新年</string>
+    <string name="holiday_halloween_name">万圣节</string>
+    <string name="holiday_love_friendship_name">爱与友谊日</string>
+
+    <!-- CELEBRATION PREVIEW (ADMIN) -->
+    <string name="admin_celebration_preview">节日与生日效果预览</string>
+    <string name="admin_celebration_preview_status">当前：%1$s</string>
+    <string name="admin_celebration_preview_status_birthday">当前：%1$s · 模拟生日</string>
+    <string name="admin_celebration_preview_automatic">按实际日期显示</string>
+    <string name="admin_celebration_preview_birthday">模拟我的生日</string>
+    <string name="admin_celebration_preview_birthday_support">在你的个人主页展示生日祝福和蛋糕图标。</string>
+    <string name="admin_celebration_preview_note">仅在当前设备生效，退出登录后自动清除。返回首页即可查看效果；节日欢迎语将在下次打开应用时显示。</string>
+    <string name="admin_celebration_preview_done">完成</string>
+    <string name="access_authentication_error_preview">无法登录，请重试。</string>
+    <string name="auth_error_required_fields">电子邮箱和密码为必填项。</string>
+    <string name="auth_error_email_required">请输入电子邮箱。</string>
+    <string name="auth_error_password_required">请输入密码。</string>
+    <string name="auth_error_invalid_credentials">电子邮箱或密码错误。</string>
+    <string name="auth_error_user_not_found">该电子邮箱未注册任何账号。</string>
+    <string name="auth_error_email_in_use">该电子邮箱已被注册。</string>
+    <string name="auth_error_weak_password">密码不符合安全要求。</string>
+    <string name="auth_error_network">无网络连接，请检查网络后重试。</string>
+    <string name="auth_error_too_many_requests">尝试次数过多，请稍等片刻再试。</string>
+    <string name="auth_error_sign_in">无法登录，请重试。</string>
+    <string name="auth_error_sign_up">无法创建账号，请重试。</string>
+    <string name="auth_error_update_profile">无法更新个人资料，请重试。</string>
+    <string name="auth_error_sign_out">无法退出登录，请重试。</string>
+    <string name="auth_error_password_reset">无法发送重置密码邮件，请重试。</string>
+    <string name="auth_error_email_verification">无法发送验证邮件，请重试。</string>
+
+    <string name="verified_badge_description">邮箱已验证</string>
+    <string name="birthday_badge_description">今天是 TA 的生日</string>
+    <string name="email_verification_pending_title">验证你的邮箱</string>
+    <string name="email_verification_pending_description">我们已向你的邮箱发送了一封验证链接。打开链接后，你的个人主页将显示已验证徽章。完成验证可提升你的评测可信度。</string>
+    <string name="email_verification_resend">重新发送邮件</string>
+    <string name="email_verification_sending">正在发送…</string>
+    <string name="email_verification_sent">我们已重新发送验证邮件，请同时检查垃圾邮件文件夹。</string>
+
+    <string name="forgot_password_title">找回密码</string>
+    <string name="forgot_password_description">输入你账号关联的电子邮箱，我们将向你发送重置密码的链接。</string>
+    <string name="forgot_password_send">发送链接</string>
+    <string name="forgot_password_sending">正在发送…</string>
+    <string name="forgot_password_email_sent">如果该邮箱已注册账号，我们已向你发送密码重置链接，请同时检查垃圾邮件文件夹。</string>
+    <string name="forgot_password_social_hint">如果你是通过 Google、Facebook 或 GitHub 创建的账号，你没有 Devicers 密码：请使用对应按钮登录。</string>
+    <string name="forgot_password_remembered">想起密码了？</string>
+    <string name="auth_error_profile_storage">无法保存或读取你的个人资料，请检查网络连接后重试。</string>
+
+    <!-- SEARCH -->
+    <string name="home_tab_for_you">为你推荐</string>
+    <string name="home_tab_following">正在关注</string>
+    <string name="home_feed_author_handle">%1$s</string>
+    <string name="home_feed_product_metadata">%1$s · %2$s</string>
+    <string name="home_feed_review_rating">%1$d</string>
+    <string name="home_feed_loading">正在加载评测</string>
+    <string name="home_feed_empty">暂无已发布的评测。</string>
+    <string name="home_feed_error_connection">无法连接到服务器，请检查网络后重试。</string>
+    <string name="home_feed_error_server">无法加载评测，请稍后再试。</string>
+    <string name="home_feed_retry">重试</string>
+    <string name="search_product_title">搜索产品</string>
+
+    <string name="search_product_placeholder">搜索设备</string>
+    <string name="search_entity_users">用户</string>
+    <string name="search_entity_products">产品</string>
+    <string name="search_filters">筛选</string>
+    <string name="clear_filters">清除</string>
+
+    <string name="brand">品牌</string>
+    <string name="brand_placeholder">输入品牌</string>
+
+    <string name="product_name">产品名称</string>
+    <string name="product_name_placeholder">例如：耳机</string>
+
+    <string name="request_date_select">选择日期</string>
+    <string name="request_date_confirm">确定</string>
+    <string name="request_date_cancel">取消</string>
+    <string name="request_date_clear">清除日期</string>
+    <string name="release_date_exact">精确日期</string>
+    <string name="release_date_before">早于</string>
+    <string name="release_date_after">晚于</string>
+    <string name="launch_date">发布日期</string>
+    <string name="launch_date_placeholder">DD / MM / YYYY</string>
+    <string name="launch_date_invalid">请输入有效的日期。</string>
+
+    <string name="category">分类</string>
+
+    <string name="all">全部</string>
+    <string name="cellphones">手机</string>
+    <string name="audio">音频</string>
+    <string name="computers">电脑</string>
+
+    <string name="minimum_rating">最低评分</string>
+    <string name="minimum_rating_format">%1$.1f+</string>
+
+    <string name="sort_by">排序方式</string>
+    <string name="most_recent">最新发布</string>
+    <string name="best_rated">评分最高</string>
+
+    <string name="apply_filters">搜索</string>
+
+    <!-- ========================= -->
+    <!-- SEARCH PROFILE -->
+    <!-- ========================= -->
+
+    <string name="search_profile_title">搜索用户</string>
+    <string name="search_profile_placeholder">搜索用户</string>
+
+    <string name="search_profile_username_filter">用户名</string>
+    <string name="search_product_launch_date_filter">发布日期</string>
+    <string name="map_category_filter_label">分类</string>
+    <string name="search_profile_interests">兴趣标签</string>
+    <string name="search_profile_interests_placeholder">例如：音频、游戏</string>
+
+    <string name="search_profile_minimum_reviews">最少评测数</string>
+    <string name="search_profile_minimum_reviews_format">%1$.0f+</string>
+
+    <string name="search_profile_relationship">关注关系</string>
+    <string name="search_profile_all_users">全部</string>
+    <string name="search_profile_following">正在关注</string>
+
+    <string name="search_profile_alphabetical">按字母排序</string>
+    <string name="search_profile_most_reviews">评测最多</string>
+
+    <!-- ========================= -->
+    <!-- PROFILE SEARCH RESULTS -->
+    <!-- ========================= -->
+
+    <string name="profile_search_results_title">用户搜索结果</string>
+    <string name="profile_search_results_count">找到 %1$d 位用户</string>
+    <string name="profile_search_results_placeholder">搜索用户</string>
+
+    <string name="profile_result_first_handle">@prueba1</string>
+    <string name="profile_result_first_interests">音频 · Sony</string>
+    <string name="profile_result_first_reviews">32 篇评测</string>
+
+    <string name="profile_result_second_handle">@prueba2</string>
+    <string name="profile_result_second_interests">音频 · Logitech</string>
+    <string name="profile_result_second_reviews">18 篇评测</string>
+
+    <string name="profile_result_third_handle">@prueba3</string>
+    <string name="profile_result_third_interests">音频 · 评测</string>
+    <string name="profile_result_third_reviews">46 篇评测</string>
+
+    <string name="profile_result_fourth_handle">@prueba4</string>
+    <string name="profile_result_fourth_interests">手机 · 摄影</string>
+    <string name="profile_result_fourth_reviews">27 篇评测</string>
+
+    <string name="profile_result_fifth_handle">@prueba1</string>
+    <string name="profile_result_fifth_interests">电脑 · 游戏</string>
+    <string name="profile_result_fifth_reviews">41 篇评测</string>
+
+    <string name="profile_result_sixth_handle">@prueba1</string>
+    <string name="profile_result_sixth_interests">平板 · 效率</string>
+    <string name="profile_result_sixth_reviews">15 篇评测</string>
+
+    <!-- ========================= -->
+    <!-- FOUND PRODUCTS -->
+    <!-- ========================= -->
+
+    <string name="found_products_title">找到的产品</string>
+    <string name="found_products_count">找到 %1$d 个产品</string>
+    <string name="found_products_query">搜索设备</string>
+    <string name="found_products_open">查看产品</string>
+
+    <string name="found_product_first_name">头戴式耳机</string>
+    <string name="found_product_first_brand">Sony · 音频</string>
+    <string name="found_product_first_average">4.6</string>
+
+    <string name="found_product_second_name">AirPods Pro</string>
+    <string name="found_product_second_brand">Apple · 音频</string>
+    <string name="found_product_second_average">4.7</string>
+
+    <string name="found_product_third_name">WH-1000XM5</string>
+    <string name="found_product_third_brand">Sony · 音频</string>
+    <string name="found_product_third_average">4.8</string>
+
+    <string name="found_product_image">找到的产品图片</string>
+
+    <!-- ========================= -->
+    <!-- REQUEST PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="request_product_title">申请添加产品</string>
+    <string name="request_product_subtitle">帮助我们向产品库中添加新设备。</string>
+
+    <string name="request_product_name_required">请输入产品名称。</string>
+    <string name="request_product_name">产品名称</string>
+    <string name="request_product_name_placeholder">例如：WH-1000XM5</string>
+
+    <string name="request_product_category">分类</string>
+    <string name="request_product_category_placeholder">例如：音频</string>
+
+    <string name="request_product_brand">品牌</string>
+    <string name="request_product_brand_placeholder">例如：Sony</string>
+
+    <string name="request_product_photo">产品图片</string>
+    <string name="request_product_upload">上传一张产品图片</string>
+    <string name="request_product_upload_hint">JPG 或 PNG · 可选</string>
+    <string name="request_product_add_photo">添加图片</string>
+    <string name="product_photo_change">更换图片</string>
+    <string name="product_photo_remove">移除图片</string>
+
+    <string name="product_request_confirmation_title">申请已提交</string>
+    <string name="product_request_confirmation_message">你的产品添加申请已成功提交。</string>
+    <string name="product_request_confirmation_close">关闭</string>
+    <string name="request_product_send">提交申请</string>
+
+    <!-- NAVIGATION -->
+    <string name="navigation_home">首页</string>
+    <string name="navigation_search">搜索</string>
+    <string name="navigation_create">发布</string>
+    <string name="navigation_activity">动态</string>
+    <string name="navigation_profile">我的</string>
+
+    <!-- REVIEW ACTIONS -->
+    <string name="review_action_like">点赞</string>
+    <string name="review_action_unlike">取消点赞</string>
+    <string name="review_show_more">展开更多</string>
+    <string name="review_action_comment">评论</string>
+    <string name="review_action_send">分享</string>
+    <string name="review_action_save">收藏</string>
+
+    <!-- RATINGS -->
+    <string name="rating_zero">0</string>
+    <string name="rating_one">1</string>
+    <string name="rating_two">2</string>
+    <string name="rating_three">3</string>
+    <string name="rating_four">4</string>
+    <string name="rating_five">5</string>
+
+    <string name="rating_star_character">★</string>
+
+    <!-- THEME -->
+    <string name="theme_color_primary">主酒红色</string>
+    <string name="theme_color_primary_soft">柔和粉色</string>
+    <string name="theme_color_primary_text">文本强调色</string>
+    <string name="theme_color_selection">选中颜色</string>
+    <string name="theme_color_text_on_selection">选中状态文字颜色</string>
+    <string name="theme_color_background">背景色</string>
+    <string name="theme_color_surface">表面颜色</string>
+    <string name="theme_color_surface_secondary">次级表面颜色</string>
+    <string name="theme_color_text_primary">主文本颜色</string>
+    <string name="theme_color_text_secondary">次级文本颜色</string>
+    <string name="theme_color_text_on_primary">主色调上的文字颜色</string>
+    <string name="theme_color_border">边框颜色</string>
+    <string name="theme_color_rating">评分颜色</string>
+    <string name="theme_color_rating_track">未选中星标颜色</string>
+    <string name="theme_color_avatar">头像颜色</string>
+    <string name="theme_color_like_badge">点赞徽章颜色</string>
+    <string name="theme_color_comment_badge">评论徽章颜色</string>
+    <string name="theme_color_follow_badge">新粉丝徽章颜色</string>
+    <string name="theme_color_error">错误颜色</string>
+
+    <!-- TOP BAR -->
+    <string name="top_bar_back">返回</string>
+
+    <!-- TIMES -->
+    <string name="feed_time_five_hours">5 小时前</string>
+    <string name="feed_time_one_day">1 天前</string>
+    <string name="feed_time_two_days">2 天前</string>
+
+    <!-- FEED USERS -->
+    <string name="feed_user_phone">@prueba1</string>
+    <string name="feed_user_audio">@prueba1</string>
+    <string name="feed_user_computer">@prueba1</string>
+    <string name="feed_user_four">@prueba1</string>
+    <string name="feed_user_five">@prueba1</string>
+    <string name="feed_user_six">@prueba1</string>
+    <string name="feed_user_seven">@prueba1</string>
+    <string name="feed_user_eight">@prueba1</string>
+    <string name="feed_user_nine">@prueba1</string>
+    <string name="feed_user_ten">@prueba1</string>
+    <string name="feed_user_eleven">@prueba1</string>
+    <string name="feed_user_twelve">@prueba1</string>
+    <string name="feed_user_thirteen">@prueba1</string>
+
+    <!-- FEED PRODUCTS -->
+    <string name="feed_product_phone">智能手机</string>
+    <string name="feed_product_audio">头戴式耳机</string>
+    <string name="feed_product_computer">Laptop Pro</string>
+    <string name="feed_product_four">智能手表</string>
+    <string name="feed_product_five">Tablet Air</string>
+    <string name="feed_product_six">机械键盘</string>
+    <string name="feed_product_seven">运动相机</string>
+    <string name="feed_product_eight">超宽带鱼屏显示器</string>
+    <string name="feed_product_nine">无线鼠标</string>
+    <string name="feed_product_ten">便携音箱</string>
+    <string name="feed_product_eleven">掌上游戏机</string>
+    <string name="feed_product_twelve">SSD NVMe</string>
+    <string name="feed_product_thirteen">Drone Mini</string>
+
+    <!-- FEED METADATA -->
+    <string name="feed_metadata_phone">Samsung • 手机</string>
+    <string name="feed_metadata_audio">Sony • 音频</string>
+    <string name="feed_metadata_computer">Lenovo • 电脑</string>
+    <string name="feed_metadata_four">Garmin • 手机</string>
+    <string name="feed_metadata_five">Apple • 电脑</string>
+    <string name="feed_metadata_six">Keychron • 电脑</string>
+    <string name="feed_metadata_seven">GoPro • 手机</string>
+    <string name="feed_metadata_eight">LG • 电脑</string>
+    <string name="feed_metadata_nine">Logitech • 电脑</string>
+    <string name="feed_metadata_ten">JBL • 音频</string>
+    <string name="feed_metadata_eleven">Valve • 电脑</string>
+    <string name="feed_metadata_twelve">Samsung • 电脑</string>
+    <string name="feed_metadata_thirteen">DJI • 手机</string>
+
+    <!-- FEED AVERAGES -->
+    <string name="feed_average_phone">4.7</string>
+    <string name="feed_average_audio">4.8</string>
+    <string name="feed_average_computer">4.4</string>
+    <string name="feed_average_four">4.5</string>
+    <string name="feed_average_five">4.6</string>
+    <string name="feed_average_six">4.3</string>
+    <string name="feed_average_seven">4.2</string>
+    <string name="feed_average_eight">4.5</string>
+    <string name="feed_average_nine">4.6</string>
+    <string name="feed_average_ten">4.4</string>
+    <string name="feed_average_eleven">4.7</string>
+    <string name="feed_average_twelve">4.8</string>
+    <string name="feed_average_thirteen">4.5</string>
+
+    <!-- FEED REVIEWS -->
+    <string name="feed_review_phone">使用这款智能手机两周后，电池轻松撑过一整天，AMOLED 屏幕即使在强光下也依然清晰惊艳。夜景拍照的细节表现让我非常惊喜。</string>
+
+    <string name="feed_review_audio">这款耳机声音非常均衡，低音干净利落。在公共交通上降噪效果出色，长时间佩戴也非常舒适。</string>
+
+    <string name="feed_review_computer">这是一台非常适合学习和编程的笔记本电脑。运行 Android Studio 性能很稳，不过编译大型项目时风扇声会比较明显。</string>
+
+    <string name="feed_review_four">这款智能手表外观时尚，运动监测也很精准。与手机同步速度快，消息通知几乎实时到达。</string>
+
+    <string name="feed_review_five">非常适合看视频和记笔记的平板电脑。屏幕色彩还原度很高，手写笔书写时响应非常灵敏。</string>
+
+    <string name="feed_review_six">这款机械键盘的打字手感非常舒适。轴体顺滑，RGB 灯效可自定义，整体做工很有质感。</string>
+
+    <string name="feed_review_seven">旅行时带着这款相机测试了一下，防抖效果非常出色。自动对焦很快，4K 视频画面依然锐利清晰。</string>
+
+    <string name="feed_review_eight">超宽带鱼屏显示器大大提升了工作效率。同时打开多个窗口，编辑文档和写代码都舒服多了。</string>
+
+    <string name="feed_review_nine">非常轻巧的无线鼠标，续航也很出色。传感器精度无论是日常办公还是休闲游戏都足够胜任，握持感很自然。</string>
+
+    <string name="feed_review_ten">这款便携音箱体积小巧但音量惊人。低音表现扎实，加上防水认证，非常适合户外使用。</string>
+
+    <string name="feed_review_eleven">这台掌机在独立游戏和模拟器上的表现非常出色。屏幕色彩鲜艳，按键和摇杆响应都很精准。</string>
+
+    <string name="feed_review_twelve">这款固态硬盘大幅缩短了我电脑的加载时间。安装很简单，实际读取速度非常接近官方标称值。</string>
+
+    <string name="feed_review_thirteen">即使有一点风，这台无人机飞行依然很稳。配套 App 上手简单，航拍照片的画质完全够发社交媒体。</string>
+
+    <!-- ========================= -->
+    <!-- PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="review_product_image">产品图片</string>
+
+    <string name="product_title">头戴式耳机</string>
+    <string name="product_brand_label">Sony • 音频</string>
+
+    <string name="product_average_value">4.6</string>
+    <string name="product_review_count">256 篇评测</string>
+
+    <string name="product_rate">撰写评测</string>
+    <string name="product_top_reviews">热门评测</string>
+    <string name="product_ai_summary_title">评测摘要</string>
+    <string name="product_ai_summary_missing_api_key">未配置 Gemini API 密钥。</string>
+    <string name="product_ai_summary_action">使用 AI 总结评测</string>
+    <string name="product_ai_summary_retry">重试</string>
+    <string name="product_ai_summary_empty">该产品暂无可供总结的评测。</string>
+    <string name="product_ai_summary_error">无法生成摘要。</string>
+    <string name="product_ai_summary_pros">优点</string>
+    <string name="product_ai_summary_cons">缺点</string>
+    <string name="product_ai_summary_disclaimer">由 AI 根据评测内容生成，可能存在误差。</string>
+    <string name="product_chat_title">向评测提问</string>
+    <string name="product_chat_open">向评测提问</string>
+    <string name="product_chat_welcome">你好！关于这款产品有任何问题都可以问我，我会根据大家的评测为你解答。</string>
+    <string name="product_chat_thinking">正在阅读评测…</string>
+    <string name="product_chat_hint">输入你的问题…</string>
+    <string name="product_chat_send">发送问题</string>
+    <string name="product_chat_store">🛒 %1$s</string>
+    <string name="product_chat_store_unknown">商店</string>
+    <string name="product_chat_error">无法回答你的问题，请重试。</string>
+    <string name="product_chat_blocked">你的问题包含不允许的内容。</string>
+    <string name="assistant_title">Devicers 助手</string>
+    <string name="assistant_take_photo">拍照</string>
+    <string name="assistant_pick_photo">从相册选择</string>
+    <string name="assistant_open">打开 AI 助手</string>
+    <string name="assistant_welcome">你好！告诉我你在找什么设备，或发送一张设备照片，我会为你推荐 Devicers 上最相似的产品。</string>
+    <string name="assistant_thinking">正在搜索产品库…</string>
+    <string name="assistant_error">无法回复，请重试。</string>
+    <string name="assistant_photo_error">无法读取照片，请换一张试试。</string>
+    <string name="assistant_camera_error">无法打开相机，请尝试从相册选择照片。</string>
+    <string name="assistant_catalog_error">无法加载产品库，点击重试。</string>
+    <string name="product_save">收藏产品</string>
+
+    <string name="product_rating_five_percentage" formatted="false">68%</string>
+    <string name="product_rating_four_percentage" formatted="false">22%</string>
+    <string name="product_rating_three_percentage" formatted="false">7%</string>
+    <string name="product_rating_two_percentage" formatted="false">2%</string>
+    <string name="product_rating_one_percentage" formatted="false">1%</string>
+
+    <!-- Product Reviews -->
+    <string name="review_card_username">@prueba2</string>
+
+    <string name="review_card_text">音质非常出色，降噪效果超出我的预期。我戴着它们工作一整天，依然觉得很舒适。</string>
+
+    <string name="product_review_author_two">@prueba3</string>
+    <string name="product_review_text_two">材质很有高级感，充电盒充电速度也很快。唯一希望改进的地方是 App 能提供更多均衡器选项。</string>
+
+    <string name="product_review_author_three">@prueba4</string>
+    <string name="product_review_text_three">使用一个月后，配合充电盒总续航依然接近 30 小时。蓝牙连接从未出现过意外断连。</string>
+
+    <string name="product_review_author_four">@prueba1</string>
+    <string name="product_review_text_four">非常适合在大学学习时使用。隔绝外界噪音的效果很好，视频通话和线上会议时麦克风拾音也非常清晰。</string>
+
+    <string name="product_review_author_five">@prueba2</string>
+    <string name="product_review_text_five">低音表现充足但不会盖过人声。我听各种风格的音乐，这个价位下声音平衡度非常自然。</string>
+
+    <string name="product_review_author_six">@prueba3</string>
+    <string name="product_review_text_six">今年最满意的购物之一。佩戴舒适轻盈，快充几分钟就能提供好几个小时的播放时间。</string>
+
+    <!-- ========================= -->
+    <!-- PROFILE -->
+    <!-- ========================= -->
+
+    <string name="profile_handle">@prueba1</string>
+
+    <string name="profile_biography">数码爱好者。分享清晰真实的评测，帮你做出更好的选择。</string>
+
+    <string name="profile_reviews">评测</string>
+    <string name="profile_followers">粉丝</string>
+    <string name="profile_following">关注</string>
+
+    <string name="profile_reviews_count">42</string>
+    <string name="profile_followers_count">1.2K</string>
+    <string name="profile_following_count">320</string>
+
+    <string name="profile_saved">收藏</string>
+
+    <!-- PROFILE: RATED PRODUCTS -->
+    <string name="profile_product_first">智能手机</string>
+    <string name="profile_product_second">Galaxy S24</string>
+    <string name="profile_product_third">iPhone 15</string>
+    <string name="profile_product_fourth">Pixel 8</string>
+    <string name="profile_product_fifth">头戴式耳机</string>
+    <string name="profile_product_sixth">Laptop Pro</string>
+    <string name="profile_product_image">已评分产品</string>
+
+    <string name="profile_edit">编辑资料</string>
+    <string name="profile_follow">关注</string>
+    <string name="profile_follow_back">回关</string>
+    <string name="profile_edit_avatar">更换头像</string>
+
+    <!-- PROFILE: SAVED REVIEWS -->
+    <string name="profile_saved_image">已收藏产品</string>
+
+    <string name="profile_saved_first_author">@prueba1</string>
+    <string name="profile_saved_first_product">头戴式耳机</string>
+    <string name="profile_saved_first_average">4.8</string>
+    <string name="profile_saved_first_text">声音温暖，隔音效果极佳。</string>
+
+    <string name="profile_saved_second_author">@prueba1</string>
+    <string name="profile_saved_second_product">Watch Series 10</string>
+    <string name="profile_saved_second_average">4.5</string>
+    <string name="profile_saved_second_text">佩戴非常舒适，适合全天佩戴。</string>
+
+    <string name="profile_saved_third_author">@prueba1</string>
+    <string name="profile_saved_third_product">Galaxy S24</string>
+    <string name="profile_saved_third_average">4.6</string>
+    <string name="profile_saved_third_text">电池轻松支撑一整天的高强度使用。</string>
+
+    <!-- ========================= -->
+    <!-- REVIEW -->
+    <!-- ========================= -->
+
+    <string name="review_back">返回</string>
+    <string name="review_title">评测</string>
+    <string name="review_save">收藏评测</string>
+    <string name="review_send">发送回复</string>
+
+    <string name="review_product_name">头戴式耳机</string>
+    <string name="review_product_brand">品牌</string>
+
+    <string name="review_author">@prueba1</string>
+    <string name="review_time">2 天前</string>
+    <string name="review_product_average">4.7</string>
+
+    <string name="review_detail_text">使用这款耳机几周后，可以说它带来了非常出色的体验。主动降噪能很好地削弱环境噪音，中等强度使用下续航可达数天，做工质量也很让人放心。无论是学习、办公还是旅行，都是非常值得推荐的选择。</string>
+
+    <string name="review_reply_placeholder">回复 @prueba1</string>
+    <string name="review_replies">回复 (%1$d)</string>
+    <string name="review_reply_action">回复</string>
+    <string name="review_comment_delete_action">删除</string>
+    <string name="review_comment_deleted">评论已删除</string>
+    <string name="review_comment_delete_title">删除评论？</string>
+    <string name="review_comment_delete_message">你的评论将不再显示在此评测中。如果已有他人回复，原位置将显示为“评论已删除”。</string>
+    <string name="review_comment_delete_confirm">删除</string>
+    <string name="review_comment_delete_cancel">取消</string>
+    <string name="review_comment_delete_error">无法删除你的评论，请重试。</string>
+    <string name="review_refresh_error">无法刷新评测，请下拉重试。</string>
+    <string name="review_reply_view_answers_count">条回复 (%1$d)</string>
+    <string name="review_reply_hide_answers">收起回复</string>
+
+    <!-- Reply Authors -->
+    <string name="review_reply_author_one">@prueba1</string>
+    <string name="review_reply_author_two">@prueba2</string>
+    <string name="review_reply_author_three">@prueba3</string>
+    <string name="review_reply_author_four">@prueba4</string>
+    <string name="review_reply_author_five">@prueba1</string>
+    <string name="review_reply_author_six">@prueba2</string>
+    <string name="review_reply_author_seven">@prueba3</string>
+    <string name="review_reply_author_eight">@prueba4</string>
+    <string name="review_reply_author_nine">@prueba1</string>
+    <string name="review_reply_author_ten">@prueba2</string>
+    <string name="review_reply_author_eleven">@prueba3</string>
+
+    <!-- Reply Times -->
+    <string name="review_reply_time">1 天前</string>
+    <string name="review_reply_time_three">3 小时前</string>
+    <string name="review_reply_time_four">5 小时前</string>
+    <string name="review_reply_time_five">7 小时前</string>
+    <string name="review_reply_time_six">9 小时前</string>
+    <string name="review_reply_time_seven">12 小时前</string>
+    <string name="review_reply_time_eight">15 小时前</string>
+    <string name="review_reply_time_nine">18 小时前</string>
+    <string name="review_reply_time_ten">1 天前</string>
+
+    <!-- Reply Texts -->
+    <string name="review_reply_text_one">完全同意。我也惊讶于连续佩戴好几个小时后依然这么舒服。</string>
+
+    <string name="review_reply_text_two">你试过官方 App 吗？里面有一个非常全面的均衡器，能明显提升音质。</string>
+
+    <string name="review_reply_text_three">一个月前买的，电池续航依然和第一天一模一样，强烈推荐。</string>
+
+    <string name="review_reply_text_four">我最喜欢的是它的麦克风表现，视频通话时人声非常清晰。</string>
+
+    <string name="review_reply_text_five">很棒的评测。我本来在这款和同价位另一款之间犹豫，现在终于决定了。</string>
+
+    <string name="review_reply_text_six">降噪确实很顶，在公交地铁上差别非常明显。</string>
+
+    <string name="review_reply_text_seven">运动时戴着怎么样？想知道跑步时会不会稳固不掉。</string>
+
+    <string name="review_reply_text_eight">我主要用来一边写代码一边听歌，舒适度是我试过最好的之一。</string>
+
+    <string name="review_reply_text_nine">感谢分享体验！我正好想在入手前看看真实评价，帮了大忙。</string>
+
+    <string name="review_reply_text_ten">快充也值得一提，插上几分钟就能听好几个小时。</string>
+
+    <string name="review_reply_text_eleven">连续办公几个小时戴着也很舒服。</string>
+
+    <!-- ========================= -->
+    <!-- NOTIFICATIONS -->
+    <!-- ========================= -->
+
+    <string name="activity_title">动态</string>
+    <string name="activity_subtitle">所有最新动态</string>
+
+    <string name="activity_badge_like">互动</string>
+    <string name="activity_badge_comment">评论</string>
+    <string name="activity_badge_follow">新粉丝</string>
+
+    <string name="activity_follow">关注</string>
+    <string name="activity_following">已关注</string>
+
+    <string name="activity_time_ago">%1$s前</string>
+    <string name="activity_detail_format">%1$s • %2$s</string>
+    <string name="activity_elapsed_minutes">%1$d 分钟</string>
+    <string name="activity_elapsed_hours">%1$d 小时</string>
+    <string name="activity_elapsed_days">%1$d 天</string>
+
+    <string name="activity_group_today">今天</string>
+    <string name="activity_group_yesterday">昨天</string>
+    <string name="activity_group_earlier">更早</string>
+
+    <string name="activity_author_camila">@prueba1</string>
+    <string name="activity_author_david">@prueba1</string>
+    <string name="activity_author_mateo">@prueba1</string>
+    <string name="activity_author_lina">@prueba1</string>
+
+    <string name="activity_action_liked_review">赞了你的评测</string>
+    <string name="activity_action_disliked_review">踩了你的评测</string>
+    <string name="activity_action_replied_comment">回复了你的评论</string>
+    <string name="activity_action_followed">开始关注你</string>
+
+    <string name="activity_detail_headphones">Sony WH-1000XM5 • 主动降噪</string>
+
+    <string name="activity_detail_comment">“Pixel 9 Pro 的续航确实会随着使用而改善。”</string>
+
+    <string name="activity_detail_keyboard">Keychron K2 Pro • 茶轴</string>
+
+    <string name="activity_detail_profile">发布科技与外设评测。</string>
+
+    <!-- ========================= -->
+    <!-- RATE PRODUCT -->
+    <!-- ========================= -->
+
+    <string name="rate_product_title">评价产品</string>
+    <string name="rate_product_step">第 2 步（共 2 步）• 分享你的使用体验</string>
+
+    <string name="rate_product_change">更换</string>
+
+    <string name="rate_product_rating_title">你会给它打几分？</string>
+
+    <string name="rate_product_review_title">标题</string>
+
+    <string name="rate_product_review_title_placeholder">例如：佩戴舒适，音质出色</string>
+
+    <string name="rate_product_experience">你的评测</string>
+
+    <string name="rate_product_experience_placeholder">你喜欢哪些地方？还有哪些可以改进？</string>
+
+    <string name="rate_product_advantages">优点</string>
+    <string name="rate_product_advantage_placeholder">添加一项优点</string>
+
+    <string name="rate_product_disadvantages">缺点</string>
+    <string name="rate_product_disadvantage_placeholder">添加一项缺点</string>
+
+    <string name="rate_product_publish">发布评测</string>
+
+    <string name="rate_product_name">头戴式耳机</string>
+    <string name="rate_product_brand">Sony • 音频</string>
+
+    <string name="rate_product_image_description">耳机图片</string>
+
+    <string name="rate_product_rating_value">%1$d</string>
+    <string name="rate_product_rating_star">星</string>
+    <string name="rate_product_character_count">%1$d/%2$d</string>
+
+    <!-- ========================= -->
+    <string name="review_not_found">未找到该评测。</string>
+    <string name="product_not_found">未找到该产品。</string>
+    <string name="profile_not_found">未找到该用户主页。</string>
+
+    <!-- CREATE REVIEW -->
+    <!-- ========================= -->
+
+    <string name="create_review_title">发布评测</string>
+    <string name="create_review_step">第 1 步（共 2 步）• 选择产品</string>
+
+    <string name="create_review_search_placeholder">搜索产品</string>
+    <string name="create_review_suggested">推荐产品</string>
+
+    <string name="create_review_rate">选择</string>
+
+    <string name="create_review_empty_results">未找到符合这些筛选条件的产品。</string>
+
+    <string name="create_review_product_missing_title">找不到你的产品？</string>
+
+    <string name="create_review_product_missing_description">我们可以帮你添加到产品库。</string>
+
+    <string name="create_review_request_product">申请添加产品</string>
+
+    <!-- Products -->
+    <string name="create_review_phone_brand">品牌 • 手机</string>
+    <string name="create_review_phone_image_description">手机图片</string>
+
+    <string name="create_review_product_three_name">Laptop Pro</string>
+    <string name="create_review_product_three_brand">Nova • 电脑</string>
+    <string name="create_review_product_three_image">笔记本电脑图片</string>
+
+    <string name="create_review_product_four_name">无线耳机</string>
+    <string name="create_review_product_four_brand">SoundWave • 音频</string>
+    <string name="create_review_product_four_image">无线耳机图片</string>
+
+    <string name="create_review_product_five_name">Phone Plus</string>
+    <string name="create_review_product_five_brand">Pixelar • 手机</string>
+    <string name="create_review_product_five_image">手机图片</string>
+
+    <string name="create_review_product_six_name">Monitor Ultra</string>
+    <string name="create_review_product_six_brand">Vision • 电脑</string>
+    <string name="create_review_product_six_image">显示器图片</string>
+
+    <string name="create_review_product_seven_name">Mini 音箱</string>
+    <string name="create_review_product_seven_brand">Boom • 音频</string>
+    <string name="create_review_product_seven_image">音箱图片</string>
+
+    <string name="create_review_product_eight_name">Tablet Air</string>
+    <string name="create_review_product_eight_brand">Orbital • 手机</string>
+    <string name="create_review_product_eight_image">平板图片</string>
+
+    <string name="create_review_product_nine_name">机械键盘</string>
+    <string name="create_review_product_nine_brand">KeyPro • 电脑</string>
+    <string name="create_review_product_nine_image">键盘图片</string>
+
+    <string name="create_review_product_ten_name">USB 麦克风</string>
+    <string name="create_review_product_ten_brand">Vocal • 音频</string>
+    <string name="create_review_product_ten_image">麦克风图片</string>
+
+    <string name="sign_out">退出登录</string>
+    <string name="remote_review_reply_to">回复 %1$s</string>
+    <string name="remote_review_count">%1$d 篇评测</string>
+    <string name="remote_product_load_error">无法加载产品及其评测。</string>
+    <string name="own_profile_load_error">无法加载你的个人主页和评测，请重试。</string>
+    <string name="profile_saved_load_error">无法加载你收藏的评测，请重试。</string>
+    <string name="own_profile_empty_reviews">你还没有发布过任何评测。</string>
+    <string name="own_profile_search_reviews">按名称搜索你的评测</string>
+    <string name="own_profile_no_matching_reviews">未找到符合搜索条件的评测。</string>
+    <string name="profile_saved_empty_reviews">你还没有收藏任何评测。</string>
+    <string name="review_actions_menu">评测选项</string>
+    <string name="review_action_delete">删除评测</string>
+    <string name="review_action_delete_admin">以管理员身份删除</string>
+    <string name="review_action_edit">编辑评测</string>
+    <string name="review_delete_error">无法删除评测，请重试。</string>
+    <string name="edit_review_title">编辑评测</string>
+    <string name="edit_review_description">更新你对该产品的评分和使用体验。</string>
+    <string name="edit_review_save">保存修改</string>
+    <string name="edit_review_load_error">无法加载评测进行编辑，请重试。</string>
+    <string name="edit_review_owner_error">你只能编辑自己的评测。</string>
+    <string name="review_rating_required">请选择评分。</string>
+    <string name="review_experience_required">请填写使用体验。</string>
+    <string name="edit_review_validation_error">请选择评分并填写使用体验。</string>
+    <string name="edit_review_save_error">无法保存修改。你的草稿已保留，请重试。</string>
+    <string name="screen_loading">加载中</string>
+    <string name="rate_product_choose_product">选择产品</string>
+    <string name="edit_profile_biography">个人简介</string>
+    <string name="edit_profile_cancel">取消</string>
+    <string name="edit_profile_load_error">无法加载个人资料，请重试。</string>
+    <string name="edit_profile_save_error">无法保存个人资料。你的修改已保留，请重试。</string>
+    <string name="edit_profile_username_required">请输入用户名。</string>
+    <string name="profile_invalid_id">无效的主页，请选择一位用户。</string>
+    <string name="public_profile_load_error">无法加载该用户主页，请重试。</string>
+    <string name="public_profile_empty_reviews">该用户尚未发布任何评测。</string>
+    <string name="profile_options">主页选项</string>
+    <string name="profile_admin_panel">管理面板</string>
+    <string name="follow_list_title">关注列表</string>
+    <string name="follow_list_load_error">无法加载列表，请重试。</string>
+    <string name="follow_list_empty">此栏暂无用户可显示。</string>
+    <string name="user_preferences_title">偏好设置</string>
+    <string name="user_preferences_empty">这里暂时还空空的 :))</string>
+    <string name="follow_list_truncated_biography">%1$s...</string>
+    <string name="activity_load_error">无法加载动态。</string>
+    <string name="profile_search_load_error">无法加载用户。</string>
+    <string name="review_load_error">无法加载评测，请重试。</string>
+    <string name="catalog_load_error">无法加载产品，请重试。</string>
+    <string name="product_request_send_error">无法提交申请，请重试。</string>
+    <string name="catalog_connection_error">无法连接到服务器。</string>
+    <string name="catalog_timeout_error">服务器响应超时。</string>
+    <string name="rate_product_load_error">无法加载产品，请从更新后的产品库中重新选择。</string>
+    <string name="rate_product_publish_error">无法发布。你的草稿已保留，请重试。</string>
+    <string name="review_already_exists">你已经发布过该产品的评测，可以在个人主页中进行编辑。</string>
+    <string name="review_check_error">无法检查你是否已评测过该产品，请重试。</string>
+    <string name="review_offensive_content_error">你的评测包含不当用语，请修改后再发布。</string>
+    <string name="review_improve_action">✨ 使用 AI 优化文案</string>
+    <string name="review_improve_loading">正在优化文案…</string>
+    <string name="review_improve_undo">撤销</string>
+    <string name="review_improve_error">无法优化文案，已保留原文。</string>
+    <string name="review_improve_empty">请先填写使用体验再优化文案。</string>
+    <string name="profile_follow_error">无法更新关注状态，请重试。</string>
+    <string name="push_activity_channel">Devicers 动态</string>
+    <string name="review_comment_like_error">无法更新评论点赞状态，请重试。</string>
+
+    <!-- Private chats and notification access from Home. -->
+    <string name="chat_title">私信</string>
+    <string name="chat_empty">暂无私信</string>
+    <string name="chat_find_users">搜索用户并开始聊天</string>
+    <string name="chat_start_message">发消息</string>
+    <string name="chat_empty_conversation">开始聊天吧</string>
+    <string name="chat_input_hint">输入消息</string>
+    <string name="chat_send">发送消息</string>
+    <string name="chat_remove_photo">移除图片</string>
+    <string name="chat_remove_photo_symbol">×</string>
+    <string name="chat_select_photo">选择图片</string>
+    <string name="chat_remove_like">取消点赞</string>
+    <string name="chat_unread">未读消息</string>
+    <string name="chat_photo">分享的图片</string>
+    <string name="chat_seen">已读</string>
+    <string name="chat_share_title">分享评测</string>
+    <string name="chat_share_empty">你还没有任何聊天记录，请先发起一段对话。</string>
+    <string name="chat_share_sent">评测已发送</string>
+    <string name="chat_shared_review">分享的评测</string>
+    <string name="chat_review_unavailable">评测不可用</string>
+    <string name="chat_load_error">无法加载聊天列表，请重试。</string>
+    <string name="chat_history_error">无法加载历史消息。</string>
+    <string name="chat_send_error">无法发送消息，请重试。</string>
+    <string name="chat_like_error">无法保存点赞。</string>
+    <string name="chat_seen_error">无法标记消息为已读。</string>
+    <string name="chat_liked">对方赞了这条消息</string>
+    <string name="chat_older">加载更早的消息</string>
+    <string name="chat_notifications">打开通知</string>
+    <string name="refresh_indicator_description">正在刷新</string>
+    <string name="intent_no_app_error">没有可用于完成此操作的应用。</string>
+    <string name="product_stores_title">购买渠道</string>
+    <string name="product_store_open">前往商店查看</string>
+    <string name="notifications_unseen_count">%1$d</string>
+    <string name="notifications_unseen_overflow">99+</string>
+    <string name="notifications_unseen_description">打开通知，有 %1$d 条未读</string>
+    <string name="chat_notification_error">无法检查通知。</string>
+    <string name="chat_last_message">最新消息：%1$s</string>
+    <string name="chat_no_messages">暂无消息</string>
+    <string name="chat_photo_error">无法加载图片。</string>
+    <string name="chat_back">返回</string>
+    <string name="chat_content_error">无法加载此内容。</string>
+    <string name="note_own_label">你的状态</string>
+    <string name="note_add">+ 状态</string>
+    <string name="note_editor_title">你的状态</string>
+    <string name="note_editor_hint">此刻你在想什么？</string>
+    <string name="note_editor_counter">%1$d/%2$d</string>
+    <string name="note_editor_visibility">仅互相关注的好友在 24 小时内可见。</string>
+    <string name="note_publish">发布</string>
+    <string name="note_delete">删除</string>
+    <string name="note_cancel">取消</string>
+    <string name="note_save_error">无法保存状态，请重试。</string>
+    <string name="review_action_dislike">点踩</string>
+    <string name="review_action_undislike">取消点踩</string>
+    <string name="review_dislike_error">无法保存点踩。</string>
+    <string name="reliability_score_level">%1$d%% - %2$s</string>
+    <string name="reliability_expand">展开可信度详情</string>
+    <string name="reliability_collapse">收起可信度详情</string>
+    <string name="reliability_verified_bonus">邮箱已验证：+10 分</string>
+    <string name="reliability_title">可信度</string>
+    <string name="reliability_score">%1$d%%</string>
+    <string name="reliability_level_high">高</string>
+    <string name="reliability_level_medium">中</string>
+    <string name="reliability_level_low">低</string>
+    <string name="reliability_recency">近期评测</string>
+    <string name="reliability_seniority">账号资历</string>
+    <string name="reliability_approval">认可度</string>
+    <string name="reliability_pending">暂无足够数据计算可信度。</string>
+    <string name="review_reliability">可信度：%1$d%% - %2$s</string>
+    <string name="review_reply_error">无法发布评论。你的内容已保留，请重试。</string>
+    <string name="review_replying_to">正在回复 %1$s</string>
+    <string name="review_reply_cancel">取消</string>
+    <string name="social_profile_title">完善个人资料</string>
+    <string name="social_profile_description">选择将在 Devicers 上显示的名称。</string>
+    <string name="social_profile_continue">继续</string>
+    <string name="social_profile_error">无法保存你的资料，请重试。</string>
+    <string name="social_auth_error">无法登录，请重试。</string>
+    <string name="social_auth_cancel">返回</string>
+    <string name="social_facebook_unavailable">当前版本不支持 Facebook 登录。</string>
+    <string name="map_location_permission_denied">未授予位置权限，无法显示你的当前位置。</string>
+    <string name="map_style_streets">地图</string>
+    <string name="map_style_satellite">卫星</string>
+    <string name="map_compass">正北朝向</string>
+    <string name="map_filters">地图筛选</string>
+    <string name="map_filters_clear">清除</string>
+    <string name="map_filter_recency">发布时间不超过</string>
+    <string name="map_filter_recency_value">%1$d 小时</string>
+    <string name="map_filter_rating">评分</string>
+    <string name="map_filter_rating_value">%1$d 至 %2$d 星</string>
+    <string name="map_filter_category">分类</string>
+    <string name="map_filter_category_all">全部</string>
+    <string name="map_filter_following">仅我关注的人</string>
+    <string name="map_filtered_empty">没有符合筛选条件的评测。</string>
+    <string name="map_review_preview_open">查看评测</string>
+    <string name="map_review_preview_close">关闭</string>
+    <string name="map_review_preview_by">作者 @%1$s</string>
+    <string name="map_review_preview_minutes">%1$d 分钟前</string>
+    <string name="map_review_preview_hours">%1$d 小时前</string>
+    <string name="map_cluster_marker">Devicers 评测聚合点</string>
+    <string name="map_cluster_count_overflow">99+</string>
+
+    <!-- ========================= -->
+    <!-- ADMIN -->
+    <!-- ========================= -->
+
+    <string name="admin_panel_title">管理面板</string>
+    <string name="admin_not_authorized">此部分仅限管理员访问。</string>
+    <string name="admin_panel_add_product">添加产品</string>
+    <string name="admin_panel_manage_products">管理产品</string>
+    <string name="admin_requests_heading">待处理申请</string>
+    <string name="admin_requests_empty">暂无待处理申请。</string>
+    <string name="admin_requests_load_error">无法加载申请，请重试。</string>
+    <string name="admin_request_approve">批准</string>
+    <string name="admin_request_reject">拒绝</string>
+    <string name="admin_request_reject_error">无法拒绝申请，请重试。</string>
+    <string name="admin_request_details">%1$s · %2$s</string>
+    <string name="admin_request_no_brand">无品牌</string>
+    <string name="admin_request_no_category">无分类</string>
+
+    <string name="admin_products_title">管理产品</string>
+    <string name="admin_products_search_placeholder">按名称或品牌搜索</string>
+    <string name="admin_products_empty">暂无可显示的产品。</string>
+    <string name="admin_products_load_error">无法加载产品，请重试。</string>
+    <string name="admin_product_edit">编辑</string>
+    <string name="admin_product_deactivate">停用</string>
+    <string name="admin_product_reactivate">重新启用</string>
+    <string name="admin_product_active">已启用</string>
+    <string name="admin_product_inactive">已停用</string>
+    <string name="admin_product_status_error">无法更改产品状态，请重试。</string>
+
+    <string name="product_form_title">产品信息</string>
+    <string name="product_form_model">型号</string>
+    <string name="product_form_model_placeholder">例如：XM5</string>
+    <string name="product_form_description">简介</string>
+    <string name="product_form_description_placeholder">简要描述该产品</string>
+    <string name="product_form_category_suggested">用户建议的分类：%1$s</string>
+    <string name="product_form_save">保存产品</string>
+    <string name="product_form_saving">正在保存…</string>
+    <string name="product_form_load_error">无法加载产品信息，请重试。</string>
+    <string name="product_form_save_error">无法保存产品，请重试。</string>
+
+    <!-- Private account -->
+    <string name="profile_follow_requested">已发送关注请求</string>
+    <string name="profile_private_account">该账号为私密账号</string>
+    <string name="profile_private_description">关注该账号并等待对方同意你的请求后，即可查看其评测。</string>
+    <string name="activity_action_follow_request">请求关注你</string>
+    <string name="activity_request_accept">同意</string>
+    <string name="activity_request_reject">拒绝</string>
+    <string name="activity_request_error">无法处理该请求。</string>
+    <string name="activity_badge_follow_request">关注请求</string>
+    <string name="activity_action_request_accepted">同意了你的关注请求</string>
+    <string name="activity_badge_request_accepted">关注请求已通过</string>
+
+    <!-- USER PREFERENCES -->
+    <string name="user_preferences_privacy_section">隐私</string>
+    <string name="user_preferences_private_account">私密账号</string>
+    <string name="user_preferences_private_account_description">他人需要向你发送请求才能关注你。</string>
+    <string name="user_preferences_hide_like_counts">隐藏点赞数</string>
+    <string name="user_preferences_hide_like_counts_description">其他人仍可为你的评测点赞，但不会看到点赞数量。</string>
+    <string name="user_preferences_retry">重试</string>
+    <string name="user_preferences_language">语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_spanish">西班牙语</string>
+    <string name="language_english">英语</string>
+    <string name="language_french">法语</string>
+    <string name="language_chinese">简体中文</string>
+
+    <string name="superlike_review_count">这条评论获得了 %1$d 个 DiviciS</string>
+    <string name="superlike_payment_pending">您的付款正在等待确认。</string>
+    <string name="superlike_payment_approved">您的付款已获批准，DiviciS 已到账。</string>
+    <string name="superlike_payment_declined">付款未获批准，DiviciS 未到账。</string>
+    <string name="superlike_already_given">您已经向这条评论赠送过 DiviciS。</string>
+    <string name="superlike_confirm_permanent">确定吗？赠送的 DiviciS 无法撤回。</string>
+    <string name="superlike_confirm_yes">是，赠送 DiviciS</string>
+    <string name="superlike_loading">加载中…</string>
+    <string name="superlike_buy">购买 DiviciS</string>
+    <string name="superlike_title">DiviciS</string>
+    <string name="superlike_balance">您的账户中有 %1$d 个 DiviciS</string>
+    <string name="superlike_payment_notice">DiviciS 到账后您会收到通知。如果没有收到，请联系管理员。</string>
+    <string name="superlike_error">无法完成操作。请检查余额，或确认是否已经向这条评论赠送过 DiviciS。</string>
+    <string name="superlike_package">%1$d DiviciS — $%2$s COP</string>
+    <string name="superlike_give">赠送 DiviciS</string>
+    <string name="superlike_close">关闭</string>
+    <string name="activity_superlike_purchase">您的账户已充值 DiviciS，尽情使用吧！</string>
+</resources>
