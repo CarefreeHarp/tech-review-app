@@ -21,6 +21,8 @@ data class ProfileState(
     val hasMoreReviews: Boolean = false,
     @param:StringRes val loadMoreError: Int? = null,
     val loading: Boolean = false,
+    // Recarga pedida al deslizar: el perfil actual sigue visible hasta que llega el nuevo.
+    val refreshing: Boolean = false,
     @param:StringRes val error: Int? = null,
     val isFollowed: Boolean = false,
     val followsYou: Boolean = false,

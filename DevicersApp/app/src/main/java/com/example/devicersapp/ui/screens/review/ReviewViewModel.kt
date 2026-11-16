@@ -18,6 +18,7 @@ import com.example.devicersapp.ui.models.ChatMessageDraft
 import com.example.devicersapp.ui.models.ChatMessageType
 import com.example.devicersapp.ui.models.CommentDraft
 import com.example.devicersapp.ui.models.CommentInfo
+import com.example.devicersapp.ui.models.ReplyContent
 import com.example.devicersapp.ui.models.ReplyTarget
 import com.example.devicersapp.ui.models.ReviewShareState
 import com.example.devicersapp.ui.models.isBirthdayToday
@@ -76,15 +77,34 @@ class ReviewViewModel @Inject constructor(
     private var currentUserIsBirthday = false
 
     /** Carga la reseña, el producto, su estado de guardado y las interacciones del usuario. */
-    fun loadReview(reviewId: Int) {
+    fun loadReview(reviewId: Int) = load(reviewId, refreshing = false)
+
+    /**
+     * Recarga la reseña y sus comentarios al deslizar hacia abajo. Conserva el texto que se está
+     * escribiendo y las ramas que estaban abiertas; no se permite mientras se publica o se elimina algo.
+     */
+    fun onRefresh() {
+        val current = _uiState.value
+        val reviewId = current.review?.id ?: return
+        if (current.loading || current.refreshing || current.isLocal || current.replyInProgress ||
+            current.commentDeletionInProgress || current.deletionRequested
+        ) return
+        load(reviewId, refreshing = true)
+    }
+
+    private fun load(reviewId: Int, refreshing: Boolean) {
         if (_uiState.value.deletionRequested) return
         loadJob?.cancel()
         _uiState.update {
-            ReviewState(
-                windowSize = it.windowSize,
-                contentWidthFraction = it.contentWidthFraction,
-                loading = true
-            )
+            if (refreshing) {
+                it.copy(refreshing = true, refreshError = null)
+            } else {
+                ReviewState(
+                    windowSize = it.windowSize,
+                    contentWidthFraction = it.contentWidthFraction,
+                    loading = true
+                )
+            }
         }
         loadJob = viewModelScope.launch {
             try {
@@ -106,16 +126,23 @@ class ReviewViewModel @Inject constructor(
                     false
                 }
 
+                val replies = content.comments.withDeletePermission(currentId)
                 _uiState.update {
-                    ReviewState(
-                        windowSize = it.windowSize,
-                        contentWidthFraction = it.contentWidthFraction,
+                    // En una carga normal el estado ya viene limpio; en una recarga se conserva lo escrito.
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
                         product = review.article.toProductContent(),
                         review = content,
                         canManage = review.review.userId == currentId,
                         // El autor conserva su propio flujo; el administrador solo modera reseñas ajenas.
                         canModerate = currentUser.isAdmin && review.review.userId != currentId,
-                        replies = content.comments,
+                        replies = replies,
+                        expandedReplies = it.expandedRepliesFor(replies),
+                        // Si el comentario al que se respondía ya no está, la respuesta pasa a la reseña.
+                        replyTarget = it.replyTarget?.takeIf { target ->
+                            replies.any { reply -> reply.id == target.commentId && !reply.isDeleted }
+                        },
                         isBookmarked = isSaved
                     )
                 }
@@ -124,11 +151,16 @@ class ReviewViewModel @Inject constructor(
                 throw exception
             } catch (exception: Exception) {
                 _uiState.update {
-                    ReviewState(
-                        windowSize = it.windowSize,
-                        contentWidthFraction = it.contentWidthFraction,
-                        error = R.string.review_load_error
-                    )
+                    if (refreshing) {
+                        // Un fallo al recargar conserva la reseña visible y solo avisa junto al compositor.
+                        it.copy(refreshing = false, refreshError = R.string.review_refresh_error)
+                    } else {
+                        ReviewState(
+                            windowSize = it.windowSize,
+                            contentWidthFraction = it.contentWidthFraction,
+                            error = R.string.review_load_error
+                        )
+                    }
                 }
             }
         }
@@ -282,7 +314,7 @@ class ReviewViewModel @Inject constructor(
         val current = _uiState.value
         val reviewId = current.review?.id ?: return
         val userId = currentUserId ?: return
-        val original = current.replies.firstOrNull { it.id == commentId } ?: return
+        val original = current.replies.firstOrNull { it.id == commentId && !it.isDeleted } ?: return
         if (commentId <= 0 || commentId in current.pendingCommentLikeIds) return
         updateCommentLike(
             commentId,
@@ -399,9 +431,121 @@ class ReviewViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Traslada las ramas abiertas al hilo recargado. expandedReplies usa posiciones, que cambian si
+     * llegan o se retiran comentarios, así que se pasa por el ID de cada comentario.
+     */
+    private fun ReviewState.expandedRepliesFor(newReplies: List<ReplyContent>): Map<Int, Boolean> {
+        val expandedIds = expandedReplies.filterValues { it }.keys
+            .mapNotNull { index -> replies.getOrNull(index)?.id }
+            .toSet()
+        return newReplies.withIndex()
+            .filter { (_, reply) -> reply.id in expandedIds }
+            .associate { (index, _) -> index to true }
+    }
+
+    /** Solo el autor puede retirar sus comentarios; un marcador ya retirado no ofrece la acción. */
+    private fun List<ReplyContent>.withDeletePermission(userId: Int): List<ReplyContent> =
+        map { it.copy(canDelete = !it.isDeleted && it.id > 0 && it.authorId == userId.toString()) }
+
+    /** Abre la confirmación para eliminar un comentario propio. */
+    fun onDeleteCommentClick(commentId: Int) {
+        _uiState.update { state ->
+            val comment = state.replies.firstOrNull { it.id == commentId }
+            if (comment?.canDelete != true || state.commentDeletionInProgress) return@update state
+            state.copy(commentPendingDeletion = commentId, commentDeleteError = null)
+        }
+    }
+
+    /** Cierra la confirmación sin eliminar; no se permite mientras la eliminación está en curso. */
+    fun onDismissDeleteComment() {
+        _uiState.update { state ->
+            if (state.commentDeletionInProgress) state else state.copy(commentPendingDeletion = null)
+        }
+    }
+
+    /** Retira el comentario confirmado y actualiza el hilo sin recargar la reseña. */
+    fun onConfirmDeleteComment() {
+        val current = _uiState.value
+        val reviewId = current.review?.id ?: return
+        val userId = currentUserId ?: return
+        val commentId = current.commentPendingDeletion ?: return
+        if (current.commentDeletionInProgress) return
+        _uiState.update { it.copy(commentDeletionInProgress = true, commentDeleteError = null) }
+        viewModelScope.launch {
+            val result = comments.deleteComment(reviewId, commentId, userId)
+            _uiState.update { state ->
+                if (state.review?.id != reviewId) return@update state.copy(commentDeletionInProgress = false)
+                result.fold(
+                    onSuccess = {
+                        state.withoutComment(commentId).copy(
+                            commentPendingDeletion = null,
+                            commentDeletionInProgress = false,
+                            // Si se estaba respondiendo al comentario retirado, la respuesta ya no tiene destino.
+                            replyTarget = state.replyTarget?.takeUnless { it.commentId == commentId }
+                        )
+                    },
+                    onFailure = {
+                        state.copy(
+                            commentPendingDeletion = null,
+                            commentDeletionInProgress = false,
+                            commentDeleteError = R.string.review_comment_delete_error
+                        )
+                    }
+                )
+            }
+        }
+    }
+
+    /**
+     * Quita el comentario del hilo igual que lo haría una recarga: con respuestas queda como marcador;
+     * sin ellas desaparece, y si su padre era un marcador que se queda sin respuestas, también se retira.
+     * Como expandedReplies usa posiciones, cada retiro desplaza las claves posteriores.
+     */
+    private fun ReviewState.withoutComment(commentId: Int): ReviewState {
+        val updated = replies.toMutableList()
+        var expanded = expandedReplies
+        var index = updated.indexOfFirst { it.id == commentId }
+        if (index < 0) return this
+        if (updated.hasNestedReplies(index)) {
+            updated[index] = updated[index].copy(
+                isDeleted = true,
+                canDelete = false,
+                authorName = null,
+                authorImageUrl = null,
+                body = null,
+                likes = 0,
+                isLiked = false,
+                authorIsVerified = false,
+                authorIsBirthday = false
+            )
+        } else {
+            while (index >= 0) {
+                val parentIndex = updated.parentIndexOf(index)
+                updated.removeAt(index)
+                val removedIndex = index
+                expanded = expanded.filterKeys { it != removedIndex }
+                    .mapKeys { (key, _) -> if (key > removedIndex) key - 1 else key }
+                index = parentIndex?.takeIf { updated[it].isDeleted && !updated.hasNestedReplies(it) } ?: -1
+            }
+        }
+        return copy(replies = updated, review = review?.copy(comments = updated), expandedReplies = expanded)
+    }
+
+    /** Indica si justo debajo del comentario empieza una rama de respuestas suyas. */
+    private fun List<ReplyContent>.hasNestedReplies(index: Int): Boolean =
+        getOrNull(index + 1)?.let { it.depth > this[index].depth } == true
+
+    /** Busca hacia arriba el comentario al que responde el de la posición indicada. */
+    private fun List<ReplyContent>.parentIndexOf(index: Int): Int? {
+        val depth = this[index].depth
+        if (depth == 0) return null
+        return (index - 1 downTo 0).firstOrNull { this[it].depth == depth - 1 }
+    }
+
     fun onReplyToComment(commentId: Int) {
         _uiState.update { state ->
-            val comment = state.replies.firstOrNull { it.id == commentId && it.id > 0 }
+            val comment = state.replies.firstOrNull { it.id == commentId && it.id > 0 && !it.isDeleted }
             if (comment == null || state.replyInProgress) return@update state
             state.copy(replyTarget = ReplyTarget(comment.id, comment.authorName.orEmpty()), replyError = null)
         }
@@ -539,10 +683,11 @@ class ReviewViewModel @Inject constructor(
     private fun ReviewState.withPublishedComment(comment: CommentInfo): ReviewState {
         val parentIndex = replies.indexOfFirst { it.id == comment.parentCommentId }
         if (comment.parentCommentId == null || parentIndex < 0) {
+            // El comentario recién publicado es del usuario actual, así que puede retirarlo.
             val updatedReplies = replies + comment.toReplyContent(
                 authorIsVerified = currentUserIsVerified,
                 authorIsBirthday = currentUserIsBirthday
-            )
+            ).copy(canDelete = true)
             return copy(replies = updatedReplies, review = review?.copy(comments = updatedReplies))
         }
 
@@ -556,7 +701,7 @@ class ReviewViewModel @Inject constructor(
                     depth = parentDepth + 1,
                     authorIsVerified = currentUserIsVerified,
                     authorIsBirthday = currentUserIsBirthday
-                )
+                ).copy(canDelete = true)
             )
         }
         val updatedExpanded = expandedReplies

@@ -661,6 +661,14 @@
     <string name="review_reply_placeholder">Responder a @prueba1</string>
     <string name="review_replies">Respuestas (%1$d)</string>
     <string name="review_reply_action">Responder</string>
+    <string name="review_comment_delete_action">Eliminar</string>
+    <string name="review_comment_deleted">Comentario eliminado</string>
+    <string name="review_comment_delete_title">¿Eliminar comentario?</string>
+    <string name="review_comment_delete_message">Tu comentario dejará de verse en esta reseña. Si alguien ya le respondió, en su lugar aparecerá \"Comentario eliminado\".</string>
+    <string name="review_comment_delete_confirm">Eliminar</string>
+    <string name="review_comment_delete_cancel">Cancelar</string>
+    <string name="review_comment_delete_error">No pudimos eliminar tu comentario. Intenta nuevamente.</string>
+    <string name="review_refresh_error">No pudimos actualizar la reseña. Desliza hacia abajo para intentar nuevamente.</string>
     <string name="review_reply_view_answers_count">respuestas (%1$d)</string>
     <string name="review_reply_hide_answers">Ocultar respuestas</string>
 
@@ -996,6 +1004,13 @@
     <string name="chat_liked">El destinatario dio like a este mensaje</string>
     <string name="chat_older">Cargar mensajes anteriores</string>
     <string name="chat_notifications">Abrir notificaciones</string>
+    <string name="refresh_indicator_description">Actualizando</string>
+    <string name="intent_no_app_error">No hay ninguna aplicación para completar esta acción.</string>
+    <string name="product_stores_title">Dónde comprar</string>
+    <string name="product_store_open">Ver en tienda</string>
+    <string name="notifications_unseen_count">%1$d</string>
+    <string name="notifications_unseen_overflow">99+</string>
+    <string name="notifications_unseen_description">Abrir notificaciones, %1$d sin ver</string>
     <string name="chat_notification_error">No se pudieron comprobar las notificaciones.</string>
     <string name="chat_last_message">Último mensaje: %1$s</string>
     <string name="chat_no_messages">Sin mensajes todavía</string>

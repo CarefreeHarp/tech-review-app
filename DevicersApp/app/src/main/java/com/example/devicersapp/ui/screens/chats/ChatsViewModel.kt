@@ -34,9 +34,27 @@ class ChatsViewModel @Inject constructor(
 
     fun onResume() {
         if (loadJob?.isActive == true) return
+        listenChats(refreshing = false)
+    }
+
+    /**
+     * Recarga al deslizar: reabre la escucha de chats (que ya se actualiza sola, pero puede haber
+     * fallado) y vuelve a consultar las notas, que solo se leen una vez por entrada a la pantalla.
+     */
+    fun onRefresh() {
+        val current = state.value
+        if (current.isLoading || current.isRefreshing) return
+        loadJob?.cancel()
+        loadNotes()
+        listenChats(refreshing = true)
+    }
+
+    /** Abre la escucha de chats; en una recarga conserva la lista visible hasta la primera respuesta. */
+    private fun listenChats(refreshing: Boolean) {
         state.update {
             it.copy(
-                isLoading = true,
+                isLoading = !refreshing,
+                isRefreshing = refreshing,
                 error = null
             )
         }
@@ -49,6 +67,7 @@ class ChatsViewModel @Inject constructor(
                         it.copy(
                             chats = records.map { record -> record.withDisplayDate() },
                             isLoading = false,
+                            isRefreshing = false,
                             error = null
                         )
                     }
@@ -59,6 +78,7 @@ class ChatsViewModel @Inject constructor(
                 state.update {
                     it.copy(
                         isLoading = false,
+                        isRefreshing = false,
                         error = R.string.chat_load_error
                     )
                 }
@@ -68,6 +88,8 @@ class ChatsViewModel @Inject constructor(
 
     fun onStop() {
         loadJob?.cancel()
+        // Una recarga interrumpida al salir no debe dejar el indicador girando al volver.
+        state.update { it.copy(isRefreshing = false) }
     }
 
     /**

@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.collectAsState
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -88,16 +89,22 @@ fun ProfileView(
         onMessageClick = viewModel::onMessageClick,
         onReviewClick = onReviewClick,
         onLoadMoreReviews = viewModel::loadMoreReviews,
+        onRefresh = viewModel::onRefresh,
         modifier = modifier
             .fillMaxSize()
             .background(LocalDevicersColors.current.background)
     )
 }
 
-/** Ensambla la cabecera del perfil y la cuadrícula de productos que ya calificó. */
+/**
+ * Ensambla la cabecera del perfil y la cuadrícula de productos que ya calificó.
+ *
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre el perfil para recargarlo.
+ */
 @Composable
 fun ProfileViewContent(
     state: ProfileState,
+    onRefresh: () -> Unit = {},
     onReliabilityToggle: () -> Unit = {},
     onFollowClick: () -> Unit,
     onMessageClick: () -> Unit = {},
@@ -140,97 +147,103 @@ fun ProfileViewContent(
             return@Box
         }
         val profile = state.profile ?: return@Box
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(state.reviewColumnCount),
-            modifier = contentModifier.testTag("profile_screen").padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        DevicersPullToRefresh(
+            isRefreshing = state.refreshing,
+            onRefresh = onRefresh,
+            modifier = contentModifier
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    Spacer(modifier = Modifier.height(15.dp))
-                    ProfileHeader(
-                        onProfileClick = onProfileClick,
-                        onFollowersClick = onFollowersClick,
-                        onFollowingClick = onFollowingClick,
-                        profile = profile,
-                        actionLabelResId = when {
-                            state.isFollowed -> R.string.activity_following
-                            state.followsYou -> R.string.profile_follow_back
-                            else -> R.string.profile_follow
-                        },
-                        actionEnabled = !state.followInProgress,
-                        actionHorizontalPadding = state.actionHorizontalPadding,
-                        actionIsSecondary = state.isFollowed,
-                        onActionClick = onFollowClick,
-                        additionalAction = {
-                            if (!state.isOwnProfile) ProfileMessageButton(
-                                enabled = true,
-                                onClick = onMessageClick
-                            )
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ReliabilityMeter(
-                        reliability = state.reliability,
-                        isVerified = profile.isVerified,
-                        isAdmin = profile.isAdmin,
-                        expanded = state.reliabilityExpanded,
-                        onToggle = onReliabilityToggle
-                    )
-                }
-            }
-            state.followError?.let { error ->
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(state.reviewColumnCount),
+                modifier = Modifier.fillMaxSize().testTag("profile_screen").padding(horizontal = if (state.windowSize == AppWindowSize.Large) 0.dp else 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        stringResource(error),
-                        color = LocalDevicersColors.current.textSecondary
-                    )
-                }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SectionTab(
-                    labelResId = R.string.profile_reviews,
-                    isSelected = true,
-                    onClick = {},
-                    selectedColor = LocalDevicersColors.current.primaryText
-                )
-            }
-            if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(R.string.public_profile_empty_reviews),
-                    color = LocalDevicersColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            itemsIndexed(state.reviews) {
-                _,
-                review ->
-                ProfileProductCard(
-                    review = review,
-                    onClick = { onReviewClick(review.id) })
-            }
-            if (state.hasMoreReviews || state.loadingMore || state.loadMoreError != null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    if (state.hasMoreReviews && !state.loadingMore && state.loadMoreError == null) {
-                        LaunchedEffect(state.reviews.size) { onLoadMoreReviews() }
+                    Column {
+                        Spacer(modifier = Modifier.height(15.dp))
+                        ProfileHeader(
+                            onProfileClick = onProfileClick,
+                            onFollowersClick = onFollowersClick,
+                            onFollowingClick = onFollowingClick,
+                            profile = profile,
+                            actionLabelResId = when {
+                                state.isFollowed -> R.string.activity_following
+                                state.followsYou -> R.string.profile_follow_back
+                                else -> R.string.profile_follow
+                            },
+                            actionEnabled = !state.followInProgress,
+                            actionHorizontalPadding = state.actionHorizontalPadding,
+                            actionIsSecondary = state.isFollowed,
+                            onActionClick = onFollowClick,
+                            additionalAction = {
+                                if (!state.isOwnProfile) ProfileMessageButton(
+                                    enabled = true,
+                                    onClick = onMessageClick
+                                )
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        ReliabilityMeter(
+                            reliability = state.reliability,
+                            isVerified = profile.isVerified,
+                            isAdmin = profile.isAdmin,
+                            expanded = state.reliabilityExpanded,
+                            onToggle = onReliabilityToggle
+                        )
                     }
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (state.loadingMore) {
-                            CircularProgressIndicator(color = LocalDevicersColors.current.primaryText)
-                        } else if (state.loadMoreError != null) {
-                            TextButton(onClick = onLoadMoreReviews) {
-                                Text(stringResource(R.string.home_feed_retry))
+                }
+                state.followError?.let { error ->
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            stringResource(error),
+                            color = LocalDevicersColors.current.textSecondary
+                        )
+                    }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SectionTab(
+                        labelResId = R.string.profile_reviews,
+                        isSelected = true,
+                        onClick = {},
+                        selectedColor = LocalDevicersColors.current.primaryText
+                    )
+                }
+                if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        stringResource(R.string.public_profile_empty_reviews),
+                        color = LocalDevicersColors.current.textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                itemsIndexed(state.reviews) {
+                    _,
+                    review ->
+                    ProfileProductCard(
+                        review = review,
+                        onClick = { onReviewClick(review.id) })
+                }
+                if (state.hasMoreReviews || state.loadingMore || state.loadMoreError != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        if (state.hasMoreReviews && !state.loadingMore && state.loadMoreError == null) {
+                            LaunchedEffect(state.reviews.size) { onLoadMoreReviews() }
+                        }
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (state.loadingMore) {
+                                CircularProgressIndicator(color = LocalDevicersColors.current.primaryText)
+                            } else if (state.loadMoreError != null) {
+                                TextButton(onClick = onLoadMoreReviews) {
+                                    Text(stringResource(R.string.home_feed_retry))
+                                }
                             }
                         }
                     }
                 }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Spacer(modifier = Modifier.height(110.dp))
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Spacer(modifier = Modifier.height(110.dp))
+                }
             }
         }
     }

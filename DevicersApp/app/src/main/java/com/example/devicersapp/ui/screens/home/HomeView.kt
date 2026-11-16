@@ -47,6 +47,9 @@ import com.example.devicersapp.ui.utils.celebration.CelebrationParticles
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.screens.home.components.HomeTabs
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * Configura la pantalla principal y observa su estado desde el ViewModel.
@@ -95,6 +98,7 @@ fun HomeView(
         onFollowingClick = viewModel::onFollowingClick,
         onMapClick = onMapClick,
         onRetryClick = viewModel::onRetryClick,
+        onRefresh = viewModel::onRefresh,
         onLoadMoreReviews = viewModel::loadMoreReviews,
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
@@ -118,6 +122,7 @@ fun HomeView(
  * @param onLikeClick Acción solicitada al dar o quitar el like de la reseña con el ID recibido.
  * @param onBirthdayGreetingDismiss Acción solicitada al cerrar el saludo de cumpleaños.
  * @param onHolidayAnimationFinished Aviso de que terminó de caer la lluvia de adornos de la festividad.
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre el feed para recargarlo.
  */
 @Composable
 fun HomeViewContent(
@@ -127,6 +132,7 @@ fun HomeViewContent(
     onForYouClick: () -> Unit,
     onFollowingClick: () -> Unit,
     onRetryClick: () -> Unit,
+    onRefresh: () -> Unit = {},
     onLoadMoreReviews: () -> Unit = {},
     onProductClick: (Int) -> Unit,
     onReviewClick: (Int) -> Unit,
@@ -194,103 +200,117 @@ fun HomeViewContent(
                 color = colors.border
             )
 
-            when {
-                state.isLoading -> HomeSkeleton(
-                    modifier = Modifier.weight(1f),
-                    state = state
-                )
-
-                state.errorMessageResId != null -> {
-                    HomeFeedErrorMessage(
-                        messageResId = state.errorMessageResId,
-                        onRetryClick = onRetryClick
+            // Solo el feed recibe el gesto de recarga; las pestañas quedan fijas encima.
+            DevicersPullToRefresh(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when {
+                    state.isLoading -> HomeSkeleton(
+                        modifier = Modifier.fillMaxSize(),
+                        state = state
                     )
-                }
 
-                state.feedReviews.isEmpty() -> {
-                    Text(
-                        text = stringResource(R.string.home_feed_empty),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        color = colors.textSecondary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                else -> {
-                    LazyColumn {
-                        item {
-                            Spacer(modifier = Modifier.height(20.dp))
-                        }
-
-                        itemsIndexed(
-                            items = state.feedReviews,
-                            key = { _, review -> review.reviewId }
-                        ) { index, review ->
-                            FeedReviewItem(
-                                onProfileClick = onProfileClick,
-                                review = review,
-                                state = state,
-                                onProductClick = {
-                                    onProductClick(review.productId)
-                                },
-                                onViewMoreClick = {
-                                    onReviewClick(review.reviewId)
-                                },
-                                onLikeClick = {
-                                    onLikeClick(review.reviewId)
-                                },
-                                onDislikeClick = {
-                                    onDislikeClick(review.reviewId)
-                                },
-                                onCommentClick = {
-                                    onCommentClick(review.reviewId)
-                                },
-                                onSendClick = {
-                                    onSendClick(review)
-                                },
-                                onBookmarkClick = {
-                                    onBookmarkClick(review.reviewId) // CONECTADO
-                                }
+                    state.errorMessageResId != null -> {
+                        // El desplazamiento permite deslizar para recargar también desde el mensaje de error.
+                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            HomeFeedErrorMessage(
+                                messageResId = state.errorMessageResId,
+                                onRetryClick = onRetryClick
                             )
+                        }
+                    }
 
-                            if (index < state.feedReviews.lastIndex) {
-                                Spacer(modifier = Modifier.height(20.dp))
+                    state.feedReviews.isEmpty() -> {
+                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Text(
+                                text = stringResource(R.string.home_feed_empty),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 32.dp),
+                                color = colors.textSecondary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
 
-                                HorizontalDivider(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    thickness = 1.dp,
-                                    color = colors.border
-                                )
-
+                    else -> {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            item {
                                 Spacer(modifier = Modifier.height(20.dp))
                             }
-                        }
 
-                        if (state.hasMoreReviews || state.isLoadingMore || state.loadMoreError != null) {
-                            item(key = "more_reviews") {
-                                if (state.hasMoreReviews && !state.isLoadingMore && state.loadMoreError == null) {
-                                    LaunchedEffect(state.feedReviews.size) { onLoadMoreReviews() }
+                            itemsIndexed(
+                                items = state.feedReviews,
+                                key = { _, review -> review.reviewId }
+                            ) { index, review ->
+                                FeedReviewItem(
+                                    onProfileClick = onProfileClick,
+                                    review = review,
+                                    state = state,
+                                    onProductClick = {
+                                        onProductClick(review.productId)
+                                    },
+                                    onViewMoreClick = {
+                                        onReviewClick(review.reviewId)
+                                    },
+                                    onLikeClick = {
+                                        onLikeClick(review.reviewId)
+                                    },
+                                    onDislikeClick = {
+                                        onDislikeClick(review.reviewId)
+                                    },
+                                    onCommentClick = {
+                                        onCommentClick(review.reviewId)
+                                    },
+                                    onSendClick = {
+                                        onSendClick(review)
+                                    },
+                                    onBookmarkClick = {
+                                        onBookmarkClick(review.reviewId) // CONECTADO
+                                    }
+                                )
+
+                                if (index < state.feedReviews.lastIndex) {
+                                    Spacer(modifier = Modifier.height(20.dp))
+
+                                    HorizontalDivider(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        thickness = 1.dp,
+                                        color = colors.border
+                                    )
+
+                                    Spacer(modifier = Modifier.height(20.dp))
                                 }
-                                Box(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (state.isLoadingMore) {
-                                        CircularProgressIndicator(color = colors.primaryText)
-                                    } else if (state.loadMoreError != null) {
-                                        TextButton(onClick = onLoadMoreReviews) {
-                                            Text(stringResource(R.string.home_feed_retry))
+                            }
+
+                            if (state.hasMoreReviews || state.isLoadingMore || state.loadMoreError != null) {
+                                item(key = "more_reviews") {
+                                    if (state.hasMoreReviews && !state.isLoadingMore && state.loadMoreError == null) {
+                                        LaunchedEffect(state.feedReviews.size) { onLoadMoreReviews() }
+                                    }
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (state.isLoadingMore) {
+                                            CircularProgressIndicator(color = colors.primaryText)
+                                        } else if (state.loadMoreError != null) {
+                                            TextButton(onClick = onLoadMoreReviews) {
+                                                Text(stringResource(R.string.home_feed_retry))
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        item {
-                            Spacer(modifier = Modifier.height(110.dp))
+                            item {
+                                Spacer(modifier = Modifier.height(110.dp))
+                            }
                         }
                     }
                 }

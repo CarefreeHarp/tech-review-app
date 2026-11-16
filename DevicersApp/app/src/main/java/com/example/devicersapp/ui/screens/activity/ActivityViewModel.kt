@@ -55,11 +55,18 @@ class ActivityViewModel @Inject constructor(
     }
 
     /** Consulta el perfil propio y sus notificaciones con los actores y artículos que muestran las tarjetas. */
-    fun loadActivity() {
-        if (state.value.loading || state.value.followsInProgress.isNotEmpty()) return
+    fun loadActivity() = load(refreshing = false)
+
+    /** Recarga la actividad al deslizar hacia abajo, sin reemplazar la lista por el esqueleto. */
+    fun onRefresh() = load(refreshing = true)
+
+    private fun load(refreshing: Boolean) {
+        val current = state.value
+        if (current.loading || current.refreshing || current.followsInProgress.isNotEmpty()) return
         state.update {
             it.copy(
-                loading = true,
+                loading = !refreshing,
+                refreshing = refreshing,
                 error = null,
                 followError = null
             )
@@ -92,7 +99,8 @@ class ActivityViewModel @Inject constructor(
                             val reviewId = item.notification.reviewId ?: return@mapNotNull null
                             item.productName?.let { name -> reviewId to name }
                         }.toMap(),
-                        loading = false
+                        loading = false,
+                        refreshing = false
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -101,6 +109,7 @@ class ActivityViewModel @Inject constructor(
                 state.update {
                     it.copy(
                         loading = false,
+                        refreshing = false,
                         error = R.string.activity_load_error
                     )
                 }
@@ -157,7 +166,7 @@ class ActivityViewModel @Inject constructor(
             NotificationTypes.FOLLOW -> ActivityType.FOLLOW
             NotificationTypes.REVIEW_LIKE, NotificationTypes.COMMENT_LIKE -> ActivityType.LIKE
             NotificationTypes.REVIEW_DISLIKE -> ActivityType.DISLIKE
-            NotificationTypes.COMMENT -> ActivityType.COMMENT
+            NotificationTypes.COMMENT, NotificationTypes.COMMENT_REPLY -> ActivityType.COMMENT
             else -> return null
         }
         if (type != ActivityType.FOLLOW && notification.reviewId == null) return null
@@ -166,6 +175,7 @@ class ActivityViewModel @Inject constructor(
             NotificationTypes.REVIEW_LIKE -> R.string.activity_action_liked_review
             NotificationTypes.REVIEW_DISLIKE -> R.string.activity_action_disliked_review
             NotificationTypes.COMMENT_LIKE -> R.string.discovery_activity_liked_comment
+            NotificationTypes.COMMENT_REPLY -> R.string.activity_action_replied_comment
             else -> R.string.discovery_activity_commented
         }
         return ActivityContent(

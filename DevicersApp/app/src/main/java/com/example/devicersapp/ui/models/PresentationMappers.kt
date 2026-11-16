@@ -108,14 +108,16 @@ private fun CommentThreadItem.toReplyContent() = ReplyContent(
     textResId = R.string.review_reply_text_two,
     likes = likes,
     depth = depth,
-    authorName = comment.userUsername,
+    // Un marcador no conserva el nombre ni el texto del comentario retirado.
+    authorName = comment.userUsername.takeUnless { isDeleted },
     authorImageUrl = authorImageUrl,
-    body = comment.body,
+    body = comment.body.takeUnless { isDeleted },
     createdAtMillis = Instant.parse(comment.createdAt).toEpochMilli(),
     id = comment.id,
     isLiked = isLiked,
     authorIsVerified = authorIsVerified,
-    authorIsBirthday = authorIsBirthday
+    authorIsBirthday = authorIsBirthday,
+    isDeleted = isDeleted
 )
 
 /**

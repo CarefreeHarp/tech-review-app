@@ -16,6 +16,8 @@ data class CreateReviewState(
     val searchText: String = "",
     val selectedCategoryId: String = "all",
     val isLoading: Boolean = false,
+    // Recarga pedida al deslizar: el catálogo actual sigue visible hasta que llega el nuevo.
+    val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
     val hasMoreProducts: Boolean = false,
     @param:androidx.annotation.StringRes val loadMoreError: Int? = null,

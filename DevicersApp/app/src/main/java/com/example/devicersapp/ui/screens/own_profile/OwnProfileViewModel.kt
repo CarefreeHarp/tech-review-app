@@ -92,13 +92,14 @@ class OwnProfileViewModel @Inject constructor(
     fun onReviewSearchTextChanged(text: String) {
         visibleReviewLimit = 10
         _uiState.update { it.copy(reviewSearchText = text) }
-        if (!_uiState.value.loading) requestReviews()
+        // Durante una recarga, la propia recarga aplica el texto nuevo al terminar.
+        if (!_uiState.value.loading && !_uiState.value.refreshing) requestReviews()
     }
 
     /** Solicita diez coincidencias adicionales al llegar al final. */
     fun loadMoreReviews() {
         val current = _uiState.value
-        if (current.loading || current.loadingMore || !current.hasMoreReviews) return
+        if (current.loading || current.refreshing || current.loadingMore || !current.hasMoreReviews) return
         visibleReviewLimit += 10
         requestReviews()
     }
@@ -127,10 +128,17 @@ class OwnProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fillReviews() {
+    /**
+     * Completa las reseñas hasta llenar el límite visible. Las páginas se acumulan aparte y se publican
+     * juntas al final, así una recarga no vacía la cuadrícula mientras llegan las nuevas.
+     *
+     * @param replace Empieza desde cero en vez de continuar las reseñas ya cargadas.
+     */
+    private suspend fun fillReviews(replace: Boolean = false) {
         val user = profileUser ?: return
+        var loaded = if (replace) emptyList() else _uiState.value.reviews
         while (hasMoreSourceReviews &&
-            filterReviews(_uiState.value.reviews, _uiState.value.reviewSearchText).size < visibleReviewLimit
+            filterReviews(loaded, _uiState.value.reviewSearchText).size < visibleReviewLimit
         ) {
             val page = reviews.getReviewPage(user.id, reviewCursor)
             val contents = reviews.attachProfileProducts(
@@ -142,11 +150,12 @@ class OwnProfileViewModel @Inject constructor(
                 reviewCursor = ReviewCursor(last.createdAt, last.id)
             }
             hasMoreSourceReviews = page.size == 10
-            _uiState.update { it.copy(reviews = it.reviews + contents) }
+            loaded = loaded + contents
         }
         _uiState.update {
-            val matches = filterReviews(it.reviews, it.reviewSearchText)
+            val matches = filterReviews(loaded, it.reviewSearchText)
             it.copy(
+                reviews = loaded,
                 filteredReviews = matches.take(visibleReviewLimit),
                 hasMoreReviews = matches.size > visibleReviewLimit || hasMoreSourceReviews,
                 loadingMore = false,
@@ -189,6 +198,29 @@ class OwnProfileViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         loading = false,
+                        errorMessageResId = R.string.own_profile_load_error
+                    )
+                }
+            }
+        }
+    }
+
+    /** Recarga el perfil al deslizar hacia abajo, conservando el perfil visible hasta tener el nuevo. */
+    fun onRefresh() {
+        val current = _uiState.value
+        if (current.loading || current.refreshing || current.deleting) return
+        loadJob?.cancel()
+        pageJob?.cancel()
+        _uiState.update { it.copy(refreshing = true, loadingMore = false, loadMoreError = null) }
+        loadJob = viewModelScope.launch {
+            try {
+                fetchProfile()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.update {
+                    it.copy(
+                        refreshing = false,
                         errorMessageResId = R.string.own_profile_load_error
                     )
                 }
@@ -242,6 +274,8 @@ class OwnProfileViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 loading = true,
+                // Una carga completa sustituye a cualquier recarga por deslizamiento que estuviera en curso.
+                refreshing = false,
                 deleting = deleting,
                 errorMessageResId = null,
                 profile = null,
@@ -306,16 +340,15 @@ class OwnProfileViewModel @Inject constructor(
                 email = user.email,
                 profileImageUrl = user.profileImageUrl,
                 profile = profileWithBirthday,
-                reviews = emptyList(),
-                filteredReviews = emptyList(),
                 deleting = false,
                 isEmailVerified = user.isEmailVerified,
                 reliability = userReliability,
                 isAdmin = user.isAdmin
             )
         }
-        fillReviews()
-        _uiState.update { it.copy(loading = false) }
+        // startLoading ya vació la cuadrícula en una carga normal; en una recarga se reemplaza al terminar.
+        fillReviews(replace = true)
+        _uiState.update { it.copy(loading = false, refreshing = false) }
     }
 
 }

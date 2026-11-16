@@ -38,6 +38,7 @@ import com.example.devicersapp.ui.screens.activity.components.ActivitySection
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.utils.refresh.DevicersPullToRefresh
 
 /** Configura la pantalla de actividad y observa su estado desde el ViewModel. */
 @Composable
@@ -61,6 +62,7 @@ fun ActivityView(
         state = uiState,
         onFollow = viewModel::onFollowClick,
         onRetry = viewModel::loadActivity,
+        onRefresh = viewModel::onRefresh,
         onActivityClick = { activity ->
             when (activity.type) {
                 ActivityType.LIKE,
@@ -85,6 +87,7 @@ fun ActivityView(
  * @param onFollow Acción solicitada al seleccionar seguir.
  * @param onActivityClick Acción solicitada al abrir el destino de una notificación.
  * @param modifier Modificador aplicado al contenido.
+ * @param onRefresh Acción solicitada al deslizar hacia abajo sobre la lista para recargarla.
  */
 @Composable
 fun ActivityViewContent(
@@ -93,7 +96,8 @@ fun ActivityViewContent(
     onActivityClick: (ActivityContent) -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     // Centra el contenido dentro de los márgenes definidos por el estado de pantalla.
@@ -111,54 +115,62 @@ fun ActivityViewContent(
             )
             return@Box
         }
-        LazyColumn(
-            modifier = contentModifier.padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
-            contentPadding = PaddingValues(bottom = 110.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        DevicersPullToRefresh(
+            isRefreshing = state.refreshing,
+            onRefresh = onRefresh,
+            modifier = contentModifier
         ) {
-            item {
-                state.followError?.let {
-                    Text(
-                        stringResource(it),
-                        color = colors.textSecondary
-                    )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = if (state.windowSize == AppWindowSize.Compact) 20.dp else 0.dp),
+                contentPadding = PaddingValues(bottom = 110.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                item {
+                    state.followError?.let {
+                        Text(
+                            stringResource(it),
+                            color = colors.textSecondary
+                        )
+                    }
+                    state.error?.let { error ->
+                        Text(stringResource(error))
+                        TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
+                    }
+                    if (!state.loading && state.error == null && state.activityGroups.isEmpty()) {
+                        Text(stringResource(R.string.discovery_activity_empty))
+                    }
                 }
-                state.error?.let { error ->
-                    Text(stringResource(error))
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
-                }
-                if (!state.loading && state.error == null && state.activityGroups.isEmpty()) {
-                    Text(stringResource(R.string.discovery_activity_empty))
-                }
-            }
-            state.activityGroups.forEachIndexed {
-                groupIndex,
-                group ->
-                item(key = "${group.id}_header") {
-                    ActivitySection(titleResId = group.titleResId)
-                }
-                items(
-                    items = group.notifications,
-                    key = { activity -> activity.id }
-                ) { activity ->
-                    // Cada actividad es un ítem independiente para que LazyColumn la componga bajo demanda.
-                    ActivityCard(
-                        onProfileClick = onProfileClick,
-                        activity = activity,
-                        state = state,
-                        profileImageUrl = state.profileImages[activity.actorProfileId.toIntOrNull()],
-                        actorName = state.actorNames[activity.actorProfileId.toIntOrNull()].orEmpty(),
-                        isActorVerified = activity.actorProfileId.toIntOrNull() in state.verifiedActorIds,
-                        isActorBirthday = activity.actorProfileId.toIntOrNull() in state.birthdayActorIds,
-                        productName = state.productNames[activity.targetReviewId],
-                        isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
-                        followEnabled = !state.loading && state.currentProfile != null &&
-                            activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
-                            activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
-                        onFollow = { onFollow(activity.actorProfileId) },
-                        onClick = { onActivityClick(activity) },
-                        isHighlighted = groupIndex == 0
-                    )
+                state.activityGroups.forEachIndexed {
+                    groupIndex,
+                    group ->
+                    item(key = "${group.id}_header") {
+                        ActivitySection(titleResId = group.titleResId)
+                    }
+                    items(
+                        items = group.notifications,
+                        key = { activity -> activity.id }
+                    ) { activity ->
+                        // Cada actividad es un ítem independiente para que LazyColumn la componga bajo demanda.
+                        ActivityCard(
+                            onProfileClick = onProfileClick,
+                            activity = activity,
+                            state = state,
+                            profileImageUrl = state.profileImages[activity.actorProfileId.toIntOrNull()],
+                            actorName = state.actorNames[activity.actorProfileId.toIntOrNull()].orEmpty(),
+                            isActorVerified = activity.actorProfileId.toIntOrNull() in state.verifiedActorIds,
+                            isActorBirthday = activity.actorProfileId.toIntOrNull() in state.birthdayActorIds,
+                            productName = state.productNames[activity.targetReviewId],
+                            isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
+                            followEnabled = !state.loading && state.currentProfile != null &&
+                                activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
+                                activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
+                            onFollow = { onFollow(activity.actorProfileId) },
+                            onClick = { onActivityClick(activity) },
+                            isHighlighted = groupIndex == 0
+                        )
+                    }
                 }
             }
         }

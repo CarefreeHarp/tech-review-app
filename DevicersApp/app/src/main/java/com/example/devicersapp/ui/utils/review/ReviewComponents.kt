@@ -2,7 +2,7 @@ package com.example.devicersapp.ui.utils.review
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import com.example.devicersapp.ui.utils.animation.bounceClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -97,6 +97,8 @@ fun ReviewActionsRow(
             count = comments,
             iconSize = iconSize,
             countTextStyle = countTextStyle,
+            // Comentar abre el detalle de la reseña: se espera a que el rebote se vea.
+            waitForBounce = true,
             onClick = onCommentClick
         )
         Spacer(modifier = Modifier.width(22.dp))
@@ -130,6 +132,7 @@ fun ReviewActionsRow(
  * @param iconSize Tamaño visual del ícono de la acción.
  * @param countTextStyle Estilo del conteo cuando la acción lo muestra.
  * @param tint Color del ícono; por defecto usa el color secundario de la paleta activa.
+ * @param waitForBounce Retrasa la acción hasta que se vea el rebote; para acciones que cambian de pantalla.
  * @param onClick Acción solicitada al pulsar el ícono.
  */
 @Composable
@@ -141,11 +144,13 @@ fun ReviewAction(
     iconSize: Dp = 19.dp,
     countTextStyle: TextStyle = CardHighlightText,
     tint: Color = LocalDevicersColors.current.textSecondary,
+    waitForBounce: Boolean = false,
     onClick: () -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
     Row(
-        modifier = modifier.clickable { onClick() },
+        // El rebote sustituye al resaltado gris: el ícono y su conteo se hunden y regresan al tocarlos.
+        modifier = modifier.bounceClickable(waitForBounce = waitForBounce, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

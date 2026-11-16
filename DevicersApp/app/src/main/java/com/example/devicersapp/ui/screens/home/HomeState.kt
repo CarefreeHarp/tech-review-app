@@ -13,6 +13,7 @@ import com.example.devicersapp.ui.models.Holiday
  *
  * @param feedReviews Reseñas obtenidas del backend, de la más reciente a la más antigua.
  * @param isLoading Indica si hay una carga del feed en curso.
+ * @param isRefreshing Indica una recarga pedida al deslizar; el feed actual sigue visible hasta reemplazarse.
  * @param errorMessageResId Mensaje del último error de carga, o `null` si la carga fue exitosa.
  * @param isForYouSelected Indica si la pestaña Para ti está seleccionada.
  * @param allFeedReviews Reseñas consultadas para la pestaña activa, antes de aplicar cambios de presentación.
@@ -25,11 +26,13 @@ import com.example.devicersapp.ui.models.Holiday
  */
 data class HomeState(
     val showProductRequestConfirmation: Boolean = false,
-    val hasUnseenNotifications: Boolean = false,
+    // Notificaciones llegadas desde la última visita a actividad; cero oculta el número de la campana.
+    val unseenNotificationCount: Int = 0,
     val notificationCheckFailed: Boolean = false,
     val share: ReviewShareState = ReviewShareState(),
     val feedReviews: List<FeedReviewContent> = emptyList(),
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
     val hasMoreReviews: Boolean = false,
     @param:StringRes val loadMoreError: Int? = null,

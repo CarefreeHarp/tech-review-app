@@ -42,6 +42,9 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchHeadingText
 import com.example.devicersapp.ui.utils.form.FormError
 import com.example.devicersapp.ui.utils.form.errorShake
+import androidx.compose.ui.platform.LocalContext
+import com.example.devicersapp.ui.screens.product.components.ProductStoresSection
+import com.example.devicersapp.ui.utils.intents.openWebPage
 
 /**
  * Configura el detalle del producto y observa su estado desde el ViewModel.
@@ -66,6 +69,7 @@ fun ProductView(
     LaunchedEffect(productId) {
         viewModel.loadProduct(productId)
     }
+    val context = LocalContext.current
 
     ProductViewContent(
         onProfileClick = onProfileClick,
@@ -76,6 +80,8 @@ fun ProductView(
             viewModel.loadProduct(productId)
         },
         onSummarizeClick = viewModel::summarizeReviews,
+        // La página de la tienda se abre en el navegador mediante un Intent ACTION_VIEW.
+        onStoreClick = { url -> context.openWebPage(url) },
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -86,6 +92,8 @@ fun ProductView(
 
 /**
  * Muestra los datos del producto y sus reseñas.
+ *
+ * @param onStoreClick Acción solicitada con la dirección de la tienda que se debe abrir.
  */
 @Composable
 fun ProductViewContent(
@@ -95,7 +103,8 @@ fun ProductViewContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    onSummarizeClick: () -> Unit = {}
+    onSummarizeClick: () -> Unit = {},
+    onStoreClick: (String) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -220,6 +229,16 @@ fun ProductViewContent(
                             modifier = Modifier.testTag("product_description"),
                             color = colors.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    if (product.stores.isNotEmpty()) {
+                        Spacer(
+                            modifier = Modifier.height(20.dp)
+                        )
+                        ProductStoresSection(
+                            stores = product.stores,
+                            onStoreClick = onStoreClick
                         )
                     }
 

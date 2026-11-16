@@ -23,6 +23,9 @@ import com.example.devicersapp.ui.models.ReviewReliabilityInfo
  * @param reliability Confiabilidad de la reseña; nula si aún no se ha calculado.
  * @param canModerate Indica que quien la ve es administrador y la reseña es ajena, por lo que puede eliminarla.
  * @param moderationError Error de la eliminación hecha como administrador; la reseña sigue visible.
+ * @param commentPendingDeletion Comentario propio cuya eliminación espera confirmación en el diálogo.
+ * @param commentDeletionInProgress Indica que el comentario confirmado se está retirando.
+ * @param commentDeleteError Mensaje que se muestra cuando no se pudo eliminar el comentario.
  */
 data class ReviewState(
     val windowSize: AppWindowSize = AppWindowSize.Compact,
@@ -51,5 +54,11 @@ data class ReviewState(
     val isDisliked: Boolean = false,
     val dislikes: Int = 0,
     val dislikeInProgress: Boolean = false,
-    val reliability: ReviewReliabilityInfo? = null
+    val reliability: ReviewReliabilityInfo? = null,
+    // Recarga pedida al deslizar y su posible fallo; la reseña sigue visible en ambos casos.
+    val refreshing: Boolean = false,
+    @param:StringRes val refreshError: Int? = null,
+    val commentPendingDeletion: Int? = null,
+    val commentDeletionInProgress: Boolean = false,
+    @param:StringRes val commentDeleteError: Int? = null
 )

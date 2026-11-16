@@ -15,8 +15,6 @@ import com.example.devicersapp.data.utils.Utils
 import com.example.devicersapp.ui.utils.profile.asUserHandle
 
 
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -296,7 +294,7 @@ fun AppNavigation(
 
     DevicersScaffold(
         homeContentWidthFraction = homeState?.contentWidthFraction ?: 1f,
-        hasUnseenNotifications = homeState?.hasUnseenNotifications == true,
+        unseenNotificationCount = homeState?.unseenNotificationCount ?: 0,
         // El HomeViewModel decide la festividad del día; el encabezado solo dibuja su adorno.
         topBarHoliday = homeState?.holiday,
         onNotificationsClick = { navController.navigate(AppDestination.Activity.route) },
@@ -374,18 +372,11 @@ fun AppNavigation(
             modifier = Modifier.padding(
                 top = innerPadding.calculateTopPadding()
             ),
-            enterTransition = {
-                slideInHorizontally { it }
-            },
-            exitTransition = {
-                slideOutHorizontally { -it }
-            },
-            popEnterTransition = {
-                slideInHorizontally { -it }
-            },
-            popExitTransition = {
-                slideOutHorizontally { it }
-            }
+            // Cada tipo de destino tiene su transición: pestañas, detalles y formularios (NavigationTransitions.kt).
+            enterTransition = { devicersEnterTransition() },
+            exitTransition = { devicersExitTransition() },
+            popEnterTransition = { devicersPopEnterTransition() },
+            popExitTransition = { devicersPopExitTransition() }
         ) {
 
             // ==================== RUTAS SIN PARÁMETROS ====================
