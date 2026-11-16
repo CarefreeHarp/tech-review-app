@@ -74,8 +74,7 @@ fun ProductChatButton(
 
 /**
  * Panel inferior con el chat que responde preguntas sobre el producto a partir de sus reseñas.
- * Cada respuesta muestra las reseñas en las que se basó y, si la persona quiere comprarlo, las
- * tiendas registradas. Como [com.example.devicersapp.ui.utils.chat.ReviewShareSheet], el estado
+ * Las respuestas pueden mostrar las tiendas registradas si la persona quiere comprar el producto. Como [com.example.devicersapp.ui.utils.chat.ReviewShareSheet], el estado
  * pertenece al ViewModel y el SheetState solo controla la presentación.
  *
  * @param onQuestionChange Actualiza la pregunta que se está escribiendo.
@@ -110,7 +109,7 @@ fun ProductChatSheet(
     }
 }
 
-/** Contenido del chat: encabezado, mensajes, preguntas sugeridas y campo para escribir. */
+/** Contenido del chat: encabezado, mensajes y campo para escribir. */
 @Composable
 private fun ProductChatContent(
     state: ProductState,
@@ -146,14 +145,6 @@ private fun ProductChatContent(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = state.product?.let { stringResource(R.string.product_chat_subtitle_product, it.name) }
-                ?: stringResource(R.string.product_chat_subtitle),
-            color = colors.textSecondary,
-            style = MaterialTheme.typography.bodySmall
-        )
-
         if (!state.isChatAvailable) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
@@ -180,11 +171,6 @@ private fun ProductChatContent(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     color = colors.textPrimary,
                     style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                SuggestedQuestions(
-                    enabled = !state.isChatLoading,
-                    onClick = onSend
                 )
             }
             state.chatMessages.forEach { message ->
@@ -267,39 +253,6 @@ private fun ProductChatContent(
     }
 }
 
-/** Preguntas listas para tocar cuando el chat está vacío. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SuggestedQuestions(
-    enabled: Boolean,
-    onClick: (String) -> Unit
-) {
-    val colors = LocalDevicersColors.current
-    val suggestions = listOf(
-        stringResource(R.string.product_chat_suggestion_worth),
-        stringResource(R.string.product_chat_suggestion_problems),
-        stringResource(R.string.product_chat_suggestion_buy)
-    )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        suggestions.forEach { suggestion ->
-            AssistChip(
-                onClick = { onClick(suggestion) },
-                enabled = enabled,
-                label = {
-                    Text(
-                        text = suggestion,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                },
-                colors = AssistChipDefaults.assistChipColors(labelColor = colors.primaryText)
-            )
-        }
-    }
-}
-
 /** Burbuja de un mensaje; las respuestas de la IA incluyen sus reseñas citadas y las tiendas. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -328,34 +281,6 @@ private fun ChatBubble(
             style = MaterialTheme.typography.bodyMedium
         )
         if (message.fromUser) return@Column
-
-        val cited = message.citedReviewIds.mapNotNull { id -> reviews.firstOrNull { it.id == id } }
-        if (cited.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.product_chat_based_on),
-                color = colors.textSecondary,
-                style = CardMetadataText
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                cited.forEach { review ->
-                    AssistChip(
-                        onClick = { onReviewClick(review.id) },
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    R.string.product_chat_citation,
-                                    review.user?.username.orEmpty(),
-                                    review.rating
-                                ),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        },
-                        colors = AssistChipDefaults.assistChipColors(labelColor = colors.primaryText)
-                    )
-                }
-            }
-        }
 
         if (message.showStores && stores.isNotEmpty()) {
             Spacer(modifier = Modifier.height(6.dp))

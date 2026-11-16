@@ -344,12 +344,12 @@ fun ProductViewContent(
         }
 
         // El chat con IA se abre desde un botón flotante para no ocupar espacio en el detalle.
-        // Usa el mismo margen inferior de la lista para quedar encima de la barra de navegación.
+        // Conserva la separación del asistente de productos respecto a la barra de navegación.
         ProductChatButton(
             onClick = onChatOpen,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 110.dp)
+                .padding(end = 20.dp, bottom = 122.dp)
         )
 
         ProductChatSheet(

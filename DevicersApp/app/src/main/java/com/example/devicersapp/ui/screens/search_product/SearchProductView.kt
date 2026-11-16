@@ -202,7 +202,7 @@ fun SearchProductViewContent(
             onClick = onAssistantClick,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 110.dp)
+                .padding(end = 20.dp, bottom = 122.dp)
         )
     }
 }

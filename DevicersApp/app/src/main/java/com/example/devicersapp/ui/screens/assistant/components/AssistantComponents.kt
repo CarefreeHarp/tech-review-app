@@ -3,8 +3,6 @@ package com.example.devicersapp.ui.screens.assistant.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,12 +29,10 @@ import coil3.compose.AsyncImage
 import com.example.devicersapp.R
 import com.example.devicersapp.data.ai.AssistantMessage
 import com.example.devicersapp.ui.models.ProductInfo
-import com.example.devicersapp.ui.models.ReviewInfo
 import com.example.devicersapp.ui.screens.found_products.components.FoundProductCard
 import com.example.devicersapp.ui.theme.CardMetadataText
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
-import com.example.devicersapp.ui.utils.profile.asUserHandle
 
 /** Botón flotante redondo que abre el asistente de productos con IA. */
 @Composable
@@ -62,45 +56,15 @@ fun AssistantButton(
     }
 }
 
-/** Preguntas listas para tocar cuando la conversación está vacía. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun AssistantSuggestions(
-    enabled: Boolean,
-    onClick: (String) -> Unit
-) {
-    val colors = LocalDevicersColors.current
-    val suggestions = listOf(
-        stringResource(R.string.assistant_suggestion_camera),
-        stringResource(R.string.assistant_suggestion_best_rated),
-        stringResource(R.string.assistant_suggestion_audio)
-    )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        suggestions.forEach { suggestion ->
-            AssistChip(
-                onClick = { onClick(suggestion) },
-                enabled = enabled,
-                label = { Text(suggestion, style = MaterialTheme.typography.bodySmall) },
-                colors = AssistChipDefaults.assistChipColors(labelColor = colors.primaryText)
-            )
-        }
-    }
-}
-
 /**
  * Mensaje del asistente o de la persona. Las respuestas muestran las tarjetas de los productos
- * recomendados y, debajo de cada una, su reseña mejor valorada.
+ * recomendados.
  */
 @Composable
 fun AssistantMessageBubble(
     message: AssistantMessage,
     products: Map<Int, ProductInfo>,
-    featuredReviews: Map<Int, ReviewInfo>,
-    onProductClick: (Int) -> Unit,
-    onReviewClick: (Int) -> Unit
+    onProductClick: (Int) -> Unit
 ) {
     val colors = LocalDevicersColors.current
     Column(
@@ -138,22 +102,7 @@ fun AssistantMessageBubble(
                 modifier = Modifier.testTag("assistant_product_${product.id}"),
                 onClick = { onProductClick(product.id) }
             )
-            featuredReviews[product.id]?.let { review ->
-                AssistChip(
-                    onClick = { onReviewClick(review.id) },
-                    label = {
-                        Text(
-                            text = stringResource(
-                                R.string.assistant_featured_review,
-                                review.user?.username?.asUserHandle().orEmpty(),
-                                review.rating
-                            ),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    },
-                    colors = AssistChipDefaults.assistChipColors(labelColor = colors.primaryText)
-                )
-            }
+
         }
     }
 }
@@ -178,16 +127,12 @@ fun AssistantMessageBubblePreview() {
             AssistantMessageBubble(
                 message = AssistantMessage(fromUser = true, text = "¿Qué celular tiene buena cámara?"),
                 products = emptyMap(),
-                featuredReviews = emptyMap(),
-                onProductClick = {},
-                onReviewClick = {}
+                onProductClick = {}
             )
             AssistantMessageBubble(
                 message = AssistantMessage(fromUser = false, text = "Te recomiendo estos dos, los mejor valorados en fotos."),
                 products = emptyMap(),
-                featuredReviews = emptyMap(),
-                onProductClick = {},
-                onReviewClick = {}
+                onProductClick = {}
             )
         }
     }

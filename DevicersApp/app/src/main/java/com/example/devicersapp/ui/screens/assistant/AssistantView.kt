@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.screens.assistant.components.AssistantMessageBubble
 import com.example.devicersapp.ui.screens.assistant.components.AssistantPhotoOptions
-import com.example.devicersapp.ui.screens.assistant.components.AssistantSuggestions
 import com.example.devicersapp.ui.screens.assistant.components.AssistantThinking
 import com.example.devicersapp.ui.screens.chat.components.ChatComposer
 import com.example.devicersapp.ui.theme.CardMetadataText
@@ -139,15 +139,16 @@ fun AssistantViewContent(
                         tint = colors.textPrimary
                     )
                 }
-                Icon(
-                    painterResource(R.drawable.assistant_icon),
+                Image(
+                    painter = painterResource(
+                        if (colors.isDarkTheme) R.drawable.logo_icono_oscuro else R.drawable.logo_icono_claro
+                    ),
                     contentDescription = null,
-                    tint = colors.primaryText,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(33.8.dp)
                 )
                 Text(
                     stringResource(R.string.assistant_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
             }
@@ -190,22 +191,14 @@ fun AssistantViewContent(
                                 text = stringResource(R.string.assistant_welcome)
                             ),
                             products = emptyMap(),
-                            featuredReviews = emptyMap(),
-                            onProductClick = onProductClick,
-                            onReviewClick = onReviewClick
+                            onProductClick = onProductClick
                         )
-                        if (state.messages.isEmpty()) {
-                            Spacer(Modifier.height(10.dp))
-                            AssistantSuggestions(enabled = !state.isSending, onClick = onSend)
-                        }
                     }
                     itemsIndexed(state.messages) { _, message ->
                         AssistantMessageBubble(
                             message = message,
                             products = state.products,
-                            featuredReviews = state.featuredReviews,
-                            onProductClick = onProductClick,
-                            onReviewClick = onReviewClick
+                            onProductClick = onProductClick
                         )
                     }
                     if (state.isSending) item { AssistantThinking() }
