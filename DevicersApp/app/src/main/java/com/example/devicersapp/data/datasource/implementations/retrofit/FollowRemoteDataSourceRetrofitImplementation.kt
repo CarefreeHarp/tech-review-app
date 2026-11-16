@@ -33,4 +33,46 @@ class FollowRemoteDataSourceRetrofitImplementation @Inject constructor(
 
     override suspend fun getFollowing(userId: Int): List<FollowInfo> =
         service.getFollows(followerId = userId).map { it.toFollowInfo() }
+
+
+    override suspend fun getRelationshipState(
+        followerId: Int,
+        followedId: Int
+    ): FollowRelationshipState =
+        throw UnsupportedOperationException(
+            "Las solicitudes de seguimiento aún no están implementadas en Retrofit."
+        )
+
+    override suspend fun sendFollowRequest(
+        requesterId: Int,
+        targetId: Int
+    ): FollowStatus =
+        throw UnsupportedOperationException(
+            "Las solicitudes de seguimiento aún no están implementadas en Retrofit."
+        )
+
+    override suspend fun cancelFollowRequest(
+        requesterId: Int,
+        targetId: Int
+    ): FollowStatus =
+        throw UnsupportedOperationException(
+            "Las solicitudes de seguimiento aún no están implementadas en Retrofit."
+        )
+
+    override suspend fun getPendingFollowRequests(
+        targetId: Int
+    ): List<FollowRequestInfo> =
+        throw UnsupportedOperationException(
+            "Las solicitudes de seguimiento aún no están implementadas en Retrofit."
+        )
+
+    override suspend fun respondToFollowRequest(
+        targetId: Int,
+        requesterId: Int,
+        accept: Boolean
+    ): FollowStatus =
+        throw UnsupportedOperationException(
+            "Las solicitudes de seguimiento aún no están implementadas en Retrofit."
+        )
+
 }

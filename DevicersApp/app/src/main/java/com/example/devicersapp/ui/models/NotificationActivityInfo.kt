@@ -10,5 +10,5 @@ package com.example.devicersapp.ui.models
 data class NotificationActivityInfo(
     val notification: NotificationInfo,
     val actor: UserInfo,
-    val productName: String?
+    val productName: String?,
 )

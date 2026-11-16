@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
 import com.example.devicersapp.ui.models.UserReliabilityInfo
+import com.example.devicersapp.ui.models.FollowRelationshipState
 
 /** Representa los datos que necesita la vista de detalle de un perfil. */
 data class ProfileState(
@@ -28,5 +29,8 @@ data class ProfileState(
     val followInProgress: Boolean = false,
     @param:StringRes val followError: Int? = null,
     val reliabilityExpanded: Boolean = false,
-    val reliability: UserReliabilityInfo? = null
+    val reliability: UserReliabilityInfo? = null,
+    val isPrivateAccount: Boolean = false,
+    val relationshipState: FollowRelationshipState = FollowRelationshipState.NOT_FOLLOWING,
+    val canViewContent: Boolean = true
 )

@@ -38,7 +38,8 @@ data class ReviewContent(
     val title: String? = null,
     val isLiked: Boolean = false,
     val authorIsVerified: Boolean = false,
-    val authorIsBirthday: Boolean = false
+    val authorIsBirthday: Boolean = false,
+    val hideLikeCounts: Boolean = false
 ) {
     init {
         require(rating in 1..5) { "La calificación debe estar entre 1 y 5." }

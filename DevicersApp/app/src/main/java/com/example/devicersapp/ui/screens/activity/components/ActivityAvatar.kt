@@ -54,26 +54,30 @@ fun ActivityAvatar(
 ) {
     val colors = LocalDevicersColors.current
     val scale = state.cardScale
-
     val badgeColor = when (type) {
         ActivityType.LIKE -> colors.likeBadge
         ActivityType.DISLIKE -> colors.likeBadge
         ActivityType.COMMENT -> colors.commentBadge
-        ActivityType.FOLLOW -> colors.followBadge
+        ActivityType.FOLLOW,
+        ActivityType.FOLLOW_REQUEST,
+        ActivityType.FOLLOW_REQUEST_ACCEPTED -> colors.followBadge
     }
     val badgeIconResId = when (type) {
         ActivityType.LIKE -> R.drawable.like_icon
         ActivityType.DISLIKE -> R.drawable.dislike_icon
         ActivityType.COMMENT -> R.drawable.comment_icon
-        ActivityType.FOLLOW -> R.drawable.profile_icon
+        ActivityType.FOLLOW,
+        ActivityType.FOLLOW_REQUEST,
+        ActivityType.FOLLOW_REQUEST_ACCEPTED -> R.drawable.profile_icon
     }
     val badgeDescriptionResId = when (type) {
         ActivityType.LIKE -> R.string.activity_badge_like
         ActivityType.DISLIKE -> R.string.activity_badge_like
         ActivityType.COMMENT -> R.string.activity_badge_comment
         ActivityType.FOLLOW -> R.string.activity_badge_follow
+        ActivityType.FOLLOW_REQUEST -> R.string.activity_badge_follow_request
+        ActivityType.FOLLOW_REQUEST_ACCEPTED -> R.string.activity_badge_request_accepted
     }
-
     Box(modifier = modifier.size((62.dp * scale))) {
         ProfileAvatar(
             onProfileClick = onProfileClick,

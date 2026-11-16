@@ -31,4 +31,46 @@ class FollowRepository(
     suspend fun getFollowingUsers(userId: Int): List<UserSummary> = publicUsers(getFollowedUserIds(userId))
     private suspend fun publicUsers(ids: Set<Int>): List<UserSummary> = users.getByIds(ids).values
         .filter { it.isActive }.map { it.toUserSummary() }.sortedBy { it.username.lowercase() }
+
+
+    suspend fun getRelationshipState(
+        followerId: Int,
+        followedId: Int
+    ): FollowRelationshipState =
+        source.getRelationshipState(followerId, followedId)
+
+    suspend fun sendFollowRequest(
+        requesterId: Int,
+        targetId: Int
+    ): Result<FollowStatus> =
+        repositoryResult {
+            source.sendFollowRequest(requesterId, targetId)
+        }
+
+    suspend fun cancelFollowRequest(
+        requesterId: Int,
+        targetId: Int
+    ): Result<FollowStatus> =
+        repositoryResult {
+            source.cancelFollowRequest(requesterId, targetId)
+        }
+
+    suspend fun getPendingFollowRequests(
+        targetId: Int
+    ): List<FollowRequestInfo> =
+        source.getPendingFollowRequests(targetId)
+
+    suspend fun respondToFollowRequest(
+        targetId: Int,
+        requesterId: Int,
+        accept: Boolean
+    ): Result<FollowStatus> =
+        repositoryResult {
+            source.respondToFollowRequest(
+                targetId,
+                requesterId,
+                accept
+            )
+        }
+
 }

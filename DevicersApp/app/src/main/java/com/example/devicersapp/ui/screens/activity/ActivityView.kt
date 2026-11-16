@@ -60,6 +60,7 @@ fun ActivityView(
         onProfileClick = onProfileClick,
         state = uiState,
         onFollow = viewModel::onFollowClick,
+        onRespondToRequest = viewModel::onFollowRequestResponse,
         onRetry = viewModel::loadActivity,
         onActivityClick = { activity ->
             when (activity.type) {
@@ -67,8 +68,9 @@ fun ActivityView(
                 ActivityType.DISLIKE,
                 ActivityType.COMMENT ->
                     onReviewClick(requireNotNull(activity.targetReviewId))
-
-                ActivityType.FOLLOW ->
+                ActivityType.FOLLOW,
+                ActivityType.FOLLOW_REQUEST,
+                ActivityType.FOLLOW_REQUEST_ACCEPTED ->
                     onProfileClick(requireNotNull(activity.targetProfileId))
             }
         },
@@ -79,12 +81,17 @@ fun ActivityView(
 }
 
 /**
- * Ensambla la lista agrupada de eventos de actividad.
+- Ensambla la lista agrupada de eventos de actividad.
+
  *
- * @param state Estado inmutable con los grupos y seguimientos visibles.
- * @param onFollow Acción solicitada al seleccionar seguir.
- * @param onActivityClick Acción solicitada al abrir el destino de una notificación.
- * @param modifier Modificador aplicado al contenido.
+-
+@param state Estado inmutable con los grupos y seguimientos visibles.
+-
+@param onFollow Acción solicitada al seleccionar seguir.
+-
+@param onActivityClick Acción solicitada al abrir el destino de una notificación.
+-
+@param modifier Modificador aplicado al contenido.
  */
 @Composable
 fun ActivityViewContent(
@@ -93,7 +100,8 @@ fun ActivityViewContent(
     onActivityClick: (ActivityContent) -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onRespondToRequest: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val colors = LocalDevicersColors.current
     // Centra el contenido dentro de los márgenes definidos por el estado de pantalla.
@@ -123,6 +131,12 @@ fun ActivityViewContent(
                         color = colors.textSecondary
                     )
                 }
+                state.requestError?.let { error ->
+                    Text(
+                        text = stringResource(error),
+                        color = colors.textSecondary
+                    )
+                }
                 state.error?.let { error ->
                     Text(stringResource(error))
                     TextButton(onClick = onRetry) { Text(stringResource(R.string.discovery_retry)) }
@@ -132,8 +146,8 @@ fun ActivityViewContent(
                 }
             }
             state.activityGroups.forEachIndexed {
-                groupIndex,
-                group ->
+                    groupIndex,
+                    group ->
                 item(key = "${group.id}_header") {
                     ActivitySection(titleResId = group.titleResId)
                 }
@@ -153,9 +167,29 @@ fun ActivityViewContent(
                         productName = state.productNames[activity.targetReviewId],
                         isFollowed = activity.actorProfileId.toIntOrNull() in state.followedUserIds,
                         followEnabled = !state.loading && state.currentProfile != null &&
-                            activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
-                            activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
+                                activity.actorProfileId.toIntOrNull() != state.currentProfile.id &&
+                                activity.actorProfileId.toIntOrNull() !in state.followsInProgress,
                         onFollow = { onFollow(activity.actorProfileId) },
+                        requestPending =
+                            activity.type == ActivityType.FOLLOW_REQUEST &&
+                                    activity.actorProfileId.toIntOrNull() in
+                                    state.pendingRequestUserIds,
+                        requestActionEnabled =
+                            !state.loading &&
+                                    activity.actorProfileId.toIntOrNull() !in
+                                    state.requestsInProgress,
+                        onAcceptRequest = {
+                            onRespondToRequest(
+                                activity.actorProfileId,
+                                true
+                            )
+                        },
+                        onRejectRequest = {
+                            onRespondToRequest(
+                                activity.actorProfileId,
+                                false
+                            )
+                        },
                         onClick = { onActivityClick(activity) },
                         isHighlighted = groupIndex == 0
                     )

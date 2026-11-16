@@ -46,6 +46,11 @@ import com.example.devicersapp.ui.utils.profile.ReliabilityMeter
 import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 import com.example.devicersapp.ui.utils.tabs.SectionTab
 import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.models.FollowRelationshipState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 
 /** Renderiza el detalle de perfil y solicita su carga cuando cambia el identificador. */
 @Composable
@@ -154,14 +159,29 @@ fun ProfileViewContent(
                         onFollowersClick = onFollowersClick,
                         onFollowingClick = onFollowingClick,
                         profile = profile,
-                        actionLabelResId = when {
-                            state.isFollowed -> R.string.activity_following
-                            state.followsYou -> R.string.profile_follow_back
-                            else -> R.string.profile_follow
+
+                        actionLabelResId = when (
+                            state.relationshipState
+                        ) {
+                            FollowRelationshipState.FOLLOWING ->
+                                R.string.activity_following
+
+                            FollowRelationshipState.REQUESTED ->
+                                R.string.profile_follow_requested
+
+                            FollowRelationshipState.NOT_FOLLOWING ->
+                                if (state.followsYou) {
+                                    R.string.profile_follow_back
+                                } else {
+                                    R.string.profile_follow
+                                }
                         },
                         actionEnabled = !state.followInProgress,
                         actionHorizontalPadding = state.actionHorizontalPadding,
-                        actionIsSecondary = state.isFollowed,
+                        actionIsSecondary =
+                            state.relationshipState !=
+                                    FollowRelationshipState.NOT_FOLLOWING,
+
                         onActionClick = onFollowClick,
                         additionalAction = {
                             if (!state.isOwnProfile) ProfileMessageButton(
@@ -180,53 +200,115 @@ fun ProfileViewContent(
                     )
                 }
             }
+
+            if (!state.canViewContent) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = LocalDevicersColors.current.textSecondary
+                        )
+
+                        Text(
+                            text = stringResource(
+                                R.string.profile_private_account
+                            ),
+                            color = LocalDevicersColors.current.textPrimary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            text = stringResource(
+                                R.string.profile_private_description
+                            ),
+                            color = LocalDevicersColors.current.textSecondary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            } else {
+                // Sección de reseñas: solamente para usuarios que tienen acceso al perfil.
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    SectionTab(
+                        labelResId = R.string.profile_reviews,
+                        isSelected = true,
+                        onClick = {},
+                        selectedColor = LocalDevicersColors.current.primaryText
+                    )
+                }
+
+                // Mensaje cuando no hay reseñas.
+                if (state.reviews.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.public_profile_empty_reviews),
+                            color = LocalDevicersColors.current.textSecondary,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+
+                // Cuadrícula de reseñas.
+                itemsIndexed(state.reviews) { _, review ->
+                    ProfileProductCard(
+                        review = review,
+                        onClick = { onReviewClick(review.id) }
+                    )
+                }
+
+                // Paginación de reseñas.
+                if (
+                    state.hasMoreReviews ||
+                    state.loadingMore ||
+                    state.loadMoreError != null
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+
+                        if (
+                            state.hasMoreReviews &&
+                            !state.loadingMore &&
+                            state.loadMoreError == null
+                        ) {
+                            LaunchedEffect(state.reviews.size) {
+                                onLoadMoreReviews()
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (state.loadingMore) {
+                                CircularProgressIndicator(
+                                    color = LocalDevicersColors.current.primaryText
+                                )
+                            } else if (state.loadMoreError != null) {
+                                TextButton(onClick = onLoadMoreReviews) {
+                                    Text(
+                                        stringResource(R.string.home_feed_retry)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             state.followError?.let { error ->
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         stringResource(error),
                         color = LocalDevicersColors.current.textSecondary
                     )
-                }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SectionTab(
-                    labelResId = R.string.profile_reviews,
-                    isSelected = true,
-                    onClick = {},
-                    selectedColor = LocalDevicersColors.current.primaryText
-                )
-            }
-            if (state.reviews.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(R.string.public_profile_empty_reviews),
-                    color = LocalDevicersColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            itemsIndexed(state.reviews) {
-                _,
-                review ->
-                ProfileProductCard(
-                    review = review,
-                    onClick = { onReviewClick(review.id) })
-            }
-            if (state.hasMoreReviews || state.loadingMore || state.loadMoreError != null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    if (state.hasMoreReviews && !state.loadingMore && state.loadMoreError == null) {
-                        LaunchedEffect(state.reviews.size) { onLoadMoreReviews() }
-                    }
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (state.loadingMore) {
-                            CircularProgressIndicator(color = LocalDevicersColors.current.primaryText)
-                        } else if (state.loadMoreError != null) {
-                            TextButton(onClick = onLoadMoreReviews) {
-                                Text(stringResource(R.string.home_feed_retry))
-                            }
-                        }
-                    }
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {

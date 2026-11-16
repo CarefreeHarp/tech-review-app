@@ -97,7 +97,8 @@ object NavigationLogic {
                 showBottomBar = true
             )
 
-        AppDestination.FoundProducts.route ->
+        AppDestination.FoundProducts.route,
+        AppDestination.FoundProducts.routeWithArguments ->
             NavigationUiConfiguration(
                 selectedItem = AppDestination.SearchProduct.route,
                 showBottomBar = true,

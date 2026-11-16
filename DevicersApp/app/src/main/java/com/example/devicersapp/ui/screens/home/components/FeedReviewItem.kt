@@ -87,6 +87,13 @@ fun FeedReviewItem(
         DateUtils.MINUTE_IN_MILLIS
     ).toString()
 
+    //PRUEBA LOGCAT
+    android.util.Log.d(
+        "DEVICERS_PREFS",
+        "UI reviewId=${review.reviewId}, " +
+                "hideLikeCounts=${review.hideLikeCounts}"
+    )
+
     Column(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -235,6 +242,7 @@ fun FeedReviewItem(
 
         Spacer(modifier = Modifier.height(14.dp))
 
+
         ReviewActionsRow(
             likes = review.likes,
             comments = review.comments,
@@ -243,12 +251,13 @@ fun FeedReviewItem(
             isDisliked = state.dislikeStatuses[review.reviewId]?.isDisliked == true,
             onDislikeClick = onDislikeClick,
             isSaved = review.isBookmarked, // <- Pasamos el estado de guardado
+            hideLikeCounts = review.hideLikeCounts,
             iconSize = 24.7.dp,
             countTextStyle = FeedReviewActionCountText,
             onLikeClick = onLikeClick,
             onCommentClick = onCommentClick,
             onSendClick = onSendClick,
-            onSaveClick = onBookmarkClick // <- Conectamos el evento
+            onSaveClick = onBookmarkClick
         )
     }
 }

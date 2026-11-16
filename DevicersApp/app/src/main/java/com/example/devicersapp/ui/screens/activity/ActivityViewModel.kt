@@ -56,7 +56,11 @@ class ActivityViewModel @Inject constructor(
 
     /** Consulta el perfil propio y sus notificaciones con los actores y artículos que muestran las tarjetas. */
     fun loadActivity() {
-        if (state.value.loading || state.value.followsInProgress.isNotEmpty()) return
+        if (
+            state.value.loading ||
+            state.value.followsInProgress.isNotEmpty() ||
+            state.value.requestsInProgress.isNotEmpty()
+        ) return
         state.update {
             it.copy(
                 loading = true,
@@ -72,8 +76,26 @@ class ActivityViewModel @Inject constructor(
                     notifications.markNotificationsViewed(profile.id)
                 }
                 val followedIds = follows.getFollowedUserIds(profile.id)
+
+                val pendingRequests =
+                    follows.getPendingFollowRequests(profile.id)
+
+                val pendingRequestIds: Set<Int> =
+                    pendingRequests
+                        .map { request -> request.requesterId }
+                        .toSet()
+
                 val activity = notifications.getActivity(profile.id).getOrThrow()
-                val contents = activity.mapNotNull { it.toActivityContent() }.sortedByDescending { it.time }
+
+                val contents = activity
+                    .mapNotNull { it.toActivityContent() }
+                    .filter { content ->
+                        content.type != ActivityType.FOLLOW_REQUEST ||
+                                content.actorProfileId.toIntOrNull() in
+                                pendingRequestIds
+                    }
+                    .sortedByDescending { it.time }
+
                 state.update {
                     it.copy(
                         currentProfile = profile,
@@ -92,7 +114,9 @@ class ActivityViewModel @Inject constructor(
                             val reviewId = item.notification.reviewId ?: return@mapNotNull null
                             item.productName?.let { name -> reviewId to name }
                         }.toMap(),
-                        loading = false
+                        loading = false,
+                        pendingRequestUserIds = pendingRequestIds,
+                        requestError = null
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -155,17 +179,26 @@ class ActivityViewModel @Inject constructor(
     private fun NotificationActivityInfo.toActivityContent(): ActivityContent? {
         val type = when (notification.type) {
             NotificationTypes.FOLLOW -> ActivityType.FOLLOW
+            NotificationTypes.FOLLOW_REQUEST -> ActivityType.FOLLOW_REQUEST
             NotificationTypes.REVIEW_LIKE, NotificationTypes.COMMENT_LIKE -> ActivityType.LIKE
             NotificationTypes.REVIEW_DISLIKE -> ActivityType.DISLIKE
             NotificationTypes.COMMENT -> ActivityType.COMMENT
+            NotificationTypes.FOLLOW_REQUEST_ACCEPTED -> ActivityType.FOLLOW_REQUEST_ACCEPTED
             else -> return null
         }
-        if (type != ActivityType.FOLLOW && notification.reviewId == null) return null
+        if (
+            type != ActivityType.FOLLOW &&
+            type != ActivityType.FOLLOW_REQUEST &&
+            type != ActivityType.FOLLOW_REQUEST_ACCEPTED &&
+            notification.reviewId == null
+        ) return null
         val action = when (notification.type) {
             NotificationTypes.FOLLOW -> R.string.activity_action_followed
             NotificationTypes.REVIEW_LIKE -> R.string.activity_action_liked_review
             NotificationTypes.REVIEW_DISLIKE -> R.string.activity_action_disliked_review
             NotificationTypes.COMMENT_LIKE -> R.string.discovery_activity_liked_comment
+            NotificationTypes.FOLLOW_REQUEST -> R.string.activity_action_follow_request
+            NotificationTypes.FOLLOW_REQUEST_ACCEPTED -> R.string.activity_action_request_accepted
             else -> R.string.discovery_activity_commented
         }
         return ActivityContent(
@@ -204,6 +237,108 @@ class ActivityViewModel @Inject constructor(
                     title,
                     it
                 )
+            }
+        }
+    }
+
+    /**
+     * Acepta o rechaza una solicitud dirigida al usuario actual.
+     */
+    fun onFollowRequestResponse(
+        requesterProfileId: String,
+        accept: Boolean
+    ) {
+        val requesterId =
+            requesterProfileId.toIntOrNull()
+                ?.takeIf { it > 0 } ?: return
+
+        val current = state.value
+        val targetId = current.currentProfile?.id ?: return
+
+        if (
+            current.loading ||
+            requesterId == targetId ||
+            requesterId !in current.pendingRequestUserIds ||
+            requesterId in current.requestsInProgress
+        ) return
+
+        state.update {
+            it.copy(
+                requestsInProgress =
+                    it.requestsInProgress + requesterId,
+                requestError = null
+            )
+        }
+
+        viewModelScope.launch {
+            try {
+                // Se comprueba de nuevo la identidad al escribir.
+                val authenticatedId =
+                    users.getAuthenticatedUser().id
+
+                check(authenticatedId == targetId) {
+                    "La cuenta autenticada cambió."
+                }
+
+                follows.respondToFollowRequest(
+                    targetId = targetId,
+                    requesterId = requesterId,
+                    accept = accept
+                ).getOrThrow()
+
+                // Actualización inmediata: retirar la solicitud.
+                state.update { currentState ->
+
+                    val updatedGroups = currentState
+                        .activityGroups
+                        .mapNotNull { group ->
+
+                            val remaining = group.notifications.filterNot {
+                                it.type == ActivityType.FOLLOW_REQUEST &&
+                                        it.actorProfileId == requesterProfileId
+                            }
+
+                            if (remaining.isEmpty()) {
+                                null
+                            } else {
+                                group.copy(notifications = remaining)
+                            }
+                        }
+
+                    currentState.copy(
+                        activityGroups = updatedGroups,
+                        pendingRequestUserIds =
+                            currentState.pendingRequestUserIds -
+                                    requesterId,
+                        requestsInProgress =
+                            currentState.requestsInProgress -
+                                    requesterId,
+                        requestError = null
+                    )
+                }
+
+                // Volver a consultar las notificaciones
+                // sin abandonar la pantalla.
+                loadActivity()
+
+            } catch (cancelled: CancellationException) {
+                state.update {
+                    it.copy(
+                        requestsInProgress =
+                            it.requestsInProgress - requesterId
+                    )
+                }
+                throw cancelled
+
+            } catch (error: Exception) {
+                state.update {
+                    it.copy(
+                        requestsInProgress =
+                            it.requestsInProgress - requesterId,
+                        requestError =
+                            R.string.activity_request_error
+                    )
+                }
             }
         }
     }

@@ -27,24 +27,16 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun RatingSummary(
-    reviews: List<ReviewInfo>,
+    averageRating: Double,
+    reviewCount: Int,
+    distribution: Map<Int, Int>,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalDevicersColors.current
 
-    val averageRating =
-        if (reviews.isNotEmpty()) {
-            reviews.map { it.rating }.average()
-        } else {
-            0.0
-        }
-
     val roundedRating =
-        if (reviews.isNotEmpty()) {
-            averageRating.roundToInt().coerceIn(
-                1,
-                5
-            )
+        if (reviewCount > 0) {
+            averageRating.roundToInt().coerceIn(1, 5)
         } else {
             0
         }
@@ -82,7 +74,7 @@ fun RatingSummary(
             Text(
                 text = stringResource(
                     R.string.remote_review_count,
-                    reviews.size
+                    reviewCount
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary
@@ -100,14 +92,11 @@ fun RatingSummary(
 
             for (rating in 5 downTo 1) {
 
-                val amount =
-                    reviews.count { review ->
-                        review.rating == rating
-                    }
+                val amount = distribution[rating] ?: 0
 
                 val progress =
-                    if (reviews.isNotEmpty()) {
-                        amount.toFloat() / reviews.size.toFloat()
+                    if (reviewCount > 0) {
+                        amount.toFloat() / reviewCount.toFloat()
                     } else {
                         0f
                     }
@@ -126,6 +115,10 @@ fun RatingSummary(
 @Composable
 private fun RatingSummaryPreview() {
     DevicersAppTheme {
-        RatingSummary(reviews = emptyList())
+        RatingSummary(
+            averageRating = 0.0,
+            reviewCount = 0,
+            distribution = emptyMap()
+        )
     }
 }

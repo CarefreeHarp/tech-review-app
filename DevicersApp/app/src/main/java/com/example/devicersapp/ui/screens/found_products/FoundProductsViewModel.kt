@@ -22,13 +22,16 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import com.example.devicersapp.ui.utils.search.ReleaseDateComparison
 import javax.inject.Inject
+import com.example.devicersapp.data.repository.UserRepository
+import com.example.devicersapp.data.repository.FollowRepository
+import com.example.devicersapp.data.repository.UserPreferencesRepository
 
 /** Mantiene los resultados de búsqueda filtrados sobre el catálogo en vivo. */
 @HiltViewModel
 class FoundProductsViewModel @Inject constructor(
     private val productRepository: ProductRepository,
     private val categoryRepository: CategoryRepository,
-    private val reviewRepository: ReviewRepository
+    private val reviewRepository: ReviewRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FoundProductsState())
     val uiState = _uiState.asStateFlow()
@@ -75,15 +78,21 @@ class FoundProductsViewModel @Inject constructor(
         }
         loadJob = viewModelScope.launch {
             // Las categorías y las calificaciones se leen una vez; el catálogo de productos queda escuchándose.
+
             val (categories, reviews) = try {
                 categoryRepository.getCategories() to
-                    reviewRepository.getReviews().getOrThrow().filter { it.isActive }.groupBy { it.articleId }
+                        reviewRepository.getReviews()
+                            .getOrThrow()
+                            .filter { it.isActive }
+                            .groupBy { it.articleId }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 showLoadError()
                 return@launch
             }
+
+
             val requestedName = when (category) {
                 "cellphones" -> "Celulares"
                 "audio" -> "Audio"

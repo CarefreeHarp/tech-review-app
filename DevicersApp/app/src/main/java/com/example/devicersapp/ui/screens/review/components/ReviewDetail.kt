@@ -160,7 +160,8 @@ fun ReviewDetail(
             likes = review.likes,
             comments = review.comments.size,
             isLiked = review.isLiked,
-            isSaved = isSaved, // <- CONECTADO AL ROW
+            isSaved = isSaved,
+            hideLikeCounts = review.hideLikeCounts,
             onLikeClick = onLikeClick,
             onSendClick = onSendClick,
             onSaveClick = onSaveClick, // <- CONECTADO AL ROW

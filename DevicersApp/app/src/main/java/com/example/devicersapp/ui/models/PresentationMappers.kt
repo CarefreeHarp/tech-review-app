@@ -90,7 +90,8 @@ fun ReviewInfo.toReviewContent(): ReviewContent {
         title = title,
         isLiked = isLiked,
         authorIsVerified = author.isEmailVerified || author.isAdmin,
-        authorIsBirthday = isBirthdayToday(author.birthDate)
+        authorIsBirthday = isBirthdayToday(author.birthDate),
+        hideLikeCounts = hideLikeCounts
     )
 }
 

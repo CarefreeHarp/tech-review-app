@@ -26,14 +26,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
 import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.screens.found_products.components.FoundProductCard
+import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.utils.navigation.SearchBar
+import com.example.devicersapp.ui.utils.navigation.TopBarStyle
+import com.example.devicersapp.ui.utils.scaffold.DevicersScaffold
 
 /**
  * Configura los resultados de productos y observa su estado desde el ViewModel.
@@ -231,6 +235,60 @@ fun FoundProductsViewContent(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Muestra una vista previa de los productos encontrados en el tema claro. */
+@Composable
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+fun FoundProductsScreenPreview() {
+    DevicersAppTheme(darkTheme = false) {
+        DevicersScaffold(
+            selectedItem = "discovery",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.FoundProducts
+        ) { innerPadding ->
+            FoundProductsViewContent(
+                state = FoundProductsState(),
+                onSearchTextChange = {},
+                onProductClick = {},
+                onRetry = {},
+                modifier = Modifier
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .fillMaxSize()
+                    .background(LocalDevicersColors.current.background)
+            )
+        }
+    }
+}
+
+/** Muestra una vista previa de los productos encontrados en el tema oscuro. */
+@Composable
+@Preview(
+    showBackground = true,
+    heightDp = 900
+)
+fun FoundProductsScreenDarkPreview() {
+    DevicersAppTheme(darkTheme = true) {
+        DevicersScaffold(
+            selectedItem = "discovery",
+            showBottomBar = true,
+            topBarStyle = TopBarStyle.FoundProducts
+        ) { innerPadding ->
+            FoundProductsViewContent(
+                state = FoundProductsState(),
+                onSearchTextChange = {},
+                onProductClick = {},
+                onRetry = {},
+                modifier = Modifier
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .fillMaxSize()
+                    .background(LocalDevicersColors.current.background)
+            )
         }
     }
 }
