@@ -5,7 +5,9 @@ const {
 } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { defineSecret } = require("firebase-functions/params");
+const { createSuperlikePayments } = require("./superlikePayments");
 const admin = require("firebase-admin");
 const { createAccountDeletionController } = require("./accountDeletionController");
 const {
@@ -17,6 +19,68 @@ const {
 admin.initializeApp();
 
 const firestore = admin.firestore();
+const wompiIntegrity = defineSecret("WOMPI_SANDBOX_INTEGRITY");
+const wompiEvents = defineSecret("WOMPI_SANDBOX_EVENTS");
+const wompiPrivateKey = defineSecret("WOMPI_SANDBOX_PRIVATE_KEY");
+const superlikePayments = createSuperlikePayments({
+    firestore,
+    integritySecret: () => wompiIntegrity.value(),
+    eventsSecret: () => wompiEvents.value(),
+    privateKey: () => wompiPrivateKey.value(),
+    publicKey: "pub_test_h7orQqYewWYv5TuGyHMUHXPtYWFHrYv2"
+});
+
+/** Prepara una compra de prueba sin exponer el secreto de integridad. */
+exports.prepareSuperlikePurchase = onCall(
+    { secrets: [wompiIntegrity] },
+    (request) => superlikePayments.prepare(request.auth?.uid, request.data?.packageId)
+);
+
+/** Confirma el evento con Wompi antes de modificar el saldo. */
+exports.receiveWompiSandboxEvent = onRequest(
+    { secrets: [wompiEvents, wompiPrivateKey] },
+    async (request, response) => {
+        if (request.method !== "POST") {
+            response.status(405).send("Método no permitido");
+            return;
+        }
+        try {
+            await superlikePayments.processEvent(request.body);
+            response.status(200).send("Recibido");
+        } catch (error) {
+            logger.error("No se pudo procesar el evento de Wompi", error);
+            response.status(500).send("No se pudo procesar el evento");
+        }
+    }
+);
+
+/** Consume un super like en una operación atómica. */
+exports.giveSuperlike = onCall(
+    (request) => superlikePayments.give(request.auth?.uid, request.data?.reviewId)
+);
+
+/** Envía al dispositivo el aviso persistido al acreditar el paquete. */
+exports.sendSuperlikePurchaseNotification = onDocumentCreated(
+    "notifications/{notificationId}",
+    async (event) => {
+        const notification = event.data?.data();
+        if (notification?.type !== "superlike_purchase") return;
+        const user = await firestore.collection("users").doc(String(notification.user_id)).get();
+        const token = user.get("fcm_token");
+        if (!token) return;
+        try {
+            await admin.messaging().send({
+                token,
+                notification: {
+                    title: "DiviciS recargados",
+                    body: "Has recibido DiviciS en tu cuenta, ¡disfrútalos!"
+                }
+            });
+        } catch (error) {
+            logger.error("No se pudo enviar la notificación de recarga", error);
+        }
+    }
+);
 const accountDeletion = createAccountDeletionController({
     admin,
     firestore,

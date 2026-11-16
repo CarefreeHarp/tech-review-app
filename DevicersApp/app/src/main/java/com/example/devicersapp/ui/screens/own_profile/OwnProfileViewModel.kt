@@ -1,5 +1,7 @@
 package com.example.devicersapp.ui.screens.own_profile
 
+import android.net.Uri
+import com.example.devicersapp.data.repository.SuperlikeRepository
 import com.example.devicersapp.data.repository.UserRepository
 import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.data.repository.ReviewRepository
@@ -29,6 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class OwnProfileViewModel @Inject constructor(
     private val users: UserRepository,
+    private val superlikes: SuperlikeRepository,
     private val reviews: ReviewRepository,
     private val auth: com.example.devicersapp.data.repository.AuthRepository,
     private val savedStateHandle: SavedStateHandle,
@@ -38,6 +41,8 @@ class OwnProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(OwnProfileState())
     val uiState: StateFlow<OwnProfileState> = _uiState
     private var loadJob: Job? = null
+    private var superlikeBalanceJob: Job? = null
+    private var superlikePaymentJob: Job? = null
     private var hasResumed = false
     private var pageJob: Job? = null
     private var reviewCursor: ReviewCursor? = null
@@ -49,6 +54,92 @@ class OwnProfileViewModel @Inject constructor(
         val deleteReviewId = savedStateHandle.get<Int>("deleteReviewId")?.takeIf { it > 0 }
         if (deleteReviewId != null) deleteReviewAndLoadProfile(deleteReviewId) else loadProfile()
 
+    }
+
+    /** Abre los paquetes desde el panel del perfil y observa el saldo de la cuenta. */
+    fun openSuperlikeShop() {
+        superlikeBalanceJob?.cancel()
+        _uiState.update {
+            it.copy(
+                superlikeShopVisible = true,
+                superlikeLoading = true,
+                superlikeError = false
+            )
+        }
+        superlikeBalanceJob = viewModelScope.launch {
+            try {
+                superlikes.observeBalance().collect { balance ->
+                    _uiState.update { it.copy(superlikeBalance = balance) }
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeError = true) }
+            }
+        }
+        viewModelScope.launch {
+            try {
+                val packages = superlikes.packages()
+                _uiState.update {
+                    it.copy(
+                        superlikePackages = packages,
+                        superlikeLoading = false
+                    )
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeLoading = false, superlikeError = true) }
+            }
+        }
+    }
+
+    /** Prepara una compra y escucha su estado al regresar del navegador. */
+    fun purchaseSuperlikes(packageId: String) {
+        if (_uiState.value.superlikeLoading) return
+        _uiState.update { it.copy(superlikeLoading = true, superlikeError = false) }
+        viewModelScope.launch {
+            try {
+                val payment = superlikes.prepare(packageId)
+                superlikePaymentJob?.cancel()
+                _uiState.update { it.copy(superlikePaymentStatus = "pending") }
+                superlikePaymentJob = viewModelScope.launch {
+                    try {
+                        superlikes.observePayment(payment.reference).collect { status ->
+                            _uiState.update { it.copy(superlikePaymentStatus = status) }
+                        }
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        _uiState.update { it.copy(superlikeError = true) }
+                    }
+                }
+                val url = Uri.parse("https://checkout.wompi.co/p/").buildUpon()
+                    .appendQueryParameter("public-key", payment.publicKey)
+                    .appendQueryParameter("currency", payment.currency)
+                    .appendQueryParameter("amount-in-cents", payment.amountInCents.toString())
+                    .appendQueryParameter("reference", payment.reference)
+                    .appendQueryParameter("signature:integrity", payment.signature)
+                    .build().toString()
+                _uiState.update { it.copy(superlikeCheckoutUrl = url, superlikeLoading = false) }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeLoading = false, superlikeError = true) }
+            }
+        }
+    }
+
+    /** Cierra el menú y libera la escucha del saldo. */
+    fun closeSuperlikeShop() {
+        superlikeBalanceJob?.cancel()
+        _uiState.update { it.copy(superlikeShopVisible = false) }
+    }
+
+    /** Consume la dirección después de abrir el navegador. */
+    fun clearSuperlikeCheckoutUrl() {
+        _uiState.update { it.copy(superlikeCheckoutUrl = null) }
+    }
+
+    /** Informa que Android no pudo abrir el checkout. */
+    fun onSuperlikeCheckoutFailed() {
+        _uiState.update { it.copy(superlikeCheckoutUrl = null, superlikeError = true) }
     }
 
     /** Ajusta el perfil sin recargar datos ni interrumpir operaciones del usuario. */

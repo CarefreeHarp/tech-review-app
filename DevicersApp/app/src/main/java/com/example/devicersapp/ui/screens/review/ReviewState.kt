@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.screens.review
 
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import com.example.devicersapp.ui.models.SuperlikePackage
 import com.example.devicersapp.ui.models.ReviewShareState
 
 import com.example.devicersapp.ui.models.ProductContent
@@ -45,6 +46,16 @@ data class ReviewState(
     val replies: List<ReplyContent> = emptyList(),
     val replyText: String = "",
     val expandedReplies: Map<Int, Boolean> = emptyMap(),
+    val superlikeDialogVisible: Boolean = false,
+    val superlikePackages: List<SuperlikePackage> = emptyList(),
+    val superlikeBalance: Int = 0,
+    val superlikeBalanceLoaded: Boolean = false,
+    val superlikeCount: Int = 0,
+    val alreadySuperliked: Boolean = false,
+    val superlikeInProgress: Boolean = false,
+    val superlikeError: Boolean = false,
+    val superlikePaymentStatus: String? = null,
+    val checkoutUrl: String? = null,
     val likeInProgress: Boolean = false,
     val pendingCommentLikeIds: Set<Int> = emptySet(),
     val commentLikeError: Int? = null,

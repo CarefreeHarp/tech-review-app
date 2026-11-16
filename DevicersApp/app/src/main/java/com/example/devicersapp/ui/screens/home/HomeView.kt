@@ -1,6 +1,9 @@
 package com.example.devicersapp.ui.screens.home
 
 import com.example.devicersapp.ui.utils.chat.ReviewShareSheet
+import com.example.devicersapp.ui.utils.superlike.SuperlikeDialog
+import androidx.compose.ui.platform.LocalUriHandler
+import android.content.ActivityNotFoundException
 import com.example.devicersapp.ui.screens.home.components.BirthdayGreeting
 import com.example.devicersapp.ui.screens.home.components.HomeSkeleton
 import com.example.devicersapp.ui.screens.home.components.ProductRequestConfirmation
@@ -89,6 +92,35 @@ fun HomeView(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(uiState.checkoutUrl) {
+        uiState.checkoutUrl?.let { url ->
+            try {
+                uriHandler.openUri(url)
+                viewModel.clearCheckoutUrl()
+            } catch (error: IllegalArgumentException) {
+                viewModel.onCheckoutOpenFailed()
+            } catch (error: ActivityNotFoundException) {
+                viewModel.onCheckoutOpenFailed()
+            }
+        }
+    }
+    uiState.superlikeReviewId?.let { reviewId ->
+        SuperlikeDialog(
+            balance = uiState.superlikeBalance,
+            purchaseOnly = false,
+            reviewCount = uiState.superlikeCounts[reviewId] ?: 0,
+            packages = uiState.superlikePackages,
+            alreadyGiven = reviewId in uiState.superlikedIds,
+            paymentStatus = uiState.superlikePaymentStatus,
+            inProgress = uiState.superlikeInProgress || (!uiState.superlikeBalanceLoaded && !uiState.superlikeError),
+            error = uiState.superlikeError,
+            onGive = viewModel::giveSuperlike,
+            onPurchase = viewModel::purchaseSuperlikes,
+            onDismiss = viewModel::closeSuperlikes
+        )
+    }
+
     HomeViewContent(
         onProfileClick = onProfileClick,
         state = uiState,
@@ -103,6 +135,7 @@ fun HomeView(
         onProductClick = onProductClick,
         onReviewClick = onReviewClick,
         onLikeClick = viewModel::onLikeClick,
+        onSuperlikeClick = viewModel::openSuperlikes,
         onDislikeClick = viewModel::onDislikeClick,
         onBookmarkClick = viewModel::onBookmarkClick, // CONEXIÓN AL VIEWMODEL
         onCommentClick = onCommentClick,
@@ -137,6 +170,7 @@ fun HomeViewContent(
     onProductClick: (Int) -> Unit,
     onReviewClick: (Int) -> Unit,
     onLikeClick: (Int) -> Unit,
+    onSuperlikeClick: (Int) -> Unit = {},
     onDislikeClick: (Int) -> Unit = {},
     onBookmarkClick: (Int) -> Unit, // NUEVO PARÁMETRO
     onCommentClick: (Int) -> Unit,
@@ -261,6 +295,7 @@ fun HomeViewContent(
                                     onLikeClick = {
                                         onLikeClick(review.reviewId)
                                     },
+                                    onSuperlikeClick = { onSuperlikeClick(review.reviewId) },
                                     onDislikeClick = {
                                         onDislikeClick(review.reviewId)
                                     },

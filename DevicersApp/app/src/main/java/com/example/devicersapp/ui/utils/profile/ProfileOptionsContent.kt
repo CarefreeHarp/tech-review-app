@@ -44,7 +44,8 @@ fun ProfileOptionsContent(
     onEditProfileClick: (() -> Unit)? = null,
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
-    onAdminPanelClick: (() -> Unit)? = null
+    onAdminPanelClick: (() -> Unit)? = null,
+    onSuperlikeShopClick: (() -> Unit)? = null
 ) {
     val colors = LocalDevicersColors.current
     ModalDrawerSheet(
@@ -105,6 +106,29 @@ fun ProfileOptionsContent(
                         )
                         Text(
                             stringResource(R.string.profile_saved),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+            onSuperlikeShopClick?.let { openShop ->
+                TextButton(
+                    onClick = openShop,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.textPrimary)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.rating_star),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.superlike_buy),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }

@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 
+import com.example.devicersapp.ui.models.SuperlikePackage
 import com.example.devicersapp.ui.models.ProfileContent
 import com.example.devicersapp.ui.models.ReviewContent
 import com.example.devicersapp.ui.models.UserReliabilityInfo
@@ -38,5 +39,12 @@ data class OwnProfileState(
     val reliabilityExpanded: Boolean = false,
     val reliability: UserReliabilityInfo? = null,
     // Muestra el acceso al panel de administración en las opciones del perfil.
-    val isAdmin: Boolean = false
+    val isAdmin: Boolean = false,
+    val superlikeShopVisible: Boolean = false,
+    val superlikePackages: List<SuperlikePackage> = emptyList(),
+    val superlikeBalance: Int = 0,
+    val superlikeLoading: Boolean = false,
+    val superlikeError: Boolean = false,
+    val superlikePaymentStatus: String? = null,
+    val superlikeCheckoutUrl: String? = null
 )

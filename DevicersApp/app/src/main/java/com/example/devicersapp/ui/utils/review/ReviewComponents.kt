@@ -63,13 +63,29 @@ fun ReviewActionsRow(
     dislikes: Int? = null,
     isDisliked: Boolean = false,
     onDislikeClick: () -> Unit = {},
-    hideLikeCounts: Boolean = false
+    hideLikeCounts: Boolean = false,
+    onSuperlikeClick: (() -> Unit)? = null,
+    superlikeCount: Int = 0,
+    isSuperliked: Boolean = false
 ) {
     val colors = LocalDevicersColors.current
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (onSuperlikeClick != null) {
+            ReviewAction(
+                iconResId = R.drawable.rating_star,
+                contentDescriptionResId = R.string.superlike_title,
+                count = superlikeCount,
+                // El PNG de la estrella tiene margen transparente; lo compensamos visualmente.
+                iconSize = iconSize * (80f / 68f),
+                countTextStyle = countTextStyle,
+                tint = if (isSuperliked) colors.likeBadge else colors.textSecondary,
+                onClick = onSuperlikeClick
+            )
+            Spacer(modifier = Modifier.width(22.dp))
+        }
         ReviewAction(
             iconResId = R.drawable.like_icon,
             contentDescriptionResId =

@@ -36,6 +36,14 @@ function createAccountDeletionContent({ firestore }) {
             firestore.collection("product_requests").where("user_id", "==", userId),
             { user_id: null }
         );
+        // Conserva el registro de la compra sin dejar identificadores del perfil eliminado.
+        await anonymizeQuery(
+            firestore.collection("superlike_payments").where("user_id", "==", userId),
+            {
+                user_id: null,
+                firebase_uid: null
+            }
+        );
     }
 
     /**
@@ -43,7 +51,7 @@ function createAccountDeletionContent({ firestore }) {
      * La ruta derivada de la original garantiza que un reintento no duplique la reacción.
      */
     async function anonymizeReactions(userId) {
-        for (const collection of ["likes", "dislikes"]) {
+        for (const collection of ["likes", "dislikes", "superlikes"]) {
             const query = firestore.collectionGroup(collection).where("user_id", "==", userId);
             while (true) {
                 const page = await query.limit(100).get();

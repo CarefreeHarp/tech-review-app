@@ -32,6 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import android.content.ActivityNotFoundException
+import androidx.compose.ui.platform.LocalUriHandler
+import com.example.devicersapp.ui.utils.superlike.SuperlikeDialog
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,35 @@ fun OwnProfileView(
         viewModel.onWindowWidthChanged(windowWidth)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(uiState.superlikeCheckoutUrl) {
+        uiState.superlikeCheckoutUrl?.let { url ->
+            try {
+                uriHandler.openUri(url)
+                viewModel.clearSuperlikeCheckoutUrl()
+            } catch (error: IllegalArgumentException) {
+                viewModel.onSuperlikeCheckoutFailed()
+            } catch (error: ActivityNotFoundException) {
+                viewModel.onSuperlikeCheckoutFailed()
+            }
+        }
+    }
+    if (uiState.superlikeShopVisible) {
+        SuperlikeDialog(
+            balance = uiState.superlikeBalance,
+            purchaseOnly = true,
+            reviewCount = 0,
+            packages = uiState.superlikePackages,
+            alreadyGiven = false,
+            paymentStatus = uiState.superlikePaymentStatus,
+            inProgress = uiState.superlikeLoading,
+            error = uiState.superlikeError,
+            onGive = {},
+            onPurchase = viewModel::purchaseSuperlikes,
+            onDismiss = viewModel::closeSuperlikeShop
+        )
+    }
+
 
     OwnProfileViewContent(
         onProfileClick = onProfileClick,

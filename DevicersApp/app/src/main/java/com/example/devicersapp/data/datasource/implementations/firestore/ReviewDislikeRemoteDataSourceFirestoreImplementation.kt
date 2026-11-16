@@ -65,6 +65,10 @@ class ReviewDislikeRemoteDataSourceFirestoreImplementation @Inject constructor(
             val authorId = review.getLong("user_id")?.toInt()
             val dislikes = (review.getLong("dislikes_count") ?: 0L).toInt()
             val wasDisliked = transaction.get(dislikeRef).exists()
+            val superlike = transaction.get(
+                reviewRef.collection("superlikes").document(userId.toString())
+            )
+            check(wasDisliked || !superlike.exists()) { "Ya diste un super like a esta reseña." }
             // El autor no recibe notificaciones por los dislikes que da a sus propias reseñas.
             val notificationId = if (!wasDisliked && authorId != null && authorId != userId) {
                 var nextNotificationId =

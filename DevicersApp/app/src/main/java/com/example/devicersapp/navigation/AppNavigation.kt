@@ -353,6 +353,12 @@ fun AppNavigation(
         ) {
             { navController.navigate(AppDestination.ProfileSavedReviews.route) }
         } else null,
+        onSuperlikeShopClick = if (
+            backStackEntry?.destination?.route == AppDestination.OwnProfile.routeWithDeletionArgument &&
+            Utils.getCurrentUser() != null
+        ) {
+            { ownProfileViewModel?.openSuperlikeShop() }
+        } else null,
         onUserPreferencesClick = if (
             backStackEntry?.destination?.route == AppDestination.OwnProfile.routeWithDeletionArgument
         ) {

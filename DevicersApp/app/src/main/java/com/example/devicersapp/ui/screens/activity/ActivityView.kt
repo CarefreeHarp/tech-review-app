@@ -66,6 +66,7 @@ fun ActivityView(
         onRefresh = viewModel::onRefresh,
         onActivityClick = { activity ->
             when (activity.type) {
+                ActivityType.SUPERLIKE_PURCHASE -> Unit
                 ActivityType.LIKE,
                 ActivityType.DISLIKE,
                 ActivityType.COMMENT ->

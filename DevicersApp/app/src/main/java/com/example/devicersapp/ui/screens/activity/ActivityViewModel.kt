@@ -189,15 +189,18 @@ class ActivityViewModel @Inject constructor(
             NotificationTypes.REVIEW_DISLIKE -> ActivityType.DISLIKE
             NotificationTypes.COMMENT, NotificationTypes.COMMENT_REPLY -> ActivityType.COMMENT
             NotificationTypes.FOLLOW_REQUEST_ACCEPTED -> ActivityType.FOLLOW_REQUEST_ACCEPTED
+            NotificationTypes.SUPERLIKE_PURCHASE -> ActivityType.SUPERLIKE_PURCHASE
             else -> return null
         }
         if (
+            type != ActivityType.SUPERLIKE_PURCHASE &&
             type != ActivityType.FOLLOW &&
             type != ActivityType.FOLLOW_REQUEST &&
             type != ActivityType.FOLLOW_REQUEST_ACCEPTED &&
             notification.reviewId == null
         ) return null
         val action = when (notification.type) {
+            NotificationTypes.SUPERLIKE_PURCHASE -> R.string.activity_superlike_purchase
             NotificationTypes.FOLLOW -> R.string.activity_action_followed
             NotificationTypes.REVIEW_LIKE -> R.string.activity_action_liked_review
             NotificationTypes.REVIEW_DISLIKE -> R.string.activity_action_disliked_review

@@ -80,6 +80,7 @@ fun DevicersScaffold(
     onSavedReviewsClick: (() -> Unit)? = null,
     onUserPreferencesClick: (() -> Unit)? = null,
     onAdminPanelClick: (() -> Unit)? = null,
+    onSuperlikeShopClick: (() -> Unit)? = null,
     onProfileClick: (String) -> Unit = {},
     homeContentWidthFraction: Float = 1f,
     unseenNotificationCount: Int = 0,
@@ -128,6 +129,9 @@ fun DevicersScaffold(
                         },
                         onUserPreferencesClick = onUserPreferencesClick?.let { preferences ->
                             { closeProfileDrawerAndRun(preferences) }
+                        },
+                        onSuperlikeShopClick = onSuperlikeShopClick?.let { openShop ->
+                            { closeProfileDrawerAndRun(openShop) }
                         },
                         onAdminPanelClick = onAdminPanelClick?.let { adminPanel ->
                             { closeProfileDrawerAndRun(adminPanel) }

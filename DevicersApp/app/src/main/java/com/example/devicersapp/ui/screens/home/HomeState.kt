@@ -2,6 +2,7 @@ package com.example.devicersapp.ui.screens.home
 
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.models.ReviewShareState
+import com.example.devicersapp.ui.models.SuperlikePackage
 
 import androidx.annotation.StringRes
 import com.example.devicersapp.ui.models.FeedReviewContent
@@ -40,6 +41,16 @@ data class HomeState(
     val isForYouSelected: Boolean = true,
     val allFeedReviews: List<FeedReviewContent> = emptyList(),
     val pendingLikeReviewIds: Set<Int> = emptySet(),
+    val superlikeCounts: Map<Int, Int> = emptyMap(),
+    val superlikedIds: Set<Int> = emptySet(),
+    val superlikeReviewId: Int? = null,
+    val superlikePackages: List<SuperlikePackage> = emptyList(),
+    val superlikeBalance: Int = 0,
+    val superlikeBalanceLoaded: Boolean = false,
+    val superlikeInProgress: Boolean = false,
+    val superlikeError: Boolean = false,
+    val superlikePaymentStatus: String? = null,
+    val checkoutUrl: String? = null,
     val dislikeStatuses: Map<Int, ReviewDislikeStatus> = emptyMap(),
     val windowSize: AppWindowSize = AppWindowSize.Compact,
     val contentWidthFraction: Float = 1f,

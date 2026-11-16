@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
+import android.net.Uri
+import com.example.devicersapp.data.repository.SuperlikeRepository
 import com.example.devicersapp.data.repository.ReviewBookmarkRepository
 import com.example.devicersapp.data.repository.CelebrationRepository
 import com.example.devicersapp.ui.models.UserInfo
@@ -48,6 +50,7 @@ import kotlinx.coroutines.coroutineScope
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val articleReviews: ReviewRepository,
+    private val superlikes: SuperlikeRepository,
     private val users: UserRepository,
     private val reviewLikes: ReviewLikeRepository,
     private val reviewDislikes: ReviewDislikeRepository,
@@ -65,6 +68,8 @@ class HomeViewModel @Inject constructor(
     /** ID numérico del usuario autenticado; identifica sus likes y no se muestra en pantalla. */
     private var currentUserId: Int? = null
 
+    private var superlikeBalanceJob: Job? = null
+    private var superlikePaymentJob: Job? = null
     private var loadJob: Job? = null
     private var pageJob: Job? = null
     private var recentJob: Job? = null
@@ -79,6 +84,110 @@ class HomeViewModel @Inject constructor(
      * Guarda temporalmente si una cuenta es privada durante la paginación del feed.
      */
     private val authorPrivacyCache = mutableMapOf<Int, Boolean>()
+
+    /** Abre la reacción elegida y consulta su saldo y paquetes sin descargar el catálogo completo. */
+    fun openSuperlikes(reviewId: Int) {
+        superlikeBalanceJob?.cancel()
+        _uiState.update { it.copy(superlikeReviewId = reviewId, superlikeInProgress = true, superlikeBalanceLoaded = false, superlikeError = false) }
+        superlikeBalanceJob = viewModelScope.launch {
+            try {
+                superlikes.observeBalance().collect { balance ->
+                    _uiState.update { it.copy(superlikeBalance = balance, superlikeBalanceLoaded = true) }
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeError = true) }
+            }
+        }
+        viewModelScope.launch {
+            try {
+                val packages = superlikes.packages()
+                val count = superlikes.superlikeCount(reviewId)
+                val given = superlikes.hasSuperlike(reviewId)
+                _uiState.update { state ->
+                    if (state.superlikeReviewId != reviewId) state else state.copy(
+                        superlikePackages = packages,
+                        superlikeCounts = state.superlikeCounts + (reviewId to count),
+                        superlikedIds = if (given) state.superlikedIds + reviewId else state.superlikedIds - reviewId,
+                        superlikeInProgress = false
+                    )
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeInProgress = false, superlikeError = true) }
+            }
+        }
+    }
+
+    /** Descuenta el saldo y guarda la reacción en una sola transacción de servidor. */
+    fun giveSuperlike() {
+        val reviewId = _uiState.value.superlikeReviewId ?: return
+        if (_uiState.value.superlikeInProgress) return
+        _uiState.update { it.copy(superlikeInProgress = true, superlikeError = false) }
+        viewModelScope.launch {
+            try {
+                val balance = superlikes.give(reviewId)
+                _uiState.update { state ->
+                    val dislike = state.dislikeStatuses[reviewId]
+                    state.copy(
+                        superlikeBalance = balance,
+                        superlikedIds = state.superlikedIds + reviewId,
+                        superlikeCounts = state.superlikeCounts + (reviewId to ((state.superlikeCounts[reviewId] ?: 0) + 1)),
+                        dislikeStatuses = if (dislike?.isDisliked == true) state.dislikeStatuses +
+                            (reviewId to dislike.copy(isDisliked = false, dislikes = (dislike.dislikes - 1).coerceAtLeast(0))) else state.dislikeStatuses,
+                        superlikeInProgress = false,
+                        superlikeReviewId = null
+                    )
+                }
+                superlikeBalanceJob?.cancel()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeInProgress = false, superlikeError = true) }
+            }
+        }
+    }
+
+    /** Prepara el checkout y observa el estado confirmado del pago. */
+    fun purchaseSuperlikes(packageId: String) {
+        if (_uiState.value.superlikeInProgress) return
+        _uiState.update { it.copy(superlikeInProgress = true, superlikeError = false) }
+        viewModelScope.launch {
+            try {
+                val payment = superlikes.prepare(packageId)
+                superlikePaymentJob?.cancel()
+                _uiState.update { it.copy(superlikePaymentStatus = "pending") }
+                superlikePaymentJob = viewModelScope.launch {
+                    try {
+                        superlikes.observePayment(payment.reference).collect { status ->
+                            _uiState.update { it.copy(superlikePaymentStatus = status) }
+                        }
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        _uiState.update { it.copy(superlikeError = true) }
+                    }
+                }
+                val url = Uri.parse("https://checkout.wompi.co/p/").buildUpon()
+                    .appendQueryParameter("public-key", payment.publicKey)
+                    .appendQueryParameter("currency", payment.currency)
+                    .appendQueryParameter("amount-in-cents", payment.amountInCents.toString())
+                    .appendQueryParameter("reference", payment.reference)
+                    .appendQueryParameter("signature:integrity", payment.signature)
+                    .build().toString()
+                _uiState.update { it.copy(checkoutUrl = url, superlikeInProgress = false) }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _uiState.update { it.copy(superlikeInProgress = false, superlikeError = true) }
+            }
+        }
+    }
+
+    fun closeSuperlikes() {
+        superlikeBalanceJob?.cancel()
+        _uiState.update { it.copy(superlikeReviewId = null) }
+    }
+
+    fun clearCheckoutUrl() = _uiState.update { it.copy(checkoutUrl = null) }
+    fun onCheckoutOpenFailed() = _uiState.update { it.copy(checkoutUrl = null, superlikeError = true) }
 
     /** Muestra la confirmación después de regresar de una solicitud guardada. */
     fun showProductRequestConfirmation() {
@@ -382,6 +491,20 @@ class HomeViewModel @Inject constructor(
         // Cada consulta es independiente: un fallo no impide mostrar el resto del feed.
         feed.forEach { review ->
             viewModelScope.launch {
+                try {
+                    val count = superlikes.superlikeCount(review.reviewId)
+                    val given = superlikes.hasSuperlike(review.reviewId)
+                    _uiState.update { state ->
+                        if (state.allFeedReviews.none { it.reviewId == review.reviewId }) state else state.copy(
+                            superlikeCounts = state.superlikeCounts + (review.reviewId to count),
+                            superlikedIds = if (given) state.superlikedIds + review.reviewId else state.superlikedIds - review.reviewId
+                        )
+                    }
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                }
+            }
+            viewModelScope.launch {
                 reviewDislikes.getDislikeStatus(review.reviewId, userId).onSuccess { status ->
                     _uiState.update { current ->
                         if (current.allFeedReviews.none { it.reviewId == review.reviewId } ||
@@ -475,16 +598,13 @@ class HomeViewModel @Inject constructor(
         val original = current.dislikeStatuses[reviewId] ?: return
         _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds + reviewId) }
         viewModelScope.launch {
-            if (!original.isDisliked && review.isLiked) {
-                val result = reviewLikes.sendReviewLike(reviewId, userId)
-                if (result.isFailure) {
-                    _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds - reviewId) }
-                    return@launch
+            val result = reviewDislikes.sendReviewDislike(reviewId, userId)
+            result.onSuccess { status ->
+                if (!original.isDisliked && review.isLiked) {
+                    reviewLikes.sendReviewLike(reviewId, userId).onSuccess { like ->
+                        updateLike(reviewId, like.isLiked, like.likes, isPending = true)
+                    }
                 }
-                val like = result.getOrThrow()
-                updateLike(reviewId, like.isLiked, like.likes, isPending = true)
-            }
-            reviewDislikes.sendReviewDislike(reviewId, userId).onSuccess { status ->
                 updateDislike(reviewId, status)
             }
             _uiState.update { it.copy(pendingLikeReviewIds = it.pendingLikeReviewIds - reviewId) }

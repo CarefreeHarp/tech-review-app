@@ -64,6 +64,7 @@ fun FeedReviewItem(
     onProductClick: () -> Unit = {},
     onViewMoreClick: () -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onSuperlikeClick: () -> Unit = {},
     onDislikeClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onSendClick: () -> Unit = {},
@@ -269,6 +270,9 @@ fun FeedReviewItem(
             iconSize = 24.7.dp,
             countTextStyle = FeedReviewActionCountText,
             onLikeClick = onLikeClick,
+            onSuperlikeClick = onSuperlikeClick,
+            superlikeCount = state.superlikeCounts[review.reviewId] ?: 0,
+            isSuperliked = review.reviewId in state.superlikedIds,
             onCommentClick = onCommentClick,
             onSendClick = onSendClick,
             onSaveClick = onBookmarkClick

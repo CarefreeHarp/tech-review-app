@@ -55,6 +55,7 @@ fun ActivityAvatar(
     val colors = LocalDevicersColors.current
     val scale = state.cardScale
     val badgeColor = when (type) {
+        ActivityType.SUPERLIKE_PURCHASE -> colors.likeBadge
         ActivityType.LIKE -> colors.likeBadge
         ActivityType.DISLIKE -> colors.likeBadge
         ActivityType.COMMENT -> colors.commentBadge
@@ -63,6 +64,7 @@ fun ActivityAvatar(
         ActivityType.FOLLOW_REQUEST_ACCEPTED -> colors.followBadge
     }
     val badgeIconResId = when (type) {
+        ActivityType.SUPERLIKE_PURCHASE -> R.drawable.rating_star
         ActivityType.LIKE -> R.drawable.like_icon
         ActivityType.DISLIKE -> R.drawable.dislike_icon
         ActivityType.COMMENT -> R.drawable.comment_icon
@@ -71,6 +73,7 @@ fun ActivityAvatar(
         ActivityType.FOLLOW_REQUEST_ACCEPTED -> R.drawable.profile_icon
     }
     val badgeDescriptionResId = when (type) {
+        ActivityType.SUPERLIKE_PURCHASE -> R.string.superlike_title
         ActivityType.LIKE -> R.string.activity_badge_like
         ActivityType.DISLIKE -> R.string.activity_badge_like
         ActivityType.COMMENT -> R.string.activity_badge_comment

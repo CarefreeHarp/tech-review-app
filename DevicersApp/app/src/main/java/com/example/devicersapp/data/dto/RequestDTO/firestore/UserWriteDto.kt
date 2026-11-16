@@ -20,6 +20,7 @@ data class CreateUserFirestoreDto(
         "profile_image_url" to profile_image_url,
         "email_verified" to email_verified,
         "birth_date" to birth_date,
+        "superlikes_balance" to 0,
         "followers_count" to 0,
         "follows_count" to 0,
         "review_bookmarks_count" to 0,

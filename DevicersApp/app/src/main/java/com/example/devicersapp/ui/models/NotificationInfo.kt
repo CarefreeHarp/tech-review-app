@@ -20,6 +20,7 @@ object NotificationTypes {
     const val COMMENT = "comment"
     // Aviso al autor de un comentario cuando alguien le responde.
     const val COMMENT_REPLY = "comment_reply"
+    const val SUPERLIKE_PURCHASE = "superlike_purchase"
     const val FOLLOW = "follow"
     const val FOLLOW_REQUEST = "follow_request"
     const val FOLLOW_REQUEST_ACCEPTED = "follow_request_accepted"

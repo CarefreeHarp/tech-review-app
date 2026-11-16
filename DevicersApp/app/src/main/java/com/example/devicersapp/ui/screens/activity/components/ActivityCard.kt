@@ -111,7 +111,7 @@ fun ActivityCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(enabled = activity.type != ActivityType.SUPERLIKE_PURCHASE, onClick = onClick)
             .then(containerModifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -131,13 +131,15 @@ fun ActivityCard(
         Spacer(modifier = Modifier.width((16.dp * scale)))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                modifier = Modifier.clickable { onProfileClick(activity.actorProfileId) },
-                text = (actorName).asUserHandle(),
-                style = MaterialTheme.typography.titleSmall.scaledForActivityCard(scale),
-                color = colors.textPrimary
-            )
-            Spacer(modifier = Modifier.height((3.dp * scale)))
+            if (activity.type != ActivityType.SUPERLIKE_PURCHASE) {
+                Text(
+                    modifier = Modifier.clickable { onProfileClick(activity.actorProfileId) },
+                    text = (actorName).asUserHandle(),
+                    style = MaterialTheme.typography.titleSmall.scaledForActivityCard(scale),
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height((3.dp * scale)))
+            }
             Text(
                 text = stringResource(activity.actionResId),
                 style = MaterialTheme.typography.bodyMedium.scaledForActivityCard(scale),

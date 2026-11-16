@@ -56,7 +56,9 @@ class ReviewViewModelUnitTest {
             },
             mockk<ReliabilityRepository> {
                 coEvery { getReviewReliability(any()) } returns Result.failure(Exception())
-            }
+            },
+            mockk(),
+            mockk()
         )
     }
 

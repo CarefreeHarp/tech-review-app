@@ -28,12 +28,13 @@ data class ActivityContent(
         when (type) {
             ActivityType.LIKE, ActivityType.DISLIKE, ActivityType.COMMENT -> require(targetReviewId != null)
             ActivityType.FOLLOW, ActivityType.FOLLOW_REQUEST, ActivityType.FOLLOW_REQUEST_ACCEPTED -> require(targetProfileId != null)
+            ActivityType.SUPERLIKE_PURCHASE -> Unit
         }
     }
 }
 
 /** Distingue el tipo de evento de actividad para elegir su insignia y su color. */
-enum class ActivityType { LIKE, DISLIKE, COMMENT, FOLLOW, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED }
+enum class ActivityType { LIKE, DISLIKE, COMMENT, FOLLOW, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED, SUPERLIKE_PURCHASE }
 
 /** Representa un grupo temporal de eventos de actividad dentro de la interfaz. */
 data class ActivityGroupContent(

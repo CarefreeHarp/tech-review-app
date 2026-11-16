@@ -2,15 +2,76 @@ rules_version = '2';
 
 service cloud.firestore {
     match /databases/{database}/documents {
-        // El progreso contiene identificadores y solo lo administra el servidor.
-        // Los documentos en eliminación no deben permitir nuevas escrituras del titular.
-        match /{collection}/{document=**} {
-            allow read: if collection != 'deletion_process' &&
-                request.time < timestamp.date(2026, 12, 8);
-            allow write: if collection != 'deletion_process' &&
-                request.time < timestamp.date(2026, 12, 8) &&
-                (request.auth == null ||
-                    !exists(/databases/$(database)/documents/deletion_process/$(request.auth.uid)));
+        function available() {
+            return request.time < timestamp.date(2026, 12, 8);
+        }
+
+        function canWrite() {
+            return available() && (request.auth == null ||
+                !exists(/databases/$(database)/documents/deletion_process/$(request.auth.uid)));
+        }
+
+        // El saldo solo puede cambiar mediante el servidor; los perfiles antiguos carecen del campo.
+        match /users/{userId} {
+            allow read: if available();
+            allow create: if canWrite() && request.auth != null &&
+                request.resource.data.firebase_uid == request.auth.uid &&
+                (!('superlikes_balance' in request.resource.data) ||
+                    request.resource.data.superlikes_balance == 0);
+            allow update: if canWrite() &&
+                !request.resource.data.diff(resource.data).affectedKeys().hasAny(['superlikes_balance', 'firebase_uid']);
+        }
+
+        // Los pagos solo los administra el servidor y solo su titular puede leerlos.
+        match /superlike_payments/{paymentId} {
+            allow read: if available() && request.auth != null &&
+                resource.data.firebase_uid == request.auth.uid;
+        }
+
+        match /superlike_packages/{packageId} {
+            allow read: if available();
+        }
+
+        match /reviews/{reviewId}/superlikes/{superlikeId} {
+            allow read: if available();
+        }
+
+        // El servidor rechaza un dislike nuevo si ya existe el super like del usuario.
+        match /reviews/{reviewId}/dislikes/{userId} {
+            allow read: if available();
+            allow create: if canWrite() && request.auth != null &&
+                get(/databases/$(database)/documents/users/$(userId)).data.firebase_uid == request.auth.uid &&
+                !exists(/databases/$(database)/documents/reviews/$(reviewId)/superlikes/$(userId));
+            allow update, delete: if canWrite();
+        }
+
+        match /reviews/{reviewId} {
+            allow read: if available();
+            allow create: if canWrite() &&
+                (!('superlikes_count' in request.resource.data) || request.resource.data.superlikes_count == 0);
+            allow update: if canWrite() &&
+                !request.resource.data.diff(resource.data).affectedKeys().hasAny(['superlikes_count']);
+            allow delete: if canWrite();
+        }
+
+        match /counters/{counterId} {
+            allow read: if available();
+            allow create: if canWrite() && !('next_superlike_payment_id' in request.resource.data);
+            allow update: if canWrite() &&
+                !request.resource.data.diff(resource.data).affectedKeys().hasAny(['next_superlike_payment_id']);
+        }
+
+        match /{collection}/{document} {
+            allow read: if available() &&
+                !(collection in ['deletion_process', 'superlike_payments']);
+            allow write: if canWrite() &&
+                !(collection in ['deletion_process', 'users', 'reviews', 'counters', 'superlike_payments', 'superlike_packages']);
+        }
+
+        match /{collection}/{document}/{subcollection}/{nested=**} {
+            allow read: if available() && collection != 'deletion_process';
+            allow write: if canWrite() && collection != 'deletion_process' &&
+                !(collection == 'reviews' && subcollection in ['superlikes', 'dislikes']);
         }
     }
 }

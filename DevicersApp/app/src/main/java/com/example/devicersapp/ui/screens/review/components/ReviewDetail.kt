@@ -53,6 +53,9 @@ fun ReviewDetail(
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onSuperlikeClick: (() -> Unit)? = null,
+    superlikeCount: Int = 0,
+    isSuperliked: Boolean = false,
     onSendClick: () -> Unit = {},
     isSaved: Boolean = false, // <- RECIBE EL ESTADO DE GUARDADO
     onSaveClick: () -> Unit = {}, // <- RECIBE EL CLICK
@@ -163,6 +166,9 @@ fun ReviewDetail(
             isSaved = isSaved,
             hideLikeCounts = review.hideLikeCounts,
             onLikeClick = onLikeClick,
+            onSuperlikeClick = onSuperlikeClick,
+            superlikeCount = superlikeCount,
+            isSuperliked = isSuperliked,
             onSendClick = onSendClick,
             onSaveClick = onSaveClick, // <- CONECTADO AL ROW
             dislikes = dislikes,

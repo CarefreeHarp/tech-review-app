@@ -1,7 +1,10 @@
 package com.example.devicersapp.ui.screens.review
 
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
+import android.content.ActivityNotFoundException
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalUriHandler
+import com.example.devicersapp.ui.utils.superlike.SuperlikeDialog
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.TextButton
@@ -75,6 +78,35 @@ fun ReviewView(
         viewModel.onWindowWidthChanged(windowWidth)
     }
 
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(uiState.checkoutUrl) {
+        uiState.checkoutUrl?.let { url ->
+            try {
+                uriHandler.openUri(url)
+                viewModel.clearCheckoutUrl()
+            } catch (error: IllegalArgumentException) {
+                viewModel.onCheckoutOpenFailed()
+            } catch (error: ActivityNotFoundException) {
+                viewModel.onCheckoutOpenFailed()
+            }
+        }
+    }
+    if (uiState.superlikeDialogVisible) {
+        SuperlikeDialog(
+            balance = uiState.superlikeBalance,
+            purchaseOnly = false,
+            reviewCount = uiState.superlikeCount,
+            packages = uiState.superlikePackages,
+            alreadyGiven = uiState.alreadySuperliked,
+            paymentStatus = uiState.superlikePaymentStatus,
+            inProgress = uiState.superlikeInProgress || (!uiState.superlikeBalanceLoaded && !uiState.superlikeError),
+            error = uiState.superlikeError,
+            onGive = viewModel::giveSuperlike,
+            onPurchase = viewModel::purchaseSuperlikes,
+            onDismiss = viewModel::closeSuperlikes
+        )
+    }
+
     LaunchedEffect(reviewId, localReview) {
         if (localReview) viewModel.loadLocalReview(reviewId) else viewModel.loadReview(reviewId)
     }
@@ -96,6 +128,7 @@ fun ReviewView(
         onActionsMenuChange = viewModel::setActionsMenuExpanded,
         onShareReview = { viewModel.openReviewShare(reviewId) },
         onLikeClick = viewModel::onLikeClick,
+        onSuperlikeClick = viewModel::openSuperlikes,
         onDislikeClick = viewModel::onDislikeClick,
         onSaveClick = viewModel::onBookmarkClick, // <- 3. AQUÍ SE CONECTA AL VIEWMODEL
         onCommentLikeClick = viewModel::onCommentLikeClick,
@@ -140,6 +173,7 @@ fun ReviewViewContent(
     onActionsMenuChange: (Boolean) -> Unit = {},
     onShareReview: () -> Unit = {},
     onLikeClick: () -> Unit = {},
+    onSuperlikeClick: () -> Unit = {},
     onDislikeClick: () -> Unit = {},
     onCommentLikeClick: (Int) -> Unit = {},
     onAuthorClick: (String) -> Unit = {},
@@ -241,6 +275,9 @@ fun ReviewViewContent(
                                 },
                                 onSendClick = if (state.isLocal) ({}) else onShareReview,
                                 onLikeClick = onLikeClick,
+                                onSuperlikeClick = if (state.isLocal) null else onSuperlikeClick,
+                                superlikeCount = state.superlikeCount,
+                                isSuperliked = state.alreadySuperliked,
                                 // Las reseñas locales de ejemplo no tienen dislikes ni confiabilidad.
                                 dislikes = if (state.isLocal) null else state.dislikes,
                                 isDisliked = state.isDisliked,

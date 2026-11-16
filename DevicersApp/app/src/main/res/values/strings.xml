@@ -1151,4 +1151,21 @@
     <string name="activity_badge_follow_request">Solicitud de seguimiento</string>
     <string name="activity_action_request_accepted">Aceptó tu solicitud de seguimiento</string>
     <string name="activity_badge_request_accepted">Solicitud de seguimiento aceptada</string>
+    <string name="superlike_review_count">Esta reseña tiene %1$d DiviciS</string>
+    <string name="superlike_payment_pending">Tu pago está pendiente de confirmación.</string>
+    <string name="superlike_payment_approved">Tu pago fue aprobado y tus DiviciS fueron acreditados.</string>
+    <string name="superlike_payment_declined">El pago no fue aprobado. No se acreditaron DiviciS.</string>
+    <string name="superlike_already_given">Ya diste un DiviciS a esta reseña.</string>
+    <string name="superlike_confirm_permanent">¿Estás seguro? El DiviciS no se podrá quitar.</string>
+    <string name="superlike_confirm_yes">Sí, dar DiviciS</string>
+    <string name="superlike_loading">Cargando…</string>
+    <string name="superlike_buy">Comprar DiviciS</string>
+    <string name="superlike_title">DiviciS</string>
+    <string name="superlike_balance">Tienes %1$d DiviciS en tu cuenta</string>
+    <string name="superlike_payment_notice">Recibirás una notificación cuando se acrediten tus DiviciS. Si no los recibes, contacta a los administradores.</string>
+    <string name="superlike_error">No se pudo completar la operación. Verifica tu saldo o si ya diste un DiviciS a esta reseña.</string>
+    <string name="superlike_package">%1$d DiviciS — $%2$s COP</string>
+    <string name="superlike_give">Dar DiviciS</string>
+    <string name="superlike_close">Cerrar</string>
+    <string name="activity_superlike_purchase">Has recargado DiviciS en tu cuenta, ¡disfrútalos!</string>
 </resources>
