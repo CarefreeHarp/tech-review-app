@@ -8,6 +8,7 @@ import com.example.devicersapp.ui.theme.LocalDevicersColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.SearchControlText
 import com.example.devicersapp.ui.theme.scaledForActivityCard
 import com.example.devicersapp.ui.screens.activity.ActivityState
+import androidx.compose.material3.OutlinedButton
 
 private const val MINUTE_IN_MILLIS = 60_000L
 private const val HOUR_IN_MILLIS = 60 * MINUTE_IN_MILLIS
@@ -68,7 +70,12 @@ fun ActivityCard(
     productName: String? = null,
     followEnabled: Boolean = true,
     state: ActivityState = ActivityState(),
-    isActorVerified: Boolean = false
+    isActorVerified: Boolean = false,
+    requestPending: Boolean = false,
+    requestActionEnabled: Boolean = true,
+    onAcceptRequest: () -> Unit = {},
+    onRejectRequest: () -> Unit = {}
+
 ) {
     val colors = LocalDevicersColors.current
     val scale = state.cardScale
@@ -152,6 +159,67 @@ fun ActivityCard(
                 style = MaterialTheme.typography.bodySmall.scaledForActivityCard(scale),
                 color = colors.textSecondary
             )
+
+            if (
+                activity.type == ActivityType.FOLLOW_REQUEST &&
+                requestPending
+            ) {
+                Spacer(
+                    modifier = Modifier.height(12.dp * scale)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        8.dp * scale
+                    )
+                ) {
+                    Button(
+                        onClick = onAcceptRequest,
+                        enabled = requestActionEnabled,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp * scale),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.textOnPrimary
+                        ),
+                        contentPadding = PaddingValues(
+                            horizontal = 8.dp * scale,
+                            vertical = 8.dp * scale
+                        )
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.activity_request_accept
+                            ),
+                            maxLines = 1,
+                            style = MaterialTheme.typography.labelMedium
+                                .scaledForActivityCard(scale)
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onRejectRequest,
+                        enabled = requestActionEnabled,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp * scale),
+                        contentPadding = PaddingValues(
+                            horizontal = 8.dp * scale,
+                            vertical = 8.dp * scale
+                        )
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.activity_request_reject
+                            ),
+                            maxLines = 1,
+                            style = MaterialTheme.typography.labelMedium
+                                .scaledForActivityCard(scale)
+                        )
+                    }
+                }
+            }
+
         }
 
         if (activity.showFollowAction) {

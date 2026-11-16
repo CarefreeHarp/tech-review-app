@@ -18,4 +18,6 @@ object NotificationTypes {
     const val COMMENT_LIKE = "comment_like"
     const val COMMENT = "comment"
     const val FOLLOW = "follow"
+    const val FOLLOW_REQUEST = "follow_request"
+    const val FOLLOW_REQUEST_ACCEPTED = "follow_request_accepted"
 }

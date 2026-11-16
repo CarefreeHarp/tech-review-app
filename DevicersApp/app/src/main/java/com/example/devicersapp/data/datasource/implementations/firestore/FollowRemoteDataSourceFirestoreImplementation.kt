@@ -166,6 +166,7 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
     }
 
 
+
     override suspend fun sendFollowRequest(
         requesterId: Int,
         targetId: Int
@@ -193,13 +194,41 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
             .collection("follow_requests")
             .document(requesterId.toString())
 
+        val notifications = firestore.collection("notifications")
+        val sequence = firestore.collection("counters")
+            .document("next_id")
+
+        // Mantiene la compatibilidad con el mecanismo
+        // de numeración que ya usa setFollowing().
+        val firstNotificationId =
+            sequence.get(Source.SERVER).await()
+                .getLong("next_notification_id")
+                ?.toInt()
+                ?: (
+                        (
+                                notifications
+                                    .orderBy("id", Query.Direction.DESCENDING)
+                                    .limit(1)
+                                    .get(Source.SERVER)
+                                    .await()
+                                    .documents
+                                    .firstOrNull()
+                                    ?.getLong("id")
+                                    ?.toInt()
+                                    ?: 0
+                                ) + 1
+                        )
+
         return firestore.runTransaction { transaction ->
 
+            // Todas las lecturas antes de las escrituras.
             val requester = transaction.get(requesterRef)
             val target = transaction.get(targetRef)
             val preferences = transaction.get(preferencesRef)
             val existingFollow = transaction.get(followRef)
             val existingRequest = transaction.get(requestRef)
+
+            val counter = transaction.get(sequence)
 
             check(requester.exists() && target.exists()) {
                 "Uno de los perfiles no existe."
@@ -212,8 +241,7 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
                 return@runTransaction FollowStatus(
                     isFollowing = true,
                     followersCount = followersCount,
-                    relationshipState =
-                        FollowRelationshipState.FOLLOWING
+                    relationshipState = FollowRelationshipState.FOLLOWING
                 )
             }
 
@@ -223,26 +251,79 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
                 "La cuenta de destino no es privada."
             }
 
-            if (!existingRequest.exists()) {
-                transaction.set(
-                    requestRef,
-                    mapOf(
-                        "requester_id" to requesterId,
-                        "target_id" to targetId,
-                        "status" to "pending",
-                        "created_at" to FieldValue.serverTimestamp()
-                    )
+            // Una solicitud repetida no genera otra notificación.
+            if (existingRequest.exists()) {
+                check(existingRequest.getString("status") == "pending") {
+                    "La solicitud existente no está pendiente."
+                }
+
+                return@runTransaction FollowStatus(
+                    isFollowing = false,
+                    followersCount = followersCount,
+                    relationshipState = FollowRelationshipState.REQUESTED
                 )
             }
+
+            var notificationId =
+                counter.getLong("next_notification_id")?.toInt()
+                    ?: firstNotificationId
+
+            check(notificationId > 0) {
+                "ID de notificación inválido."
+            }
+
+            // Evitar reutilizar un ID existente.
+            while (
+                transaction.get(
+                    notifications.document(notificationId.toString())
+                ).exists()
+            ) {
+                check(notificationId < Int.MAX_VALUE) {
+                    "Se agotaron los IDs de notificación."
+                }
+                notificationId++
+            }
+
+            // Escrituras de la transacción.
+            transaction.set(
+                requestRef,
+                mapOf(
+                    "requester_id" to requesterId,
+                    "target_id" to targetId,
+                    "status" to "pending",
+                    "created_at" to FieldValue.serverTimestamp(),
+                    "notification_id" to notificationId
+                )
+            )
+
+            transaction.set(
+                notifications.document(notificationId.toString()),
+                CreateNotificationFirestoreDto(
+                    user_id = targetId,
+                    actor_user_id = requesterId,
+                    type = NotificationTypes.FOLLOW_REQUEST,
+                    review_id = null,
+                    comment_id = null
+                ).fields(notificationId)
+            )
+
+            transaction.set(
+                sequence,
+                mapOf(
+                    "next_notification_id" to
+                            notificationId.toLong() + 1
+                ),
+                SetOptions.merge()
+            )
 
             FollowStatus(
                 isFollowing = false,
                 followersCount = followersCount,
-                relationshipState =
-                    FollowRelationshipState.REQUESTED
+                relationshipState = FollowRelationshipState.REQUESTED
             )
         }.await()
     }
+
 
 
     override suspend fun cancelFollowRequest(
@@ -263,6 +344,8 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
             .collection("follow_requests")
             .document(requesterId.toString())
 
+        val notifications = firestore.collection("notifications")
+
         val followRef = users.document(requesterId.toString())
             .collection("follows")
             .document(targetId.toString())
@@ -278,7 +361,16 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
             }
 
             if (existingRequest.exists()) {
+                val notificationId =
+                    existingRequest.getLong("notification_id")
+
                 transaction.delete(requestRef)
+
+                notificationId?.let { id ->
+                    transaction.delete(
+                        notifications.document(id.toString())
+                    )
+                }
             }
 
             val isFollowing = existingFollow.exists()
@@ -336,6 +428,7 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
     }
 
 
+
     override suspend fun respondToFollowRequest(
         targetId: Int,
         requesterId: Int,
@@ -348,7 +441,6 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
         )
 
         val users = firestore.collection("users")
-
         val targetRef = users.document(targetId.toString())
         val requesterRef = users.document(requesterId.toString())
 
@@ -364,9 +456,33 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
             .collection("followers")
             .document(requesterId.toString())
 
+        val notifications = firestore.collection("notifications")
+        val sequence = firestore.collection("counters")
+            .document("next_id")
+
+        // Recuperamos el mismo valor inicial utilizado por el sistema actual de notificaciones.
+        val initialNotificationId = if (accept) {
+            sequence.get(Source.SERVER).await()
+                .getLong("next_notification_id")
+                ?.toInt()
+                ?: (
+                        (notifications
+                            .orderBy("id", Query.Direction.DESCENDING)
+                            .limit(1)
+                            .get(Source.SERVER)
+                            .await()
+                            .documents
+                            .firstOrNull()
+                            ?.getLong("id")
+                            ?.toInt() ?: 0) + 1
+                        )
+        } else {
+            0
+        }
+
         return firestore.runTransaction { transaction ->
 
-            // Primero: todas las lecturas.
+            // 1. Todas las lecturas primero.
             val target = transaction.get(targetRef)
             val requester = transaction.get(requesterRef)
             val request = transaction.get(requestRef)
@@ -383,23 +499,98 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
 
             check(
                 request.getString("status") == "pending" &&
-                        request.getLong("requester_id") == requesterId.toLong() &&
-                        request.getLong("target_id") == targetId.toLong()
+                        request.getLong("requester_id") ==
+                        requesterId.toLong() &&
+                        request.getLong("target_id") ==
+                        targetId.toLong()
             ) {
                 "Los datos de la solicitud no son válidos."
             }
 
-            var followersCount =
-                target.getLong("followers_count")?.toInt() ?: 0
+            val requestNotificationId =
+                request.getLong("notification_id")
 
-            // Después: todas las escrituras.
+            val creatingFollow = accept && !follow.exists()
+
+            // Al aceptar:
+            // - una notificación para quien aceptó,
+            //   si se crea una relación nueva;
+            // - otra para quien envió la solicitud.
+            val notificationCount = if (!accept) {
+                0
+            } else if (creatingFollow) {
+                2
+            } else {
+                1
+            }
+
+            val reservedNotificationIds = mutableListOf<Int>()
+
+            if (notificationCount > 0) {
+                val counter = transaction.get(sequence)
+
+                var nextId =
+                    counter.getLong("next_notification_id")
+                        ?.toInt()
+                        ?: initialNotificationId
+
+                check(nextId > 0) {
+                    "ID de notificación inválido."
+                }
+
+                while (
+                    reservedNotificationIds.size <
+                    notificationCount
+                ) {
+                    val ref = notifications.document(
+                        nextId.toString()
+                    )
+
+                    if (!transaction.get(ref).exists()) {
+                        reservedNotificationIds += nextId
+                    }
+
+                    if (
+                        reservedNotificationIds.size <
+                        notificationCount
+                    ) {
+                        check(nextId < Int.MAX_VALUE) {
+                            "Se agotaron los IDs de notificación."
+                        }
+                        nextId++
+                    }
+                }
+            }
+
+            val followNotificationId =
+                if (creatingFollow) {
+                    reservedNotificationIds.first()
+                } else {
+                    null
+                }
+
+            val acceptedNotificationId =
+                if (accept) {
+                    reservedNotificationIds.last()
+                } else {
+                    null
+                }
+
+            var followersCount =
+                target.getLong("followers_count")
+                    ?.toInt() ?: 0
+
+            // 2. Escrituras de la aceptación.
             if (accept) {
                 if (!follow.exists()) {
                     transaction.set(
                         followRef,
                         mapOf(
                             "followed_id" to targetId,
-                            "created_at" to FieldValue.serverTimestamp()
+                            "created_at" to
+                                    FieldValue.serverTimestamp(),
+                            "notification_id" to
+                                    followNotificationId
                         )
                     )
 
@@ -416,7 +607,8 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
                         followerRef,
                         mapOf(
                             "follower_id" to requesterId,
-                            "created_at" to FieldValue.serverTimestamp()
+                            "created_at" to
+                                    FieldValue.serverTimestamp()
                         )
                     )
 
@@ -428,11 +620,55 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
                         followersCount
                     )
                 }
+
+                followNotificationId?.let { id ->
+                    transaction.set(
+                        notifications.document(id.toString()),
+                        CreateNotificationFirestoreDto(
+                            user_id = targetId,
+                            actor_user_id = requesterId,
+                            type = NotificationTypes.FOLLOW,
+                            review_id = null,
+                            comment_id = null
+                        ).fields(id)
+                    )
+                }
+
+                acceptedNotificationId?.let { id ->
+                    transaction.set(
+                        notifications.document(id.toString()),
+                        CreateNotificationFirestoreDto(
+                            user_id = requesterId,
+                            actor_user_id = targetId,
+                            type =
+                                NotificationTypes.FOLLOW_REQUEST_ACCEPTED,
+                            review_id = null,
+                            comment_id = null
+                        ).fields(id)
+                    )
+                }
+
+                val lastId = reservedNotificationIds.last()
+
+                transaction.set(
+                    sequence,
+                    mapOf(
+                        "next_notification_id" to
+                                lastId.toLong() + 1L
+                    ),
+                    SetOptions.merge()
+                )
             }
 
-            // La solicitud deja de estar pendiente tanto
-            // al aceptarla como al rechazarla.
+            // 3. Tanto al aceptar como al rechazar,
+            // desaparece la solicitud pendiente.
             transaction.delete(requestRef)
+
+            requestNotificationId?.let { id ->
+                transaction.delete(
+                    notifications.document(id.toString())
+                )
+            }
 
             val isFollowing =
                 accept || follow.exists()
@@ -448,6 +684,5 @@ class FollowRemoteDataSourceFirestoreImplementation @Inject constructor(
             )
         }.await()
     }
-
 
 }

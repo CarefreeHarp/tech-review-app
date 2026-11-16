@@ -27,13 +27,16 @@ data class ActivityContent(
     init {
         when (type) {
             ActivityType.LIKE, ActivityType.COMMENT -> require(targetReviewId != null)
-            ActivityType.FOLLOW -> require(targetProfileId != null)
+            ActivityType.FOLLOW,
+            ActivityType.FOLLOW_REQUEST,
+            ActivityType.FOLLOW_REQUEST_ACCEPTED ->
+                require(targetProfileId != null)
         }
     }
 }
 
 /** Distingue el tipo de evento de actividad para elegir su insignia y su color. */
-enum class ActivityType { LIKE, COMMENT, FOLLOW }
+enum class ActivityType { LIKE, COMMENT, FOLLOW, FOLLOW_REQUEST, FOLLOW_REQUEST_ACCEPTED}
 
 /** Representa un grupo temporal de eventos de actividad dentro de la interfaz. */
 data class ActivityGroupContent(

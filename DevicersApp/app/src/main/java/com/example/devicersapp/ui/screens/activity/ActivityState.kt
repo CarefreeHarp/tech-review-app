@@ -18,5 +18,8 @@ data class ActivityState(
     val error: Int? = null,
     val followedUserIds: Set<Int> = emptySet(),
     val followsInProgress: Set<Int> = emptySet(),
-    val followError: Int? = null
+    val followError: Int? = null,
+    val pendingRequestUserIds: Set<Int> = emptySet(), /** Solicitudes aún pendientes en Firestore. */
+    val requestsInProgress: Set<Int> = emptySet(), /** Solicitudes cuya aceptación o rechazo está en curso. */
+    val requestError: Int? = null  /** Error al responder una solicitud. */
 )

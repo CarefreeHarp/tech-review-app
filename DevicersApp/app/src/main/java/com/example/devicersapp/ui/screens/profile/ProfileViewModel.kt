@@ -56,7 +56,7 @@ class ProfileViewModel @Inject constructor(
                     AppWindowSize.Large -> 4
                 },
                 actionHorizontalPadding = if (windowSize == AppWindowSize.Intermediate) {
-                    windowWidth * 0.1f - 20.dp
+                    20.dp
                 } else 0.dp
             )
         }
@@ -219,7 +219,6 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-
     /**
      * Sigue, deja de seguir, solicita seguimiento
      * o cancela una solicitud según el estado actual.
@@ -283,14 +282,32 @@ class ProfileViewModel @Inject constructor(
 
                 val status = result.getOrThrow()
 
+                val canViewContent =
+                    !original.isPrivateAccount ||
+                            status.relationshipState ==
+                            FollowRelationshipState.FOLLOWING
+
+                if (!canViewContent) {
+                    pageJob?.cancel()
+                    reviewCursor = null
+                    hasMoreSourceReviews = true
+                }
+
                 state.update { current ->
                     if (current.profile?.id != profile.id) {
                         current
                     } else {
+                        val updatedCanView =
+                            !current.isPrivateAccount ||
+                                    status.relationshipState ==
+                                    FollowRelationshipState.FOLLOWING
+
                         current.copy(
                             isFollowed = status.isFollowing,
-                            relationshipState =
-                                status.relationshipState,
+                            relationshipState = status.relationshipState,
+                            canViewContent = updatedCanView,
+                            reviews = if (updatedCanView) current.reviews else emptyList(),
+                            hasMoreReviews = if (updatedCanView) current.hasMoreReviews else false,
                             followInProgress = false,
                             profile = current.profile.copy(
                                 stats = current.profile.stats.map { stat ->
@@ -298,10 +315,7 @@ class ProfileViewModel @Inject constructor(
                                         stat.labelResId ==
                                         R.string.profile_followers
                                     ) {
-                                        stat.copy(
-                                            number =
-                                                status.followersCount.toString()
-                                        )
+                                        stat.copy(number = status.followersCount.toString())
                                     } else {
                                         stat
                                     }
@@ -309,6 +323,10 @@ class ProfileViewModel @Inject constructor(
                             )
                         )
                     }
+                }
+
+                if (canViewContent && state.value.profile?.id == profile.id && state.value.reviews.isEmpty()) {
+                    fetchMoreReviews()
                 }
 
             } catch (cancelled: CancellationException) {
@@ -320,16 +338,13 @@ class ProfileViewModel @Inject constructor(
                     } else {
                         current.copy(
                             followInProgress = false,
-                            followError =
-                                R.string.profile_follow_error
+                            followError = R.string.profile_follow_error
                         )
                     }
                 }
             }
         }
     }
-
-
 
     /** Consume la navegación para que volver al perfil no abra otra vez el editor. */
     fun consumeConversationRequest() {
