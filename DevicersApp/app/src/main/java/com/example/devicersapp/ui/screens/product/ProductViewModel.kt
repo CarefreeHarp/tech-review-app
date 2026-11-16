@@ -1,6 +1,9 @@
 package com.example.devicersapp.ui.screens.product
 
 import android.util.Log
+import com.example.devicersapp.data.ai.ContentModerationRepository
+import com.example.devicersapp.data.ai.ProductChatMessage
+import com.example.devicersapp.data.ai.ProductChatRepository
 import com.example.devicersapp.data.ai.ReviewSummaryRepository
 import com.example.devicersapp.data.repository.ProductRepository
 import com.example.devicersapp.data.repository.ReviewRepository
@@ -36,14 +39,20 @@ class ProductViewModel @Inject constructor(
     private val users: UserRepository,
     private val summaries: ReviewSummaryRepository,
     private val follows: FollowRepository,
-    private val userPreferences: UserPreferencesRepository
+    private val userPreferences: UserPreferencesRepository,
+    private val chat: ProductChatRepository,
+    private val moderation: ContentModerationRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
-        ProductState(isSummaryAvailable = summaries.isAvailable)
+        ProductState(
+            isSummaryAvailable = summaries.isAvailable,
+            isChatAvailable = chat.isAvailable
+        )
     )
     val uiState: StateFlow<ProductState> = _uiState.asStateFlow()
     private var loadJob: Job? = null
     private var summaryJob: Job? = null
+    private var chatJob: Job? = null
 
     /** Centra el detalle y su resumen de calificaciones sin recargar el producto. */
     fun onWindowWidthChanged(windowWidth: Dp) {
@@ -73,12 +82,14 @@ class ProductViewModel @Inject constructor(
         loadJob?.cancel()
         // Evita aplicar al nuevo producto una respuesta pendiente del anterior.
         summaryJob?.cancel()
+        chatJob?.cancel()
         _uiState.update {
             ProductState(
                 windowSize = it.windowSize,
                 contentWidthFraction = it.contentWidthFraction,
                 ratingWidthFraction = it.ratingWidthFraction,
                 isSummaryAvailable = summaries.isAvailable,
+                isChatAvailable = chat.isAvailable,
                 isLoading = true
             )
         }
@@ -193,6 +204,14 @@ class ProductViewModel @Inject constructor(
                     "Reseñas visibles: ${reviews.size}"
                 )
 
+                // Las tiendas solo las usa el chat; si fallan, el producto se muestra igual.
+                val stores = try {
+                    products.getStores(productId).filter { !(it.productUrl ?: it.websiteUrl).isNullOrBlank() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emptyList()
+                }
                 _uiState.update { current ->
                     current.copy(
                         product = product,
@@ -200,6 +219,7 @@ class ProductViewModel @Inject constructor(
                         globalRatingCount = globalRatingCount,
                         globalAverageRating = globalAverageRating,
                         globalRatingDistribution = globalRatingDistribution,
+                        stores = stores,
                         isLoading = false
                     )
                 }
@@ -304,6 +324,91 @@ class ProductViewModel @Inject constructor(
                     it.copy(
                         isSummaryLoading = false,
                         summaryFailed = true
+                    )
+                }
+            }
+        }
+    }
+
+    /** Abre el panel del chat; la conversación se conserva mientras se siga en el mismo producto. */
+    fun openChat() {
+        _uiState.update { it.copy(isChatOpen = true) }
+    }
+
+    /** Cierra el panel del chat sin borrar la conversación. */
+    fun closeChat() {
+        _uiState.update { it.copy(isChatOpen = false) }
+    }
+
+    /** Actualiza la pregunta que se está escribiendo, sin pasar del límite permitido. */
+    fun onChatDraftChange(text: String) {
+        _uiState.update {
+            it.copy(
+                chatDraft = text.take(ProductChatRepository.MAX_QUESTION_LENGTH),
+                chatErrorResId = null
+            )
+        }
+    }
+
+    /**
+     * Envía la pregunta escrita, o [suggestion] si se tocó una pregunta sugerida. La pregunta pasa
+     * primero por la misma moderación de las reseñas; luego Gemini responde con las reseñas cargadas.
+     */
+    fun sendChatQuestion(suggestion: String? = null) {
+        val state = _uiState.value
+        val product = state.product ?: return
+        val question = (suggestion ?: state.chatDraft).trim()
+        if (question.isBlank() || state.isChatLoading || !state.isChatAvailable) return
+        val history = state.chatMessages
+
+        _uiState.update {
+            it.copy(
+                isChatLoading = true,
+                chatErrorResId = null
+            )
+        }
+        chatJob = viewModelScope.launch {
+            if (!moderation.review(question).allowed) {
+                _uiState.update {
+                    it.copy(
+                        isChatLoading = false,
+                        chatErrorResId = R.string.product_chat_blocked
+                    )
+                }
+                return@launch
+            }
+            val userMessage = ProductChatMessage(fromUser = true, text = question)
+            _uiState.update {
+                it.copy(
+                    chatMessages = it.chatMessages + userMessage,
+                    chatDraft = if (suggestion == null) "" else it.chatDraft
+                )
+            }
+            chat.ask(
+                productName = product.name,
+                reviews = state.reviews,
+                history = history,
+                question = question,
+                hasStores = state.stores.isNotEmpty()
+            ).onSuccess { answer ->
+                _uiState.update {
+                    it.copy(
+                        chatMessages = it.chatMessages + answer,
+                        isChatLoading = false
+                    )
+                }
+            }.onFailure { error ->
+                val detail = (error as? HttpException)?.response()?.errorBody()?.string()
+                runCatching {
+                    Log.w(TAG, "No se pudo responder en el chat: ${error.message} ${detail.orEmpty()}", error)
+                }
+                // Se quita la pregunta sin respuesta y se devuelve al campo para reintentarla.
+                _uiState.update {
+                    it.copy(
+                        chatMessages = it.chatMessages - userMessage,
+                        chatDraft = question,
+                        isChatLoading = false,
+                        chatErrorResId = R.string.product_chat_error
                     )
                 }
             }

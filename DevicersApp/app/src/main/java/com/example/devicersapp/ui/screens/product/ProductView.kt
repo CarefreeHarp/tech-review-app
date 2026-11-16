@@ -37,6 +37,8 @@ import com.example.devicersapp.ui.models.ProductInfo
 import com.example.devicersapp.ui.screens.product.components.ProductImageCard
 import com.example.devicersapp.ui.screens.product.components.RatingSummary
 import com.example.devicersapp.ui.screens.product.components.ReviewCard
+import com.example.devicersapp.ui.screens.product.components.ProductChatButton
+import com.example.devicersapp.ui.screens.product.components.ProductChatSheet
 import com.example.devicersapp.ui.screens.product.components.ReviewSummaryCard
 import com.example.devicersapp.ui.utils.adaptive.AppWindowSize
 import com.example.devicersapp.ui.theme.CardMetadataText
@@ -79,6 +81,10 @@ fun ProductView(
             viewModel.loadProduct(productId)
         },
         onSummarizeClick = viewModel::summarizeReviews,
+        onChatOpen = viewModel::openChat,
+        onChatClose = viewModel::closeChat,
+        onChatQuestionChange = viewModel::onChatDraftChange,
+        onChatSend = viewModel::sendChatQuestion,
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -98,7 +104,11 @@ fun ProductViewContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: (String) -> Unit = {},
-    onSummarizeClick: () -> Unit = {}
+    onSummarizeClick: () -> Unit = {},
+    onChatOpen: () -> Unit = {},
+    onChatClose: () -> Unit = {},
+    onChatQuestionChange: (String) -> Unit = {},
+    onChatSend: (String?) -> Unit = {}
 ) {
     val colors = LocalDevicersColors.current
 
@@ -332,6 +342,26 @@ fun ProductViewContent(
                 }
             }
         }
+
+        // El chat con IA se abre desde un botón flotante para no ocupar espacio en el detalle.
+        // Usa el mismo margen inferior de la lista para quedar encima de la barra de navegación.
+        ProductChatButton(
+            onClick = onChatOpen,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 110.dp)
+        )
+
+        ProductChatSheet(
+            state = state,
+            onDismiss = onChatClose,
+            onQuestionChange = onChatQuestionChange,
+            onSend = onChatSend,
+            onReviewClick = { reviewId ->
+                onChatClose()
+                onViewMoreClick(reviewId)
+            }
+        )
     }
 }
 

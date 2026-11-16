@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.devicersapp.R
+import com.example.devicersapp.ui.screens.assistant.components.AssistantButton
 import com.example.devicersapp.ui.screens.search_product.components.SearchProductFilterPanel
 import com.example.devicersapp.ui.theme.DevicersAppTheme
 import com.example.devicersapp.ui.theme.LocalDevicersColors
@@ -40,6 +41,7 @@ fun SearchProductView(
     onApplyFilters: (SearchProductState) -> Unit = {},
     onUsersClick: () -> Unit = {},
     onProductsClick: () -> Unit = {},
+    onAssistantClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SearchProductViewModel
 ) {
@@ -67,6 +69,7 @@ fun SearchProductView(
         onApplyFilters = onApplyFilters,
         onUsersClick = onUsersClick,
         onProductsClick = onProductsClick,
+        onAssistantClick = onAssistantClick,
         modifier = modifier
             .fillMaxSize()
             .background(
@@ -93,6 +96,7 @@ fun SearchProductView(
  * @param onApplyFilters Acción que solicita aplicar los filtros.
  * @param onUsersClick Acción que solicita mostrar la búsqueda de usuarios.
  * @param onProductsClick Acción que solicita mostrar la búsqueda de productos.
+ * @param onAssistantClick Acción que abre el asistente de productos con IA.
  * @param modifier Permite modificar el diseño externo del contenido.
  */
 @Composable
@@ -112,7 +116,8 @@ fun SearchProductViewContent(
     onApplyFilters: (SearchProductState) -> Unit,
     onUsersClick: () -> Unit,
     onProductsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAssistantClick: () -> Unit = {}
 ) {
     // El formulario completo puede superar pantallas pequeñas, por eso se desplaza como una unidad.
     Box(
@@ -191,6 +196,14 @@ fun SearchProductViewContent(
             // Deja aire para que la barra flotante no tape el botón de aplicar.
             Spacer(modifier = Modifier.height(120.dp))
         }
+
+        // El asistente con IA queda encima de la barra de navegación, como el chat del producto.
+        AssistantButton(
+            onClick = onAssistantClick,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 110.dp)
+        )
     }
 }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpeta temporal donde la cámara guarda la foto que se envía al asistente con IA. -->
+<paths>
+    <cache-path
+        name="assistant_photos"
+        path="assistant_photos/" />
+</paths>
