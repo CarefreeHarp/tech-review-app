@@ -1,6 +1,6 @@
 # Devicers - 🏆 **1st Place - Best Project in Mobile Development**
 
-An Android app from Pontificia Universidad Javeriana for discovering tech products, sharing reviews, and connecting with the community.
+An Android app for discovering tech products, sharing reviews, and connecting with the community.
 
 Our team built Devicers over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/bTS_sAeHWWg?si=TmpRpruCYhxEjSrL)
 
