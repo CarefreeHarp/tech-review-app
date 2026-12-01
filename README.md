@@ -1,6 +1,8 @@
-# Devicers
+# Devicers - 🏆 **1st Place - Best Project in Mobile Development**
 
-Android app for discovering tech products, sharing reviews, and connecting with the community.
+An Android app from Pontificia Universidad Javeriana for discovering tech products, sharing reviews, and connecting with the community.
+
+Our team built Devicers over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/bTS_sAeHWWg?si=TmpRpruCYhxEjSrL)
 
 ## Technologies
 
@@ -12,8 +14,6 @@ Android app for discovering tech products, sharing reviews, and connecting with 
 | Payments and deployment | **Wompi** lets users buy DiviciS credits to highlight reviews. **Cloud Functions** verifies payment events and credits each approved purchase once. **Firebase Hosting** serves the email verification and password reset pages. |
 | AI and maps | **Gemini** recommends products from text or photos and answers questions using product reviews. **MapTiler** displays geotagged reviews with filters for recency and rating. |
 | Testing | **JUnit and MockK** cover unit tests, **Compose UI Test** exercises app flows, and **Firebase Emulator Suite** supports integration tests. |
-
-🏆 **1st Place - Best Project in Mobile Development - Pontificia Universidad Javeriana.** Our team built Devicers over six months and won for its functionality, UI/UX, fit with client requirements, and business value. [Watch the demo](https://youtu.be/bTS_sAeHWWg?si=TmpRpruCYhxEjSrL)
 
 ## Screenshots
 
